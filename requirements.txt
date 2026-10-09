@@ -1,0 +1,22 @@
+# Mirrors environment.yml (same packages, pip flavour).
+# Skeleton version (stage 1): unpinned on purpose - the canonical versions are
+# locked in stage 2 after smoke tests on m4air / m3max / win4070.
+# CI installs only `ruff` + `pytest` (see .github/workflows/ci.yml); the heavy
+# runtime stack (pytorch, transformers, ...) comes from environment.yml.
+pytorch
+torchvision
+transformers
+peft
+xgboost
+scikit-learn
+pandas
+numpy
+matplotlib
+scipy
+requests
+tqdm
+pyyaml
+h5py
+biopython
+ruff
+pytest

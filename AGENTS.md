@@ -1,0 +1,64 @@
+# AMR-pLM 项目约定（AGENTS.md）
+
+蛋白语言模型 × 抗生素耐药（β-内酰胺酶）计算研究。工程约定对齐
+`qsar-activity-prediction` 仓库；方案定稿见 `docs/proposal.md`，
+核查记录见 `docs/literature_audit.md`。
+
+## 目录用途
+
+| 目录 | 用途 | 入库 |
+|---|---|---|
+| `scripts/` | 数据获取、清洗、聚类、训练与评测脚本（阶段 2+） | 是 |
+| `experiments/` | `LOG.md` 实验日志（newest first）+ 可复现实验脚本 | 是 |
+| `docs/` | proposal / literature_audit / methodology / interview | 是 |
+| `data/raw/` | 原始数据，脚本可重建 | 否（sha256sums.txt 与 .gitkeep force-add） |
+| `data/processed/` | 清洗后小文件、标签协调结果 | 是（大数组 npz 否） |
+| `figures/` | 图（README 引用的进库） | 是 |
+| `notebooks/` | 探索性 notebook | 是 |
+| `tests/` | pytest（testpaths=tests，slow marker 已注册） | 是 |
+| `models/` `logs/` `results/` `release/` | 权重、长任务日志、结果、Release 大文件 | 否 |
+| `.github/workflows/` | CI：push/PR → ruff check + `pytest -m "not slow"` | 是 |
+
+## 数据工程规范（沿用 QSAR 标准）
+
+1. **去重与聚类**：MMseqs2 linclust——95% 一致性去近重复（训练用），
+   40% 一致性建簇（切分用）；参数入数据卡。
+2. **Ambler 编号统一**：以 BLDB 比对为准，所有变异映射到标准编号。
+3. **标签协调**：MIC → S/I/R 按 CLSI/EUCAST 折点；记录折点版本与
+   冲突处理规则；基因组级 AST → 变异级标签的展开规则入卡。
+4. **溯源与版本化**：每行数据的来源 URL、下载日期、版本写入
+   `data/README.md` 数据卡；raw 文件 sha256 入 `raw/sha256sums.txt`；
+   版本更新新增条目不覆盖。
+5. **嵌入缓存契约**：npz 存序列 id + 层均值池化 + sha256；换模型/换层
+   即换文件名，下游只读缓存。
+6. **执行红线**：D179Y 等 Ω-loop 变异全程剔除出训练（见 proposal §2）。
+
+## 统计规矩
+
+- 主结果一律 **3-seed mean ± std**；效应量 Δ + **paired bootstrap
+  （B=10,000）95% CI**。
+- **frozen splits** 复现校验失败即 abort，不许静默继续。
+- 每个主实验跑全套四切分（random / 40% 簇 / 家族外推 / 时间）。
+- ruff line-length 100（select: E4,E7,E9,F）+ pytest slow marker +
+  CI 从第 1 天生效；决策门（G0'–G5）结论必落 `experiments/LOG.md`。
+- 阴性结果如实报告，不改口径、不挑 seed。
+
+## LOG.md 维护约定
+
+- Newest first；每条含：日期、问题（RQ/决策门）、方法、headline 数字
+  （3-seed mean±std + bootstrap CI，没有写 N/A）、commit 短 hash、
+  产出机器署名。
+- 跨机并行实验分别署名；每个决策门无论过否都写一条。
+
+## 三机分工
+
+| 机器 | 角色 |
+|---|---|
+| **m4air**（M4 Air 本机） | 编排中枢：SSH 调度、写作、notebook、文档、演示、本仓库 git 操作 |
+| **m3max**（64G 统一内存） | 重型任务：ESMC-6B 量化、fullFT-600M、Boltz-2/ESM3/ProSST、SAE、大规模聚类与数据工程、嵌入分片、渲染 |
+| **win4070**（Ubuntu 24.04.5 + RTX 4070 8G） | GPU 串行队列：LoRA-600M、fullFT-300M、嵌入提取、零样本校准、KPC 案例评测——**单卡串行，不并行多任务**；贴顶任务移交 m3max |
+
+- 长任务 `nohup` + 日志落 `logs/`；跨机种子级并行（如 4070 跑 seed 1/2、
+  m3max 跑 seed 3）。
+- 调度红线：G2 出来前不启动微调；G3 只改报告不改流水线；
+  每阶段与每个决策门暂停并向用户汇报后再进下一步。

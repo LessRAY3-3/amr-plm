@@ -1,0 +1,31 @@
+# conda environment for AMR-pLM.
+# Skeleton version (stage 1): dependencies listed by name only - the canonical
+# environment (exact versions + CUDA/MPS build pins) is locked in stage 2 after
+# three-machine smoke tests. Do not invent pin numbers here.
+name: amr
+channels:
+  - conda-forge
+  # - bioconda   # uncomment ONLY together with the optional mmseqs2 line below
+dependencies:
+  - python=3.12
+  # --- deep learning / scientific stack ---
+  - pytorch
+  - torchvision
+  - transformers
+  - peft
+  - xgboost
+  - scikit-learn
+  - pandas
+  - numpy
+  - matplotlib
+  - scipy
+  - requests
+  - tqdm
+  - pyyaml
+  - h5py
+  - biopython
+  # - mmseqs2    # optional: lives in the bioconda channel (see channels above);
+  #               # needed from stage 3 (dedup/clustering) onward
+  # --- lint / test ---
+  - ruff
+  - pytest

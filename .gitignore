@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Lint / test caches
+.pytest_cache/
+.ruff_cache/
+
+# 大文件不进 Git（原始数据可重新下载/生成；sha256 manifest 例外见 data/README.md）
+data/raw/
+
+# 训练中间产物 / 大文件（可由脚本与 Release 重建）
+logs/
+models/
+results/
+checkpoints/
+release/
+
+# 数值产物按需再生（嵌入缓存、split 索引等；保留 id + sha256 溯源）
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.h5
+*.hdf5
+*.sdf
+*.zip
+
+# 系统垃圾
+.DS_Store
