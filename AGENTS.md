@@ -56,8 +56,8 @@
 | 机器 | 角色 |
 |---|---|
 | **m4air**（M4 Air 本机） | 编排中枢：SSH 调度、写作、notebook、文档、演示、本仓库 git 操作 |
-| **m3max**（64G 统一内存） | 重型任务：ESMC-6B 量化、fullFT-600M、Boltz-2/ESM3/ProSST、SAE、大规模聚类与数据工程、嵌入分片、渲染 |
-| **win4070**（Ubuntu 24.04.5 + RTX 4070 8G） | GPU 串行队列：LoRA-600M、fullFT-300M、嵌入提取、零样本校准、KPC 案例评测——**单卡串行，不并行多任务**；贴顶任务移交 m3max |
+| **m3max**（64G 统一内存） | **CPU 重活默认归本机**（单核性能与内存带宽全 fleet 最强）：AMRFinder 类大规模 calling、MMseqs2 聚类、ESMC-6B 量化、fullFT-600M、Boltz-2/ESM3/ProSST、SAE、数据工程、嵌入分片、渲染 |
+| **win4070**（Ubuntu 24.04.5 + RTX 4070 8G） | GPU 串行队列：LoRA-600M、fullFT-300M、嵌入提取、零样本校准、KPC 案例评测——**单卡串行，不并行多任务**；贴顶任务移交 m3max。CPU 重活仅在 m3max 被占/不可用时临时承担（如 2026-10-10 的 AMRFinder calling） |
 
 - 长任务 `nohup` + 日志落 `logs/`；跨机种子级并行（如 4070 跑 seed 1/2、
   m3max 跑 seed 3）。
