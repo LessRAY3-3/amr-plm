@@ -11,6 +11,8 @@ Boltz-2 复合物结构+亲和力、ESM3 生成、SAE、数据工程。
 - 统一内存 64G；磁盘 926G 总量 / 813G 空闲
 - 用户 `leisirui`；**无 Homebrew**（mmseqs2 因此走 conda bioconda）
 - SSH 免密、GitHub SSH 均已配好
+- 2026-10-10 DHCP 地址从 `192.168.124.18` 变为 `192.168.124.24`，m4air 的
+  `~/.ssh/config` 中 `Host m3` 已改指 mDNS 名 `leisiruideMacBook-Pro.local`（防再次漂移）
 
 ## Miniforge
 
@@ -89,6 +91,88 @@ boltz predict input.yaml --accelerator mps --use_msa_server
   不加 `--use_msa_server` 时必须在 YAML 里自带 `msa:` 文件，否则报
   `Missing MSA's in input`。
 
+## ESMC 权重（biohub 公开仓）+ ESM 官方代码
+
+下载日期：2026-10-10。**biohub 系已全部公开（无需 token）**，走镜像：
+
+```bash
+HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_XET=1 \
+  ~/miniforge3/envs/amr/bin/python - <<'EOF'
+from huggingface_hub import snapshot_download
+for repo in ["biohub/ESMC-6B", "biohub/ESMC-600M"]:
+    print(snapshot_download(repo))
+EOF
+```
+
+### ESM 官方代码（m3）
+
+```bash
+git clone --depth 1 https://github.com/Biohub/esm ~/esm   # commit 43b4548，esm 3.4.1.post1
+~/miniforge3/envs/amr/bin/pip install -e ~/esm --no-deps
+# --no-deps 后按 import 报错逐包补装（共 4 个）：
+~/miniforge3/envs/amr/bin/pip install zstd biotite cloudpathlib brotli
+```
+
+- esm 3.4.1.post1 元数据声明 `torch>=2.11,<2.12`、`transformers>=4.57.6,<5.0`，
+  与环境实际的 torch **2.14.1** / transformers **5.19.0** 冲突（pip 仅告警不拦），
+  ESMC 加载+前向 smoke 通过（见下）。
+- flash_attn / deepspeed 未装：CUDA-only，MPS 用不上（ESMC 默认 `attn_implementation="sdpa"`）。
+
+### 权重表（HF 默认缓存 `~/.cache/huggingface/hub/`）
+
+| repo | 文件构成 | 大小（字节） | snapshot | 下载耗时 |
+|---|---|---|---|---|
+| `biohub/ESMC-6B` | 15 文件 = 6×safetensors 分片 + config/tokenizer/README 等；**仓库存储为 fp32** | 25,408,281,233（23.66 GiB） | `af1602ba…09e4` | 19m09s（01:17–01:36） |
+| `biohub/ESMC-600M` | 9 文件 = 单 safetensors（fp32）+ config/tokenizer/README 等 | 2,300,257,715（2.14 GiB） | `fcc9d36f…c968` | 4m48s（01:36–01:41） |
+
+- **纠正"6B≈12G"的预估**：仓库里是 **fp32 权重 25.4G**；bf16 是加载时
+  `dtype=torch.bfloat16` cast，上卡后 MPS 占用 ~12G。
+- 下载中 `cas-bridge.xethub.hf.co` 多次 read timeout，huggingface_hub 断点续传自动兜底；
+  `HF_HUB_DISABLE_XET=1` 已设。
+- ESMC-300M 已在 win4070 下过（1.3G），m3 不重复下载。
+
+### LICENSE 结论
+
+两仓仓库文件清单内**均无独立 LICENSE 文件**；模型卡 `license: [mit, other]`，
+`license_link` 指向 THIRD_PARTY_NOTICE.md（第三方依赖清单），官方 README L362
+原文 "These models are available under the MIT license." → **MIT**。
+按 `licenses/<owner>-<repo>.LICENSE` 约定入库存档：
+
+- `licenses/biohub-ESMC-6B.LICENSE`（本次新建，卡片元数据+文件清单+MIT 全文 md5+第三方清单）
+- `licenses/biohub-ESMC-600M.LICENSE`（win4070 G0' 已存，内容同源，未重复）
+
+### Smoke（MPS，bf16，TEM-1 264 aa）
+
+```bash
+HF_ENDPOINT=https://hf-mirror.com ~/miniforge3/envs/amr/bin/python - <<'EOF'
+import torch, time
+from esm.models.esmc import EsmcForMaskedLM, EsmcTokenizer
+t0=time.perf_counter()
+model = EsmcForMaskedLM.from_pretrained("biohub/ESMC-6B", device="mps", dtype=torch.bfloat16).eval()
+print("load", time.perf_counter()-t0)
+enc = EsmcTokenizer()([TEM1_SEQ], return_tensors="pt")   # TEM1_SEQ 为 264aa TEM-1 序列
+with torch.inference_mode():
+    out = model(**{k: v.to("mps") for k, v in enc.items()}, output_hidden_states=True)
+print(out.last_hidden_state.shape, out.hidden_states.shape)
+EOF
+```
+
+| 模型 | load | forward cold / warm | MPS driver 峰值 | MPS alloc | 进程 RSS 峰值 | last_hidden | hidden_states |
+|---|---|---|---|---|---|---|---|
+| ESMC-6B | 14.3s | 0.84s / 0.39s | 13.01 GiB | 11.93 GiB | 33.42 GiB | (1, 266, 2560) | (81, 1, 266, 2560)（80 层+1） |
+| ESMC-600M | 6.1s | 0.19s / 0.05s | 2.01 GiB | 1.07 GiB | 4.99 GiB | (1, 266, 1152) | (37, 1, 266, 1152)（36 层+1） |
+
+- **bf16 在 MPS 一次通过，无需回退 fp32**；输出全 finite（6B hidden std 1.2536，600M std 0.0453）。
+- 6B 进程 RSS 峰值 33.42 GiB = fp32 checkpoint 读入 + cast 所致（CPU 侧），
+  MPS 侧仅 ~13 GiB，远低于 Metal 上限 51.8 GiB；logits 形状 (1, 266, 64)（33-token 词表）。
+
+### mlx 量化版（可选调研）
+
+**不存在**：`mlx-community` 名下无任何 ESMC 系模型——`author=mlx-community&search=esmc`
+→ 0 结果；`mlx-community/ESMC-6B` / `-4bit` / `-8bit` / `ESMC-600M-4bit` 探测
+（对照 fake id 亦 401、真实 id 200 的标定）均不存在；全站 `search=esmc` 前 100
+命中无 mlx-community。→ 6B 直接用 torch/MPS bf16。
+
 ## BV-BRC p3 CLI
 
 **跳过，阶段 3 直接用 HTTPS 数据 API。**
@@ -164,7 +248,9 @@ Predicting ━━━━━━━━━━━━━━━━━━━━━━━
 2. **huggingface.co 直连不通**（m3 上 curl 超时）→ 已绕过：一切 HF 下载走
    `HF_ENDPOINT=https://hf-mirror.com`。boltz 运行时不会再联网拉权重（cache 已满）；
    但若将来清掉 `~/.boltz` 重下，记得带该环境变量。
-3. **gated 模型未下载**（biohub/*、EvolutionaryScale/* 等）→ 等用户 token。
+3. ~~gated 模型未下载~~ → **biohub/* 已于 2026-10-10 全部公开**（无需 token），
+   ESMC-6B/600M 已在 m3 下齐并 smoke（见「ESMC 权重」节）；EvolutionaryScale/* 等
+   其余仓库本次未验证，仍按等 token 处理。
 4. miniforge 为复用 2026-09-24 的既有安装，未重装。
 
 ## AMRFinderPlus（NCBI 耐药基因/点突变检测）

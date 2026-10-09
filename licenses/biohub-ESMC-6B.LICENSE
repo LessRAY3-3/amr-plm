@@ -1,0 +1,66 @@
+# LICENSE — biohub/ESMC-6B
+# 抓取日期: 2026-10-10（m3 权重收官，G0' 许可确认）
+# 抓取方式: HF API（HF_ENDPOINT=https://hf-mirror.com，匿名，无 token）+ m3 上 snapshot_download 实测可匿名拉取
+# 门禁状态: gated=False, private=False（公开，可匿名下载）
+#
+# 1) Hugging Face 模型卡 YAML 许可声明（README.md frontmatter，逐字）:
+{
+  "license": [
+    "mit",
+    "other"
+  ],
+  "license_link": "https://github.com/Biohub/esm/blob/main/THIRD_PARTY_NOTICE.md"
+}
+#
+# 2) 仓库文件清单（15 个文件）:
+   - .gitattributes
+   - README.md
+   - config.json
+   - images/contact_pal.png
+   - model-00001-of-00006.safetensors
+   - model-00002-of-00006.safetensors
+   - model-00003-of-00006.safetensors
+   - model-00004-of-00006.safetensors
+   - model-00005-of-00006.safetensors
+   - model-00006-of-00006.safetensors
+   - model.safetensors.index.json
+   - modeling_esmc_remote.py
+   - special_tokens_map.json
+   - tokenizer.json
+   - tokenizer_config.json
+   → 仓库内【无】独立 LICENSE / LICENSE.md / COPYING 文件，故以下第 3/4/5 段为许可正文来源。
+#
+# 3) 官方许可声明（github.com/Biohub/esm README「Licenses」节，m3 ~/esm/README.md L362，逐字）:
+   "These models are available under the MIT license."
+   → 官方明确声明 ESM 系列模型（含 ESMC / ESMFold2 权重）适用 MIT。
+#
+# 4) MIT 许可全文（m3 ~/esm/LICENSE.md，md5=27b8e07380db236f132b8f6252c739e8，与 github.com/Biohub/esm/blob/main/LICENSE.md 同源；本地 clone commit 43b4548）
+**License (MIT)**
+
+Copyright 2026 Chan Zuckerberg Biohub, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+#
+# 5) THIRD_PARTY_NOTICE.md 全文（模型卡 license_link 指向的文件；ESMC 卡的 "other" 标签即指向它，
+#    内容为第三方依赖库许可清单，非权重本体；m3 ~/esm/THIRD_PARTY_NOTICE.md，md5=366872632c5daad0cb27a68e7a7c2ba5）
+The code in this repository depends on the following third-party libraries:
+
+| Library | License | Link |
+|----------|----------|----------|
+| flash-attn | BSD | https://github.com/Dao-AILab/flash-attention/blob/main/LICENSE |
+| PyTorch | BSD | https://github.com/pytorch/pytorch/blob/main/LICENSE |
+| xformers | BSD | https://github.com/facebookresearch/xformers/blob/main/LICENSE |
+| jaxtyping | MIT | https://github.com/patrick-kidger/jaxtyping/blob/main/LICENSE |
+| einops | MIT | https://github.com/arogozhnikov/einops/blob/main/LICENSE |
+| omegaconf | BSD | https://github.com/omry/omegaconf/blob/master/LICENSE |
+| attrs | MIT | https://github.com/python-attrs/attrs/blob/main/LICENSE |
+| scipy | BSD-3-Clause | https://github.com/scipy/scipy/blob/main/LICENSE.txt<br>https://github.com/scipy/scipy/blob/main/LICENSES_bundled.txt |
+| lightning / torchmetrics | Apache 2.0 | https://github.com/Lightning-AI/torchmetrics/blob/master/LICENSE |
+
+#
+# 结论（G0'）: biohub/ESMC-6B 权重许可 = MIT。
