@@ -16,6 +16,44 @@
 
 ---
 
+## 2026-10-10 · ESMFold2 移交 m3：26.74GB 权重下齐，MPS bf16 冒烟通过，300aa 级折叠 OK（G0'/阶段 8 前置）
+
+- **问题**：结构预测分工——ESMFold2 在 win4070（8G）实测加载即 OOM，移交
+  m3（64G 统一内存 / Metal 上限 51.8 GiB）后能否匿名下齐权重并跑通 300 aa 级
+  折叠（阶段 8 KPC-2 实际对象）？
+- **方法**：`HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_XET=1` +
+  `snapshot_download("biohub/ESMFold2")`（26,736,928,754 B，快照
+  `69869f73…509e`，593.0s，断点续传自动兜底）；smoke 脚本
+  `~/smoke_esmfold2_m3.py`（m3 主目录，日志 `logs/smoke_esmfold2_m3_{bf16,kpc2}_20261010.log`
+  不入库）：`EsmFold2Model.from_pretrained(..., device="mps", esmc_precision="bf16")`
+  + `ESMFold2InputBuilder().fold(num_loops=10, num_sampling_steps=50, seed=0)`
+  （官方 cookbook 档），外层 `torch.autocast("mps", bf16)` + `torch.linalg.det`
+  升 fp32 monkey-patch（两个 MPS 必补丁，详见 `docs/setup_m3max.md` ESMFold2 节）；
+  KPC-2 序列取自 `rest.uniprot.org/uniprotkb/Q9F663.fasta`（m3 DNS 不通，
+  m4air 拉取后 scp）。LICENSE 沿用 win4070 已存 `licenses/biohub-ESMFold2.LICENSE`。
+- **headline 数字**：N/A（权重/冒烟门，无评测、无切分与 seed）。冒烟数字
+  （MPS + bf16，num_loops=10 / num_sampling_steps=50，单序列无 MSA，seed=0）：
+  - **TEM-1 264aa**：load 23.4s、**fold 44.9s**，**plddt_mean 0.9786**、
+    pTM 0.9939、ipTM 0.0000（单链）；进程 RSS 峰值 33.54 GiB、MPS driver
+    峰值 32.42 GiB（/51.8 上限）、MPS alloc 24.59 GiB；
+    PDB `~/esmfold2_tem1_pred.pdb` 164,996 B、CA 264 → SMOKE OK
+  - **KPC-2 293aa（阶段 8 实际对象）**：load 23.6s、**fold 46.3s**，
+    **plddt_mean 0.9701**、pTM 0.9484、ipTM 0.0000；RSS 33.53 GiB、
+    MPS driver 32.42 GiB；PDB `~/esmfold2_kpc2_pred.pdb` 177,551 B、CA 293
+    → **300 aa 级折叠 OK**
+  - 对比：win4070 CPU fp32 冒烟 430.6s@264aa（降采样 3/15 档，plddt 0.9769）
+    → 本机 MPS bf16 **44.9s 官方档参数，快 ~10×**，pLDDT 同水平；
+    官方 cookbook H100 自报 Max VRAM 19,682 MB@644aa
+  - 兜底链路未触发：Stage 1（MPS+bf16）即通过，MPS fp32 / CPU fp32 未启用
+  - 实测坑（均在脚本内解决，未改 `~/esm` 源码）：① 官方 forward 的 autocast
+    门是 `device.type == "cuda"`，MPS 不开 → fp32 trunk × bf16 ESMC 崩
+    `LanguageModelShim`（`Float and BFloat16`），需外层 `torch.autocast("mps", bf16)`；
+    ② Kabsch `det(U @ Vh)` 在 autocast 下 bf16 输入崩 MPS lu_factor
+    （`MPS doesn't support complex types`），monkey-patch 升 fp32；
+    ③ `normalize_chain_ids_for_pdb()` 返回新对象须接返回值
+- **commit**：本 LOG 条目 + `docs/setup_m3max.md` ESMFold2 节随后提交
+- **产出机器**：m3max（下载 + smoke + KPC-2）；m4air（UniProt 序列拉取 + 编排）
+
 ## 2026-10-10 · 染色体点突变三源 catalog + AMRFinderPlus 可检测性实测（G1.5）
 
 - **问题**：G1.5（第二任务族：染色体突变 → 耐药）——三个点突变参考源

@@ -2,7 +2,7 @@
 
 搭建日期：2026-10-10。本机（MacBook Pro M3 Max，64G 统一内存）承担所有
 win4070（4070 8G 显存）吃不下的任务：ESMC-6B 量化、fullFT-600M、
-Boltz-2 复合物结构+亲和力、ESM3 生成、SAE、数据工程。
+Boltz-2 复合物结构+亲和力、ESMFold2 结构预测、ESM3 生成、SAE、数据工程。
 所有操作经 `ssh m3` 远程执行，无交互、无 sudo。
 
 ## 机器配置
@@ -172,6 +172,88 @@ EOF
 → 0 结果；`mlx-community/ESMC-6B` / `-4bit` / `-8bit` / `ESMC-600M-4bit` 探测
 （对照 fake id 亦 401、真实 id 200 的标定）均不存在；全站 `search=esmc` 前 100
 命中无 mlx-community。→ 6B 直接用 torch/MPS bf16。
+
+## ESMFold2 结构预测（biohub/ESMFold2，26.74GB）
+
+下载日期：2026-10-10。win4070（8G）实测装不下 ESMFold2 → **结构预测正式移交本机**。
+LICENSE 沿用 win4070 已存的 `licenses/biohub-ESMFold2.LICENSE`（同源），不重复入档。
+
+### 权重下载
+
+```bash
+HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_XET=1 \
+  ~/miniforge3/envs/amr/bin/python -c \
+  "from huggingface_hub import snapshot_download; print(snapshot_download('biohub/ESMFold2'))"
+```
+
+| 项 | 值 |
+|---|---|
+| 快照 | `69869f737beffec5294845ede23db5fc0b4f509e` |
+| 文件 | 15 个 = 6×safetensors 分片（26,319,023,372 B，fp32，6.58B 参数含 ESMC-6B 主干）+ ccd.pkl（417,306,584 B）+ config/tokenizer/README 等 |
+| 合计 | 26,736,928,754 B（26.74 GB，与 index `total_size` 核对一致） |
+| 耗时 | **593.0s**（01:56–02:06；中途 cas-bridge 多次 read timeout，断点续传自动兜底，0 个残留 `.incomplete`） |
+
+### Smoke（脚本 `~/smoke_esmfold2_m3.py`，MPS + bf16，官方 cookbook 档 num_loops=10 / num_sampling_steps=50）
+
+| 序列 | len | load | fold | 进程 RSS 峰值 | MPS driver 峰值 | MPS alloc 峰值 | plddt_mean | pTM | ipTM | PDB |
+|---|---|---|---|---|---|---|---|---|---|---|
+| TEM-1 | 264 | 23.4s | **44.9s** | 33.54 GiB | 32.42 GiB | 24.59 GiB | **0.9786** | 0.9939 | 0.0000 | `~/esmfold2_tem1_pred.pdb`（164,996 B，CA 264） |
+| KPC-2（Q9F663） | 293 | 23.6s | **46.3s** | 33.53 GiB | 32.42 GiB | 24.71 GiB | **0.9701** | 0.9484 | 0.0000 | `~/esmfold2_kpc2_pred.pdb`（177,551 B，CA 293） |
+
+- **优先级链路 Stage 1（MPS+bf16）即通过**，未触发 MPS fp32 / CPU fp32 兜底。
+- 对比：官方 cookbook H100 自报 Max VRAM 19,682 MB@644aa；win4070 CPU fp32
+  冒烟 430.6s@264aa（降采样 3/15 档）→ 本机 MPS bf16 **44.9s 且官方档参数**，
+  快 ~10×；pLDDT 0.9786 与 CPU 兜底 0.9769 同水平（264aa TEM-1）。
+- pLDDT/pTM 为单序列无 MSA（`No MSA provided` warning）、单 seed=0、
+  num_diffusion_samples=1 的冒烟值；正式跑分阶段 8 再定档。
+- 内存余量：MPS driver 32.42 GiB / Metal 上限 51.8 GiB，RSS 33.5 / 64 GiB ——
+  300 aa 级单链折叠余量充足。
+
+### 推荐调用方式
+
+`~/smoke_esmfold2_m3.py` 即参考实现（TEM-1/KPC-2 日志在
+`logs/smoke_esmfold2_m3_{bf16,kpc2}_20261010.log`，logs/ 不入库）。核心三件套：
+
+```python
+import torch
+from esm.models.esmfold2 import (
+    ESMFold2InputBuilder, EsmFold2Model, ProteinInput, StructurePredictionInput,
+)
+
+model = EsmFold2Model.from_pretrained(
+    "biohub/ESMFold2", device="mps", esmc_precision="bf16", local_files_only=True,
+)
+model.set_kernel_backend(None)   # fused/cueq 均 CUDA-only，默认 None 即可
+
+spi = StructurePredictionInput(sequences=[ProteinInput(id="A", sequence=seq)])
+with torch.inference_mode(), torch.autocast(device_type="mps", dtype=torch.bfloat16):
+    result = ESMFold2InputBuilder().fold(
+        model, spi, num_loops=10, num_sampling_steps=50,
+        num_diffusion_samples=1, seed=0,
+    )
+# result.plddt / result.ptm / result.iptm
+pc = result.complex.to_protein_complex().normalize_chain_ids_for_pdb()
+pc.to_pdb(out_path)   # 注意 normalize_chain_ids_for_pdb() 返回新对象，不是原地改
+```
+
+### 坑（两个必补丁，均在 smoke 脚本内解决，未改 `~/esm` 源码）
+
+1. **必须外层 `torch.autocast("mps", bf16)`**：官方 forward 里 autocast 的门是
+   `use_amp = ref_pos.device.type == "cuda"`（model.py:1114），MPS 下永远不开；
+   ESMC 是 bf16 而 trunk 是 fp32 → `LanguageModelShim.forward` 的
+   `weights @ lm_z` 直接 `RuntimeError: Expected arguments of same type but got
+   Float and BFloat16`（win4070 整模 bf16 崩 F.linear 是同族问题）。外层 autocast
+   语义上等价于官方 CUDA 路径（fp32 权重 + bf16 autocast），一次修复。
+2. **monkey-patch `torch.linalg.det` 升 fp32**：Kabsch 对齐
+   （layers.py:1779 `det(U @ Vh)`）在 autocast 下收到 bf16 → MPS 上
+   `linalg.lu_factor(): MPS doesn't support complex types`（实测 MPS det 对
+   bf16/fp16 均崩、fp32 正常）。3×3 det 升 fp32 零精度影响。esmfold2 内仅此
+   一个 det 调用点（svd 在 autocast 下自动保持 fp32，无需补）。
+3. 小坑：`normalize_chain_ids_for_pdb()` **返回新 `ProteinComplex`**，必须接
+   返回值；`esmc_precision` 仅作用于 ESMC 主干，trunk 恒为 checkpoint 的
+   fp32（`dtype=None`），不要传 `dtype=torch.bfloat16` 整模 cast。
+4. **m3 连不上 `rest.uniprot.org`**（DNS 解析失败，与 huggingface.co 超时不同）
+   → 序列在 m4air 拉取后 scp 过去；HF 一律走 `HF_ENDPOINT=https://hf-mirror.com`。
 
 ## BV-BRC p3 CLI
 
