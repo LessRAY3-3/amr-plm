@@ -16,6 +16,28 @@
 
 ---
 
+## 2026-10-10 · BLDB 三家族突变抓取（TEM / CTX-M / KPC）
+
+- **问题**：数据获取——BLDB（无批量导出/API 的单酶页面库）三家族突变条目与
+  蛋白序列的可复现抓取（Ambler 编号统一的上游数据，AGENTS.md 数据工程规范 2/4）
+- **方法**：`scripts/09_bldb_scrape.py`（m4air，`.venv/bin/python`）：
+  `Enzymes.php` 家族树取家族→Ambler class → `BLDB.php?prot=A` 按
+  `<a name="TEM">` 分节解析酶表 → 逐酶抓 `seq_prot/*.fasta` 与
+  `M-BLDB.php?prot=…` 突变页；限速 ≥1.5 s/请求、UA 标明研究用途、
+  ≤3 次指数退避重试、原始 HTML/FASTA 缓存 `data/raw/bldb_cache/`（gitignored）
+  断点续传（复跑 0 请求 / 800 缓存命中 / 1 s）。站点实况：robots.txt 404（无
+  协议可循）、HTTPS :443 TLS 握手被重置故走 `http://bldb.eu`；M-BLDB 实际列
+  = Ambler class | Protein name | Mutations | PubMed ID | DOI | PDB structures
+  | Hydrolytic profile——**无 substrate/MIC/R-S 表型/独立 Ambler 编号列**，
+  CSV 对应列一律留空未编造（详见 `data/processed/bldb_scrape_report.md`）。
+- **headline 数字**：N/A（数据抓取，无模型评测、无 seed）。**三家族酶数 879
+  （TEM 289 / CTX-M 289 / KPC 301），解析成功 879/879、失败 0**；FASTA
+  793/793 抓取成功（86 个酶页无序列链接）；突变页 5 个、解析 58 行，归属三家族
+  **50 行**（TEM-1 29 / CTX-M 7 / KPC-2 14），8 行 Toho-1 属非目标家族跳过
+- **commit**：`da09302`（脚本 + `bldb_mutations.csv` 50 行 + 报告 + 数据卡溯源；
+  本 LOG 条目随后单独提交）
+- **产出机器**：m4air
+
 ## 2026-10-10 · G0' 通过：biohub ESMC-300M/600M + ESMFold2 公开 MIT 权重下齐，smoke 落档
 
 - **问题**：G0'（权重可得性 + 许可门 + 4070 能否跑起来）——win4070 权重收官
