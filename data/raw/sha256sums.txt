@@ -1,3 +1,4 @@
 # sha256  lines  path   (scripts/03_bvbrc_pull.py build, 2026-10-10)
 e2dc82f8af95276383ef010fad72de4cf71d8f30f511d13a32ad0fa77eb15835  388107  data/processed/bvbrc_ast_raw.csv
 2ca4a2825448155ab928ce313fe15bad65a7e440b972bbe4e11e8d881b1cf613  23  data/processed/bvbrc_ast_stats.csv
+fa41ade01712841e639c91163243bace1c34755b927e69e0c8678540268a7fd4  11457  data/raw/ndaro/ReferenceGeneCatalog_2026-08-07.1.txt

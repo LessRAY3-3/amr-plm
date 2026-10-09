@@ -28,6 +28,7 @@
 | `processed/bldb_mutations.csv` | BLDB <http://bldb.eu>（无批量导出/API，逐酶页抓取；见 `processed/bldb_scrape_report.md`） | 2026-10-10 | 站点页内标注 Last updated 2026-09-21 | `scripts/09_bldb_scrape.py` | `cb77ca6248e3b45a13336a675478a8f8497980240a984760a32ff9111ff74feb` |
 | `processed/bvbrc_ast_stats.csv` | BV-BRC Data API（`https://www.bv-brc.org/api/genome_amr/` + `/genome/`，RQL，公开只读） | 2026-10-10 | API v1.9.3 / 快照 2026-10-10 | `scripts/03_bvbrc_pull.py` | `2ca4a2825448155ab928ce313fe15bad65a7e440b972bbe4e11e8d881b1cf613` |
 | `processed/bvbrc_ast_raw.csv` | 同上（AST 明细 join `genome` core 元数据） | 2026-10-10 | API v1.9.3 / 快照 2026-10-10 | `scripts/03_bvbrc_pull.py` | `e2dc82f8af95276383ef010fad72de4cf71d8f30f511d13a32ad0fa77eb15835` |
+| `processed/chromosomal_mutation_catalog.csv` | AMRFinderPlus DB（conda `amr` 本地）+ NCBI NDARO FTP `ReferenceGeneCatalog.txt` + ResFinder `pointfinder_db`（bitbucket 克隆） | 2026-10-10 | AMRFinderPlus DB 2026-08-07.1（软件 4.2.7）/ NDARO 2026-08-07.1 / pointfinder_db 4.1.1@44ce624 | `scripts/12_chromosomal_task.py` | `02e57038ab64db55f708f5df5a0b3c0c6344e3f392b768a98f2a43e8dbbf100f` |
 
 > BLDB 原始 HTML/FASTA 缓存在 `raw/bldb_cache/`（`raw/` 整体 gitignored，属本地
 > 缓存；删除该目录可由 `scripts/09_bldb_scrape.py` 断点续传重建）。站点 robots.txt
@@ -41,6 +42,8 @@
 > `raw/sha256sums.txt` 为 manifest；时间字段 = genome.`collection_year` /
 > `collection_date` + 记录级 `date_inserted`。
 
+
+> 染色体点突变任务族（第二任务族，G1.5 证据）：catalog 一行 = 源×物种×突变×药物，源版本见 `source_version` 列；NDARO 原始文件缓存于 `raw/ndaro/ReferenceGeneCatalog_2026-08-07.1.txt`（sha256 已入 `raw/sha256sums.txt`）；`pointfinder_db` 为 `~/pointfinder_db` 深克隆（不入库，4.1.1@44ce624）。同批产物 `processed/chromosomal_mutation_report.md`（三源统计 + AMRFinderPlus 可检测性 7/7 PASS + 突变-表型配对量级）。复现：`conda activate amr && python scripts/12_chromosomal_task.py`。
 ## 来源清单（随阶段 3 更新）
 
 CARD + RGI · NCBI AMRFinderPlus / NDARO（仅染色体点突变）·
