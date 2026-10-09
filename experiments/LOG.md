@@ -51,7 +51,7 @@
     ② Kabsch `det(U @ Vh)` 在 autocast 下 bf16 输入崩 MPS lu_factor
     （`MPS doesn't support complex types`），monkey-patch 升 fp32；
     ③ `normalize_chain_ids_for_pdb()` 返回新对象须接返回值
-- **commit**：本 LOG 条目 + `docs/setup_m3max.md` ESMFold2 节随后提交
+- **commit**：`a53a427`（`docs/setup_m3max.md` ESMFold2 节 + 本 LOG 条目同提交）
 - **产出机器**：m3max（下载 + smoke + KPC-2）；m4air（UniProt 序列拉取 + 编排）
 
 ## 2026-10-10 · 染色体点突变三源 catalog + AMRFinderPlus 可检测性实测（G1.5）
