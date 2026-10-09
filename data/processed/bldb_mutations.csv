@@ -1,0 +1,51 @@
+family,enzyme_name,mutation,ambler_numbering,substrate_inhibitor,phenotype_resistance,mic,pmid,doi,pdb_structures,hydrolytic_profile_url,enzyme_ambler_class,enzyme_phenotype,enzyme_functional_info,source
+TEM,TEM-1,R120G R241H I208M T265M T195S M182T A224V I56V,,,,,22545913,10.1021/BI2018738,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,R243S,,,,,12058046,10.1074/JBC.M204212200,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,N100R,,,,,15037085,10.1016/J.JMB.2003.12.068,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,N132A,,,,,11870868,10.1002/PROT.10058.ABS,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,N170G,,,,,19812041,10.1074/JBC.M109.053819,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,N276D V84I A184V,,,,,10423234,10.1021/BI990758Z,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,E104A Y105A V84I,,,,,15618400,10.1073/PNAS.0407280102,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,E104K R164S M182T,,,,,12079336,10.1016/S0022-2836(02)00400-X,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,E147G V80I R273L I208M L201P P62S M182T A224V I246V,,,,,18706424,10.1016/J.JMB.2008.07.082,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,E166N,,,,,1436034,10.1038/359700A0,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,E166Y L201P P167G W165Y,,,,,25713062,10.1074/JBC.M114.633438,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,E166Y M182T P167G W165Y,,,,,25713062,10.1074/JBC.M114.633438,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,E166Y P167G S70G W165Y,,,,,25713062,10.1074/JBC.M114.633438,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,E219R Q247R V64I A248K T249K E84K M250T A164V,,,,,21425229,10.1002/CBIC.201000568,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,G238A,,,,,12079336,10.1016/S0022-2836(02)00400-X,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,L200A N51A R119G A41G E103K T262M G237S M181T,,,,,23542341,10.1016/J.JMB.2013.03.033,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,L201A N52A R120G A42G T265M M182T,,,,,23542341,10.1016/J.JMB.2013.03.033,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,L201P,,,,,18822298,10.1016/J.JMB.2008.09.009,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,M182T,,,,,12079336,10.1016/S0022-2836(02)00400-X,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,M182T,,,,,11996574,10.1021/JA0259640,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,M182T,,,,,12859188,10.1021/BI034242Y,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,M182T,,,,,15037085,10.1016/J.JMB.2003.12.068,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,M69I M182T,,,,,12058046,10.1074/JBC.M204212200,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,M69V,,,,,12058046,10.1074/JBC.M204212200,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,S130G,,,,,15981999,10.1021/BI0502700,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,S235A,,,,,15299797,10.1107/S0907444994014496,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,S70G,,,,,16041072,10.1107/S0907444905014356,http://bldb.eu/S-BLDB.php?prot=TEM-1,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,Y105N V84I E104Y,,,,,17070843,10.1016/J.JMB.2006.09.076,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+TEM,TEM-1,V84I A184V,,,,,11573088,10.1038/NSB1001-848,,,A,2b,broad spectrum,http://bldb.eu/M-BLDB.php?prot=TEM-1
+CTX-M,CTX-M-9,Q25PCA,,,,,19305397,10.1038/NCHEMBIO.155,http://bldb.eu/S-BLDB.php?prot=CTX-M-9,,A,2be,ESBL,http://bldb.eu/M-BLDB.php?prot=CTX-M-9
+CTX-M,CTX-M-9,S70G,,,,,20452359,10.1016/J.JMB.2010.04.062,http://bldb.eu/S-BLDB.php?prot=CTX-M-9,,A,2be,ESBL,http://bldb.eu/M-BLDB.php?prot=CTX-M-9
+CTX-M,CTX-M-9,S70G,,,,,21930882,10.1128/AAC.00245-11,http://bldb.eu/S-BLDB.php?prot=CTX-M-9,,A,2be,ESBL,http://bldb.eu/M-BLDB.php?prot=CTX-M-9
+CTX-M,CTX-M-14,R276A S237A S70G,,,,,25489790,10.1021/bi501195g,,,A,,ESBL,"http://bldb.eu/M-BLDB.php?prot=CTX-M-14,CTX-M-18,KLUY-1,Toho-3,UOE-2"
+CTX-M,CTX-M-14,E166A,,,,,25753149,10.1039/C5CC00904A,http://bldb.eu/S-BLDB.php?prot=CTX-M-14,,A,,ESBL,"http://bldb.eu/M-BLDB.php?prot=CTX-M-14,CTX-M-18,KLUY-1,Toho-3,UOE-2"
+CTX-M,CTX-M-14,S237A S70G,,,,,25489790,10.1021/bi501195g,,,A,,ESBL,"http://bldb.eu/M-BLDB.php?prot=CTX-M-14,CTX-M-18,KLUY-1,Toho-3,UOE-2"
+CTX-M,CTX-M-14,S70G,,,,,25489790,10.1021/bi501195g,http://bldb.eu/S-BLDB.php?prot=CTX-M-14,,A,,ESBL,"http://bldb.eu/M-BLDB.php?prot=CTX-M-14,CTX-M-18,KLUY-1,Toho-3,UOE-2"
+KPC,KPC-2,W105F,,,,,20662006,10.1002/pro.454,,http://bldb.eu/F-BLDB.php?prot=KPC-2,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,W105N,,,,,20662006,10.1002/pro.454,,http://bldb.eu/F-BLDB.php?prot=KPC-2,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,W105L,,,,,20662006,10.1002/pro.454,,http://bldb.eu/F-BLDB.php?prot=KPC-2,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,W105V,,,,,20662006,10.1002/pro.454,,http://bldb.eu/F-BLDB.php?prot=KPC-2,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,G175S,,,,,19731932,10.1021/BI9007963,,,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,R220H,,,,,22687511,10.1128/AAC.05769-11,,http://bldb.eu/F-BLDB.php?prot=KPC-2,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,R220A,,,,,22687511,10.1128/AAC.05769-11,,http://bldb.eu/F-BLDB.php?prot=KPC-2,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,R220M,,,,,22687511,10.1128/AAC.05769-11,,http://bldb.eu/F-BLDB.php?prot=KPC-2,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,R220K,,,,,22687511,10.1128/AAC.05769-11,,http://bldb.eu/F-BLDB.php?prot=KPC-2,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,T237S,,,,,20421396,10.1128/AAC.00197-10,,http://bldb.eu/F-BLDB.php?prot=KPC-2,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,T237A,,,,,20421396,10.1128/AAC.00197-10,,http://bldb.eu/F-BLDB.php?prot=KPC-2,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,E276A,,,,,22687511,10.1128/AAC.05769-11,,http://bldb.eu/F-BLDB.php?prot=KPC-2,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,E276D,,,,,22687511,10.1128/AAC.05769-11,,http://bldb.eu/F-BLDB.php?prot=KPC-2,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"
+KPC,KPC-2,C-ter 292VNGQQ296 deleted,,,,,18625772,10.1128/AAC.00163-08,,,A,2f,carbapenemase view,"http://bldb.eu/M-BLDB.php?prot=KPC-2,KPC-1"

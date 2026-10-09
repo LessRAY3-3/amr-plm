@@ -25,7 +25,11 @@
 
 | 文件 / 数据集 | 来源 | 下载日期 | 版本 | 获取脚本 | sha256 |
 |---|---|---|---|---|---|
-| _待阶段 3 填充_ | | | | | |
+| `processed/bldb_mutations.csv` | BLDB <http://bldb.eu>（无批量导出/API，逐酶页抓取；见 `processed/bldb_scrape_report.md`） | 2026-10-10 | 站点页内标注 Last updated 2026-09-21 | `scripts/09_bldb_scrape.py` | `cb77ca6248e3b45a13336a675478a8f8497980240a984760a32ff9111ff74feb` |
+
+> BLDB 原始 HTML/FASTA 缓存在 `raw/bldb_cache/`（`raw/` 整体 gitignored，属本地
+> 缓存；删除该目录可由 `scripts/09_bldb_scrape.py` 断点续传重建）。站点 robots.txt
+> 不存在（404），HTTPS :443 不可用，脚本走 `http://bldb.eu` 并限速 ≥1.5 s/请求。
 
 ## 来源清单（随阶段 3 更新）
 
