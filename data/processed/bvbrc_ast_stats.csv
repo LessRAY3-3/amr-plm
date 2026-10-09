@@ -1,0 +1,23 @@
+species,taxon_id,drug,n_genomes_ast,n_genomes_mic,n_genomes_sir,n_genomes_r,r_frac_genome,n_records,n_records_mic,n_records_sir,n_records_r,r_frac_record,matched_antibiotic_names
+Escherichia coli,562,ampicillin,7590,5727,6670,3804,0.5703,12104,5894,6880,3934,0.5718,ampicillin
+Escherichia coli,562,piperacillin/tazobactam,9501,8656,6530,477,0.073,14056,8827,6531,478,0.0732,piperacillin/tazobactam
+Escherichia coli,562,cefotaxime,9943,8505,6726,1309,0.1946,13963,8506,6727,1310,0.1947,cefotaxime
+Escherichia coli,562,ceftazidime,10468,9011,7327,1025,0.1399,15301,9182,7513,1032,0.1374,ceftazidime
+Escherichia coli,562,ceftriaxone,4090,3607,1126,572,0.508,4651,3960,1336,583,0.4364,ceftriaxone
+Escherichia coli,562,cefpodoxime,2956,2784,176,103,0.5852,2961,2784,177,104,0.5876,cefpodoxime
+Escherichia coli,562,aztreonam,4044,3345,1370,321,0.2343,4700,3534,1370,321,0.2343,aztreonam
+Escherichia coli,562,meropenem,9614,8399,6029,116,0.0192,13248,8704,6238,116,0.0186,meropenem
+Escherichia coli,562,imipenem,4901,4372,1843,132,0.0716,6194,4543,1855,132,0.0712,imipenem
+Escherichia coli,562,ertapenem,2277,1649,1046,217,0.2075,2453,1819,1048,219,0.209,ertapenem
+Escherichia coli,562,ceftazidime/avibactam,162,70,107,4,0.0374,226,134,107,4,0.0374,ceftazidime/avibactam
+Klebsiella pneumoniae,573,ampicillin,4287,3248,4156,4059,0.9767,4300,3249,4168,4070,0.9765,ampicillin
+Klebsiella pneumoniae,573,piperacillin/tazobactam,5602,3986,4308,2345,0.5443,5628,3989,4317,2351,0.5446,piperacillin-tazobactam;piperacillin/tazobactam
+Klebsiella pneumoniae,573,cefotaxime,3781,2687,2466,1784,0.7234,3798,2689,2467,1784,0.7231,cefotaxime
+Klebsiella pneumoniae,573,ceftazidime,6050,4566,4647,3285,0.7069,6080,4570,4659,3293,0.7068,ceftazidime
+Klebsiella pneumoniae,573,ceftriaxone,4212,3540,3239,2547,0.7864,4224,3542,3250,2557,0.7868,ceftriaxone
+Klebsiella pneumoniae,573,cefpodoxime,1548,1321,723,493,0.6819,1548,1321,723,493,0.6819,cefpodoxime
+Klebsiella pneumoniae,573,aztreonam,5144,3963,4211,3103,0.7369,5193,4012,4259,3103,0.7286,aztreonam
+Klebsiella pneumoniae,573,meropenem,8640,6183,5876,2000,0.3404,8794,6277,5937,2052,0.3456,meropenem
+Klebsiella pneumoniae,573,imipenem,5290,4129,3860,1467,0.3801,5353,4142,3862,1467,0.3799,imipenem
+Klebsiella pneumoniae,573,ertapenem,3526,1964,3205,1605,0.5008,3568,1980,3216,1612,0.5012,ertapenem
+Klebsiella pneumoniae,573,ceftazidime/avibactam,792,743,760,128,0.1684,792,743,760,128,0.1684,ceftazidime-avibactam;ceftazidime/avibactam
