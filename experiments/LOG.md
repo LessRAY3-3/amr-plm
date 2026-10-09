@@ -16,6 +16,62 @@
 
 ---
 
+## 2026-10-10 · BV-BRC AST pilot：β-内酰胺基因组级药敏样本量摸底（G1）
+
+- **问题**：G1（样本量门）——BV-BRC 能否为 β-内酰胺酶变异预警提供足够
+  的基因组级 AST 表型样本（E. coli 562 / K. pneumoniae 573 × 11 个目标药）？
+- **方法**：BV-BRC Data API（`https://www.bv-brc.org/api/`，RQL 语法而非
+  Solr `q=`，公开只读、服务端自动 `fq=public:true`，API v1.9.3）；
+  `scripts/03_bvbrc_pull.py`（分页 10k、限速 ≤4 req/s、429/5xx 指数退避、
+  parts+state 字节级断点续传）。口径三条：①物种 = `taxon_lineage_ids` 含
+  562/573 的全部基因组——`eq(taxon_id,T)` 只精确匹配、**不**自动含亚种
+  （562：精确 115,518 vs lineage 119,464，另有 2,424 个株级 taxid；
+  573：39,628 vs 42,829，378 个株级 taxid），故先枚举 lineage 成员 taxid
+  再 `in(taxon_id,(...))` 分块拉取；②实测 AST = `genome_amr` 中无
+  `computational_method` 的行（排除 XGBoost SIR/MIC 预测——562 上预测
+  6,975,879 行 ≫ 实测 246,191 行；同时纳入 evidence 为空的 legacy 实测行）；
+  ③药名归一（小写、`_`/`-`→`/`）后精确匹配目标药，组合药排除
+  （ampicillin/sulbactam、cefotaxime 与 ceftazidime+clavulanic acid、
+  imipenem/relebactam、meropenem/vaborbactam、ceftolozane/tazobactam 等，
+  复核清单 `logs/bvbrc/antibiotic_names.tsv`）；别名
+  piperacillin-tazobactam、ceftazidime-avibactam 已归一并入。
+  产出 `data/processed/bvbrc_ast_stats.csv`（22 行）与
+  `bvbrc_ast_raw.csv`（388,106 明细行 = E. coli 247,059 + K. pneumoniae
+  141,047；join 基因组元数据 162,293 条），sha256 + 行数入
+  `data/raw/sha256sums.txt`；远低于 500 万行截断线。字段结论：时间字段用
+  genome.`collection_year` / `collection_date`（time split 主用）+ 记录级
+  genome_amr.`date_inserted`（入库时间、非采样时间；genome_amr 无采样日期）；
+  质量过滤用 genome.`contigs` / `genome_status`；地理用
+  `isolation_country` / `geographic_location`；host 用 `host_name`。
+- **headline 数字**：N/A（无模型评测）。样本量 = ≥1 S/I/R 记录的基因组数 n
+  与 R%（R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
+
+  | 目标药 | E. coli n / R% | K. pneumoniae n / R% |
+  |---|---|---|
+  | ampicillin | 6,670 / 57.0% | 4,156 / 97.7% |
+  | piperacillin/tazobactam | 6,530 / 7.3% | 4,308 / 54.4% |
+  | cefotaxime | 6,726 / 19.5% | 2,466 / 72.3% |
+  | ceftazidime | 7,327 / 14.0% | 4,647 / 70.7% |
+  | ceftriaxone | 1,126 / 50.8% | 3,239 / 78.6% |
+  | cefpodoxime | 176 / 58.5% | 723 / 68.2% |
+  | aztreonam | 1,370 / 23.4% | 4,211 / 73.7% |
+  | meropenem | 6,029 / 1.9% | 5,876 / 34.0% |
+  | imipenem | 1,843 / 7.2% | 3,860 / 38.0% |
+  | ertapenem | 1,046 / 20.8% | 3,205 / 50.1% |
+  | ceftazidime/avibactam | 107 / 3.7% | 760 / 16.8% |
+
+  （ast/mic/sir/R 全口径计数见 stats CSV。方向性 sanity：K. pneumoniae
+  ampicillin 97.7% R = 固有耐药；E. coli meropenem 1.9% R。已知缺口：
+  E. coli ceftriaxone/cefpodoxime 的 S/I/R 覆盖率低——大量行有 MIC 无表型，
+  待折点补标；ceftazidime/avibactam 的 E. coli n=107 偏小。）
+- **commit**：`d1b59b7`（数据 + 脚本 + 数据卡；本 LOG 条目随后单独提交）
+- **产出机器**：m3max（最终拉取/构建）；win4070（独立并行全量拉取，
+  sha256 与 m3max **逐字节一致**：raw `e2dc82f8…` / stats `2ca4a282…`，
+  双机可复现性验证通过）；m4air（编排/文档）
+- **过程记录**：m3max 于 01:37–01:50 掉线导致拉取进程冻结，kill 后从
+  240,000/246,191 断点续传成功（续传机制实测有效）；BV-BRC 直连两台均通
+  （m3 1.3s / win4070 2.1s）；两台各自 ≤4 req/s，未触发 429。
+
 ## 2026-10-10 · m3 权重收官：biohub ESMC-6B/600M 匿名下齐，MPS bf16 smoke 通过
 
 - **问题**：G0' 权重可得性（m3 侧收官）——主力对照模型 ESMC-6B 与嵌入分片用
