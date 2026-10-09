@@ -16,6 +16,55 @@
 
 ---
 
+## 2026-10-10 · DMS 扩面 + 临床变异面板三件套：KPC-2 定向进化 76 行、CTX-M-14 DMS 1020 行、临床面板 710 行
+
+- **问题**：G1 数据覆盖——DMS 扩面两块（KPC-2 定向进化集、CTX-M-14 活性位点
+  DMS）与临床变异面板（NCBI refgene + BLDB + 文献）能否机读入库、逐行溯源？
+- **方法**（m4air 本机直连，repo `.venv`；ruff + pytest 全绿）：
+  1. `scripts/10_kpc2_directed_evolution.py` → `data/processed/kpc2_directed_evolution.csv`。
+     来源 Dabos et al. Nat Ecol Evol 2026（doi:10.1038/s41559-025-02804-6，
+     PMID 40739338）SI `MOESM1` + Source Data `MOESM4`（media.springernature.com
+     直连）+ KPC-2 CDS（KF724506）。**Supp. Table 2 是位图无文本层**：Vision OCR +
+     人工读图转录 18 线×4 轮 61 个有数据格，脚本每次运行拿 CDS 重校验每格
+     （参考碱基、密码子效应、与印刷 aa 列一致）；表型 = 表内 CAZ MIC +
+     Fig.3A 多药 MIC + Fig.4 stability/growth/cat. eff. + Ext. Data Fig.6
+     Δkcat/Δstab（Source Data 无 Tm，记无）。已知论文内部问题按原样收录：
+     D4 R2 印 `c600t` 应为 `c599t`（A201V）、S196Y/S197Y 双写法、S1 第 3 轮
+     CAZ MIC 两源冲突（2048 vs 1024，两列并存）。
+  2. `scripts/11_ctxm14_dms.py` → `data/processed/ctxm14_dms.csv`。来源
+     Judge/Palzkill Commun Biol 2023（doi:10.1038/s42003-023-04422-z，
+     PMC9837174）Supp Data 1/2（PMC `bin/` 跳转有 JS 保护 →
+     static-content.springer.com 直连）。fitness 按 Eq.1（log10，WT=0）原样
+     收录 + 三重复列；用 Data 1 计数重算 rep1 交叉校验。
+  3. `scripts/13_clinical_variant_panel.py` → `data/processed/clinical_variant_panel.csv`。
+     四源合并：NCBI Pathogen Detection Reference Gene Catalog（页面 solr2txt
+     下载 POST 返 500 → 改走 FTP `Data/latest/ReferenceGeneCatalog.txt`，
+     db 2026-08-07.1）295 个 blaKPC 等位基因 × efetch RefSeq 蛋白对 KPC-2
+     diff 得逐位点突变；BLDB 50 行拆单突变；Hobson 2022 AAC Table 1
+     （pmc.ncbi 出 reCAPTCHA、asm.org Cloudflare → `www.ncbi.nlm.nih.gov/
+     pmc/articles/` 旧路径成功）65 个 CAZ-AVI 抵抗变体×结构区域；
+     Karaiskos 2025（europepmc fullTextXML）**无变异表**，正文明确的
+     D179Y-表型对人工录入（1 行）。blocked：Hobson Table S3（逐变体参考文献，
+     asm 补充材料被 Cloudflare 挡）→ Hobson 行 confidence=medium。
+  sha256（3 产物 + 9 raw）入 `data/raw/sha256sums.txt`；数据卡与口径注记
+  见 `data/README.md`。
+- **headline 数字**：N/A（数据整理，无模型评测、无 seed）。
+  - KPC-2：**76 行** = 61 格×新发 aa 替换（9 个无新替换格记 `none`）；
+    18 条轨迹；**40 个不同 mutation 字符串**（= 摘要 "40 different
+    substitutions"；前体坐标去重 39）。
+  - CTX-M-14：**1020 行** = 17 位点 × 20 aa × 3 条件；rep1 Eq.1 复现
+    ampicillin 333/333、cefotaxime 334/334（max |Δ|=5e-6）；
+    **ceftazidime 313/331 有 aa 级偏移（max |Δ|=1.47）**，按 Supp Data 2
+    原样收录、不改口径（README 注记）。
+  - 临床面板：**710 行**（NCBI 514 = 295 等位基因 513 事件+1 参考行、
+    BLDB 106、Hobson 89、Karaiskos 1）；**185 个 IR 标注 KPC 等位基因**
+    （db 2026-08-07.1；Karaiskos 引 NCBI 2025-03 为 131）；
+    **CZA 相关 = 442 行 / 200 个去重 KPC 变体名**（Hobson 65 ∪ NCBI 187，
+    重叠 53，+ Karaiskos KPC-2/KPC-3 陈述）；编号混用以 `numbering` 列区分
+    （NCBI=KPC-2 前体，其余=Ambler）。
+- **commit**：`b62cf9b`
+- **产出机器**：m4air
+
 ## 2026-10-10 · ESMFold2 移交 m3：26.74GB 权重下齐，MPS bf16 冒烟通过，300aa 级折叠 OK（G0'/阶段 8 前置）
 
 - **问题**：结构预测分工——ESMFold2 在 win4070（8G）实测加载即 OOM，移交
