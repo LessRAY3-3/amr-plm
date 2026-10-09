@@ -10,6 +10,7 @@ peft
 xgboost
 scikit-learn
 pandas
+openpyxl
 numpy
 matplotlib
 scipy

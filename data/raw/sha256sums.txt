@@ -2,3 +2,17 @@
 e2dc82f8af95276383ef010fad72de4cf71d8f30f511d13a32ad0fa77eb15835  388107  data/processed/bvbrc_ast_raw.csv
 2ca4a2825448155ab928ce313fe15bad65a7e440b972bbe4e11e8d881b1cf613  23  data/processed/bvbrc_ast_stats.csv
 fa41ade01712841e639c91163243bace1c34755b927e69e0c8678540268a7fd4  11457  data/raw/ndaro/ReferenceGeneCatalog_2026-08-07.1.txt
+
+# sha256  lines  path   (scripts/10_kpc2_directed_evolution.py, 11_ctxm14_dms.py, 13_clinical_variant_panel.py build, 2026-10-10; binary raw files use lines=-)
+4f6b9661bea404816a5040a2164f83139ae5269407dd2b79d328b2d75cd40b88  77  data/processed/kpc2_directed_evolution.csv
+640d277ea9c322c4275957a17c102794beb74a993e1ceaedd19c02cb68073154  1021  data/processed/ctxm14_dms.csv
+3f4c8747bf62e801d0888227952a79f72c29a8b79648d3d4abdb618fd460ed30  711  data/processed/clinical_variant_panel.csv
+a4a0289a52207375ba3e5d5a626412e2ae62fe728c13e0f71b1cd0e64d82d199  -  data/raw/kpc2/41559_2025_2804_MOESM1_ESM.pdf
+51333314ec5c0670308e9cc5987481b355533d73a24e70635188677f81d3b645  -  data/raw/kpc2/41559_2025_2804_MOESM4_ESM.xlsx
+7aabbf0229126dbf2255d067176514ddd0c2453dc7e24e57180b98adf1df46fe  159  data/raw/kpc2/KF724506_blaKPC-2_cds.fasta
+5260c1cfc99b660795aa46c4da8f3c8034f497a72fe5657409f875a7cdc8d0b4  -  data/raw/ctxm14/42003_2023_4422_MOESM4_ESM.xlsx
+e595e9fc0073915e1f91906d0f40841e79aa9daae42acdc744a6eccd4bbf6e4e  -  data/raw/ctxm14/42003_2023_4422_MOESM5_ESM.xlsx
+fa41ade01712841e639c91163243bace1c34755b927e69e0c8678540268a7fd4  11457  data/raw/clinical/ReferenceGeneCatalog.txt
+eee40e899bb9fad7f38927fb7f8d5a3ac83fb54bd64df1bef39903d160cfee3a  2064  data/raw/clinical/kpc_alleles_proteins.fasta
+4a985cd116f5ef9a4796d4e8977a2768e38e951eb24ecffb81486d1dd2318eb2  -  data/raw/clinical/hobson2022_pmc9487638.html
+a23b64e211249f5917c63662d405c5e9ff37379a7468ca60a7dbbfc8ae81fb46  -  data/raw/clinical/karaiskos2025_PMC12108312.xml
