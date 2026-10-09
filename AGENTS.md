@@ -14,6 +14,7 @@
 | `data/raw/` | 原始数据，脚本可重建 | 否（sha256sums.txt 与 .gitkeep force-add） |
 | `data/processed/` | 清洗后小文件、标签协调结果 | 是（大数组 npz 否） |
 | `figures/` | 图（README 引用的进库） | 是 |
+| `licenses/` | 下载权重仓库的许可快照（`<owner>-<repo>.LICENSE`，G0' 依据） | 是 |
 | `notebooks/` | 探索性 notebook | 是 |
 | `tests/` | pytest（testpaths=tests，slow marker 已注册） | 是 |
 | `models/` `logs/` `results/` `release/` | 权重、长任务日志、结果、Release 大文件 | 否 |

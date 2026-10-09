@@ -111,12 +111,15 @@ $ rgi main --local --help        # 正常输出，Resistance Gene Identifier - 6
 
 ## Blocked / 注意事项
 
-1. ~~gated 模型未下载~~ **2026-10-10 实测已推翻**：biohub/*、EvolutionaryScale/* 当前匿名可访问（见下「蛋白模型公开组件 → 权重仓库门禁实测」），真·等 token 清单为空；本次仍按原指示未下 ESMC/ESMFold2 权重，阶段 5 需要时可直接 snapshot_download。
+1. ~~gated 模型未下载~~ **2026-10-10 实测已推翻**：biohub/*、EvolutionaryScale/* 当前匿名可访问（见下「蛋白模型公开组件 → 权重仓库门禁实测」），真·等 token 清单为空；ESMC-300M/600M 与 ESMFold2 权重**已于 2026-10-10 下齐**（见 HF 权重下载表），G0' 许可核验见 `licenses/` + `docs/methodology.md`。
 2. **系统无 `curl`** → 已绕过：下载一律 `wget`（`rgi load --card_json <(curl ...)` 的
    原始写法不可用，且 CARD latest/data 是 tar.bz2，本来就需先解包）。
 3. **conda 未 init 进 `.bashrc`** → 非阻塞；每条 ssh 命令前
    `source ~/miniforge3/etc/profile.d/conda.sh && conda activate amr`。
-4. 无需 sudo 的步骤均顺利完成；无 blocked 项。
+4. **ESMFold2 无法在本卡 GPU 推理**（2026-10-10 实测，见下 Smoke）：权重加载即
+   OOM（峰值 7.281 GB / 7.62 GB），官方单卡参考在 H100 也要 ~19.7GB 显存 →
+   结构预测任务按三机分工**移交 m3max**，本机只承担 ESMC 序列侧队列。
+5. 无需 sudo 的步骤均顺利完成。
 
 ## 蛋白模型公开组件（ESM 官方代码 + 公开权重，2026-10-10 增补）
 
@@ -153,6 +156,16 @@ git clone --depth 1 https://github.com/Biohub/esm ~/esm     # HEAD 43b4548 = esm
 |---|---|---|---|
 | facebook/esm2_t33_650M_UR50D | 公开 | 4.9G | 对照模型；排除 tf_model.h5（省 2.5G）；含 safetensors + pytorch_model.bin 双格式各 2.5G |
 | AI4Protein/ProSST-2048 | 公开 | 448M | 零样本单模型 0.507 权重；model.safetensors 447M + 自带 modeling_prosst.py（trust_remote_code） |
+| biohub/ESMC-300M | 公开（匿名） | 1.3G | fullFT 对象；model.safetensors 1332MB（fp32，333.0M 参数）；下载 25.9s |
+| biohub/ESMC-600M | 公开（匿名） | 2.2G | 4070 主干 / 冻结嵌入；model.safetensors 2300MB（fp32，575.0M 参数）；下载 93.0s |
+| biohub/ESMFold2 | 公开（匿名） | 25G（逻辑 26.74GB） | 结构预测；6 个 safetensors 分片 26.3GB + ccd.pkl 417MB，**打包 ESMC-6B（6.58B 参数）**；下载 456.2s |
+
+- 三仓 2026-10-10 经 `HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_XET=1` +
+  `snapshot_download` 匿名下齐（合计 ~30GB，ALL DONE 575.1s；中途 1 次 read timeout
+  由 huggingface_hub 自动断点续传，无需干预）；**计划的"~10G 以内"被 ESMFold2
+  单仓 26.74GB 推翻**——ESMFold2 内含 ESMC-6B 主干，不是小模型
+- 许可：三仓均 MIT（见 `licenses/biohub-*.LICENSE` 与 `docs/methodology.md`
+  License notes · G0' 实测）；ESM-2 650M 与 ProSST-2048 本次未重复下载
 
 - ProSST 正确仓库是 **AI4Protein/ProSST-2048**（官方 README 基准命令即用它），**不是 WestlakeNLP/***
   （该组织下无此模型）；AI4Protein 名下 ProSST 系共 15 个公开仓库（ProSST-20/128/512/1024/4096、
@@ -179,6 +192,70 @@ SMOKE OK
   （ProSSTForMaskedLM，117.2M 参数；`cls.predictions.decoder.weight` 为 tied 权重的常规缺省）；
   完整零样本打分还需结构 token（Foldseek/DSSP），阶段 5 再接
 
+### Smoke：biohub ESMC-600M / ESMC-300M @ RTX 4070（脚本 ~/smoke_esmc.py，TEM-1 264aa）
+
+官方接口（`~/esm` README「Running ESMC Through Hugging Face」）：
+`EsmcForMaskedLM.from_pretrained("<repo>", device="cuda", local_files_only=True)` + `EsmcTokenizer()`
+（`esm.pretrained.ESMC_600M_202412()` 是同一路径的废弃包装，README 已标 deprecated）。
+`local_files_only=True` + `HF_HUB_OFFLINE=1` 纯走本地缓存：
+
+```
+torch 2.14.1+cu126   device: NVIDIA GeForce RTX 4070 Laptop GPU   esm 3.4.1.post1
+input_ids (1, 266) = TEM-1 264aa + cls/eos
+
+biohub/ESMC-600M: 575.0M 参数   load 1.29s   forward(warm) 0.047s
+  last_hidden_state (1, 266, 1152)   hidden_states 37 层   logits (1, 266, 64)
+  finite True   std 0.0453
+  peak_mem_allocated 2.314 GB（reserved 2.340 GB / 7.6 GB）
+biohub/ESMC-300M: 333.0M 参数   load 0.94s   forward(warm) 0.029s
+  last_hidden_state (1, 266, 960)    hidden_states 31 层   logits (1, 266, 64)
+  finite True   std 0.0416
+  peak_mem_allocated 1.314 GB（reserved 1.400 GB / 7.6 GB）
+SMOKE OK
+```
+
+- 载入即打印三类 fallback 警告（transformer-engine / xformers+flash-attn / flash-attn RoPE
+  缺失）→ 纯 PyTorch 路径，输出与融合核有 bf16 舍入级差异；阶段 5 若在意速度/数值再补核
+- 两个模型均远低于 8G 显存上限，`LoRA-600M` / `fullFT-300M` 队列显存余量充足
+
+### Smoke：biohub ESMFold2 @ RTX 4070 —— GPU 不可用，CPU 兜底通过（脚本 ~/smoke_esmfold2.py）
+
+**Stage A：官方 README 写法直载 GPU**（`EsmFold2Model.from_pretrained(..., device="cuda",
+esmc_precision="bf16")`）——**加载即 OOM，按指示记录不硬撑**：
+
+```
+gpu_total 7.62 GB   free_before 7.43 GB
+torch.OutOfMemoryError: CUDA out of memory（挂在 model.to("cuda") 的权重搬运阶段）
+peak_mem_allocated 7.281 GB（reserved 7.299 GB）   free_after 0.11 GB（本进程已占 7.44 GB）
+```
+
+- 权重 6.58B 参数 ×fp32 ≈ **26.3GB**（6 分片）；即便转 bf16 也要 ~13GB（其中 ESMC-6B
+  ~12GB），8G 卡装不下。官方 cookbook 单卡参考（`esmfold2-none.py`，H100 80G、644aa）
+  自己就报 **Max VRAM 19682 MB** → 本卡零余量
+- Fold-CP 的 `wrap_model_with_cp(offload_esmc=True)` 也要先把 ESMC 放上 GPU 算一次性
+  前向（~12GB 瞬时），单卡 8G 同样走不通 → **ESMFold2 结构预测移交 m3max（64G 统一内存）**，
+  本机只留 ESMC 序列侧队列
+
+**Stage B：CPU 兜底**（fp32 参考路径，`esmc_precision="fp32"`，降采样
+num_loops=3 / num_sampling_steps=15，只为验证链路）：
+
+```
+load 7.8s（6.58B 参数，safetensors mmap；RSS 28.48 GB / mem_available 14.30 GB）
+fold 430.6s（≈7.2 min；期间系统可用内存一度掉到 ~6 GB、swap 用掉 3 GB；跑完 RSS 27.14 GB）
+plddt_n_res 264（= TEM-1 长度）   plddt_mean 0.9769   pTM 0.9937   ipTM 0.0000（单链无界面）
+PDB ~/esmfold2_tem1_pred.pdb 存在，164,996 bytes，CA 原子 264 个
+SMOKE OK
+```
+
+- **坑 1（dtype）**：整模 `dtype=torch.bfloat16` 装载会崩在 `atom_attention_encoder`
+  的 `F.linear`——checkpoint 是 fp32，代码里有 fp32 中间量，撞上 bf16 权重报
+  `expected m1 and m2 to have the same dtype, but got: float != c10::BFloat16`；
+  CPU 路径必须全 fp32 才通
+- **坑 2（内存）**：全 fp32 装载峰值 ~28.5GB，31G 内存机器**贴着上限**（swap 已动用）——
+  CPU 折叠只是冒烟，不是可用水线；正式结构任务按分工去 m3max
+- pLDDT 0.9769 是**降采样设置下的冒烟值**（官方档 num_loops=20 / num_sampling_steps=100），
+  只证明输入→折叠→PDB 链路通，不作精度结论
+
 ### 权重仓库门禁实测（2026-10-10，hf-mirror 匿名 model_info + config.json 探针）
 
 原计划把 biohub/*、EvolutionaryScale/* 一律当 gated 跳过，实测**已公开**（对照组
@@ -187,5 +264,7 @@ meta-llama/Llama-3-8B 正确返回 401，证明镜像的门禁信息可信）：
 - 公开（gated=False，匿名可下）：biohub/ESMC-{300M,600M,6B}、biohub/esmc-{300,600}m-2024-12、
   biohub/esmc-6b-2024-12、biohub/ESMFold2、biohub/ESMFold2-Experimental、biohub/esm3-sm-open-v1、
   EvolutionaryScale/esm3-sm-open-v1
-- 本次只取各 <10KB 的 config.json 做可达性探针，**未下权重**（不在本次清单）
+- 首次只取各 <10KB 的 config.json 做可达性探针；**2026-10-10 同日已把
+  ESMC-300M / ESMC-600M / ESMFold2 三个权重全量下齐**（见上表），其余（ESMC-6B、
+  esm3-sm-open-v1 等）仍只探针未下
 - **真·等 token 清单：空**
