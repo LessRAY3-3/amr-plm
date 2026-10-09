@@ -166,3 +166,40 @@ Predicting ━━━━━━━━━━━━━━━━━━━━━━━
    但若将来清掉 `~/.boltz` 重下，记得带该环境变量。
 3. **gated 模型未下载**（biohub/*、EvolutionaryScale/* 等）→ 等用户 token。
 4. miniforge 为复用 2026-09-24 的既有安装，未重装。
+
+## AMRFinderPlus（NCBI 耐药基因/点突变检测）
+
+安装日期：2026-10-10。**注意包名**：bioconda 上不存在 `amrfinder` 包
+（`PackagesNotFoundInChannelsError`），正确包名是 **`ncbi-amrfinderplus`**
+（提供 `amrfinder` 可执行文件）：
+
+```bash
+source ~/miniforge3/etc/profile.d/conda.sh
+conda install -n amr -c bioconda -c conda-forge ncbi-amrfinderplus -y
+```
+
+- 软件版本：**4.2.7**（bioconda osx-arm64 `h3496714_0`），依赖带 BLAST **2.17.0+**
+- 数据库更新：`amrfinder -u`（小写；任务描述中的 `-U` 即此）自动拉取
+  `https://ftp.ncbi.nlm.nih.gov/pathogen/Antimicrobial_resistance/AMRFinderPlus/database/latest`，
+  m3 直连 NCBI FTP **无需代理**，全程 48 秒
+  - DB 版本：**2026-08-07.1**（`version.txt`；`database_format_version.txt` = 4.2.0）
+  - 目录：`~/miniforge3/envs/amr/share/amrfinderplus/data/latest` → `2026-08-07.1/`
+  - 以后升级：重跑 `amrfinder -u`
+
+### Smoke：KPC-2 protein 模式
+
+输入 `/tmp/t.fa`：UniProt **Q9F663**（KPC-2，293 aa）FASTA，header 改为 `>test_KPC2`。
+
+```bash
+amrfinder -p /tmp/t.fa
+```
+
+结果（命中行节选）：
+
+```
+Protein id  Element symbol  Type  Class      Subclass    Method   %Cov  %Id  HMM
+test_KPC2   blaKPC-2        AMR   BETA-LACTAM CARBAPENEM ALLELEP  100   100  NF012141.1
+```
+
+→ protein 模式正确标出 **blaKPC-2**（ALLELEP，覆盖/一致 100%，最近参考 WP_004199234.1）。
+`amrfinder -V` 输出 Software version 4.2.7；DB 版本见运行头部 `Database version: 2026-08-07.1`。
