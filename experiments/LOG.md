@@ -16,6 +16,51 @@
 
 ---
 
+## 2026-10-10 · 染色体点突变三源 catalog + AMRFinderPlus 可检测性实测（G1.5）
+
+- **问题**：G1.5（第二任务族：染色体突变 → 耐药）——三个点突变参考源
+  （AMRFinderPlus DB / NDARO / ResFinder PointFinder）对 E. coli /
+  K. pneumoniae 覆盖多少？AMRFinderPlus `-O` 模式是否**实际能检出**这些
+  突变？基因组 calling 跑完后能与 388k 行 BV-BRC 药敏配出多少突变-表型对？
+- **方法**：`scripts/12_chromosomal_task.py` 一键复现（三源解析 → catalog →
+  可检测性测试 → 配对估算 → 报告 `data/processed/chromosomal_mutation_report.md`）。
+  ① AMRFinderPlus DB **2026-08-07.1**（conda `amr`，软件 4.2.7；
+  `AMRProt-mutation.tsv` 蛋白级 + `AMR_DNA-*.tsv` DNA 级；DB 无 PMID 列，
+  按 allele 从 NDARO 回填）；② NDARO `ReferenceGeneCatalog.txt`
+  **2026-08-07.1**（subtype=POINT/POINT_DISRUPT，sha256 入
+  `raw/sha256sums.txt`）；③ `pointfinder_db` **4.1.1@44ce624**（bitbucket
+  深克隆，`<species>/resistens-overview.txt`）。可检测性 = 7 项 amrfinder
+  实测（含阴性对照）：
+  - `gyrA_S83L` 蛋白 + `-O Escherichia` → `gyrA_S83L/POINTP`；
+    `ompK36_A21V` + `-O Klebsiella_pneumoniae` → POINTP；
+    16S_A523C `-n` → `POINTN`；
+    **gyrA CDS 内 S83L 仅核苷酸输入 `-n` → `gyrA_S83L/POINTX`**
+    （= 基因组生产路径 `amrfinder -n contigs -O <org>` 可出蛋白级突变标签）
+  - 阴性对照：省略 `-O` / 野生型 / 库外突变（S83C）均 0 行
+- **headline 数字**：
+  - catalog **1,567 行**（去重 578 个 taxon×突变组合）：
+    amrfinderplus_db Ec 430 行/305 突变/47 药、Kp 150/125/15；
+    ndaro Ec 446/313/47、Kp 164/132/17；
+    pointfinder_db Ec 266/110/32、Kp 111/106/7。
+    跨源重叠（descriptor 交集）：AMRFinder∩NDARO = Ec 304 / Kp 124（同源库）；
+    AMRFinder∩PointFinder = Ec 75 / Kp 10（命名 + 覆盖差异）
+  - 可检测性 **7/7 PASS**
+  - 配对量级（对 bvbrc 12,912 Ec + 9,954 Kp 基因组；Tier A = 药名精确、
+    Tier B = 药物类展开到实测药）：上界 A **2.14M**、上界 B **7.04M**；
+    携带率 p=0.05/0.2/0.5 → **0.35M / 1.41M / 3.52M**
+    （p=0.2 中位：Ec 758k + Kp 649k）
+  - **G1.5 结论：进（GO）**（判据：可检测性全 PASS 且 p=0.2 期望 ≥ 10,000；
+    实际 ≈1.41M，超阈约两个量级）
+- **caveat**：AMRFinderPlus **只报库内突变**（absence of POINT ≠ 无突变）；
+  蛋白突变要求与参考 WP 蛋白比对命中；NDARO POINT_DISRUPT（15 条）不逐条
+  对应 AMRFinder 输出（frameshift 走 INTERNAL_STOP/PARTIAL）；
+  AMRFinder/NDARO 药名多为药物类（QUINOLONE/CARBAPENEM…），与药敏级配对需
+  类→药展开（报告 Tier B 口径）；PointFinder 为药级注释可直接配
+- **commit**：`0deb359`（script + catalog + report + README 溯源 + manifest；
+  本 LOG 条目紧随其后单独提交）
+- **产出机器**：m3（amrfinder 4.2.7 实测、三源解析、catalog 构建）；
+  m4air（编排、文档、git）
+
 ## 2026-10-10 · BV-BRC AST pilot：β-内酰胺基因组级药敏样本量摸底（G1）
 
 - **问题**：G1（样本量门）——BV-BRC 能否为 β-内酰胺酶变异预警提供足够
