@@ -15,7 +15,10 @@ Resumable: raw per-genome reports land in <out-dir>/amrfinder/<genome_id>.tsv
 (atomic tmp -> rename); genomes with a report are skipped on re-run, failures
 are appended to logs/amrfinder_failed.txt and retried next run. Concurrent
 `call` passes coordinate via <genome_id>.claim files (O_CREAT|O_EXCL, stale
-after 2 h), so a second process never runs a genome another one owns.
+after 30 min), so a second process never runs a genome another one owns.
+Each amrfinder run gets a 15-min timeout; on expiry the whole child process
+group (amrfinder + tblastn/blastn grandchildren) is SIGKILLed, the genome is
+recorded as failed (no retry), and the pass continues.
 
 Subcommands:
   call       run amrfinder on every genome without a report yet
@@ -34,6 +37,7 @@ import concurrent.futures
 import csv
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -72,7 +76,8 @@ FIELDS = [
 ]
 
 MAX_ATTEMPTS = 2
-CLAIM_STALE_S = 7200  # a live job never exceeds 3600s; older claim = crashed owner
+AMRFINDER_TIMEOUT_S = 900  # 15 min; normal genome takes 15-240 s, hang -> kill + failed
+CLAIM_STALE_S = 1800  # > AMRFINDER_TIMEOUT_S + margin; older claim = crashed owner
 _lock = threading.Lock()
 
 
@@ -150,6 +155,14 @@ def _claim(claim: Path) -> bool:
     return False
 
 
+def _killpg_quiet(proc: subprocess.Popen) -> None:
+    """Best-effort kill of the child's whole process group (incl. stragglers)."""
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)  # start_new_session -> pgid == pid
+    except (ProcessLookupError, PermissionError, OSError):
+        pass
+
+
 def run_one(amrfinder: str, gid: str, species: str, fna: Path, out_dir: Path, threads: int) -> tuple[str, str]:
     reports = out_dir / "amrfinder"
     final = reports / (gid + ".tsv")
@@ -173,15 +186,34 @@ def run_one(amrfinder: str, gid: str, species: str, fna: Path, out_dir: Path, th
     last_err = ""
     try:
         for attempt in range(MAX_ATTEMPTS):
+            # start_new_session: amrfinder becomes its own process-group leader so
+            # a timeout can killpg() the tblastn/blastn grandchildren too -- plain
+            # subprocess.run(timeout=...) kills only the direct child, and
+            # grandchildren left holding the pipes can stall communicate() forever.
+            proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                start_new_session=True,
+            )
             try:
-                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
+                _out, err = proc.communicate(timeout=AMRFINDER_TIMEOUT_S)
             except subprocess.TimeoutExpired:
-                last_err = "timeout >3600s"
-                continue
+                _killpg_quiet(proc)
+                try:
+                    proc.communicate(timeout=30)
+                except subprocess.TimeoutExpired:
+                    pass
+                tmp.unlink(missing_ok=True)
+                last_err = "timeout >%ds (killed process group)" % AMRFINDER_TIMEOUT_S
+                return gid, "failed: %s" % last_err  # timeout: do not retry
+            finally:
+                _killpg_quiet(proc)  # sweep stragglers that outlived amrfinder
             if proc.returncode == 0 and tmp.exists() and tmp.stat().st_size > 0:
                 tmp.replace(final)
                 return gid, "ok"
-            last_err = "exit=%s stderr=%s" % (proc.returncode, (proc.stderr or "").strip()[-300:])
+            last_err = "exit=%s stderr=%s" % (proc.returncode, (err or "").strip()[-300:])
             if tmp.exists():
                 tmp.unlink()
         return gid, "failed: %s" % last_err
