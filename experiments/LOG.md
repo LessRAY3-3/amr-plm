@@ -16,6 +16,45 @@
 
 ---
 
+## 2026-10-10 · m3 权重收官：biohub ESMC-6B/600M 匿名下齐，MPS bf16 smoke 通过
+
+- **问题**：G0' 权重可得性（m3 侧收官）——主力对照模型 ESMC-6B 与嵌入分片用
+  ESMC-600M 能否在 m3（64G 统一内存 / Metal 上限 51.8 GiB）匿名下载并跑通前向
+- **方法**：m3 `amr` 环境装 ESM 官方代码 `git clone --depth 1
+  https://github.com/Biohub/esm ~/esm`（commit 43b4548，esm 3.4.1.post1）+
+  `pip install -e ~/esm --no-deps`，按 import 逐包补装 zstd / biotite /
+  cloudpathlib / brotli 共 4 个；`HF_ENDPOINT=https://hf-mirror.com
+  HF_HUB_DISABLE_XET=1` + `snapshot_download` 匿名（无 token）下
+  `biohub/ESMC-6B` 15 文件 25,408,281,233 B（**fp32 6 分片存储，纠正"bf16 12G"
+  预估**）19m09s、`biohub/ESMC-600M` 9 文件 2,300,257,715 B（fp32 单文件）
+  4m48s，`cas-bridge.xethub.hf.co` 多次 read timeout 由 hub 断点续传兜底；
+  smoke：`EsmcForMaskedLM.from_pretrained(repo, device="mps",
+  dtype=torch.bfloat16).eval()` + `EsmcTokenizer`，TEM-1（264 aa）双次前向
+  （冷/热），`output_hidden_states=True`。LICENSE：两仓文件清单内均无
+  LICENSE 文件，模型卡 `license: [mit, other]` + 官方 README "These models are
+  available under the MIT license." → **MIT**，新增
+  `licenses/biohub-ESMC-6B.LICENSE`（卡片元数据+文件清单+MIT 全文 md5+
+  第三方清单；600M 的 win4070 G0' 快照已有未重复）。mlx 可选项：**mlx-community
+  无 ESMC 量化版**（`author=mlx-community&search=esmc` 0 结果，5 个候选 id
+  探测对照标定后均不存在）。
+- **headline 数字**：N/A（权重/冒烟门，无评测、无切分、无 seed）。MPS bf16 冒烟
+  （TEM-1 264 aa，单序列）：
+  - **ESMC-6B**：load 14.3s，forward cold 0.84s / warm 0.39s，
+    `last_hidden_state (1,266,2560)`，hidden_states `(81,1,266,2560)`（80 层+1），
+    finite=True、hidden std 1.2536，logits (1,266,64)；
+    **MPS 峰值 13.01 GiB driver / 11.93 GiB alloc**，进程 RSS 峰值 33.42 GiB
+    （fp32 checkpoint 读入+cast 的 CPU 侧开销），远低于 51.8 GiB Metal 上限
+  - **ESMC-600M**：load 6.1s，forward cold 0.19s / warm 0.05s，
+    `last_hidden_state (1,266,1152)`，hidden_states `(37,1,266,1152)`（36 层+1），
+    finite=True、hidden std 0.0453；**MPS 峰值 2.01 GiB driver / 1.07 GiB alloc**，
+    RSS 峰值 4.99 GiB
+  - **bf16 在 MPS 一次通过，未触发 fp32 回退**；附带事故：m3 DHCP IP 当日
+    `.18 → .24`，m4air `~/.ssh/config` 的 `Host m3` 改指 mDNS 名
+    `leisiruideMacBook-Pro.local`（下载进程未中断）
+- **commit**：`35f5cab`（docs 权重表 + `licenses/biohub-ESMC-6B.LICENSE`；
+  本 LOG 条目随后单独提交）
+- **产出机器**：m3max（下载/冒烟）、m4air（文档与 git）
+
 ## 2026-10-10 · BLDB 三家族突变抓取（TEM / CTX-M / KPC）
 
 - **问题**：数据获取——BLDB（无批量导出/API 的单酶页面库）三家族突变条目与
