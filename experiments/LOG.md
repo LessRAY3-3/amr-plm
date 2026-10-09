@@ -16,6 +16,53 @@
 
 ---
 
+## 2026-10-10 · G0' 通过：biohub ESMC-300M/600M + ESMFold2 公开 MIT 权重下齐，smoke 落档
+
+- **问题**：G0'（权重可得性 + 许可门 + 4070 能否跑起来）——win4070 权重收官
+- **方法**：win4070 上 `HF_ENDPOINT=https://hf-mirror.com HF_HUB_DISABLE_XET=1` +
+  huggingface_hub 2.2.0 `snapshot_download` 匿名（无 token）下齐三仓：
+  `biohub/ESMC-300M` 1.3G / 25.9s、`biohub/ESMC-600M` 2.2G / 93.0s、
+  `biohub/ESMFold2` 25G（逻辑 26.74GB = 6 分片 26.3GB + ccd.pkl 417MB）/ 456.2s，
+  合计 ~30GB、ALL DONE 575.1s（**"~10G 内"预估被 ESMFold2 单仓推翻**；中途 1 次
+  read timeout 由 hub 自动断点续传）。ESM-2 650M、ProSST-2048 已在库未重复下载。
+  许可核验：三仓仓库文件清单内**无独立 LICENSE 文件**，依据模型卡
+  `license`（ESMFold2=`mit`；ESMC-300M/600M=`mit`+`other`，`license_link` 指向
+  THIRD_PARTY_NOTICE.md 第三方依赖清单）+ 官方 README 原文
+  "These models are available under the MIT license." → 判定 **MIT**，逐仓快照
+  （卡片元数据 + 文件清单 + MIT 全文 + md5）存 `licenses/biohub-*.LICENSE`。
+  smoke 脚本 `~/smoke_esmc.py`、`~/smoke_esmfold2.py`（win4070 主目录），
+  完整输出存 `logs/smoke_esmc_20261010.log`、`logs/smoke_esmfold2_{cuda,cpu}_20261010.log`
+  （logs/ 不入库）；接口按 `~/esm` README：`EsmcForMaskedLM.from_pretrained(...)` /
+  `EsmFold2Model.from_pretrained(...)` + `ESMFold2InputBuilder().fold(...)`，
+  `local_files_only=True` 纯走本地缓存。
+- **headline 数字**：N/A（许可/冒烟门，无模型评测、无切分与 seed）。冒烟数字
+  （TEM-1 264aa，单序列，GPU 前向）：
+  - **ESMC-600M**：575.0M 参数，load 1.29s，forward 0.047s，
+    `last_hidden_state (1,266,1152)`、hidden_states 37 层，finite=True std 0.0453，
+    **显存峰值 2.314 GB alloc / 2.340 GB reserved（/7.6 GB）**
+  - **ESMC-300M**：333.0M 参数，load 0.94s，forward 0.029s，
+    `last_hidden_state (1,266,960)`、hidden_states 31 层，finite=True std 0.0416，
+    **显存峰值 1.314 GB alloc / 1.400 GB reserved**
+  - **ESMFold2 · Stage A（官方写法 device="cuda"）**：**加载即 OOM**
+    （`torch.OutOfMemoryError`，挂在 `model.to("cuda")`），
+    **显存峰值 7.281 GB alloc / 7.299 GB reserved，free_after 0.11 GB / 7.62 GB**；
+    权重 6.58B 参数 ×fp32≈26.3GB（bf16 也要 ~13GB），官方单卡 H100 参考（644aa）
+    自报 Max VRAM 19682 MB → 本卡零余量，**按指示不硬撑**；Fold-CP 的 offload 路径
+    也要 ~12GB 瞬时上卡，同样不可行
+  - **ESMFold2 · Stage B（CPU fp32 兜底，降采样 num_loops=3 / steps=15）**：
+    load 7.8s、fold 430.6s，RSS 峰值 ~28.5GB（31G 内存贴上限，swap 用掉 3GB）；
+    **plddt_n_res 264 = 序列长度**、plddt_mean 0.9769、pTM 0.9937、ipTM 0.0000（单链）；
+    PDB `~/esmfold2_tem1_pred.pdb` 存在、164,996 bytes、CA 264 个 → **SMOKE OK**
+    （降采样冒烟值，只证链路通，不作精度结论）
+  - 实测坑：整模 `dtype=torch.bfloat16` 装载崩在 `F.linear`（fp32 输入 × bf16 权重），
+    checkpoint 为 fp32，CPU 路径必须全 fp32
+- **结论（G0'）**：**通过**——三仓均为公开、匿名可下、**MIT** 许可的权重；
+  ESMC-600M/300M 在 4070 上显存峰值 2.31/1.31 GB，LoRA-600M、fullFT-300M、
+  嵌入提取队列显存余量充足；**ESMFold2 超出 8G 卡能力，结构预测按三机分工移交 m3max**
+- **commit**：`575e8c4`（权重表 + `licenses/` + methodology License notes；本 LOG
+  条目紧随其后单独提交）
+- **产出机器**：win4070（下载 + smoke + 许可抓取）；m4air（文档落档 + git）
+
 ## 2026-10-09 · 项目立项 + 阶段 0 互联验收通过 + 阶段 1 仓库骨架建立
 
 - **问题**：开工前置（阶段 0 验收判据）与仓库骨架（阶段 1 里程碑：
