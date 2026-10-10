@@ -16,6 +16,56 @@
 
 ---
 
+## 2026-10-10 · 阶段 4 管线脚本预写：14/15/16 三件套 + 合成 fixture 测试全绿（G2 前置）
+
+- **问题**：阶段 4（诚实基准矩阵 → 主表 1 → G2）——远程变异表
+  （`amrfinder_variants.csv`）未落地期间，标签构建、四种 frozen 切分、k-mer
+  诚实基线能否先按 QSAR 约定写好并用合成数据验证"管线能跑通"，数据落地即跑？
+- **方法**（m4air 本机，repo `.venv`；ruff + `pytest -m "not slow"` 全绿）：
+  1. `scripts/14_build_labels.py` → `data/processed/labels_gene_drug.csv`。
+     样本单位 = 基因-基因组对（`gene_seq_id = genome_id|allele`）；AST 按
+     genome×drug 聚合 "any-R→R，否则 any-I→I，否则 S"，SIR 字符串优先、
+     MIC 折点转换兜底，冲突组 `conflict_flag` + 计数落
+     `logs/14_build_labels.log`；折点 = 硬编码 Ec/Kp Enterobacterales 占位
+     字典（**CLSI/EUCAST 版本待 methodology 确认**，`--breakpoints json`
+     为正式接入位；Nonsusceptible→R、SDD→I 同为待确认映射）；family 从
+     allele 解析（TEM/SHV/CTX-M/KPC/OXA，解析不了 OTHER）；默认只留 G1
+     主表 11 药（`--all-drugs` 放开）。
+  2. `scripts/15_make_splits.py` → `data/processed/splits/{split}.npz` +
+     `{split}.csv`（npz = 标签行 train/test/excluded 索引 + labels sha256；
+     csv = 对 pair 级索引）。四种切分：random 80/20（seed 42，test=ceil 20%）、
+     mmseqs2_40 整簇（`easy-linclust --min-seq-id 0.4 --cov-mode 1 -c 0.8`，
+     FASTA header = gene_seq_id；本机无 mmseqs → `--cluster-tsv` 预计算/缓存
+     接口留好）、家族外推（train=TEM+SHV / test=CTX-M，其余 excluded）、
+     时间（≤2023 train / 2024–2026 test / 无年份 excluded）。复现校验按
+     gnn_01 abort 风格：每切分重建两次 + 落盘重读比对 + labels sha256 变更
+     即 `SystemExit`，不静默继续。
+  3. `scripts/16_kmer_baseline.py` → `results/kmer_baseline_metrics.csv`：
+     3-mer 计数频率（20³=8000 维，非标准残基窗口跳过）+ LogisticRegression/
+     RandomForest/XGBoost（xgboost 缺依赖时告警跳过该模型不崩管线）；
+     按 (split, drug) 二分类 y=[sir==R]；指标 AUROC/AUPRC(grouped AP)/
+     MCC@0.5/ECE(10 bins) 纯 numpy 自实现；3-seed mean±std(ddof=1) +
+     精简 paired bootstrap（B=10,000 默认、seed=42 fresh Generator/chunked，
+     CI 打在 seed-mean 分数上，Δ vs reference=logreg 同行 paired）；
+     单类 test 等退化格子写 NaN 行不删行。
+  4. `tests/test_stage4_prep.py`：合成 fixture = 20 假基因组 × 3 基因 × 2 药
+     （多 bla、G01 SIR 冲突、MIC-only 记录、G20 无年份、家族 6 种 corner、
+     点突变行 allele 回退、非 G1 药过滤），26 用例覆盖 14/15/16 核心函数 +
+     三脚本 `--help` + 14→15→16 端到端。
+- **headline 数字**：N/A（脚本预写 + 合成数据验证，**无真实数据结果、无模型
+  评测、无 seed 结论**）。合成 fixture 通跑计数：labels 120 行（60 pair × 2 药）、
+  冲突组 1、MIC 兜底组 9；四切分 pair 数 random 48/12、mmseqs2_40 整簇
+  （两侧非空）、family 24/20/16、time 42/15/3（仅 G20 三 pair 因无年份
+  excluded）；metrics 16 行（4 切分 × 2 药 × 2 模型）。均只证管线通跑。
+- **caveat / 待办**：① 折点表与 SIR 映射是占位，methodology 定稿后换表重跑 14；
+  ② `amrfinder_variants.csv` 未落地 → 落地后 14→15→16 接真实数据（数据卡补
+  标签工程记录）；③ mmseqs2 本机未装（CPU 重活归 m3max），真实 40% 建簇在
+  m3 跑或先 `--cluster-tsv` 传入；④ 本轮向 `.venv` 补装 scikit-learn 1.9.1 +
+  xgboost 3.4.1（requirements.txt 早已声明，CI 仍只装 ruff+pytest → 测试对
+  pandas/numpy/sklearn 走 importorskip，CI 缺依赖时整模块 skip 保持绿）。
+- **commit**：`9144d7e`（脚本 + 测试；本 LOG 条目随后单独提交）
+- **产出机器**：m4air
+
 ## 2026-10-10 · DMS 扩面 + 临床变异面板三件套：KPC-2 定向进化 76 行、CTX-M-14 DMS 1020 行、临床面板 710 行
 
 - **问题**：G1 数据覆盖——DMS 扩面两块（KPC-2 定向进化集、CTX-M-14 活性位点
