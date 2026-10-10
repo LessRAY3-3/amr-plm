@@ -32,6 +32,16 @@
 | `processed/kpc2_directed_evolution.csv` | Dabos et al. Nat Ecol Evol 2026（doi:10.1038/s41559-025-02804-6，PMID 40739338）Supplementary Information 的 Supp. Table 2（位图，见下注）+ Source Data xlsx（`media.springernature.com` 直连）+ KPC-2 CDS（NCBI KF724506 / AHH27801） | 2026-10-10 | `41559_2025_2804_MOESM1_ESM.pdf` / `41559_2025_2804_MOESM4_ESM.xlsx` | `scripts/10_kpc2_directed_evolution.py` | `4f6b9661bea404816a5040a2164f83139ae5269407dd2b79d328b2d75cd40b88` |
 | `processed/ctxm14_dms.csv` | Judge et al. Commun Biol 2023（doi:10.1038/s42003-023-04422-z，PMID 36635385，PMC9837174）Supplementary Data 1（原始计数）+ Supplementary Data 2（fitness）；`static-content.springer.com` 直连（PMC `bin/` 下载跳转页有 JS 保护） | 2026-10-10 | `42003_2023_4422_MOESM4/5_ESM.xlsx` | `scripts/11_ctxm14_dms.py` | `640d277ea9c322c4275957a17c102794beb74a993e1ceaedd19c02cb68073154` |
 | `processed/clinical_variant_panel.csv` | 四源合并：NCBI Pathogen Detection Reference Gene Catalog（FTP `Data/latest/ReferenceGeneCatalog.txt`，db 2026-08-07.1）295 个 blaKPC 等位基因 × RefSeq 蛋白 diff + `processed/bldb_mutations.csv` + Hobson 2022 AAC Table 1（doi:10.1128/aac.00447-22，PMC9487638）+ Karaiskos 2025 正文（PMC12108312，该文无变异表） | 2026-10-10 | catalog db 2026-08-07.1；Hobson/Karaiskos 为全文抓取快照（缓存 `raw/clinical/`） | `scripts/13_clinical_variant_panel.py` | `3f4c8747bf62e801d0888227952a79f72c29a8b79648d3d4abdb618fd460ed30` |
+| `processed/amrfinder_variants.csv` | 本仓库 `scripts/04_download_assemblies.py` + `scripts/05_amrfinder_call.py`（NCBI AMRFinderPlus 核酸级 calling，物种特异点突变模型）；组装序列源 = BV-BRC Data API `genome_sequence/`（公开、无鉴权、逐 contig md5 校验） | 2026-10-10 | AMRFinderPlus 4.2.7 / DB 2026-08-07.1；BV-BRC API 快照 2026-10-10；22,866 基因组（Ec 12,912 / Kp 9,954） | `scripts/04_download_assemblies.py` + `scripts/05_amrfinder_call.py` | `9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce` |
+
+> AMRFinder calling 溯源（2026-10-10，产出机器 win4070）：22,866 个基因组
+> （BV-BRC `genome_sequence/`，E. coli 12,912 / K. pneumoniae 9,954，manifest 全
+> `status=ok`）全部跑完 AMRFinderPlus 核酸级 calling，聚合得 102,625 行
+> （Ec 47,940 / Kp 54,685），21,078 个基因组 ≥1 行、1,788 个零命中；筛行规则 =
+> gene symbol 以 `bla` 开头 **或** 点突变行。再生命令（win4070，conda env `amr`，
+> 输入 `~/bvbrc_assemblies/`）：`python3 scripts/05_amrfinder_call.py run --workers 12
+> --threads 1`（断点续传，已有 tsv 的基因组跳过）。行数 + sha256 以
+> `raw/sha256sums.txt` 为 manifest；`raw/` 整体 gitignored。
 
 > BLDB 原始 HTML/FASTA 缓存在 `raw/bldb_cache/`（`raw/` 整体 gitignored，属本地
 > 缓存；删除该目录可由 `scripts/09_bldb_scrape.py` 断点续传重建）。站点 robots.txt

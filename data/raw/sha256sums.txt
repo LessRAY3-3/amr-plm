@@ -16,3 +16,6 @@ fa41ade01712841e639c91163243bace1c34755b927e69e0c8678540268a7fd4  11457  data/ra
 eee40e899bb9fad7f38927fb7f8d5a3ac83fb54bd64df1bef39903d160cfee3a  2064  data/raw/clinical/kpc_alleles_proteins.fasta
 4a985cd116f5ef9a4796d4e8977a2768e38e951eb24ecffb81486d1dd2318eb2  -  data/raw/clinical/hobson2022_pmc9487638.html
 a23b64e211249f5917c63662d405c5e9ff37379a7468ca60a7dbbfc8ae81fb46  -  data/raw/clinical/karaiskos2025_PMC12108312.xml
+
+# sha256  lines  path   (scripts/04_download_assemblies.py + 05_amrfinder_call.py build, 2026-10-10; lines 含表头)
+9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce  102626  data/processed/amrfinder_variants.csv

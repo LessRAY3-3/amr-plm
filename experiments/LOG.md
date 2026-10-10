@@ -16,6 +16,60 @@
 
 ---
 
+## 2026-10-10 · AMRFinder calling 收官：22,866 基因组 → 102,625 行变异长表
+
+- **问题**：标签管线核心资产（阶段 2/3 前置）——BV-BRC 22,866 个
+  *E. coli* + *K. pneumoniae* 基因组的 AMRFinderPlus 核酸级 calling 能否
+  全量跑完，并产出可校验、可复现的变异长表
+  （`data/processed/amrfinder_variants.csv`）？
+- **方法**（产出机器 win4070，conda env `amr`）：`scripts/04_download_assemblies.py`
+  从 BV-BRC Data API `genome_sequence/` 拉组装（逐 contig md5 校验 →
+  `~/bvbrc_assemblies/*.fna`；22,866 个全部 `status=ok`，`manifest.tsv` 为
+  基因组总数与物种的唯一真值）；`scripts/05_amrfinder_call.py` 每基因组以
+  核酸模式调用 **AMRFinderPlus 4.2.7**（数据库 **2026-08-07.1**），物种特异
+  点突变模型 `-O Escherichia` / `-O Klebsiella_pneumoniae`，`--threads 1` ×
+  12–20 worker 并行、900 s 超时 + 进程组 SIGKILL、tsv 原子写（`.tmp`→
+  rename）、`.claim` 文件（30 min 过期）防并发重跑，可断点续传；
+  `aggregate` 子命令筛行 = gene symbol 以 `bla` 开头 **或** 点突变行
+  （method 前缀 `POINT` / subtype 含 point）→
+  `data/processed/amrfinder_variants.csv`。首轮 10 个基因组 900 s 超时
+  （`logs/amrfinder_failed.txt`），重试 pass 于 19:22–19:32 全部补齐 →
+  **22,866/22,866 全部 call 完**（`logs/amrfinder_done.txt`）。
+- **headline 数字**：N/A（数据工程步，无模型评测；bootstrap CI 不适用）。
+  计数型 headline：
+
+  | 指标 | 合计 | *E. coli* | *K. pneumoniae* |
+  |---|---|---|---|
+  | 基因组总数（manifest，全 `status=ok`） | 22,866 | 12,912 | 9,954 |
+  | amrfinder 出报告（tsv） | 22,866（100%） | 12,912 | 9,954 |
+  | 变异表中 ≥1 行的基因组 | 21,078（92.2%） | 11,194 | 9,884 |
+  | 零命中基因组（tsv 仅表头） | 1,788（7.8%） | 1,718 | 70 |
+  | 变异长表行数 | **102,625** | 47,940 | 54,685 |
+  | ≥1 个 bla 的基因组 | **18,018 / 22,866 = 78.8%** | 8,146 / 12,912 = 63.1% | 9,872 / 9,954 = 99.2% |
+  | bla 行 | 43,937 | — | — |
+  | 点突变行 | **59,369** | 35,969 | 23,400 |
+  | ≥1 个点突变的基因组 | 16,679 | 9,881 | 6,798 |
+
+  gene_symbol top 15（行数）：`blaTEM-1` 9,406 · `parC_S80I` 9,138 ·
+  `blaCTX-M-15` 5,795 · `gyrA_S83L` 5,351 · `gyrA_D87N` 5,232 ·
+  `uhpT_E350Q` 4,240 · `gyrA_S83I` 3,794 · `blaOXA-1` 3,662 ·
+  `blaSHV-11` 3,410 · `ptsI_V25I` 2,526 · `parE_I529L` 2,427 ·
+  `cyaA_S352T` 2,263 · `blaSHV-1` 1,947 · `parC_E84V` 1,921 ·
+  `marR_S3N` 1,848。
+- **核验**：15 列 × 102,625 行**零空值**；随机 5 行 15 字段齐全
+  （Ec/Kp、contig/start/stop、identity/coverage、pm、method 均有值）；
+  CSV 覆盖的 21,078 个 `genome_id` 全部落在 22,866 个 tsv 内（csv-only = 0），
+  21,078 + 1,788 零命中 = 22,866；method 分布 = `POINTX` 58,123 +
+  `POINTN` 1,246 = 59,369 点突变行，`ALLELEX` 39,412、`INTERNAL_STOP`
+  1,406、`PARTIAL_CONTIG_ENDX` 1,272、`BLASTX` 806、`PARTIALX` 359、
+  `EXACTX` 1；bla ∩ 点突变重叠 681 行（如 `blaSHV_C-112A`）。
+  sha256 = `9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce`（102,626 行含表头），入
+  `data/raw/sha256sums.txt`；数据卡溯源行入 `data/README.md`。
+- **门禁**：`ruff check scripts experiments tests` 通过；
+  `pytest -q -m "not slow"` 27 passed。
+- **commit**：`待回填`（本条目与数据同批提交，hash 随后回填）
+- **产出机器**：win4070（calling + 聚合 + lint/test）；m4air（编排与存档）
+
 ## 2026-10-10 · 阶段 4 管线脚本预写：14/15/16 三件套 + 合成 fixture 测试全绿（G2 前置）
 
 - **问题**：阶段 4（诚实基准矩阵 → 主表 1 → G2）——远程变异表
