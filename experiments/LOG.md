@@ -67,7 +67,7 @@
   `data/raw/sha256sums.txt`；数据卡溯源行入 `data/README.md`。
 - **门禁**：`ruff check scripts experiments tests` 通过；
   `pytest -q -m "not slow"` 27 passed。
-- **commit**：`待回填`（本条目与数据同批提交，hash 随后回填）
+- **commit**：`d62d30c`（数据 + 数据卡 + sha256 manifest + 本条目同批提交；本行 hash 于该提交后回填）
 - **产出机器**：win4070（calling + 聚合 + lint/test）；m4air（编排与存档）
 
 ## 2026-10-10 · 阶段 4 管线脚本预写：14/15/16 三件套 + 合成 fixture 测试全绿（G2 前置）
