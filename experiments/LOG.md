@@ -1,5 +1,54 @@
 # 实验日志（Experiment Log）
 
+## 2026-10-16 · 阶段 5 KPC 临床面板结构批量：ESMFold2 打 235 个变体 + ProSST-2048 权重就位（m3）
+
+- **问题**：RQ2 零样本多打分器面板里的 ProSST-2048（结构 token 路线）需要
+  临床变异面板每个变体的结构——ESMFold2 批量产出 PDB 原料；顺带把 ProSST
+  权重与打分骨架备齐（不跑全量打分，属阶段 5 准备）。
+- **方法**（m3，`scripts/22_structures_kpc_panel.py` + `scripts/23_prosst_score.py`）：
+  1. **编号核验先行**：面板 KPC 618 行两套编号（NCBI=KPC-2 前体 sequential
+     514 行 / Ambler 104 行）。08 锚点（Ambler 179=序列 178）换算 + **逐行
+     WT 残基断言**：sequential 332/332 sub 全过；Ambler sub 50/56 过，
+     6 行断言失败入 quarantine（BLDB E276A/E276D、Hobson KPC-117×2、
+     KPC-51 H274、KPC-64 Y264H——Ambler C 端 gap 使偏移漂移，**不硬编**补丁）。
+     Ambler 插缺锚点经验偏移 −1..−4 不可换算 → 47 行整体 quarantine
+     （`ambler_indel_anchor_unreliable`；NCBI 行已带同一事件，应用会重复插入）。
+  2. **构建**：NCBI 行按 allele 分组=完整蛋白 diff（组合按位置顺序应用，
+     引用坐标同时替换/跳过 del/锚后插）；Hobson sub 作 cross-check 不并入
+     （NCBI 蛋白 diff 为 ground truth）；BLDB 每行是同一背景上的单突变目录
+     （Ambler 105 位 4 个不同 AA）→ 拆成独立单突变变体。范围=≥1 替换的
+     构建 + WT 基线（纯插缺等位 71 个计数排除）。
+     **235 个唯一变体序列**（293±插入长度；去重把 Karaiskos KPC-2/KPC-3
+     的 D178Y 折叠到 NCBI KPC-33 同序列）。
+  3. **折叠**：ESMFold2 官方 cookbook 档（num_loops=10/steps=50, seed=0,
+     单序列无 MSA），MPS bf16 + 两必补丁（外层 `autocast("mps",bf16)` +
+     `torch.linalg.det`→fp32，见 docs/setup_m3max.md）；每变体一 PDB +
+     pLDDT 入 `results/structures_kpc_panel/summary.csv`，断点续传
+     （ok+PDB 存在即跳过）。与阶段 7 Boltz-2 case 队列共享 MPS，
+     争用期单条 45s→440s，Boltz 收尾后回 ~46s。
+  4. **ProSST 侧**：`AI4Protein/ProSST-2048`（447M，snapshot `e94ffee7…`）
+     经 hf-mirror 下载后入 m3 HF 缓存（下载期 m3 无外网，走 m4air 下载
+     + 10.0.0.x 桥拷入）；`licenses/AI4Protein-ProSST-2048.LICENSE` 快照
+     （**模型卡 license="More Information Needed"，上游待核验**，methodology
+     表同步）；`23 --check` 就绪检查可跑。
+- **headline 数字**：
+  - 唯一变体 **235**（NCBI 等位 ≥1 替换 223 + WT 基线 + Karaiskos 单行
+    + BLDB 单突变 11；去重 1 例）；结构成功 **235/235**（FAILED **0**）；
+    **pLDDT 中位数 0.9685**（min 0.8947 / max 0.9732，0-1 标度）；
+    seq_len 280–312；quarantine 构建 **4**、quarantine 行 **55**
+    （47 Ambler 插缺 + 4 cross-check 断言 + 3 BLDB 断言 + 1 去重）；
+    范围外纯插缺等位 71。
+  - foldseek：**blocked:foldseek_missing**（m3 无 foldseek；安装命令
+    `~/miniforge3/bin/conda install -n amr -c bioconda -c conda-forge foldseek -y`
+    已写入 23 号脚本 docstring 与 `--check` 输出，未自行编译）；
+    ProSST-2048 缓存：**已就位**（`--check` 可读，score_ready=false）。
+  - ruff + pytest：全绿见提交（新建 9 测试全过；m3 上另有 5 个与本任务
+    无关的既有失败：embed_extract lazy-no_grad / ft_pipeline 真实 split 接线，
+    本任务前即失败）。
+- **commit**：（提交后回填）。
+- **产出机器署名**：m3（ESMFold2 批量、构建、测试、commit）；
+  m4air（ProSST 权重中转下载）。
+
 ## 2026-10-15 · 阶段 7 独立证据线：Boltz-2 预测 KPC 变异 × 配体复合物相对亲和力（m3，MPS）
 
 - **问题**：Ω-loop 排除等位（核心是 sequential D178Y = Ambler D179Y）相对

@@ -376,7 +376,7 @@ SAE 训练超参 → **阶段 4/5/6/8 填写**。
 | biohub ESMC-300M/600M/6B、ESMFold2 | **MIT（G0' 实测）** | 快照已在 `licenses/` |
 | Boltz-2（`moritztng/boltz-2` 官方镜像） | **MIT**（proposal/literature_audit 核实） | 快照待补入 `licenses/`（阶段 7 前） |
 | ESM-2 650M（facebook） | 公开权重已下；许可条款快照未入档 | 阶段 4 前补快照 |
-| ProSST-2048（AI4Protein） | 公开权重已下；许可条款快照未入档 | 阶段 5 前补快照 |
+| ProSST-2048（AI4Protein） | 公开权重已下；快照已入档但**模型卡未声明许可**（"More Information Needed"，上游代码仓待核验，见快照注记） | 已补快照（2026-10-15，m3 阶段 5）；上游许可核验后补录 |
 | ESM3 `esm3-sm-open-v1` | 非商用，**核实中** | 阶段 2/5 复核 LICENSE 原文 + 接受记录；G5 把关 |
 | CARD 4.0.2 数据 | 使用条款以 card.mcmaster.ca 官方页为准（学术使用为默认口径） | 阶段 4 前复核并入档 |
 | BLDB / BV-BRC / ProteinGym / NCBI 数据 | 各源官方使用条款 | 随阶段 3/5 数据卡登记；复核节奏同上 |

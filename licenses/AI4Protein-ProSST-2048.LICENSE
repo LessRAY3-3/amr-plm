@@ -1,0 +1,42 @@
+# LICENSE — AI4Protein/ProSST-2048
+# 抓取日期: 2026-10-15（阶段 5 ProSST 准备；方法论遗留「许可条款快照未入档」补档）
+# 抓取方式: huggingface_hub snapshot_download（HF_ENDPOINT=https://hf-mirror.com，
+#   HF_HUB_DISABLE_XET=1，匿名无 token；snapshot e94ffee7846d7f55c1bf5efa8ec7372a336ac4b8）
+# 门禁状态: 公开可匿名下载（447M model.safetensors + 自带 modeling_prosst.py，trust_remote_code）
+#
+# 1) Hugging Face 模型卡 YAML 许可声明（README.md frontmatter，逐字）:
+{
+  "license": "More Information Needed"
+}
+#   → 注意：模型卡【未声明】具体许可证（"More Information Needed"）；
+#     仓库内无独立 LICENSE / LICENSE.md / COPYING 文件。本快照如实记录该状态，
+#     不推定许可条款。上游论文/代码仓（github.com/AI4Protein/ProSST）的许可证
+#     待有网环境人工核验后补录；在核验完成前，本权重仅用于本项目内部研究评测，
+#     不随 Release 再分发。
+#
+# 2) 仓库文件清单（9 个文件）:
+   - README.md
+   - config.json
+   - configuration_prosst.py
+   - model.safetensors
+   - modeling_prosst.py
+   - special_tokens_map.json
+   - tokenizer_config.json
+   - vocab.txt
+   - .gitattributes
+#
+# 3) 文件校验（sha256 / 字节；HF 缓存 blob 名即 LFS sha256）:
+   aa6742cd2fd4c0ad3b908f19358136c66614f07093cdf9a995120723c6d54368  model.safetensors
+     (468,620,656 B ≈ 447M，与 win4070 G0' 记录一致)
+   c843ca6dc70698e9c6787b48dd9cdef658314541  config.json (1,086 B)
+   4b99cb5cb27f415be5a1b6bfa965761396a3203c  modeling_prosst.py (53,274 B)
+   1051c200a4aa7fb47384ceceb7ee97930ca2612b  configuration_prosst.py (2,553 B)
+   3cfdb58d88fbd85e2b5fe1f9889a19df0e494229  vocab.txt (70 B)
+   e9886afbec7dc152ddd01fca2e5fc4c2a8d34337  tokenizer_config.json (1,100 B)
+   ba0f9b53dbbf27934f7555e5d31e37bdea9317f1  special_tokens_map.json (125 B)
+   bc5f30d6632ac0efdc7be2e9095e9e9579af2e33  README.md (5,174 B)
+   a6344aac8c09253b3b630fb776ae94478aa0275b  .gitattributes (1,519 B)
+#
+# 4) 缓存位置:
+   - m3:  ~/.cache/huggingface/hub/models--AI4Protein--ProSST-2048/
+   - 来源: hf-mirror.com 镜像（m3 本机无外网时经 m4air 下载后桥接拷入）
