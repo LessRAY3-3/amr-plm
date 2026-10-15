@@ -45,7 +45,7 @@
   - ruff + pytest：全绿见提交（新建 9 测试全过；m3 上另有 5 个与本任务
     无关的既有失败：embed_extract lazy-no_grad / ft_pipeline 真实 split 接线，
     本任务前即失败）。
-- **commit**：（提交后回填）。
+- **commit**：`105fe12`（hash 于本条后续 LOG 回填提交注明）。
 - **产出机器署名**：m3（ESMFold2 批量、构建、测试、commit）；
   m4air（ProSST 权重中转下载）。
 
