@@ -59,6 +59,93 @@
   本 LOG 条目随后单独提交。
 - **产出机器署名**：m4air（`lessraydeMacBook-Air.local`）；日期按 Asia/Shanghai。
 
+
+## 2026-10-15 · 阶段 4 pLM 半区收官：ESMC-600M 冻结嵌入全链 + 嵌入基线（G2 判定：未过，win4070）
+
+- **问题**：G2（冻结嵌入是否超越最强非 pLM 基线）的 pLM 侧证据——355 个 bla
+  蛋白等位的 ESMC-600M 嵌入、基因组池化特征、与 presence 基线同 17 PASS 格 ×
+  random/genome_clonal × logreg/rf/xgb × 3-seed × 分组 bootstrap B=10,000 的
+  嵌入基线、逐格同模型与跨模型配对 ΔAUROC CI。
+- **方法**（win4070，Ubuntu 24.04 + RTX 4070 8G，amr 环境 torch 2.14.1+cu126）：
+  - `17b_embed_alleles.py --amrprot <AMRProt.fa>`：BLDB 缓存在 m4、win4070 无
+    `data/raw/bldb_cache_fasta`，355 等位全部从 AMRFinder AMRProt
+    （2026-08-07.1）按名解析 → `data/processed/allele_seqs.fa` **354** 条
+    + `missing_alleles.txt` **1** 条（`OXY`——变异表家族级 call `blaOXY`，
+    AMRProt 无对应编号等位，合理残留）。
+  - `embed_01_extract_esmc600m.py`：cuda(bf16) batch 16，354 等位 →
+    `results/embeddings/esmc600m_allele.npz`（ids 354 + embedding
+    (354,1152) float32 残基 mean-pool，npz sha `d1d95971357c`）。
+    **修复一处真实路径才触发的池化广播 bug**：hidden (B,L,1152) 与 mask (B,L)
+    相乘需 `pool.unsqueeze(-1)`；fixture 的 FakeEmbedder 不经过该路径，测试
+    未捕获，真机首跑即炸，一行修复后全量绿。
+  - `embed_02_genome_pool.py`：基因组全集 = labels ∪ 变异表 →
+    `results/embeddings/genome_features_esmc600m.npz`（22,601 × 1152；
+    has_bla=18,015 / no_bla=4,586 零向量 / zero_despite_bla=0；
+    allele+variants+labels 三级 sha 入 npz，sha `83d7d9c21e05`）。
+  - `20_embed_baseline.py --splits random,genome_clonal`：frozen splits npz
+    从 m4 scp（random.npz sha 与 raw/sha256sums.txt 一致 `58ff9761…`；
+    npz 按 gitignore 不入库）。与 presence 基线完全同核：16 的
+    verified_split 先全量验签再训练、logreg/rf/xgb 3-seed、分组 bootstrap
+    B=10,000、ECE、30 列 schema 逐列对齐 → **132 行** = 22 格 × 2 切分 ×
+    3 模型全 OK（无 SINGLE_CLASS_TEST）、zero_filled_genomes_max_per_cell=0、
+    labels sha 与切分契约一致。
+  - `scripts/21_g2_paired_delta.py`（新增）：逐格**同模型**配对 ΔCI——
+    presence 侧按 16 同口径逐格重训（presence metrics.csv 不存预测分数），
+    embedding 侧读 npz 缓存零填；同测试行 3-seed mean score，分组 bootstrap
+    B=10,000 配对 ΔAUROC（embedding − presence 同模型，BOOT_SEED=42 与 16
+    同）→ `results/embed_baseline/paired_delta_vs_presence.csv`（132 行）。
+  - `experiments/g2_strongest_baseline.py`（新增）：**跨模型**配对——G2 判据
+    绑定"最强非 pLM 基线"（clonal 中位数最强 = presence logreg 0.9722），
+    嵌入 rf/xgb 对 presence logreg 同测试行配对分组 bootstrap →
+    `results/embed_baseline/paired_delta_g2_strongest.csv`（34 行 =
+    17 PASS 格 × 2 嵌入模型，genome_clonal only）。
+  - `results/embed_baseline/vs_presence.csv`：132 行逐行并表（两侧
+    auroc_mean、Δ、两侧 CI、n_test）。
+- **headline 数字**（17 PASS 格；3-seed mean 的格中位数；逐格 Δ = 嵌入 −
+  presence 同模型；bootstrap 95% CI 在各 csv 逐行）：
+
+  | 模型 × 切分 | 嵌入 | presence | 逐格 Δ 中位数 | Δ>0 | ΔCI_lo>0 | ΔCI_hi<0 |
+  |---|---|---|---|---|---|---|
+  | logreg × random | 0.9427 | 0.9802 | −0.0365 | 0/17 | 0/17 | 15/17 |
+  | logreg × clonal | 0.9483 | 0.9722 | −0.0272 | 2/17 | 0/17 | 7/17 |
+  | rf × random | 0.9706 | 0.9737 | −0.0056 | 7/17 | 0/17 | 2/17 |
+  | rf × clonal | 0.9628 | 0.9568 | +0.0021 | 9/17 | 1/17 | 0/17 |
+  | xgb × random | 0.9675 | 0.9696 | −0.0082 | 5/17 | 1/17 | 5/17 |
+  | xgb × clonal | 0.9635 | 0.9477 | −0.0010 | 8/17 | 3/17 | 2/17 |
+
+  （合计 **31/102** 格-模型-切分 Δ>0，中位数 −0.0085。presence 侧中位数与
+  2026-10-15 非 pLM 收官条一致（0.9802/0.9722/0.9737/0.9568/0.9696/0.9477），
+  复现核验过。同模型配对下嵌入显著反超的孤例：clonal rf Kp ertapenem
+  Δ=+0.0180 [+0.0022,+0.0491]；clonal xgb Ec aztreonam +0.0813
+  [+0.0029,+0.3556]（n_test=104，CI 宽）、Ec ceftazidime +0.0286
+  [+0.0053,+0.0661]、Kp ertapenem +0.0236 [+0.0050,+0.0671]；嵌入显著更差
+  集中在 clonal logreg 碳青霉烯/抑制剂复合（Kp ertapenem −0.2202、
+  imipenem −0.1126、meropenem −0.0971、pip/tazo −0.0967，CI 上界全 <0）。）
+- **G2 判读（v4 判据：genome_clonal、冻结嵌入相对最强非 pLM 基线 ΔAUROC
+  95% CI 下界 > 0）：未过。** 跨模型配对（`paired_delta_g2_strongest.csv`，
+  嵌入 rf/xgb vs presence logreg，17 PASS 格）：rf 逐格 Δ 中位数 −0.0087、
+  xgb −0.0099；**ΔCI 下界 > 0 的格数 0/17**（两模型均无），反向显著
+  （ΔCI 上界 < 0）rf 1/17（Kp pip/tazo −0.0543）、xgb 2/17（Kp meropenem
+  −0.0345、pip/tazo −0.0430）。同模型配对的局部优势（clonal rf/xgb 中位数
+  追平或略超同模型 presence）不改变判定——判据绑定的是**最强**非 pLM 基线。
+  按 proposal §阶段4：G2 未过 → 重心转向零样本 + DMS 路线（研究 B），
+  微调仍不启动。阴性结果如实报告，口径未变、seed 未挑。
+- **测试**（推送前双层门，win4070 无 pre-push 钩子，手动执行）：
+  - 第 1 层 CI 一致性（m4 `.venv-ci`，对本次改动文件的临时 clone）：
+    `ruff check scripts experiments tests` 全绿 + `pytest -q -m "not slow"`
+    **129 passed 4 skipped**。
+  - 第 2 层全量（win4070 amr 环境）：`pytest -q -m "not slow"`
+    **137 passed 1 skipped**。其中 `test_lazy_torch_helpers` 在 torch 2.14
+    暴露断言过时——`torch.zeros(..., requires_grad=True)` 在 no_grad 上下文中
+    仍保持 requires_grad=True（工厂参数优先于上下文），改为断言装饰器真实
+    契约（调用期间 `torch.is_grad_enabled()` 为 False）后过。
+  - ruff：win4070 amr 环境 `ruff check scripts experiments tests` 全绿。
+- **commit**：`08fccd5`（hash 于提交后回填）
+- **产出机器署名**：win4070（RTX 4070 8G）；日期按 Asia/Shanghai。
+- **交接**：G2 已判未过——按调度红线不启动微调；研究 B（零样本 + DMS）为
+  重心。`paired_delta_vs_presence.csv` / `paired_delta_g2_strongest.csv`
+  供主表 1 引用；`allele_seqs.fa` 354 条可直接喂后续零样本脚本；剩余
+  missing `OXY` 若要补需 BLDB 缓存或人工指定等位（家族级 call 无编号）。
 ## 2026-10-15 · 阶段 4 pLM 半边 win4070「接上即跑」准备完成：allele_seqs 203/355 + 嵌入三件套 + 开机脚本（G2 前置）
 
 - **问题**：阶段 4 pLM 半边在 win4070（RTX 4070 8G）上的免人工干预准备——

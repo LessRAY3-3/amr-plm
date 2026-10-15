@@ -177,7 +177,9 @@ def test_lazy_torch_helpers():
 
     @m01._lazy_no_grad
     def make():
-        return torch.zeros(1, requires_grad=True)
+        # decorator contract: grad mode is off for the wrapped call
+        # (factory requires_grad=True is version-dependent under no_grad)
+        assert not torch.is_grad_enabled()
+        return torch.zeros(1)
 
-    out = make()
-    assert not out.requires_grad
+    make()

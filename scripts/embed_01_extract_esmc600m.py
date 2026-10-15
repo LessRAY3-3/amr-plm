@@ -263,7 +263,7 @@ class AlleleEmbedder:
                 dim=0,
             )
         pool = torch.from_numpy(mask_np).to(device=hidden.device, dtype=hidden.dtype)
-        pooled = (hidden.float() * pool).sum(dim=1) / pool.sum(dim=1, keepdim=True)
+        pooled = (hidden.float() * pool.unsqueeze(-1)).sum(dim=1) / pool.sum(dim=1, keepdim=True)
         return pooled.cpu().numpy().astype(np.float32)
 
 
