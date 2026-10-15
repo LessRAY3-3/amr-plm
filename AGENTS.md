@@ -69,12 +69,13 @@
 1. **CI 环境 ≠ 开发环境**：CI 只装 `ruff + pytest`（`.github/workflows/ci.yml`），
    不装 numpy/pandas/torch/sklearn 等任何重依赖。本地 `.venv` 全绿**不代表** CI 绿。
 2. **CI 模拟是推送前强制步骤**：仓库根有 `.venv-ci`（仅 ruff+pytest）。
-   任何 `git push` 前必须跑：
+   任何 `git push` 前必须跑（m4air 的 git pre-push 钩子已自动双层拦截）：
    ```bash
    .venv-ci/bin/ruff check scripts experiments tests
-   .venv-ci/bin/pytest -q -m "not slow"
+   .venv-ci/bin/pytest -q -m "not slow"      # 第 1 层：CI 一致性（重依赖全跳）
+   .venv/bin/pytest -q -m "not slow"         # 第 2 层：全量套件真实覆盖
    ```
-   m4air 的仓库已装 git pre-push 钩子自动执行；win4070/m3 推送前手动跑。
+   两层都绿才允许推送；win4070/m3 推送前手动跑同样命令。
 3. **测试文件**：禁止裸顶层 `import numpy/pandas/sklearn/torch/...`；
    一律 `pytest.importorskip("pandas")` 模式（模块级，赋值用法）。
    `tests/test_ci_hygiene.py` 用 AST 扫描违规，CI 里直接红。
