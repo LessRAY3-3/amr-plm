@@ -1,5 +1,48 @@
 # 实验日志（Experiment Log）
 
+## 2026-10-15 · 阶段 4 非 pLM 半区收官：四切分冻结 + 最强非 pLM 基线（G2 参照）
+
+- **问题**：G2（pLM 是否超越非 pLM 基线）开跑前，非 pLM 半区能否在本机
+  收官？时间切分空 test 旧边界（≤2023 | 2024–2026）必须替换为已签署边界。
+- **方法**（m4air，repo `.venv`，无 GPU）：① `15_make_splits.py` 时间边界改
+  为签署版 **train = collection_year ≤ 2017 / test = 2018–2023**（新增
+  `--time-cutoff` 默认 2017，`--time-test-max` 默认 2023；缺失年份排除出
+  time 切分）；genome_clonal 接受 `clone_group` 列（genome_clones.csv），
+  缺失克隆组的 **1,523 个 UNMAPPED 基因组按独立单例组**处理并记入
+  contract（`unmapped_singletons`/`unmapped_policy`）。② 真实数据冻结四切分
+  → `data/processed/splits/`（random 44,423/11,240/8,024、genome_clonal
+  44,346/11,317/8,024、family 16,543/1,701/45,443、time 50,242/2,731/10,714
+  标签行 train/test/excluded；npz 按 .gitignore 不入库，sha256 入
+  `raw/sha256sums.txt`）。泄漏断言 **4/4 全过**：train∩test genome = 0 且
+  group = 0（`validate_arrays` 内建，逐切分复核）。③ `16_kmer_baseline.py`
+  feature_mode=presence（AMRFinder 基因/突变 presence，2,084 维）×
+  {logreg, rf, xgb} × 3 seeds × grouped bootstrap B=10,000 ×
+  {random, genome_clonal} → `results/kmer_baseline/metrics.csv`（132 行 =
+  22 格 × 2 切分 × 3 模型；17 PASS 格全部 OK，仅 clonal 侧 Ec
+  ceftazidime/avibactam 3 行 SINGLE_CLASS_TEST，n=18 全 S）+ provenance json
+  + `random_vs_clonal_drop.csv`（逐格掉分，G2 参照表）。
+- **headline 数字**（17 PASS 格 × 2 切分；3-seed mean ± std，bootstrap
+  95% CI 在 metrics.csv 逐行）：
+  - **AUROC 中位数**：logreg random 0.9605 / clonal 0.9719；rf 0.9565 /
+    0.9603；xgb 0.9477 / 0.9591（全体格 mean 见 drop 表）。
+  - **random−clonal 掉分中位数 = −0.0052（全体 51 格）**：logreg −0.0089、
+    rf −0.0040、xgb −0.0097——**负值 = 克隆切分中位数反而略高于随机切分**。
+    机制注记：grouped_sides 把大克隆组优先放进 train、test 富含小克隆与
+    单例，两侧 test 基因组构成不同（非配对比较）；已核验 clonal test 零
+    特征基因组占比与 random 持平（13.1% vs 12.7%），非"无特征好猜"富集
+    所致。逐格掉分最大的三格（模型平均）：**Ec piperacillin/tazobactam
+    0.0965、Kp piperacillin/tazobactam 0.0843、Kp imipenem 0.0581**；
+    单格最大 xgb Ec pip/tazo 0.1226（随机切分把同克隆耐药株同时送进
+    train/test 的通胀，正是 G2 要参照的"最强非 pLM 基线"差距来源）。
+  - **sanity 注记（按要求核查 >0.98 格）**：random presence 下 4 个
+    格-模型 AUROC > 0.98——Ec cefotaxime logreg 0.9901、Kp ceftriaxone
+    logreg 0.9900 / rf 0.9895 / xgb 0.9844。特征审计：2,084 列全为
+    `call_kind:gene_symbol` presence，无任何 SIR/MIC/AST 派生列，**无标签
+    泄漏通道**；高 AUROC 与 ESBL 基因 presence 对三代头孢近乎决定一致，
+    判定为生物学真实信号而非泄漏。
+- **commit**：`_______`（提交后回填）。
+- **产出机器署名**：m4air（切分冻结 + 基线 + 分析均本机完成）。
+
 ## 2026-10-15 · 克隆 QC 收官：G1/G1.5 PENDING_CLONE_QC 解除
 
 - **问题**：G1/G1.5 全部 PASS 自 v4 重判起挂 PENDING_CLONE_QC——MLST 克隆
@@ -76,6 +119,8 @@
 - **产出机器**：m4air（`lessraydeMacBook-Air.local`）；日期按 Asia/Shanghai。
 - **交接**：KPC blanket holdout（3.6-d）；时间边界签署后更新 15 号脚本；
   38,000 个 unresolved 组待带版本折点 JSON；全部 PASS 仍需 95% 克隆去重。
+
+## 2026-10-14 · 求职工程交付与项目状态表述修正
 
 - **问题**：文档真实性与工程可审计性；不涉及新的 RQ 模型结果或 G0'–G5 门控。
 - **方法**：修订 README 与面试材料，添加 `docs/engineering_handoff.md`。

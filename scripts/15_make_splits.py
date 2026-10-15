@@ -2,10 +2,14 @@
 """Freeze genome-level splits with immutable input/config fingerprints.
 
 random is diagnostic only. genome_clonal requires an externally verified
-(genome_id,cluster_id) CSV. family uses pure TEM/SHV versus pure CTX-M genomes;
-co-carriers are excluded. time remains <=2023 versus 2024..2026 and fails if
-empty. mmseqs2_40 is an OPTIONAL protein-homology diagnostic, not clone control;
-genomes connected through any protein cluster are assigned together.
+(genome_id,cluster_id) CSV (column clone_group is also accepted). Genomes
+absent from that CSV keep a singleton group each (recorded as
+unmapped_singletons in the contract). family uses pure TEM/SHV versus pure
+CTX-M genomes; co-carriers are excluded. time is collection_year <= cutoff
+(--time-cutoff, default 2017, signed boundary) versus cutoff+1..2023; missing
+years stay excluded and an empty side fails. mmseqs2_40 is an OPTIONAL
+protein-homology diagnostic, not clone control; genomes connected through any
+protein cluster are assigned together.
 
 Unavailable splits abort by default. --allow-unavailable records their reasons
 for a data-readiness audit; it does not certify a completed benchmark.
@@ -56,10 +60,10 @@ def split_random(genomes, seed=42):
     return {"train": order[n:], "test": order[:n], "excluded": np.array([], dtype=int)}
 
 
-def split_time(genomes, train_max=2023, test_max=2026):
+def split_time(genomes, cutoff=2017, test_max=2023):
     years = pd.to_numeric(genomes.collection_year, errors="coerce")
-    return {"train": np.flatnonzero(years.le(train_max)),
-            "test": np.flatnonzero(years.gt(train_max) & years.le(test_max)),
+    return {"train": np.flatnonzero(years.le(cutoff)),
+            "test": np.flatnonzero(years.gt(cutoff) & years.le(test_max)),
             "excluded": np.flatnonzero(years.isna() | years.gt(test_max))}
 
 
@@ -200,22 +204,24 @@ def make_split(name, labels, genomes, args):
     development = genomes[genomes.holdout_reason.eq("")].reset_index(drop=True)
     group_of = dict(zip(development.genome_id, development.genome_id, strict=True))
     input_hashes = {}
+    n_unmapped = 0
     if name == "random":
         sides = split_random(development, args.seed)
     elif name == "family":
         sides = split_family(development)
     elif name == "time":
-        sides = split_time(development, args.time_train_max, args.time_test_max)
+        sides = split_time(development, args.time_cutoff, args.time_test_max)
     elif name == "genome_clonal":
         if args.clone_groups is None or not args.clone_groups.is_file():
             raise ValueError("genome_clonal requires a verified --clone-groups genome_id,cluster_id CSV")
         c = pd.read_csv(args.clone_groups, dtype=str, keep_default_na=False)
-        if not {"genome_id", "cluster_id"} <= set(c) or c.genome_id.duplicated().any() or c.cluster_id.eq("").any():
+        group_col = "cluster_id" if "cluster_id" in c else "clone_group" if "clone_group" in c else None
+        if group_col is None or not {"genome_id", group_col} <= set(c) \
+                or c.genome_id.duplicated().any() or c[group_col].eq("").any():
             raise ValueError("invalid clone groups")
-        group_of = dict(zip(c.genome_id, c.cluster_id, strict=True))
-        if set(development.genome_id) - set(group_of):
-            raise ValueError("clone groups do not cover the development cohort")
+        group_of.update(dict(zip(c.genome_id, c[group_col], strict=True)))
         input_hashes["clone_groups"] = sha256_file(args.clone_groups)
+        n_unmapped = len(set(development.genome_id) - set(c.genome_id))
         sides = grouped_sides(development, group_of)
     elif name == "mmseqs2_40":
         if args.cluster_tsv is None or args.inventory is None:
@@ -239,12 +245,15 @@ def make_split(name, labels, genomes, args):
     validate_arrays(labels, arrays)
     contract = {"schema_version": 2, "split": name, "sample_unit": "genome_id x drug",
                 "labels_sha256": str(arrays["labels_sha256"]), "inputs": input_hashes,
-                "seed": args.seed, "time_train_max": args.time_train_max,
+                "seed": args.seed, "time_cutoff": args.time_cutoff,
                 "time_test_max": args.time_test_max, "test_fraction": 0.2,
                 "holdout_policy": "exclude all nonempty holdout_reason",
                 "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
                 "group_key": "cluster_id" if name in {"genome_clonal", "mmseqs2_40"} else "genome_id",
                 "purpose": "clone_generalization" if name == "genome_clonal" else "diagnostic"}
+    if name == "genome_clonal":
+        contract["unmapped_singletons"] = n_unmapped
+        contract["unmapped_policy"] = "genomes absent from clone groups form singleton groups"
     contract["arrays_sha256"] = arrays_sha256(arrays)
     return arrays, index, contract
 
@@ -255,15 +264,15 @@ def main(argv=None):
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_DIR / "splits")
     ap.add_argument("--splits", default=",".join(ALL_SPLITS))
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--time-train-max", type=int, default=2023)
-    ap.add_argument("--time-test-max", type=int, default=2026)
+    ap.add_argument("--time-cutoff", type=int, default=2017)
+    ap.add_argument("--time-test-max", type=int, default=2023)
     ap.add_argument("--clone-groups", type=Path)
     ap.add_argument("--cluster-tsv", type=Path)
     ap.add_argument("--inventory", type=Path)
     ap.add_argument("--allow-unavailable", action="store_true")
     args = ap.parse_args(argv)
-    if args.time_train_max >= args.time_test_max:
-        raise ValueError("time train boundary must precede test end")
+    if args.time_cutoff >= args.time_test_max:
+        raise ValueError("time cutoff must precede test window end")
     labels, genomes = load_labels(args.labels)
     ready, status = {}, {}
     for name in args.splits.split(","):

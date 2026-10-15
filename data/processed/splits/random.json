@@ -1,0 +1,16 @@
+{
+  "arrays_sha256": "de27fd30f4019fe24ce8bf2fded928c24355165dc8ef0834610934fa8ea9e65d",
+  "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
+  "group_key": "genome_id",
+  "holdout_policy": "exclude all nonempty holdout_reason",
+  "inputs": {},
+  "labels_sha256": "6fb12dcf9c9ee391609ab6141441a346c203d77e595f10e3cbb0cd6897c54f37",
+  "purpose": "diagnostic",
+  "sample_unit": "genome_id x drug",
+  "schema_version": 2,
+  "seed": 42,
+  "split": "random",
+  "test_fraction": 0.2,
+  "time_cutoff": 2017,
+  "time_test_max": 2023
+}

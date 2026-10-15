@@ -44,3 +44,20 @@ aed2867d1d5eba6fcd952f76dffa20615c9cd2e761ef8a08d13c2428ec52e545  87  data/proce
 e417d0a15d47d5c1d09a582f561434fb7cd28e7c096299afaa81395fe2b35d4b  23  data/processed/audit_v3/g1_counts_with_clones.csv
 cf967f4f6029e23fe8fcd3aef7c1a703429ebe83583fa71a4c9470bf1017a09b  27  data/processed/audit_v3/g15_five_numbers_with_clones.csv
 677d3ed331eefb095f9833e83be1c6e6dda19c586acee3862b3024ea6e673f69  294  data/processed/audit_v3/v4_rejudgment_report.md
+# sha256  lines  path   (scripts/15_make_splits.py 冻结 + scripts/16_kmer_baseline.py 基线, 2026-10-15 阶段4非pLM半区; npz/json 二进制 lines=-)
+3e96c88eb52edacdb826e04a2b6ea8d0eaba218669eb037c9bb25216eea3c0d3  30  data/processed/splits/availability.json
+918646ffa035e7b2ab29f6dad88b4abb820bc6c00dcc5f5f8c040daf18979507  13503  data/processed/splits/family.csv
+ce1a4d7b16740e0495eb93b3fb7a516c798b24b436fe99a31ed8a71d8e81779c  16  data/processed/splits/family.json
+60b9335d723e5c54100b4a815059fe66b5f0b037c9040bed5660e0afb3cc31a2  -  data/processed/splits/family.npz
+6b65de7f39a2f19890d9a0498857561ba441e373f78405845bac00b370460cff  13503  data/processed/splits/genome_clonal.csv
+afa2aa9e0c7a6b3e7669fac4beb2946e9ae66964d9d263c7ac024dc23fd56a66  20  data/processed/splits/genome_clonal.json
+10ebb378c9704322888a7fb2e7df9d25e78b182aaf9bd1c2d257b678e0c2c55d  -  data/processed/splits/genome_clonal.npz
+f8a2af1dc449a4ed69b7e9f0aabb34207e26506a1eb36ef56cfa84e6468c8838  13503  data/processed/splits/random.csv
+976dc69b171eecba92881630ea36e472235f0da088d0b64188ca160f3514af93  16  data/processed/splits/random.json
+f959318d7d10ffebd6401d27aa119a315f2073de7ec30be98241c6408e406708  -  data/processed/splits/random.npz
+d139cbc499d9e01f61df0c460c36feb229be02e3b76a44c64f7a09bca86b30fc  13503  data/processed/splits/time.csv
+3f5a355ee0a7862287a0b953d05b841ffdaf35bb7b9c525d2e65f56ddea69061  16  data/processed/splits/time.json
+624927398b79883a74a2e6735af063cf660f55b4f123fe2febee912aa35056d1  -  data/processed/splits/time.npz
+d1a2c7a402c9e1ff37c0d096f8168efdcbf33954823edcbe89604f22d43474ee  133  results/kmer_baseline/metrics.csv
+7231433dcf281ea9719fe35757bed750bc3523dd388e9ec3a018a136ebe28b67  12  results/kmer_baseline/metrics.json
+489ce0270a856245d381ac6b4740b2192f53cd2a7232fa5a35f0cec6ddd5e1b4  52  results/kmer_baseline/random_vs_clonal_drop.csv

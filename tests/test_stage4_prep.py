@@ -84,10 +84,10 @@ GENES = {
     20: [("blaCTX-M", "100", "BLAST", "1", "")],
 }
 YEARS = {
-    1: "2021", 2: "2022", 3: "2023", 4: "2021", 5: "2022", 6: "2023",
-    7: "2024", 8: "2021", 9: "2025", 10: "2022", 11: "2023", 12: "2025",
-    13: "2024", 14: "2023", 15: "2022", 16: "2021", 17: "2023", 18: "2024",
-    19: "2026", 20: "",
+    1: "2014", 2: "2015", 3: "2016", 4: "2014", 5: "2015", 6: "2016",
+    7: "2017", 8: "2015", 9: "2018", 10: "2019", 11: "2015", 12: "2016",
+    13: "2018", 14: "2019", 15: "2020", 16: "2021", 17: "2020", 18: "2021",
+    19: "2022", 20: "",
 }
 # ("Resistant"|"Susceptible"|"Intermediate"|"MIC"|"predicted")
 CEFOTAXIME = {
@@ -380,8 +380,10 @@ def test_splits_four_and_reproducible(fx):
 
     time_split = _genome_splits(fx, "time")
     assert {g for g, s in time_split.items() if s == "excluded"} == {"G17", "G18", "G20"}
+    assert {g for g, s in time_split.items() if s == "train"} == {
+        "G01", "G02", "G03", "G04", "G05", "G06", "G07", "G08", "G11", "G12"}
     assert {g for g, s in time_split.items() if s == "test"} == {
-        "G07", "G09", "G12", "G13", "G19"}
+        "G09", "G10", "G13", "G14", "G15", "G16", "G19"}
 
     clone = _genome_splits(fx, "genome_clonal")
     idx = pd.read_csv(fx["splits"] / "genome_clonal.csv", dtype=str,
@@ -416,7 +418,9 @@ def test_splits_four_and_reproducible(fx):
 def test_split_time_and_label_row_counts(fx):
     assert _freeze_all(fx, splits="time") == 0
     d = np.load(fx["splits"] / "time.npz", allow_pickle=False)
-    assert (len(d["train_idx"]), len(d["test_idx"]), len(d["excluded_idx"])) == (16, 7, 3)
+    assert (len(d["train_idx"]), len(d["test_idx"]), len(d["excluded_idx"])) == (14, 9, 3)
+    contract = json.loads((fx["splits"] / "time.json").read_text(encoding="utf-8"))
+    assert contract["time_cutoff"] == 2017 and contract["time_test_max"] == 2023
 
 
 def test_contract_v2_fields(fx):
