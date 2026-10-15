@@ -17,8 +17,35 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import torch
-import torch.nn.functional as F
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import torch
+
+_TORCH: dict = {}
+
+
+def _load_torch():
+    """Lazy torch import: pure-logic helpers stay importable without it."""
+    if "torch" not in _TORCH:
+        import torch
+        import torch.nn.functional as F
+
+        _TORCH["torch"] = torch
+        _TORCH["F"] = F
+    return _TORCH["torch"], _TORCH["F"]
+
+
+def _lazy_no_grad(fn):
+    import functools
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        torch, _ = _load_torch()
+        with torch.no_grad():
+            return fn(*args, **kwargs)
+
+    return wrapper
 
 REPO = Path(os.environ.get("AMR_PLM_ROOT", Path.home() / "amr-plm"))
 DATA_PROTEINGYM = REPO / "data" / "raw" / "proteingym"
@@ -97,7 +124,10 @@ def assert_wt_consistency(wt: str, mutants: list[str], mutated_seqs: list[str]) 
 class EsmcScorer:
     """ESMC via official ~/esm package (HuggingFace-style EsmcForMaskedLM)."""
 
-    def __init__(self, model_name: str, device: str = "mps", dtype=torch.bfloat16):
+    def __init__(self, model_name: str, device: str = "mps", dtype=None):
+        torch, _ = _load_torch()
+        if dtype is None:
+            dtype = torch.bfloat16
         if str(ESM_REPO) not in sys.path:
             sys.path.insert(0, str(ESM_REPO))
         from esm.models.esmc import EsmcForMaskedLM, EsmcTokenizer
@@ -126,11 +156,12 @@ class EsmcScorer:
         self.load_s = time.time() - t0
         print(f"[{self.name}] loaded in {self.load_s:.1f}s mask_id={self.mask_id}", flush=True)
 
-    @torch.no_grad()
+    @_lazy_no_grad
     def log_probs_at_masked_positions(
         self, wt: str, positions_1based: list[int]
     ) -> dict[int, torch.Tensor]:
         """One forward per unique position; return log_softmax over vocab at that pos."""
+        torch, F = _load_torch()
         out: dict[int, torch.Tensor] = {}
         L = len(wt)
         base = [self.cls_id] + [self.aa_to_id[aa] for aa in wt] + [self.eos_id]
@@ -166,7 +197,10 @@ class Esm2Scorer:
 
     MASK_ID = 32
 
-    def __init__(self, model_name: str = "esm2-650m", device: str = "mps", dtype=torch.bfloat16):
+    def __init__(self, model_name: str = "esm2-650m", device: str = "mps", dtype=None):
+        torch, _ = _load_torch()
+        if dtype is None:
+            dtype = torch.bfloat16
         from transformers import AutoModelForMaskedLM, AutoTokenizer
 
         self.name = model_name
@@ -185,10 +219,11 @@ class Esm2Scorer:
         self.load_s = time.time() - t0
         print(f"[{self.name}] loaded in {self.load_s:.1f}s", flush=True)
 
-    @torch.no_grad()
+    @_lazy_no_grad
     def log_probs_at_masked_positions(
         self, wt: str, positions_1based: list[int]
     ) -> dict[int, torch.Tensor]:
+        torch, F = _load_torch()
         out: dict[int, torch.Tensor] = {}
         L = len(wt)
         base = (
