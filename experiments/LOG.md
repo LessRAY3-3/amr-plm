@@ -40,7 +40,7 @@
     `call_kind:gene_symbol` presence，无任何 SIR/MIC/AST 派生列，**无标签
     泄漏通道**；高 AUROC 与 ESBL 基因 presence 对三代头孢近乎决定一致，
     判定为生物学真实信号而非泄漏。
-- **commit**：`_______`（提交后回填）。
+- **commit**：`c9cc059`（hash 于提交后回填）。
 - **产出机器署名**：m4air（切分冻结 + 基线 + 分析均本机完成）。
 
 ## 2026-10-15 · 克隆 QC 收官：G1/G1.5 PENDING_CLONE_QC 解除
