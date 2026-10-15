@@ -1,0 +1,21 @@
+assay,model,n,spearman_rho,spearman_p,contamination_note,ci95_lo,ci95_hi,pass_delta_gt_m0.02
+BLAT_ECOLX_Deng_2012,esm2-650m,4996,0.5275564234966891,0.0,ESM2 trained on UniRef50 2021_04; TEM-1 clinical variants predate cutoff but assay variants may appear,,,
+BLAT_ECOLX_Deng_2012,esmc-600m,4996,0.5278880190455151,0.0,ESMC pretrained data cutoff ~2024-12 (biohub model card); may include TEM-1/KPC homologs — treat Spearman as upper bound,,,
+BLAT_ECOLX_Deng_2012,esmc-6b,4996,0.5497453764263376,0.0,ESMC pretrained data cutoff ~2024-12 (biohub model card); may include TEM-1/KPC homologs — treat Spearman as upper bound,,,
+BLAT_ECOLX_Deng_2012,delta__esmc-600m__minus__esm2-650m,4996,0.0003315955488260025,,paired bootstrap on shared mutants,-0.007879294237665388,0.008588955428030664,True
+BLAT_ECOLX_Deng_2012,delta__esmc-6b__minus__esm2-650m,4996,0.02218895292964851,,paired bootstrap on shared mutants,0.010112940655076346,0.03419332152117799,True
+BLAT_ECOLX_Firnberg_2014,esm2-650m,4783,0.7361202374348089,0.0,ESM2 trained on UniRef50 2021_04; TEM-1 clinical variants predate cutoff but assay variants may appear,,,
+BLAT_ECOLX_Firnberg_2014,esmc-600m,4783,0.739883387582693,0.0,ESMC pretrained data cutoff ~2024-12 (biohub model card); may include TEM-1/KPC homologs — treat Spearman as upper bound,,,
+BLAT_ECOLX_Firnberg_2014,esmc-6b,4783,0.7563429193838438,0.0,ESMC pretrained data cutoff ~2024-12 (biohub model card); may include TEM-1/KPC homologs — treat Spearman as upper bound,,,
+BLAT_ECOLX_Firnberg_2014,delta__esmc-600m__minus__esm2-650m,4783,0.0037631501478840867,,paired bootstrap on shared mutants,-0.0038339047994529135,0.011178176734367006,True
+BLAT_ECOLX_Firnberg_2014,delta__esmc-6b__minus__esm2-650m,4783,0.02022268194903487,,paired bootstrap on shared mutants,0.008877801881840886,0.032022546094541415,True
+BLAT_ECOLX_Jacquier_2013,esm2-650m,989,0.703074033152993,2.6475522765769365e-148,ESM2 trained on UniRef50 2021_04; TEM-1 clinical variants predate cutoff but assay variants may appear,,,
+BLAT_ECOLX_Jacquier_2013,esmc-600m,989,0.7068491258424499,1.4213753361127573e-150,ESMC pretrained data cutoff ~2024-12 (biohub model card); may include TEM-1/KPC homologs — treat Spearman as upper bound,,,
+BLAT_ECOLX_Jacquier_2013,esmc-6b,989,0.758742940363084,6.1026295354222656e-186,ESMC pretrained data cutoff ~2024-12 (biohub model card); may include TEM-1/KPC homologs — treat Spearman as upper bound,,,
+BLAT_ECOLX_Jacquier_2013,delta__esmc-600m__minus__esm2-650m,989,0.0037750926894568604,,paired bootstrap on shared mutants,-0.012766622450735468,0.020464229053984165,True
+BLAT_ECOLX_Jacquier_2013,delta__esmc-6b__minus__esm2-650m,989,0.05566890721009099,,paired bootstrap on shared mutants,0.030933685987782032,0.08272886387684068,True
+BLAT_ECOLX_Stiffler_2015,esm2-650m,4996,0.7304984818223332,0.0,ESM2 trained on UniRef50 2021_04; TEM-1 clinical variants predate cutoff but assay variants may appear,,,
+BLAT_ECOLX_Stiffler_2015,esmc-600m,4996,0.7364701410936557,0.0,ESMC pretrained data cutoff ~2024-12 (biohub model card); may include TEM-1/KPC homologs — treat Spearman as upper bound,,,
+BLAT_ECOLX_Stiffler_2015,esmc-6b,4996,0.7566948315242649,0.0,ESMC pretrained data cutoff ~2024-12 (biohub model card); may include TEM-1/KPC homologs — treat Spearman as upper bound,,,
+BLAT_ECOLX_Stiffler_2015,delta__esmc-600m__minus__esm2-650m,4996,0.0059716592713224825,,paired bootstrap on shared mutants,-0.001317924864537259,0.013280851882292846,True
+BLAT_ECOLX_Stiffler_2015,delta__esmc-6b__minus__esm2-650m,4996,0.02619634970193163,,paired bootstrap on shared mutants,0.014854077940487773,0.037976130105697475,True

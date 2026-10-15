@@ -1,0 +1,16 @@
+model,baseline,auroc,ci95_lo,ci95_hi,n_total,n_beneficial,n_beneficial_scored
+esm2-650m,onehot_omega_loop,0.6033991496016812,,,5567,37,37
+esm2-650m,onehot_known_decision,0.6121279507355457,,,5567,37,37
+esm2-650m,random_expectation,0.5,,,5567,37,37
+esm2-650m,masked_marginal_dllr,0.7055153707052442,0.6118286254499675,0.7930229225601556,5567,37,37
+esm2-650m,top40_by_dllr_enrichment,0.025,,,5567,37,1
+esmc-600m,onehot_omega_loop,0.6033991496016812,,,5567,37,37
+esmc-600m,onehot_known_decision,0.6121279507355457,,,5567,37,37
+esmc-600m,random_expectation,0.5,,,5567,37,37
+esmc-600m,masked_marginal_dllr,0.7343751527295832,0.6438830501708278,0.8162782081551614,5567,37,37
+esmc-600m,top40_by_dllr_enrichment,0.05,,,5567,37,2
+esmc-6b,onehot_omega_loop,0.6033991496016812,,,5567,37,37
+esmc-6b,onehot_known_decision,0.6121279507355457,,,5567,37,37
+esmc-6b,random_expectation,0.5,,,5567,37,37
+esmc-6b,masked_marginal_dllr,0.7577611064952837,0.6690196758888425,0.8373786764736716,5567,37,37
+esmc-6b,top40_by_dllr_enrichment,0.075,,,5567,37,3

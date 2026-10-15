@@ -1,5 +1,86 @@
 # 实验日志（Experiment Log）
 
+## 2026-10-15 · 阶段 5 零样本校准 G3a/G3b（v4 口径，m3 MPS 批处理）
+
+- **问题**：阶段 5 决策门——(G3a) TEM-1 ProteinGym 四 assay 上 masked-marginal ΔLLR
+  的 ESMC 相对 ESM2-650M 可用性（paired bootstrap Δ 的 95% CI 下界 > −0.02）；
+  (G3b) KPC-2 单突变全扫描对定向进化有益替换的 AUROC 及基线对照。
+- **方法**：
+  - 数据：ProteinGym `DMS_ProteinGym_substitutions.zip`（sha256 3a837662…）解压四 assay
+    Deng_2012(4996)/Firnberg_2014(4783)/Jacquier_2013(989)/Stiffler_2015(4996)；
+    TEM-1 WT 由 mutant 列表反向回填重建（含 23 aa 信号肽的 264 aa 前体，
+    编号与 ProteinGym 1-based 一致），**WT 残基一致性断言**前置，全部通过 0 错。
+  - KPC-2 WT：UniProt Q9F663 293 aa（m4 curl → scp，m3 DNS 不通 UniProt）；
+    sequential 编号核验 D178=D、H272=H、L168=L、S170=S、V239=V、P93=P。
+  - 金标准 `kpc2_directed_evolution.csv`：Nat Ecol Evol 2025
+    (s41559-025-02804-6) Source Data MOESM4 Fig.5B 提取 **37 个 unique 有益替换**
+    （论文摘要称 40；Fig.5B 39 行含 P93L/E167G 跨 round 重复 → 37 unique；
+    Supplementary Table 2 为图片未机器解析，可能另有 3 个未入表）。
+    **编号写法核验**：Source Data 用 sequential UniProt（D178Y）；正式版 Table S1
+    用 Ambler（D179Y）；锚点 sequential D178Y = Ambler D179Y（offset +1 于 Ω-loop 区），
+    另记 H272↔H274、L168↔L169、S170↔S171、P93↔P94、V239↔V240。
+  - 打分：`scripts/zs_01_masked_marginal.py`——掩码位→单次 forward→log_softmax，
+    ΔLLR = logit[mut]−logit[wt]；每 unique 位点一次前向。
+    ESMC-600M/6B（~/esm 官方 `EsmcForMaskedLM`，bf16 MPS，local_files_only）+
+    ESM2-650M（transformers，mask_token_id=32 断言通过）。
+    断点缓存：已存在非空 CSV 则 skip。全量墙钟：ESM2 TEM-1 4×19s + KPC 23s；
+    ESMC-600M 4×15s + 17s；ESMC-6B 4×119s + 136s（总计 ~14 min）。
+  - 统计：`scripts/zs_02_g3_stats.py`——per-assay Spearman、paired bootstrap
+    Δ(ESMC−ESM2) B=10,000 seed=20261015；G3b AUROC + bootstrap CI + Ω-loop/
+    known-decision one-hot 基线 + 随机期望 0.5。
+    Ω-loop sequential 164–182；known decision {93,168,170,178,239,272}。
+- **headline 数字**：
+
+  **G3a per-assay Spearman（masked-marginal ΔLLR vs DMS_score）**
+
+  | assay | n | ESM2-650M | ESMC-600M | ESMC-6B | Δ(600M−ESM2) 95%CI | Δ(6B−ESM2) 95%CI |
+  |---|---|---|---|---|---|---|
+  | Deng_2012 | 4996 | 0.5276 | 0.5279 | **0.5497** | +0.0003 [−0.0079,+0.0086] **PASS** | +0.0222 [+0.0101,+0.0342] **PASS** |
+  | Firnberg_2014 | 4783 | 0.7361 | 0.7399 | **0.7563** | +0.0038 [−0.0038,+0.0112] **PASS** | +0.0202 [+0.0089,+0.0320] **PASS** |
+  | Jacquier_2013 | 989 | 0.7031 | 0.7068 | **0.7587** | +0.0038 [−0.0128,+0.0205] **PASS** | +0.0557 [+0.0309,+0.0827] **PASS** |
+  | Stiffler_2015 | 4996 | 0.7305 | 0.7365 | **0.7567** | +0.0060 [−0.0013,+0.0133] **PASS** | +0.0262 [+0.0149,+0.0380] **PASS** |
+
+  **判定：G3a_usability_PASS**（8/8 delta CI 下界 > −0.02）。
+  榜单位置报告（非判定）：全局均值 ESM2-650M≈0.414 / ESMC-600M≈0.405
+  （proposal 文献审计）；本 TEM-1 四 assay 上 ESMC-600M 与 ESM2 打平微胜、
+  ESMC-6B 显著更高——与"ESMC 全局零样本平庸"不矛盾（TEM-1 是高同源 DMS）。
+  contamination_note：ESMC 预训练截止 ~2024-12，TEM-1/KPC 同源物可能在预训练集，
+  Spearman 按上界解读；ESM2 UniRef50 2021_04。
+
+  **G3b KPC-2 beneficial-vs-rest AUROC（n=5567 全扫描，37 beneficial）**
+
+  | model | masked-marginal AUROC [95%CI] | onehot Ω-loop | onehot known-decision | random | top40 命中 |
+  |---|---|---|---|---|---|
+  | ESM2-650M | 0.706 [0.612, 0.793] | 0.603 | 0.612 | 0.5 | 1/40 |
+  | ESMC-600M | 0.734 [0.644, 0.816] | 0.603 | 0.612 | 0.5 | 2/40 |
+  | ESMC-6B | **0.758 [0.669, 0.837]** | 0.603 | 0.612 | 0.5 | 3/40 |
+
+  三模型 masked-marginal 均超过位点 one-hot 与随机；6B 最优。
+  top-40 富集低（1–3/40）：定向进化有益替换含大量 destabilizing/passenger，
+  PLM 偏好保守性，与 AUROC 0.71–0.76 一致（能排序但非 top-heavy）。
+  基线如实注明：one-hot 为手工 Ω-loop(164–182)/known-decision 位点集合，
+  非文献穷举；随机期望=0.5 无 CI。
+
+- **产出**：
+  - `scripts/zs_01_masked_marginal.py`、`scripts/zs_02_g3_stats.py`
+  - `tests/test_zs_smoke.py`（5 passed：parse/reverse-WT/consistency/G3a bootstrap/G3b AUROC smoke）
+  - `results/zero_shot_tem1_calibration/{model}__{assay}.csv` ×12 + sha256
+    + `g3a_spearman_summary.csv` + `g3a_verdict.txt`
+  - `results/g3b_kpc2/{model}__kpc2_full_scan.csv` ×3 + sha256
+    + `g3b_auroc_summary.csv` + eval details
+  - `data/raw/sha256sums.txt` 增补 stage5 段（kpc2 三件 + 四 assay + zip）
+- **commit**：见后续；ruff clean、pytest 5 passed
+- **产出机器**：m3max（conda amr，torch 2.14.1 MPS bf16）；金标准抓取在 m4
+  （Nature MOESM1/4，m3 直连超时）
+- **blocked / 诚实边界**：
+  1. 金标准 37 unique vs 论文 40：Fig.5B source data 只有 37 unique；
+     Table S2 图片表未 OCR，可能差 3 个——判定已按 37 执行并在 CSV 注明。
+  2. 完整 Ambler 映射脚本 `08_ambler_map.py` 本仓库不存在（任务引用的产物未落盘）；
+     仅按文献锚点手工记录 sequential↔Ambler 对照，未全基因组扫描。
+  3. G3b one-hot 基线的 Ω-loop 边界为 class A 惯例 sequential 164–182，
+     非 KPC-2 结构实测边界。
+  4. ProSST-2048 面板未在本任务范围（阶段 5 面板后续）。
+
 ## 2026-10-15 · 3.6-d 终版：KPC 基因组释放入研究 A + D179Y 等位级排除 + G1 终版与非 pLM 基线全链重跑
 
 - **问题**：v4 裁决落地——KPC blanket holdout（3.6-c 遗留）废除后，研究 A

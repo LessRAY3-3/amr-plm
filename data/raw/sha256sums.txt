@@ -85,3 +85,12 @@ aac987ebbbf8d329498f80c9fb9fc3b61823fc049588bdbdf5abed69df737305  13503  data/pr
 f87c1da2046d659afdb5dd74bb219c2a7ff616a8f696617cf40fc848b0898cf0  133  results/kmer_baseline/metrics.csv
 27690eeac5cb27d9ac05b59f0e0f0fff680c082e321702acae0a8c16eb7e51b1  12  results/kmer_baseline/metrics.json
 6c571f039d979e6801f962929d3af98d477e50ff0ad5abedcf098e1aa294b6e2  52  results/kmer_baseline/random_vs_clonal_drop.csv
+# sha256  lines  path   (stage5 zero-shot, 2026-10-15)
+ba4338025fd72de7612dcf3f1d37c366e8c00f5c6b976001404c49904e9a9e4b  38  data/raw/kpc2/kpc2_directed_evolution.csv
+8a614c87dc37aa85aff7511591995a5975845ca9dd8c8c7e2c816f049d688ce9  294  data/raw/kpc2/kpc2_site_annotations.csv
+5eb86c2981ad0cbd299859fec93c4b789ce978f63638756c00d3aa6af2581e68  6  data/raw/kpc2/kpc2_wt.fasta
+c7dc7eaf9194a3dcb1a55474502b7dd6ed715df35cf55b1232cc5bc1a08fec2a  4997  data/raw/proteingym/BLAT_ECOLX_Deng_2012.csv
+cfb814a5a5f81ad3f86d3203ac7f04dee3fd996e7c2c624b75656712ab5e54df  4784  data/raw/proteingym/BLAT_ECOLX_Firnberg_2014.csv
+dd7ee8d007a60d076b5631d225b481070e7919134c45b0cb3641f38f097e1018  990  data/raw/proteingym/BLAT_ECOLX_Jacquier_2013.csv
+82835aeecc2001c742434457102e02b5aaf38673274aaba00ac85e07bcd94f35  4997  data/raw/proteingym/BLAT_ECOLX_Stiffler_2015.csv
+3a83766254ac9ac9984ec25cb73c6e010ea4418f5e35f143933e6b6e6473b921  172817  data/raw/proteingym/DMS_ProteinGym_substitutions.zip
