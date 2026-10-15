@@ -27,7 +27,7 @@
     现形但全部低于 0.50 预警线。
   - 披露：G1 标签基因组 1,523/13,502（11.3%）无变异表行、未 MLST 查询，
     各按独立 UNMAPPED 组计（保守稀释集中度）；Ec cipro 格占 18.7%。
-- **commit**：`XXXXXXX`（hash 于提交后回填）。
+- **commit**：`d90192a`（hash 于提交后回填）。
 - **产出机器**：m4air（`lessraydeMacBook-Air.local`）；日期按 Asia/Shanghai。
 - **交接**：95% 近重复去重（序列层面，与 MLST 正交）仍为 G2 前独立待办；
   如需收紧 UNMAPPED，可对零命中基因组补一轮 18 号 fetch。
