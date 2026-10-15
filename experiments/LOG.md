@@ -1,5 +1,64 @@
 # 实验日志（Experiment Log）
 
+## 2026-10-15 · 阶段 6 脚本骨架就绪：微调五档 ft_01/ft_02 + RQ5 多任务序数头 ft_03（m4air 预写，未训练）
+
+- **问题**：阶段 6（RQ3 微调经济学五档 → G4；RQ5 trade-off 多任务）三个训练
+  脚本的骨架预写——接口完整、可 `--help`、纯逻辑可测、真实训练路径在
+  win4070/m3 上跑时不出低级错。本条为**骨架就绪记录**：无训练结果，
+  G4 未开跑（调度红线：G2 出来前不启动微调）。
+- **方法**（m4air，只新建 3 脚本 + 1 测试文件 + 本条目）：
+  - `scripts/ft_01_lora_esmc600m.py`（tier 2；`--model esmc-6b` 兼 tier 5 stretch）。
+    **关键设计——微调对象 = 等位序列 → 基因组标签**：研究 A 的 presence
+    特征不可微、标签在 genome×drug 级，故样本 = 基因组的 ≥1 条 bla 等位：
+    等位逐条前向 → masked-mean 等位表示 → 基因组 mean pooling（`segment_mean`）
+    → 基因组级 BCE；标签不落到单条等位，评估与 grouped bootstrap 仍在基因组级，
+    与 3.6-d（genome×drug）口径一致。
+  - **LoRA 目标模块自适应不写死**：ESMC block 的 Linear/裸融合参数随
+    transformer-engine 安装与否而变；运行时枚举 target_modules（nn.Linear）/
+    target_parameters（裸 weight，norm 增益除外）并打印，真实训练须
+    `--confirm-lora-targets` 或显式 `--lora-targets/--lora-param-targets`
+    才继续（fail-closed），`--dry-run` 只打印不阻断；peft 旧版无
+    target_parameters 时降级并大声警告。
+  - 数据契约对齐 embed 管线：`allele_seqs.fa`（17b 产物）×
+    `amrfinder_variants.csv`（`17b.protein_allele_rows` 行过滤 import 复用）
+    → genome→等位索引；缺序列等位（当前 43,255 对中 7,285）跳过计数、
+    无等位基因组在 build 时跳过计数（17,063 基因组可用）。
+  - 切分：`data/processed/splits` contract v2，直接 import
+    `16_kmer_baseline.verified_split/load_labels/auroc`（不复制）；
+    3 seed × `--outer-fold`（frozen split 当外层折）× 组不相交内层 valid
+    （`--inner-val-fraction`）→ early stop on valid AUROC（单类退化 −BCE
+    如实记录）；AMP bf16(CUDA autocast) + 按 block
+    `torch.utils.checkpoint(use_reentrant=False)`（ESMC 无原生检查点 API）+
+    梯度累积（batch 4 × accum 4）+ grad clip；checkpoint → `models/ft0X/`
+    （gitignored），per-fold 预测 CSV + metrics + provenance(JSON 含
+    labels/split sha) → `results/ft0X/`。
+  - `scripts/ft_02_fullft_esmc300m.py`（tier 1/3/4）：同接口；默认全量微调
+    （`--full-finetune` 显式开关入 provenance，默认 esmc-300m = tier 3，
+    `--model esmc-600m` = tier 4 on m3max），`--frozen-head-only` = tier 1
+    冻结主干对照（同 seed 内主干跨 cell 共享、不开检查点）；lr 自动
+    full 2e-5 / frozen 1e-3；full 模式 checkpoint 默认含主干
+    （≈0.6–1.2 GB/(cell,seed)，`--no-save-backbone` 可只留头）。
+  - `scripts/ft_03_multitask_ordinal.py`（RQ5）：共享 ESMC 主干 + 每药一头，
+    任务列表 = `g1_counts_with_clones.csv` 的 PASS/PASS+CLONE_WARNING 17 格
+    按 species 展开（expected=17 fail-closed）；**序数头选型（简单实现）：
+    每药独立 sigmoid 二分类头组**——开发标签按 15 号契约仅 S/R 二值、无 I 档，
+    CORAL 无监督信号；`coral_category_probs`（累积 logit→类别概率，cummin
+    单调钳制）与 `coral_expected_grade` 纯函数已备 + 测试，MIC 分档真值
+    接入后扩每头输出为 K-1 即可切换。损失 = 各任务均值（观测行 BCE →
+    每任务均值 → 有观测任务再均值）；每基因组一行多标签 + mask，缺等位
+    跳过计数；评估仍出每格 AUROC（metrics CSV 并表）+ per-fold 长表预测 CSV。
+  - 三脚本 `--dry-run`：构建数据 + 模型 + 物化第一个 batch（打印形状、
+    可训练参数、LoRA 目标）后停在首次 forward 前，不写任何文件。
+- **headline 数字**：N/A（骨架，未训练）。骨架级验证：
+  `test_ft_pipeline.py` 25 项 = 22 passed + 3 skipped（torch importorskip，
+  .venv 无 torch 属设计）；全量 `pytest -m "not slow"`：.venv **159 passed
+  4 skipped**、.venv-ci **153 passed 5 skipped**；ruff 两层 clean；
+  三脚本 `--help` 通过；真实数据通路在 m4air 实测（allele 索引 17,063
+  基因组、G1 17 格、verified_split contract v2 验签通过）。
+- **commit**：`6afeef5`（ft 三脚本 + `test_ft_pipeline.py`）；
+  本 LOG 条目随后单独提交。
+- **产出机器署名**：m4air（`lessraydeMacBook-Air.local`）；日期按 Asia/Shanghai。
+
 ## 2026-10-15 · 阶段 4 pLM 半边 win4070「接上即跑」准备完成：allele_seqs 203/355 + 嵌入三件套 + 开机脚本（G2 前置）
 
 - **问题**：阶段 4 pLM 半边在 win4070（RTX 4070 8G）上的免人工干预准备——
