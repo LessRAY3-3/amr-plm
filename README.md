@@ -30,6 +30,12 @@ Pending stage 4 (honest baseline matrix). Placeholder:
 All cells are **待阶段 4 填充** —3-seed mean ± std plus paired bootstrap
 95% CI, per `experiments/LOG.md` conventions.
 
+**v4 口径声明**：监督标签仅来自 BV-BRC 来源三级分类中的 `confirmed_laboratory`
+实测行，`predicted`/`unverified` 已剔除并在 `audit_v3` 留痕；行数 ≠ 独立样本量，
+样本量一律按基因组/克隆分组口径报 `n_genomes` 与克隆去重后 n，评估亦按基因组/克隆
+分组，不做行级论证；时间切分（`collection_year` ≤2023 → 2024–2026）是回顾性边界
+模拟而非前瞻验证。细节见 [docs/methodology.md](docs/methodology.md)。
+
 ## Reproduce
 
 Pending stages 2–4. Planned: `conda env create -f environment.yml` (env
