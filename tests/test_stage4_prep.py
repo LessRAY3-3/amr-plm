@@ -1,18 +1,20 @@
-"""Stage-4 pipeline prep on a synthetic fixture (no real-data results).
+"""Stage-4 genome-level pipeline on a synthetic fixture (no real-data results).
 
-Fixture: 20 fake genomes x 3 genes x 2 G1 drugs -- a small world with multi-bla
-genomes, an SIR conflict group, MIC-only records, missing collection_year,
-every family corner case (TEM/SHV/CTX-M/KPC/OXA + point-mutation/unparseable
--> OTHER), and a non-G1 drug that must be filtered out.
+Fixture: 20 fake genomes x 2 species -- a small world with a conflict group,
+an Intermediate group, a predicted-only group, MIC-only records (resolved only
+under a versioned breakpoint config), KPC holdout genomes, pure TEM/SHV versus
+pure CTX-M genomes, co-carriers, a zero-hit genome, and a missing-year genome.
 
-Covers: 14 (labels build + CLI), 15 (four frozen splits + reproducibility
-abort), 16 (k-mer features, metrics, bootstrap, full train/eval CLI), plus
---help for all three scripts. Everything runs on tmp files only.
+Covers the v4 genome x drug APIs: 14 (build_labels + audit + CLI), 15 (frozen
+splits random/genome_clonal/family/time with contract v2, availability report),
+16 (k-mer features, metrics, grouped bootstrap, verified splits, full CLI with
+UNAVAILABLE_CLASS_COUNTS cells). Everything runs on tmp files only.
 """
 
 from __future__ import annotations
 
 import importlib.util
+import json
 import math
 import subprocess
 import sys
@@ -22,6 +24,8 @@ import pytest
 
 np = pytest.importorskip("numpy")
 pd = pytest.importorskip("pandas")
+
+from amr_contract import arrays_sha256, classify_source  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "scripts"
@@ -35,6 +39,7 @@ AST_COLUMNS = [
     "mic_sign", "mic_unit", "sir", "method", "testing_standard", "country",
     "geographic_location", "host_name", "collection_year", "collection_date",
     "contigs", "genome_status", "amr_date_inserted", "evidence",
+    "computational_method",
 ]
 AA = "ACDEFGHIKLMNPQRSTVWY"
 
@@ -54,102 +59,120 @@ m16 = _load("stage4_16", "16_kmer_baseline.py")
 
 # ---------------------------------------------------------------- fixture
 
-def _year(i: int) -> str:
-    if i == 20:
-        return ""
-    late = {3: "2024", 7: "2025", 15: "2026", 18: "2024", 19: "2025"}
-    if i in late:
-        return late[i]
-    return str(2021 + i % 3)  # 2021..2023 -> time-split train
+# (symbol, coverage, method, start, point_mutation); G16 is a zero-hit genome.
+GENES = {
+    1: [("blaTEM", "100", "BLAST", "1", ""), ("blaTEM", "100", "PARTIAL_match", "500", "")],
+    2: [("blaTEM", "100", "BLAST", "1", ""), ("blaSHV", "100", "BLAST", "400", "")],
+    3: [("blaTEM", "100", "BLAST", "1", "")],
+    4: [("blaTEM", "100", "BLAST", "1", "")],
+    5: [("blaTEM", "100", "BLAST", "1", "")],
+    6: [("blaTEM", "100", "BLAST", "1", "")],
+    7: [("blaCTX-M", "100", "BLAST", "1", "")],
+    8: [("blaCTX-M", "100", "BLAST", "1", "")],
+    9: [("blaCTX-M", "100", "BLAST", "1", "")],
+    10: [("blaCTX-M", "100", "BLAST", "1", "")],
+    11: [("blaTEM", "100", "BLAST", "1", "")],
+    12: [("blaTEM", "100", "BLAST", "1", ""), ("blaSHV", "100", "BLAST", "400", "")],
+    13: [("blaTEM", "100", "BLAST", "1", ""), ("blaCTX-M", "100", "BLAST", "400", "")],
+    14: [("blaTEM", "100", "BLAST", "1", ""), ("blaCTX-M", "100", "BLAST", "400", "")],
+    15: [("hypothetical_protein", "100", "BLAST", "1", ""),
+         ("gyrA", "100", "POINTMutation", "400", "1")],
+    16: [],
+    17: [("blaTEM", "100", "BLAST", "1", ""), ("blaKPC", "100", "BLAST", "400", "")],
+    18: [("blaTEM", "100", "BLAST", "1", ""), ("blaKPC", "100", "BLAST", "400", "")],
+    19: [("blaCTX-M", "100", "BLAST", "1", "")],
+    20: [("blaCTX-M", "100", "BLAST", "1", "")],
+}
+YEARS = {
+    1: "2021", 2: "2022", 3: "2023", 4: "2021", 5: "2022", 6: "2023",
+    7: "2024", 8: "2021", 9: "2025", 10: "2022", 11: "2023", 12: "2025",
+    13: "2024", 14: "2023", 15: "2022", 16: "2021", 17: "2023", 18: "2024",
+    19: "2026", 20: "",
+}
+# ("Resistant"|"Susceptible"|"Intermediate"|"MIC"|"predicted")
+CEFOTAXIME = {
+    1: ["Resistant", "Susceptible"],   # conflict -> group dropped
+    2: ["Intermediate"],               # I -> group dropped
+    3: ["predicted"],                  # predicted evidence wins -> quarantined
+    4: ["MIC"],                        # MIC-only, unresolved without breakpoints
+    5: ["Susceptible"], 6: ["Resistant", "Resistant"],  # duplicate same label
+    7: ["Susceptible"], 8: ["Resistant"], 9: ["Susceptible"], 10: ["Resistant"],
+    11: ["Susceptible"], 12: ["Resistant"], 13: ["Susceptible"], 14: ["Resistant"],
+    15: ["Susceptible"], 16: ["Resistant"], 17: ["Resistant"], 18: ["Susceptible"],
+    19: ["Susceptible"], 20: ["Susceptible"],
+}
+MEROPENEM = {**{i: ["Resistant"] for i in range(1, 6)},
+             **{i: ["Susceptible"] for i in range(6, 11)}}  # E. coli only
+
+BREAKPOINTS = {
+    "standard": "CLSI", "version": "M100-Ed10",
+    "source_url": "https://example.org/clsi-m100-ed10",
+    "entries": [
+        {"species": "Escherichia coli", "drug": "cefotaxime",
+         "s_max": 1.0, "r_min": 4.0},
+        {"species": "Klebsiella pneumoniae", "drug": "cefotaxime",
+         "s_max": 1.0, "r_min": 4.0},
+    ],
+}
 
 
-def _ast_row(genome, species, year, drug, sir="", mic="", sign="", unit=""):
+def _species(i: int) -> str:
+    return "Escherichia coli" if i <= 10 else "Klebsiella pneumoniae"
+
+
+def _ast_row(i: int, drug: str, spec: str):
     row = {c: "" for c in AST_COLUMNS}
     row.update({
-        "genome_id": genome, "species": species, "drug": drug, "sir": sir,
-        "mic_value": mic, "mic_sign": sign, "mic_unit": unit,
-        "collection_year": year, "method": "MIC" if sir == "" else "AST",
-        "testing_standard": "CLSI", "evidence": "Laboratory Method",
+        "genome_id": f"G{i:02d}", "species": _species(i), "drug": drug,
+        "collection_year": YEARS[i], "testing_standard": "CLSI",
+        "evidence": "Laboratory Method", "method": "AST",
     })
+    if spec == "MIC":
+        row.update(method="MIC", sir="", mic_value="0.5", mic_sign="<=", mic_unit="mg/L")
+    elif spec == "predicted":
+        row.update(sir="Resistant", computational_method="in silico model")
+    else:
+        row.update(sir=spec)
     return row
 
 
 def build_fixture(root: Path) -> dict[str, Path]:
-    """Write variants/ast/fasta/cluster-tsv fixture; return their paths."""
-    variants, ast, fasta, clusters = [], [], [], []
+    """Write variants/AST/clone-groups fixture; return their paths."""
+    variants, ast, fasta = [], [], []
     for i in range(1, 21):
-        genome = f"G{i:02d}"
-        species = "Escherichia coli" if i <= 10 else "Klebsiella pneumoniae"
-        year = _year(i)
-        genes = [("blaTEM", "blaTEM-116", ""), ("blaCTX-M", "blaCTX-M-15", "")]
-        rem = i % 5
-        if rem == 1:
-            genes.append(("blaKPC", "blaKPC-2", ""))
-        elif rem == 2:
-            genes.append(("blaSHV", "blaSHV-1", ""))
-        elif rem == 3:
-            genes.append(("blaOXA", "blaOXA-48", ""))
-        elif rem == 4:
-            genes.append(("gyrA", "", "S83L"))  # point-mutation row, allele fallback
-        else:
-            genes.append(("hypothetical_protein", "unknown_allele", ""))  # -> OTHER
-        for gidx, (sym, allele, mut) in enumerate(genes):
+        genome, species = f"G{i:02d}", _species(i)
+        for sym, cov, method, start, point in GENES[i]:
+            stop = str(int(start) + 299)
             variants.append({
                 "genome_id": genome, "species": species, "contig": "c1",
-                "start": "1", "stop": "300", "gene_symbol": sym,
-                "allele_name": allele, "class": "BETA-LACTAMASE",
-                "identity": "100.0", "coverage": "100.0",
-                "point_mutation": mut, "method": "BLAST",
+                "start": start, "stop": stop, "gene_symbol": sym,
+                "allele_name": "", "class": "BETA-LACTAMASE",
+                "identity": "100.0", "coverage": cov,
+                "point_mutation": point, "method": method,
             })
-            gid = f"{genome}|{allele or mut}"
-            rng = np.random.default_rng(1000 * i + gidx)
-            seq = "".join(rng.choice(list(AA), size=40))
-            fasta.append(f">{gid}\n{seq}")
-            clusters.append(f"{gid}\t{sym}")
+            sid = f"{genome}|c1|{start}|{stop}|{sym}"
+            rng = np.random.default_rng(10_000 * i + int(start))
+            fasta.append(f">{sid}\n{''.join(rng.choice(list(AA), size=40))}")
+        for spec in CEFOTAXIME.get(i, []):
+            ast.append(_ast_row(i, "cefotaxime", spec))
+        for spec in MEROPENEM.get(i, []):
+            ast.append(_ast_row(i, "meropenem", spec))
+    ast.append(_ast_row(1, "ciprofloxacin", "Resistant"))  # non-G1, filtered
 
-        # cefotaxime: conflict (G01), MIC-only (mult of 4), R (<=10),
-        # double-S record (G11), plain S (rest)
-        if i == 1:
-            ast.append(_ast_row(genome, species, year, "cefotaxime", sir="Resistant"))
-            ast.append(_ast_row(genome, species, year, "cefotaxime", sir="Susceptible"))
-        elif i % 4 == 0:
-            ast.append(_ast_row(genome, species, year, "cefotaxime",
-                                mic="0.5", sign="<=", unit="mg/L"))
-        elif i <= 10:
-            ast.append(_ast_row(genome, species, year, "cefotaxime", sir="Resistant"))
-        elif i == 11:
-            ast.append(_ast_row(genome, species, year, "cefotaxime", sir="Susceptible"))
-            ast.append(_ast_row(genome, species, year, "cefotaxime", sir="Susceptible"))
-        else:
-            ast.append(_ast_row(genome, species, year, "cefotaxime", sir="Susceptible"))
-
-        # meropenem: R (<=7, G03 twice), MIC-only (mult of 4 >=8), S (rest)
-        if i <= 7:
-            ast.append(_ast_row(genome, species, year, "meropenem", sir="Resistant"))
-            if i == 3:
-                ast.append(_ast_row(genome, species, year, "meropenem", sir="Resistant"))
-        elif i % 4 == 0:
-            ast.append(_ast_row(genome, species, year, "meropenem",
-                                mic="0.25", sign="<=", unit="mg/L"))
-        else:
-            ast.append(_ast_row(genome, species, year, "meropenem", sir="Susceptible"))
-
-        if i == 1:  # non-G1 drug must be filtered by default
-            ast.append(_ast_row(genome, species, year, "ciprofloxacin", sir="Resistant"))
-
+    clone = pd.DataFrame(
+        {"genome_id": [f"G{i:02d}" for i in range(1, 21)],
+         "cluster_id": [f"C{(i + 1) // 2:02d}" for i in range(1, 21)]})
     paths = {
-        "variants": root / "variants.csv",
-        "ast": root / "ast.csv",
-        "fasta": root / "genes.fa",
-        "clusters": root / "clusters.tsv",
-        "labels": root / "labels_gene_drug.csv",
-        "log": root / "14_build_labels.log",
-        "splits": root / "splits",
+        "variants": root / "variants.csv", "ast": root / "ast.csv",
+        "fasta": root / "genes.fa", "clone": root / "clone_groups.csv",
+        "out": root / "audit", "splits": root / "splits",
+        "breakpoints": root / "breakpoints.json",
     }
     pd.DataFrame(variants, columns=VARIANT_COLUMNS).to_csv(paths["variants"], index=False)
     pd.DataFrame(ast, columns=AST_COLUMNS).to_csv(paths["ast"], index=False)
     paths["fasta"].write_text("\n".join(fasta) + "\n", encoding="utf-8")
-    paths["clusters"].write_text("\n".join(clusters) + "\n", encoding="utf-8")
+    clone.to_csv(paths["clone"], index=False)
+    paths["breakpoints"].write_text(json.dumps(BREAKPOINTS) + "\n", encoding="utf-8")
     return paths
 
 
@@ -158,159 +181,356 @@ def fx(tmp_path: Path) -> dict[str, Path]:
     paths = build_fixture(tmp_path)
     rc = m14.main([
         "--variants", str(paths["variants"]), "--ast", str(paths["ast"]),
-        "--out", str(paths["labels"]), "--log", str(paths["log"]),
+        "--out-dir", str(paths["out"]),
     ])
     assert rc == 0
+    paths["labels"] = paths["out"] / "labels_genome_drug.csv"
+    paths["inventory"] = paths["out"] / "gene_inventory.csv"
+    paths["audit_json"] = paths["out"] / "data_audit.json"
+    paths["groups"] = paths["out"] / "ast_group_audit.csv"
     return paths
+
+
+def _freeze_all(fx, splits="random,genome_clonal,family,time", extra=()):
+    args = ["--labels", str(fx["labels"]), "--out-dir", str(fx["splits"]),
+            "--splits", splits, "--clone-groups", str(fx["clone"]), *extra]
+    return m15.main(args)
+
+
+def _genome_splits(fx, name: str) -> dict[str, str]:
+    idx = pd.read_csv(fx["splits"] / f"{name}.csv", dtype=str, keep_default_na=False)
+    return dict(zip(idx.genome_id, idx.split, strict=True))
 
 
 # ---------------------------------------------------------------- 14
 
-@pytest.mark.parametrize("allele,expected", [
-    ("blaTEM-116", "TEM"), ("TEM-1", "TEM"),
-    ("blaCTX-M-15", "CTX-M"), ("CTXM-27", "CTX-M"),
-    ("blaSHV-12", "SHV"), ("blaKPC-2", "KPC"),
-    ("OXA-48", "OXA"), ("blaOXA-213", "OXA"),
-    ("unknown_allele", "OTHER"), ("S83L", "OTHER"), ("", "OTHER"), (None, "OTHER"),
+@pytest.mark.parametrize("allele,gene,expected", [
+    ("blaTEM-116", None, "TEM"), ("TEM-1", None, "TEM"),
+    (None, "blaCTX-M-15", "CTX-M"), ("CTXM-27", None, "CTX-M"),
+    ("blaSHV-12", None, "SHV"), ("blaKPC-2", None, "KPC"),
+    ("OXA-48", None, "OXA"), ("blaOXA-213", None, "OXA"),
+    ("unknown_allele", None, "OTHER"), (None, None, "OTHER"),
+    ("", "hypothetical_protein", "OTHER"), (None, "gyrA", "OTHER"),
+    ("blaTEM-1", "gyrA", "TEM"),  # gene symbol searched before allele
 ])
-def test_parse_family(allele, expected):
-    assert m14.parse_family(allele) == expected
+def test_parse_family(allele, gene, expected):
+    assert m14.parse_family(allele, gene) == expected
 
 
-def test_mic_to_sir_breakpoints():
+def test_mic_to_sir_requires_versioned_breakpoints():
     sp = "Escherichia coli"
-    assert m14.mic_to_sir(0.5, "<=", "mg/L", sp, "cefotaxime") == "S"
-    assert m14.mic_to_sir(1.0, "=", "mg/L", sp, "cefotaxime") == "S"
-    assert m14.mic_to_sir(2.0, "", "mg/L", sp, "cefotaxime") == "I"
-    assert m14.mic_to_sir(4.0, ">=", "mg/L", sp, "cefotaxime") == "R"
-    assert m14.mic_to_sir(100.0, ">=", "mg/L", sp, "ampicillin") == "R"
-    assert m14.mic_to_sir(0.25, "", "ug/mL", sp, "meropenem") == "S"  # unit ok
-    assert m14.mic_to_sir(1.0, "", "mg/L", sp, "ciprofloxacin") is None  # no bp
-    assert m14.mic_to_sir(1.0, "", "g/L", sp, "cefotaxime") is None  # unit unknown
-    custom = {"cefotaxime": (0.25, 1.0)}
-    assert m14.mic_to_sir(0.5, "", "mg/L", sp, "cefotaxime", custom) == "I"
+    bp = {("Escherichia coli", "cefotaxime"): (1.0, 4.0)}
+    assert m14.mic_to_sir(0.5, "<=", "mg/L", sp, "cefotaxime") is None  # no cfg
+    assert m14.mic_to_sir(0.5, "<=", "mg/L", sp, "cefotaxime", bp) == "S"
+    assert m14.mic_to_sir(2.0, "", "mg/L", sp, "cefotaxime", bp) == "I"
+    assert m14.mic_to_sir(4.0, ">=", "mg/L", sp, "cefotaxime", bp) == "R"
+    assert m14.mic_to_sir(2.0, "<=", "mg/L", sp, "cefotaxime", bp) is None  # spans
+    assert m14.mic_to_sir(0.5, "", "ug/mL", sp, "cefotaxime", bp) == "S"
+    assert m14.mic_to_sir(0.5, "", "g/L", sp, "cefotaxime", bp) is None  # unit
+    assert m14.mic_to_sir(1.0, "", "mg/L", sp, "meropenem", bp) is None  # no entry
+    assert m14.mic_to_sir(-1, "", "mg/L", sp, "cefotaxime", bp) is None  # invalid
 
 
-def test_aggregate_labels_rule():
-    assert m14.aggregate_labels(["S", "R", None]) == ("R", True)   # any-R wins
-    assert m14.aggregate_labels(["S", "I"]) == ("I", True)
+def test_load_breakpoints_provenance_required(tmp_path):
+    cfg = json.loads(json.dumps(BREAKPOINTS))
+    assert m14.load_breakpoints(None) is None
+    path = tmp_path / "bp.json"
+    path.write_text(json.dumps(cfg), encoding="utf-8")
+    assert m14.load_breakpoints(path)["standard"] == "CLSI"
+
+    for fix in ({"version": ""}, {"source_url": "http://example.org/x"},
+                {"entries": [{"species": "Escherichia coli", "drug": "cefotaxime",
+                              "s_max": 4.0, "r_min": 1.0}]}):
+        bad = {**cfg, **fix}
+        path.write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(ValueError):
+            m14.load_breakpoints(path)
+
+    dup = {**cfg, "entries": cfg["entries"] + [cfg["entries"][0]]}
+    path.write_text(json.dumps(dup), encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate"):
+        m14.load_breakpoints(path)
+
+
+def test_aggregate_labels_conflict_drops_group():
+    assert m14.aggregate_labels(["S", "R", None]) == (None, True)  # conflict
+    assert m14.aggregate_labels(["S", "I"]) == (None, True)
     assert m14.aggregate_labels(["S", "S"]) == ("S", False)
+    assert m14.aggregate_labels(["R"]) == ("R", False)
     assert m14.aggregate_labels([None, None]) == (None, False)
+
+
+def test_classify_source_prediction_overrides_lab_flag():
+    assert classify_source({"evidence": "Laboratory Method"}) == "confirmed_laboratory"
+    assert classify_source({"evidence": "Laboratory Method",
+                            "computational_method": "model"}) == "predicted"
+    assert classify_source({"evidence": "Automated Astology"}) == "unverified"
+    assert classify_source({"method": "Predicted by tool"}) == "predicted"
+
+
+def test_gene_inventory_features_not_labels(fx):
+    inv = pd.read_csv(fx["inventory"], dtype=str, keep_default_na=False)
+    assert {"sequence_id", "call_kind", "family", "feature_eligible"} <= set(inv)
+    assert (inv.sequence_id == inv.genome_id + "|c1|" + inv.start + "|"
+            + inv.stop + "|" + inv.gene_symbol).all()
+
+    g13 = inv[inv.genome_id == "G13"]
+    assert set(g13.family) == {"TEM", "CTX-M"} and set(g13.call_kind) == {"bla_protein"}
+    gyr = inv[inv.gene_symbol == "gyrA"]
+    assert len(gyr) == 1 and gyr.iloc[0].call_kind == "chromosomal_point"
+    # PARTIAL method row is feature-ineligible but stays a bla_protein call
+    partial = inv[(inv.genome_id == "G01") & (inv.method == "PARTIAL_match")]
+    assert partial.iloc[0].feature_eligible == "False"
+    assert "G16" not in set(inv.genome_id)  # zero-hit genome
+
+    with pytest.raises(ValueError, match="duplicate calling locus"):
+        m14.gene_inventory(pd.concat([inv[VARIANT_COLUMNS[:11] + ["method"]],
+                                      inv.iloc[[0]][VARIANT_COLUMNS[:11] + ["method"]]],
+                                     ignore_index=True))
 
 
 def test_build_labels_fixture(fx):
     labels = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False)
     assert list(labels.columns) == m14.LABEL_COLUMNS
-    assert len(labels) == 120  # 60 pairs x 2 G1 drugs
-    assert "ciprofloxacin" not in set(labels["drug"])  # G1 allowlist
+    assert len(labels) == 26  # genome x drug accepted pairs
+    assert set(labels.sir) <= {"S", "R"}
+    assert set(labels.drug) == {"cefotaxime", "meropenem"}  # G1 allowlist
 
-    # conflict group: G01 x cefotaxime has R + S records -> R, flagged
-    g1 = labels[(labels["genome_id"] == "G01") & (labels["drug"] == "cefotaxime")]
-    assert len(g1) == 3 and g1["conflict_flag"].eq("True").all()
-    assert g1["sir"].eq("R").all() and g1["n_records"].eq("2").all()
+    def has(genome, drug):
+        return ((labels.genome_id == genome) & (labels.drug == drug)).any()
 
-    # duplicate same-label records: n_records=2, no conflict
-    g3 = labels[(labels["genome_id"] == "G03") & (labels["drug"] == "meropenem")]
-    assert g3["n_records"].eq("2").all() and g3["conflict_flag"].eq("False").all()
+    assert not has("G01", "cefotaxime")   # conflict group dropped whole
+    assert not has("G02", "cefotaxime")   # Intermediate dropped, never relabelled
+    assert not has("G03", "cefotaxime")   # predicted-only quarantined
+    assert not has("G04", "cefotaxime")   # MIC unresolved without breakpoints
+    assert not has("G01", "ciprofloxacin")  # non-G1 filtered
 
-    # MIC-only record -> breakpoint S
-    g4 = labels[(labels["genome_id"] == "G04") & (labels["drug"] == "cefotaxime")]
-    assert g4["sir"].eq("S").all()
+    g6 = labels[(labels.genome_id == "G06") & (labels.drug == "cefotaxime")]
+    assert g6.iloc[0].n_records == "2" and g6.iloc[0].sir == "R"
+    g17 = labels[labels.genome_id == "G17"]
+    assert g17.holdout_reason.eq("KPC_reserved_pending_Ambler_mapping").all()
+    assert labels[labels.genome_id == "G05"].holdout_reason.eq("").all()
+    assert labels[labels.genome_id == "G13"].iloc[0].families == "CTX-M;TEM"
+    assert labels[labels.genome_id == "G20"].iloc[0].collection_year == ""
 
-    fam = labels[labels["drug"] == "cefotaxime"]["family"].value_counts().to_dict()
-    assert fam == {"TEM": 20, "CTX-M": 20, "OTHER": 8, "KPC": 4, "SHV": 4, "OXA": 4}
-    assert (labels["gene_seq_id"]
-            == labels["genome_id"] + "|" + labels["allele_name"]).all()
-    # allele fallback for the point-mutation row
-    gyr = labels[labels["gene_symbol"] == "gyrA"]
-    assert len(gyr) == 8 and gyr["allele_name"].eq("S83L").all()
+    groups = pd.read_csv(fx["groups"], dtype=str, keep_default_na=False)
+    reasons = {(r.genome_id, r.drug): r.reason for r in groups.itertuples()}
+    assert reasons[("G01", "cefotaxime")] == "conflict"
+    assert reasons[("G02", "cefotaxime")] == "intermediate"
+    assert reasons[("G04", "cefotaxime")] == "unresolved"
+    assert ("G03", "cefotaxime") not in reasons  # never eligible
 
-    # no collection year -> empty string, kept in the table
-    g20 = labels[labels["genome_id"] == "G20"]
-    assert len(g20) == 6 and g20["collection_year"].eq("").all()
+    stats = json.loads(fx["audit_json"].read_text(encoding="utf-8"))
+    assert stats["sample_unit"] == "genome_id x drug"
+    assert stats["conflict_policy"] == "drop" and stats["intermediate_policy"] == "drop"
+    assert stats["mic_policy"] == "disabled"
+    assert stats["source_rows"] == {"confirmed_laboratory": 32, "predicted": 1}
+    assert stats["group_outcomes"] == {"accepted": 26, "conflict": 1,
+                                       "intermediate": 1, "unresolved": 1}
+    assert stats["calling"]["zero_hit_genomes"] == 1
+    assert stats["calling"]["feature_ineligible_rows"] == 1
 
-    # conflict count landed in the run log
-    log = fx["log"].read_text(encoding="utf-8")
-    assert "conflicts=1" in log and "mic_fallback=9" in log
+
+def test_build_labels_with_breakpoints_resolves_mic(fx):
+    v = pd.read_csv(fx["variants"], dtype=str, keep_default_na=False)
+    a = pd.read_csv(fx["ast"], dtype=str, keep_default_na=False)
+    labels, _, audit, groups, stats = m14.build_labels(v, a, BREAKPOINTS)
+    g4 = labels[(labels.genome_id == "G04") & (labels.drug == "cefotaxime")]
+    assert len(g4) == 1 and g4.iloc[0].sir == "S"
+    assert stats["mic_policy"] == BREAKPOINTS
+    conv = audit[(audit.genome_id == "G04") & (audit.drug == "cefotaxime")]
+    assert set(conv.reason) == {"mic_converted"}
+    assert ((groups.genome_id == "G04") & (groups.drug == "cefotaxime")
+            & (groups.reason == "accepted")).any()
+
+
+def test_gate_counts_table(fx):
+    labels = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False)
+    gate = m14.gate_counts(labels)
+    assert len(gate) == 22  # 2 species x 11 G1 drugs
+    ec_ctx = gate[(gate.species == "Escherichia coli") & (gate.drug == "cefotaxime")]
+    assert ec_ctx.iloc[0].n_genomes == 6 and ec_ctx.iloc[0].n_reserved == 0
+    kp_ctx = gate[(gate.species == "Klebsiella pneumoniae") & (gate.drug == "cefotaxime")]
+    assert kp_ctx.iloc[0].n_genomes == 10 and kp_ctx.iloc[0].n_reserved == 2  # G17+G18 KPC
+    assert set(gate.verdict) == {"CASE_ONLY"}
+
+
+def test_cli_14_writes_audit_outputs(fx):
+    for name in ("labels_genome_drug.csv", "gene_inventory.csv",
+                 "ast_record_audit.csv", "ast_group_audit.csv", "g1_counts.csv",
+                 "data_audit.json"):
+        assert (fx["out"] / name).is_file()
+    stats = json.loads(fx["audit_json"].read_text(encoding="utf-8"))
+    assert set(stats["inputs"]) == {str(fx["variants"]), str(fx["ast"])}
+    assert stats["G1"]["verdict"] == "PENDING_CLONE_QC"
 
 
 # ---------------------------------------------------------------- 15
 
-def test_splits_four_and_reproducible(fx, tmp_path):
-    args = [
-        "--labels", str(fx["labels"]), "--out-dir", str(fx["splits"]),
-        "--fasta", str(fx["fasta"]), "--cluster-tsv", str(fx["clusters"]),
-    ]
-    assert m15.main(args) == 0
+def test_splits_four_and_reproducible(fx):
+    assert _freeze_all(fx) == 0
 
-    expected_pairs = {"random": (48, 12, 0), "family": (24, 20, 16),
-                      "time": (42, 15, 3)}
+    family = {"G01": "train", "G02": "train", "G03": "train", "G04": "train",
+              "G05": "train", "G06": "train", "G11": "train", "G12": "train",
+              "G07": "test", "G08": "test", "G09": "test", "G10": "test",
+              "G19": "test", "G20": "test",
+              "G13": "excluded", "G14": "excluded", "G15": "excluded",
+              "G16": "excluded", "G17": "excluded", "G18": "excluded"}
+    assert _genome_splits(fx, "family") == family
+
+    time_split = _genome_splits(fx, "time")
+    assert {g for g, s in time_split.items() if s == "excluded"} == {"G17", "G18", "G20"}
+    assert {g for g, s in time_split.items() if s == "test"} == {
+        "G07", "G09", "G12", "G13", "G19"}
+
+    clone = _genome_splits(fx, "genome_clonal")
+    idx = pd.read_csv(fx["splits"] / "genome_clonal.csv", dtype=str,
+                      keep_default_na=False)
+    for cid in idx.group_id.unique():
+        sides = set(idx[idx.group_id == cid].split)
+        assert len(sides) == 1  # whole clone clusters stay together
+    assert set(clone.values()) == {"train", "test", "excluded"}
+
     first_arrays: dict[str, dict[str, np.ndarray]] = {}
-    for name in ("random", "mmseqs2_40", "family", "time"):
-        npz = fx["splits"] / f"{name}.npz"
-        csv = fx["splits"] / f"{name}.csv"
-        assert npz.is_file() and csv.is_file()
-        d = np.load(npz)
-        first_arrays[name] = {k: d[k].copy() for k in ("train_idx", "test_idx",
-                                                       "excluded_idx")}
-        # row-level: disjoint + full coverage of the 120 label rows
+    for name in m15.ALL_SPLITS:
+        for suffix in (".npz", ".csv", ".json"):
+            assert (fx["splits"] / f"{name}{suffix}").is_file()
+        d = np.load(fx["splits"] / f"{name}.npz", allow_pickle=False)
+        first_arrays[name] = {k: d[k].copy() for k in d.files}
         parts = [set(d[k].tolist()) for k in ("train_idx", "test_idx", "excluded_idx")]
-        assert sum(len(p) for p in parts) == len(set().union(*parts)) == 120
+        assert sum(map(len, parts)) == len(set().union(*parts)) == 26  # label rows
+        assert d["train_idx"].size > 0 and d["test_idx"].size > 0
 
-        idx = pd.read_csv(csv, dtype=str, keep_default_na=False)
-        assert len(idx) == 60
-        counts = idx["split"].value_counts().to_dict()
-        if name in expected_pairs:
-            tr, te, ex = expected_pairs[name]
-            assert (counts.get("train", 0), counts.get("test", 0),
-                    counts.get("excluded", 0)) == (tr, te, ex)
-        else:  # cluster split: whole clusters, both sides non-empty
-            assert counts.get("train", 0) > 0 and counts.get("test", 0) > 0
+    report = json.loads((fx["splits"] / "availability.json").read_text(encoding="utf-8"))
+    assert report["benchmark_ready"] is True
+    assert set(report["splits"]) == set(m15.ALL_SPLITS)
+    assert all(s["status"] == "READY" for s in report["splits"].values())
 
-    # time split really excludes the no-year genome only
-    time_idx = pd.read_csv(fx["splits"] / "time.csv", dtype=str, keep_default_na=False)
-    excluded = time_idx[time_idx["split"] == "excluded"]["gene_seq_id"].tolist()
-    assert excluded and all(g.startswith("G20|") for g in excluded)
-
-    # rerun: frozen indices must be byte-identical arrays (else 15 aborts)
-    assert m15.main(args) == 0
+    assert _freeze_all(fx) == 0  # frozen compare-before-write, no abort
     for name, want in first_arrays.items():
-        d = np.load(fx["splits"] / f"{name}.npz")
+        d = np.load(fx["splits"] / f"{name}.npz", allow_pickle=False)
         for key, arr in want.items():
             assert np.array_equal(d[key], arr), f"{name}/{key} not reproducible"
 
 
-def test_verify_split_aborts_on_mismatch(fx):
-    out_dir = fx["splits"]
-    assert m15.main([
-        "--labels", str(fx["labels"]), "--out-dir", str(out_dir),
-        "--fasta", str(fx["fasta"]), "--cluster-tsv", str(fx["clusters"]),
-        "--splits", "random",
-    ]) == 0
-    saved = np.load(out_dir / "random.npz")
-    expected_rows = {k: saved[k].copy() for k in ("train_idx", "test_idx",
-                                                  "excluded_idx")}
-    sha = str(saved["labels_sha256"])
-    expected_csv = pd.read_csv(out_dir / "random.csv", dtype=str,
-                               keep_default_na=False)
-    m15.verify_split(out_dir, "random", expected_rows, expected_csv, sha)  # ok path
-
-    tampered = dict(expected_rows)
-    tampered["train_idx"] = tampered["train_idx"] + 1
-    with pytest.raises(SystemExit, match="reproducibility check FAILED"):
-        m15.verify_split(out_dir, "random", tampered, expected_csv, sha)
-
-    with pytest.raises(SystemExit, match="sha256 changed"):
-        m15.verify_split(out_dir, "random", expected_rows, expected_csv, "0" * 64)
+def test_split_time_and_label_row_counts(fx):
+    assert _freeze_all(fx, splits="time") == 0
+    d = np.load(fx["splits"] / "time.npz", allow_pickle=False)
+    assert (len(d["train_idx"]), len(d["test_idx"]), len(d["excluded_idx"])) == (16, 7, 3)
 
 
-def test_mmseqs_split_requires_input(fx, tmp_path):
-    # no cluster tsv, no cache, no mmseqs binary/fasta -> must abort, not guess
-    with pytest.raises(SystemExit, match="mmseqs2"):
-        m15.main([
-            "--labels", str(fx["labels"]), "--out-dir", str(tmp_path / "empty"),
-            "--fasta", str(tmp_path / "missing.fa"), "--splits", "mmseqs2_40",
-        ])
+def test_contract_v2_fields(fx):
+    assert _freeze_all(fx, splits="random,genome_clonal") == 0
+    labels, genomes = m15.load_labels(fx["labels"])
+    assert len(genomes) == 20 and len(labels) == 26
+
+    contract = json.loads((fx["splits"] / "random.json").read_text(encoding="utf-8"))
+    assert contract["schema_version"] == 2
+    assert contract["sample_unit"] == "genome_id x drug"
+    assert contract["holdout_policy"] == "exclude all nonempty holdout_reason"
+    assert contract["group_key"] == "genome_id" and contract["purpose"] == "diagnostic"
+    with np.load(fx["splits"] / "random.npz", allow_pickle=False) as saved:
+        data = {k: saved[k].copy() for k in saved.files}
+    assert contract["arrays_sha256"] == arrays_sha256(data)
+
+    clone_contract = json.loads(
+        (fx["splits"] / "genome_clonal.json").read_text(encoding="utf-8"))
+    assert clone_contract["group_key"] == "cluster_id"
+    assert clone_contract["purpose"] == "clone_generalization"
+    assert "clone_groups" in clone_contract["inputs"]
+
+
+def test_freeze_detects_tampering(fx):
+    assert _freeze_all(fx, splits="random") == 0
+    npz = fx["splits"] / "random.npz"
+    with np.load(npz, allow_pickle=False) as saved:
+        data = {k: saved[k].copy() for k in saved.files}
+    data["train_idx"] = data["train_idx"] + 1
+    np.savez(npz, **data)
+    with pytest.raises(ValueError, match="frozen indices changed"):
+        _freeze_all(fx, splits="random")
+
+    # changed config against an intact freeze also aborts
+    assert _freeze_all(fx, splits="family") == 0
+    with pytest.raises(ValueError, match="frozen contract changed"):
+        _freeze_all(fx, splits="family", extra=["--seed", "7"])
+
+
+def test_unavailable_splits_abort_or_report(fx, tmp_path):
+    args = ["--labels", str(fx["labels"]), "--out-dir", str(tmp_path / "sp"),
+            "--splits", "random,genome_clonal"]
+    with pytest.raises(ValueError, match="genome_clonal"):
+        m15.main(args)
+
+    assert m15.main([*args, "--allow-unavailable"]) == 0
+    report = json.loads((tmp_path / "sp" / "availability.json").read_text(encoding="utf-8"))
+    assert report["benchmark_ready"] is False
+    assert report["splits"]["random"]["status"] == "READY"
+    status = report["splits"]["genome_clonal"]
+    assert status["status"] == "UNAVAILABLE" and "clone-groups" in status["reason"]
+    assert not (tmp_path / "sp" / "genome_clonal.npz").exists()
+
+
+def test_load_labels_rejects_old_or_dirty_schemas(fx, tmp_path):
+    good = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False)
+
+    old = good.rename(columns={"genome_id": "gene_seq_id"})
+    old.to_csv(tmp_path / "old.csv", index=False)
+    with pytest.raises(ValueError, match="old pair labels"):
+        m15.load_labels(tmp_path / "old.csv")
+
+    dup = pd.concat([good, good.iloc[[0]]], ignore_index=True)
+    dup.to_csv(tmp_path / "dup.csv", index=False)
+    with pytest.raises(ValueError, match="duplicate genome x drug"):
+        m15.load_labels(tmp_path / "dup.csv")
+
+    intermediate = good.copy()
+    intermediate.loc[0, "sir"] = "I"
+    intermediate.to_csv(tmp_path / "i.csv", index=False)
+    with pytest.raises(ValueError, match="S/R only"):
+        m15.load_labels(tmp_path / "i.csv")
+
+    # one genome whose rows disagree on species -> inconsistent metadata
+    first = good.iloc[[0]].copy()
+    first["drug"] = "cefotaxime"
+    first["species"] = "Klebsiella pneumoniae"
+    dirty = pd.concat([good, first], ignore_index=True)
+    dirty.to_csv(tmp_path / "dirty.csv", index=False)
+    with pytest.raises(ValueError, match="inconsistent genome metadata"):
+        m15.load_labels(tmp_path / "dirty.csv")
+
+
+def test_optional_mmseqs_split_fails_closed(fx):
+    args = ["--labels", str(fx["labels"]), "--out-dir", str(fx["splits"] / "mm"),
+            "--splits", "mmseqs2_40"]
+    with pytest.raises(ValueError, match="mmseqs2_40"):
+        m15.main(args)
+    assert m15.main([*args, "--allow-unavailable"]) == 0
+    report = json.loads((fx["splits"] / "mm" / "availability.json").read_text(encoding="utf-8"))
+    assert report["splits"]["mmseqs2_40"]["status"] == "UNAVAILABLE"
+    assert "--cluster-tsv" in report["splits"]["mmseqs2_40"]["reason"]
+
+
+def test_cluster_tsv_and_connected_groups(tmp_path):
+    tsv = tmp_path / "c.tsv"
+    tsv.write_text("repA\tmem1\nrepA\tmem2\nrepB\tmem3\n", encoding="utf-8")
+    clusters = m15.load_cluster_tsv(tsv)
+    assert clusters == {"mem1": "repA", "mem2": "repA", "mem3": "repB"}
+
+    bad = tmp_path / "bad.tsv"
+    bad.write_text("a\tb\tc\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="native MMseqs"):
+        m15.load_cluster_tsv(bad)
+    conflict = tmp_path / "conflict.tsv"
+    conflict.write_text("repA\tmem\nrepB\tmem\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="multiple clusters"):
+        m15.load_cluster_tsv(conflict)
+
+    inv = pd.DataFrame({"genome_id": ["G1", "G2", "G3"],
+                        "sequence_id": ["s1", "s2", "s3"]})
+    groups = m15.connected_genome_groups(inv, {"s1": "repA", "s2": "repA",
+                                               "s3": "repB"}, {"G1", "G2", "G3"})
+    assert groups["G1"] == groups["G2"] != groups["G3"]
 
 
 # ---------------------------------------------------------------- 16 core
@@ -322,10 +542,9 @@ def test_kmer_features():
     assert vec.shape == (8000,)
     assert vec.sum() == pytest.approx(1.0)
     assert np.array_equal(vec, m16.kmer_features("ACDEFGHIKL"))  # deterministic
-    # windows containing a non-standard residue are skipped
     partial = m16.kmer_features("ACDXFGHI")  # 3 valid of 6
     assert partial.sum() == pytest.approx(1.0)
-    assert m16.kmer_features("AXYZ") .sum() == 0.0  # nothing valid
+    assert m16.kmer_features("AXYZ").sum() == 0.0  # nothing valid
 
 
 def test_metrics_known_values():
@@ -334,38 +553,30 @@ def test_metrics_known_values():
     assert m16.auroc(y, np.array([0.9, 0.8, 0.2, 0.1])) == pytest.approx(0.0)
     assert m16.auroc(np.array([0, 1]), np.array([0.5, 0.5])) == pytest.approx(0.5)
     assert math.isnan(m16.auroc(np.array([1, 1]), np.array([0.2, 0.9])))
-
-    # grouped average precision: 0.5*1.0 + 0.5*(2/3)
     assert m16.auprc(np.array([0, 1, 1]), np.array([0.4, 0.35, 0.8])) \
         == pytest.approx(0.5 + 0.5 * 2 / 3)
-
-    # balanced confusion at 0.5 -> MCC 0
     assert m16.mcc(np.array([1, 1, 0, 0]), np.array([0.9, 0.1, 0.8, 0.2])) == 0.0
     assert m16.mcc(np.array([1, 0]), np.array([0.9, 0.1])) == 1.0
-
     assert m16.ece(np.array([0, 1]), np.array([0.0, 1.0])) == 0.0
     assert m16.ece(np.array([0, 0]), np.array([0.9, 0.9])) == pytest.approx(0.9)
 
 
-def test_bootstrap_deterministic_and_paired():
+def test_grouped_bootstrap_deterministic():
     rng = np.random.default_rng(0)
     y = rng.integers(0, 2, size=60)
     score = rng.random(60)
-    lo1, hi1 = m16.bootstrap_ci(y, score, "auroc", n_boot=200, seed=7)
-    lo2, hi2 = m16.bootstrap_ci(y, score, "auroc", n_boot=200, seed=7)
-    assert (lo1, hi1) == (lo2, hi2) and lo1 <= hi1
-    assert 0.0 <= lo1 <= 1.0 and 0.0 <= hi1 <= 1.0
+    groups = rng.integers(0, 10, size=60).astype(str)
+    lo1, hi1 = m16.bootstrap_ci(y, score, "auroc", n_boot=200, seed=7, groups=groups)
+    lo2, hi2 = m16.bootstrap_ci(y, score, "auroc", n_boot=200, seed=7, groups=groups)
+    assert (lo1, hi1) == (lo2, hi2) and 0.0 <= lo1 <= hi1 <= 1.0
 
-    # single-class test labels -> degenerate, NaN CI (never a crash)
     lo, hi = m16.bootstrap_ci(np.zeros(20), score[:20], "auroc", n_boot=50)
-    assert math.isnan(lo) and math.isnan(hi)
+    assert math.isnan(lo) and math.isnan(hi)  # single class -> degenerate
 
     point, dlo, dhi = m16.paired_bootstrap_delta(
-        y, score + 0.05, score, "auroc", n_boot=200, seed=7
-    )
+        y, score + 0.05, score, "auroc", n_boot=200, seed=7, groups=groups)
     point2, dlo2, dhi2 = m16.paired_bootstrap_delta(
-        y, score + 0.05, score, "auroc", n_boot=200, seed=7
-    )
+        y, score + 0.05, score, "auroc", n_boot=200, seed=7, groups=groups)
     assert (point, dlo, dhi) == (point2, dlo2, dhi2)
     assert np.isfinite(point) and dlo <= dhi
 
@@ -386,7 +597,63 @@ def test_evaluate_cell_smoke():
     assert row["n_train"] == 60 and row["n_test"] == 30
 
 
-# ---------------------------------------------------------------- CLI
+def test_verified_split_contract_checks(fx):
+    assert _freeze_all(fx, splits="random") == 0
+    labels, _ = m15.load_labels(fx["labels"])
+    sha = m15.sha256_file(fx["labels"])
+    npz = fx["splits"] / "random.npz"
+    data, contract = m16.verified_split(npz, labels, sha)
+    assert contract["schema_version"] == 2 and data["train_idx"].size > 0
+
+    with pytest.raises(ValueError, match="SHA256"):
+        m16.verified_split(npz, labels, "0" * 64)
+
+    with np.load(npz, allow_pickle=False) as saved:
+        tampered = {k: saved[k].copy() for k in saved.files}
+    tampered["train_idx"] = tampered["train_idx"].copy()
+    tampered["train_idx"][0] = tampered["test_idx"][0]
+    np.savez(npz, **tampered)
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        m16.verified_split(npz, labels, sha)
+
+    meta = fx["splits"] / "random.json"
+    contract["schema_version"] = 1  # stale contract is checked before arrays
+    meta.write_text(json.dumps(contract), encoding="utf-8")
+    with pytest.raises(ValueError, match="stale split contract"):
+        m16.verified_split(npz, labels, sha)
+
+
+def test_feature_records_and_pooled_kmer(fx):
+    inv = pd.read_csv(fx["inventory"], dtype=str, keep_default_na=False)
+    records = m16.feature_records(inv)
+    assert records["G01"] == {"bla_protein:blaTEM": 1.0}  # PARTIAL row skipped
+    assert records["G13"] == {"bla_protein:blaTEM": 1.0, "bla_protein:blaCTX-M": 1.0}
+    assert "G16" not in records  # zero-hit genome -> empty feature dict upstream
+
+    bla = inv[inv.call_kind.eq("bla_protein")
+              & inv.feature_eligible.str.lower().eq("true")]
+    rng = np.random.default_rng(3)
+    fa = fx["fasta"].parent / "pooled.fa"
+    fa.write_text("".join(
+        f">{sid}\n{''.join(rng.choice(list(AA), size=40))}\n" for sid in bla.sequence_id),
+        encoding="utf-8")
+    genome_ids = sorted(bla.genome_id.unique())
+    mat = m16.pooled_features(genome_ids, inv, fa, k=3)
+    assert mat.shape == (len(genome_ids), 8001)
+    assert (mat[:, -1] > 0).all()
+
+    # drop the first sequence entirely -> every protein must be observed
+    entries = [e for e in fa.read_text(encoding="utf-8").split(">") if e]
+    fa.write_text(">" + ">".join(entries[1:]), encoding="utf-8")
+    with pytest.raises(ValueError, match="missing observed protein"):
+        m16.pooled_features(genome_ids, inv, fa, k=3)
+
+    fa.write_text(f">{bla.sequence_id.iloc[0]}\nXXXX\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="noncanonical"):
+        m16.pooled_features(genome_ids, inv, fa, k=3)
+
+
+# ---------------------------------------------------------------- CLI / E2E
 
 @pytest.mark.parametrize("script", [
     "14_build_labels.py", "15_make_splits.py", "16_kmer_baseline.py",
@@ -399,30 +666,32 @@ def test_cli_help(script):
 
 
 def test_pipeline_end_to_end(fx, tmp_path):
-    """14 -> 15 -> 16 on the fixture: metrics csv must materialise."""
-    assert m15.main([
-        "--labels", str(fx["labels"]), "--out-dir", str(fx["splits"]),
-        "--fasta", str(fx["fasta"]), "--cluster-tsv", str(fx["clusters"]),
-    ]) == 0
+    """14 -> 15 -> 16 on the fixture: statuses and metrics csv materialise."""
+    pytest.importorskip("sklearn")
+    assert _freeze_all(fx) == 0
     out = tmp_path / "metrics.csv"
     rc = m16.main([
         "--labels", str(fx["labels"]), "--splits-dir", str(fx["splits"]),
-        "--fasta", str(fx["fasta"]), "--out", str(out),
+        "--inventory", str(fx["inventory"]), "--out", str(out),
         "--models", "logreg,rf", "--n-boot", "50",
     ])
     assert rc == 0 and out.is_file()
+    assert out.with_suffix(".json").is_file()
 
     table = pd.read_csv(out)
-    assert len(table) == 16  # 4 splits x 2 drugs x 2 models (no skipped cell)
-    assert set(table["split"]) == {"random", "mmseqs2_40", "family", "time"}
+    assert len(table) == 32  # 4 splits x 2 species x 2 drugs x 2 models
+    assert set(table["split"]) == set(m16.ALL_SPLITS)
     assert set(table["drug"]) == {"cefotaxime", "meropenem"}
     assert set(table["model"]) == {"logreg", "rf"}
-    for col in ("auroc_mean", "auroc_std", "auprc_mean", "mcc_mean", "ece_mean",
-                "auroc_ci_lo", "auroc_ci_hi"):
-        assert col in table.columns
-    auroc = table["auroc_mean"].dropna()
-    assert ((auroc >= 0) & (auroc <= 1)).all()
-    # paired delta columns exist; logreg (the reference) carries NaN deltas
-    ref = table[table["model"] == "logreg"]
-    assert ref["delta_auroc_ref"].isna().all()
+    assert set(table["status"]) == {"OK", "UNAVAILABLE_CLASS_COUNTS", "SINGLE_CLASS_TEST"}
+    assert set(table[table.status == "UNAVAILABLE_CLASS_COUNTS"]["drug"]) == {"meropenem"}
+    ok = table[table.status == "OK"]
+    assert len(ok) > 0
+    auroc = ok["auroc_mean"].dropna()
+    assert len(auroc) > 0 and ((auroc >= 0) & (auroc <= 1)).all()
+    assert ok["auroc_ci_lo"].le(ok["auroc_ci_hi"]).all()
+    assert table[table.model == "logreg"]["delta_auroc_ref"].isna().all()
     assert "delta_auroc_ref" in table.columns
+    provenance = json.loads(out.with_suffix(".json").read_text(encoding="utf-8"))
+    assert provenance["sample_unit"] == "genome_id x drug"
+    assert provenance["G2"] == "NOT_EVALUATED"
