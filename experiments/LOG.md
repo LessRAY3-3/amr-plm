@@ -1,5 +1,87 @@
 # 实验日志（Experiment Log）
 
+## 2026-10-15 · 阶段 7 独立证据线：Boltz-2 预测 KPC 变异 × 配体复合物相对亲和力（m3，MPS）
+
+- **问题**：Ω-loop 排除等位（核心是 sequential D178Y = Ambler D179Y）相对
+  KPC-2 是否改变 β-内酰胺/抑制剂的**预测**结合？独立于 pLM 分数的结构侧证据；
+  因分布外（OOD）只取 WT 相对 Δ + ipTM，不对标实验绝对值。
+- **方法**（m3，`scripts/21_boltz_kpc_case.py`，boltz-community 2.10.12 + MPS）：
+  - **对象 9 个** = KPC-2 WT + study_b 排除面板全部 KPC 等位 7 个
+    （KPC-12/31/46/110/115/125/166）+ KPC-3（对照，见下）；× 2 配体设置
+    × 每设置 1 次 `boltz predict`（`--diffusion_samples 3
+    --diffusion_samples_affinity 3 --seed 42 --accelerator mps`）= **18/18 完成**。
+  - 序列 = KPC-2 参考（allele_seqs.fa）+ bla_variant_labels.variants_json
+    应用；每个 sub/del 应用前做 WT 残基断言（script 08 锚点：Ambler D179Y
+    ≡ sequential D178Y），构建序列与 allele_seqs.fa 逐等位校验全等（9/9）。
+  - **KPC-3 规则判定**：数据（labels + FASTA + AMRFinder 临床面板 + 文献
+    Alsenani 2022 "KPC-3 has an additional H274Y"）显示 KPC-3 = KPC-2 +
+    **H272Y**，非 D179Y 型 → 不满足"属 D179Y 型才补入"的条件；为满足汇报
+    口径以 `comparator_non_d179y` 显式对照入组并注明，**不计入 D178Y 结论**。
+    真正 D178Y 等位 = KPC-31（+H272Y）、KPC-110（G42R+H272Y）；KPC-125 为
+    D178A+H272Y（Ω-loop 阴性对照）。
+  - **配体设置 ×2**：`caz_avi` = ceftazidime + avibactam 同时存在（binder =
+    ceftazidime；boltz-2 亲和力头仅支持单一 binder，avibactam 作为共存配体
+    塑造口袋但自身亲和力未测）；`mero` = meropenem 单独（binder =
+    meropenem）。配体来源：avibactam = CCD **FYG**、meropenem = CCD **MEM**
+    （boltz ~/.boltz/mols，分子式+精确质量与 PubChem 核对一致）；游离
+    ceftazidime **不在 PDB CCD**（只有 CAZ=酰化加合物等，不顶替）→ ②
+    PubChem PUG SMILES（CID 5481173，InChIKey ORFOPKXBNMVMKC-DWVKKRMSSA-N，
+    溯源入 metadata；m3 DNS 解析不了 pubchem，SMILES 于 m4air 拉取落盘，
+    运行时 re-check 记录 reachable=false）。无编造 SMILES。
+  - **MSA**：m3 外部 DNS 全断（colabfold/pubchem/pypi 均解析失败）→ 脚本
+    `fetch-msa` 子命令在 m4air 经 colabfold HTTP API 拉 9 条 env-mode a3m
+    （每序列 7,165–7,625 条；单 keep-alive 连接规避其 ticket 后端不共享的
+    400），scp 到 m3，yaml `msa:` 引用；不加 `--use_msa_server`。
+  - **MPS 补丁：无需**（setup_m3max.md 三补丁属 ESMFold2；boltz-community
+    为 MPS 原生分支，18/18 无一崩溃）。
+  - **affinity 语义**：boltz-2 每次调用输出单个 affinity_pred_value（在
+    best-ipTM 结构样本上回归）；ipTM = 3 个结构样本 confidence json 中位数；
+    断点续传按 affinity json 存在跳过；结构 cif 收
+    `results/boltz2_kpc_case/structures/`（54 个 = 18×3）。
+- **headline 数字**（affinity 越低 = 预测结合越弱；Δ = 等位 − KPC-2，同设置内
+  可比；seed 42 单种子固定；ipTM 全表 0.9163–0.9656，全部 ≥0.91 高质量）：
+  - **WT 基线（KPC-2）**：caz_avi（binder=ceftazidime）affinity **−1.7522**，
+    ipTM **0.9291**；mero（binder=meropenem）affinity **−1.3935**，ipTM
+    **0.9556**。
+  - **D178Y 等位 Δ**（caz_avi / mero）：KPC-31（D178Y+H272Y）
+    **−0.0736 / −0.1093**；KPC-110（G42R+D178Y+H272Y）**−0.1374 / −0.0823**。
+    两个 D178Y 等位在两种配体设置下 Δ 均为负（预测结合小幅变弱）；mero 侧
+    方向与"D179Y 复敏 meropenem"故事相容（勿外推因果，见 OOD）。
+  - **KPC-3 对照（仅 H272Y，非 D178Y）**：−0.1253 / −0.1117——与 D178Y 双突变
+    同量级，提示本面板的预测 Δ **并非 D178Y 特异**（H272Y 单独即可同向移动）。
+  - 其余排除等位 Δ（caz_avi / mero）：KPC-12(L168M) +0.1762/+0.0694；
+    KPC-115(del LN168+S170P+H272Y) **+0.0940/+0.2912**（面板最大正 Δ）；
+    KPC-125(D178A+H272Y) −0.0715/−0.0925；KPC-166(del L168+N169H)
+    −0.0477/+0.1539；KPC-46(L168P+H272Y) +0.0294/+0.0379。
+    全表：`results/boltz2_kpc_case/summary.csv`（18 行）+ 逐样本
+    `summary_detail.csv`（3 个 ipTM 原值/置信度/binder 链）。
+  - 3-seed mean±std / bootstrap CI：N/A——本线为固定 seed=42 的单次相对比较
+    证据（任务即此设计），非主结果四切分评测；采样不确定性见 3 扩散样本的
+    ipTM 原值（如 WT caz_avi：0.9204/0.9291/0.9304）。
+- **OOD 声明**（写入 summary.csv 每行 + metadata.json）：Boltz-2 亲和力头训于
+  非共价配体；avibactam 是共价抑制剂，ceftazidime/meropenem 是可水解
+  β-内酰胺（共价酰化酶机制）→ 只读 WT 相对 Δ + ipTM，不与实验绝对值对标。
+- **blocked / 偏差**：
+  - m3 外部 DNS 全断（2026-10-10 时 colabfold 还通，网络已变）→ MSA 与
+    PubChem 环节转移到 m4air，m3 只消费产物；`--use_msa_server` 直连不可用。
+  - 公共 colabfold API ticket 后端多副本不共享：跨连接轮询 "400 invalid ID"，
+    单 keep-alive 连接稳定（脚本已按此实现）。
+  - 与同机 ESMFold2 批任务（scripts/22，另一 agent）共享 MPS：job 11
+    （KPC-166__caz_avi）曾与之在 Metal 流上互锁（双方阻塞于
+    `metal gpu stream`）；杀本方卡死子进程让路后按断点续传重跑即成功
+    （18/18 最终全 ok）。m4↔m3 的 mDNS/桥接中途抖断过，nohup 不受影响。
+  - KPC-115/KPC-166 含 del（291/292 aa），variants_json 与 FASTA 校验通过。
+- **测试**：`tests/test_21_boltz_kpc_case.py` 15 项（WT 断言/sub+del+ins 应用/
+  KPC-3 规则三分支/yaml 渲染/colabfold a3m 合并/汇总聚合与断点跳过检测），
+  纯 stdlib、.venv-ci 可跑；ruff 两层 clean；m3 `.venv-ci`（离线 wheel 重建，
+  钉版本与 CI 一致）`pytest -m "not slow"` 除 4 个**既有环境缺口**失败
+  （test_ft_pipeline 的 splits/*.npz 为 gitignore 大数组，m3 未生成，与本
+  脚本无关）外全绿。
+- **commit**：`c71d5fd`（scripts/21 + tests/test_21）+ 本 LOG 条目随后单独
+  提交；均 m3 本地（GitHub SSH 被网络阻断，待 m4 中继推送）。
+- **产出机器署名**：m3（leisiruideMacBook-Pro.local，M3 Max 64G，conda amr）；
+  MSA/SMILES 采购：m4air；日期 Asia/Shanghai。
+
 ## 2026-10-15 · 阶段 6 脚本骨架就绪：微调五档 ft_01/ft_02 + RQ5 多任务序数头 ft_03（m4air 预写，未训练）
 
 - **问题**：阶段 6（RQ3 微调经济学五档 → G4；RQ5 trade-off 多任务）三个训练
