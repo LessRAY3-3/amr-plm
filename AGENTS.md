@@ -63,3 +63,25 @@
   m3max 跑 seed 3）。
 - 调度红线：G2 出来前不启动微调；G3 只改报告不改流水线；
   每阶段与每个决策门暂停并向用户汇报后再进下一步。
+
+## 测试与 CI 契约（血的教训，2026-10-15 三次 CI 挂后立规）
+
+1. **CI 环境 ≠ 开发环境**：CI 只装 `ruff + pytest`（`.github/workflows/ci.yml`），
+   不装 numpy/pandas/torch/sklearn 等任何重依赖。本地 `.venv` 全绿**不代表** CI 绿。
+2. **CI 模拟是推送前强制步骤**：仓库根有 `.venv-ci`（仅 ruff+pytest）。
+   任何 `git push` 前必须跑：
+   ```bash
+   .venv-ci/bin/ruff check scripts experiments tests
+   .venv-ci/bin/pytest -q -m "not slow"
+   ```
+   m4air 的仓库已装 git pre-push 钩子自动执行；win4070/m3 推送前手动跑。
+3. **测试文件**：禁止裸顶层 `import numpy/pandas/sklearn/torch/...`；
+   一律 `pytest.importorskip("pandas")` 模式（模块级，赋值用法）。
+   `tests/test_ci_hygiene.py` 用 AST 扫描违规，CI 里直接红。
+4. **脚本文件**：测试用 importlib 加载脚本，脚本的顶层 import 会变成测试期
+   依赖——若该脚本的测试需要在**无某重依赖**环境下运行（如纯逻辑测试），
+   脚本对该依赖必须**懒加载**（范例：`scripts/zs_01_masked_marginal.py` 的
+   `_load_torch()` / `_lazy_no_grad` / `TYPE_CHECKING` 三件套）。
+   只做 CLI、测试侧 importorskip 兜底的脚本（如 14/17/19 的 pandas）可顶层导入。
+5. **新增测试的默认模板**：先写 `pytest.importorskip`，再 import；fixture 与
+   纯逻辑测试必须在 `.venv-ci` 下也能跑过（这是"纯逻辑"的定义）。
