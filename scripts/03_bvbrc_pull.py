@@ -2,7 +2,7 @@
 """BV-BRC genome-level AST puller (G1 sample-size pilot, beta-lactams).
 
 Queries the public BV-BRC Data API (RQL syntax, no auth, API v1.9.3) for
-MEASURED AST rows of Escherichia coli (taxon 562) and Klebsiella pneumoniae
+Candidate AST rows of Escherichia coli (taxon 562) and Klebsiella pneumoniae
 (taxon 573), joins genome metadata (country / collection year / contigs), and
 writes:
 
@@ -14,9 +14,11 @@ Definitions (frozen for reproducibility):
     (``eq(taxon_id, T)`` matches the exact taxid only and MISSES subspecies /
     strain-level taxids, so lineage is resolved first and all member taxids
     are pulled via ``in(taxon_id, (...))``).
-  * measured AST = rows WITHOUT ``computational_method`` (excludes the
-    XGBoost SIR/MIC prediction rows that dominate the core; includes legacy
-    PATRIC rows where ``evidence`` is empty).
+  * server prefilter = rows WITHOUT ``computational_method``. This is NOT
+    sufficient evidence of measurement: legacy predictions can be marked in
+    laboratory_typing_method. Raw exports preserve all candidates and source
+    status; pilot statistics use confirmed laboratory records only. Stage 14
+    resolves labels and applies the independent-genome feasibility criteria.
   * MIC row = numeric ``measurement_value`` plus a concentration unit
     (mg/L, ug/ml, ...) or a lab method containing "mic".
   * S/I/R row = ``resistant_phenotype`` in the recognized S/I/R vocabulary;
@@ -52,6 +54,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from amr_contract import classify_source
+
 API = "https://www.bv-brc.org/api/"
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -83,6 +87,7 @@ AMR_FIELDS = [
     "laboratory_typing_method",
     "testing_standard",
     "evidence",
+    "computational_method",
     "date_inserted",
 ]
 GENOME_FIELDS = [
@@ -121,6 +126,8 @@ RAW_FIELDS = [
     "genome_status",
     "amr_date_inserted",
     "evidence",
+    "computational_method",
+    "source_status",
 ]
 
 STATS_FIELDS = [
@@ -302,6 +309,8 @@ def ensure_parts(state: dict) -> list[str]:
                 ",".join(str(t) for t in block),
                 select,
             )
+            if pid in state["parts"] and state["parts"][pid]["rql"] != rql:
+                raise SystemExit("pull schema changed: use a new state/parts snapshot; do not resume old parts")
             if pid not in state["parts"]:
                 state["parts"][pid] = {
                     "kind": "amr",
@@ -473,6 +482,7 @@ def cmd_build(state: dict) -> None:
             path = ROOT / st["path"]
             with open(path, newline="") as fh:
                 for row in csv.DictReader(fh):
+                    source_status = classify_source(row)
                     m = meta.get(row["genome_id"], {})
                     drug_raw = row["antibiotic"]
                     name_key = "%s\t%s" % (species_label, drug_raw)
@@ -490,7 +500,7 @@ def cmd_build(state: dict) -> None:
                     is_r = sir in R_VOCAB
 
                     canon = DRUG_ALIASES.get(bucket["norm"])
-                    if canon is not None:
+                    if canon is not None and source_status == "confirmed_laboratory":
                         key = (species_label, canon)
                         a = acc.setdefault(key, _empty_acc())
                         gid = row["genome_id"]
@@ -543,6 +553,8 @@ def cmd_build(state: dict) -> None:
                                 "genome_status": m.get("genome_status", ""),
                                 "amr_date_inserted": row["date_inserted"],
                                 "evidence": row["evidence"],
+                                "computational_method": row.get("computational_method", ""),
+                                "source_status": source_status,
                             }
                         )
                         written += 1

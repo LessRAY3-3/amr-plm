@@ -1,52 +1,36 @@
 #!/usr/bin/env python3
-"""Stage 4 step 3: k-mer baseline train/eval over the four frozen splits.
+"""Genome-level baselines on immutable splits (one sample per genome/drug).
 
-Inputs:
-  data/processed/labels_gene_drug.csv        (scripts/14_build_labels.py)
-  data/processed/splits/{split}.npz          (scripts/15_make_splits.py)
-  gene FASTA, headers = gene_seq_id          (per-gene protein sequences)
-
-Model: 3-mer amino-acid count frequencies (20^3 = 8000 dims; windows with
-non-standard residues are skipped) -> one of LogisticRegression / RandomForest
-/ XGBoost per seed. Task per (split, drug): binary R vs non-R (y = 1 iff
-sir == "R"; I counts as non-resistant).
-
-Metrics per (split, drug, model), all implemented in numpy:
-  AUROC, AUPRC (grouped average precision), MCC@threshold (default 0.5),
-  ECE (10 equal-width bins), 3-seed mean +- std (sample std, ddof=1), plus a
-  paired bootstrap 95% CI (B default 10,000 per project statistics rules,
-  fresh Generator(seed=42) per call -- QSAR experiments/paired_bootstrap.py
-  conventions, trimmed to a single-model CI + model-vs-reference delta CI on
-  the seed-mean test scores). Degenerate cells (single-class test labels or
-  unlearnable train) are written with NaN metrics, never silently dropped.
-
-Output: one csv row per (split, drug, model) with
-  auroc/auprc/mcc/ece mean+-std, auroc_ci_lo/hi, delta_auroc_vs_<ref>
-  (+ paired CI) where ref defaults to logreg.
-
-Usage (repo root):
-  .venv/bin/python scripts/16_kmer_baseline.py
-  .venv/bin/python scripts/16_kmer_baseline.py --models logreg,rf --n-boot 10000
+Default features are joint AMRFinder gene/point-mutation presence. Optional
+pooled_kmer averages eligible bla protein 3-mer vectors within a genome; every
+required protein must have a sequence. Neither mode assigns AST to single genes.
+Evaluation is separate for each species and drug. Bootstrap units are genomes,
+or clone groups when the split supplies them. Threshold 0.5 is diagnostic,
+not a clinically validated operating point. Missing dependencies and stale
+splits fail closed. Metrics do not certify G2 without clone evaluation.
 """
 
 from __future__ import annotations
 
 import argparse
 import math
-import sys
+import json
+import importlib.util
 import warnings
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from amr_contract import read_fasta, sha256_file, arrays_sha256
+
 REPO = Path(__file__).resolve().parents[1]
-DEFAULT_LABELS = REPO / "data" / "processed" / "labels_gene_drug.csv"
-DEFAULT_SPLITS_DIR = REPO / "data" / "processed" / "splits"
+DEFAULT_LABELS = REPO / "data/processed/audit_v2/labels_genome_drug.csv"
+DEFAULT_SPLITS_DIR = REPO / "data/processed/audit_v2/splits"
 DEFAULT_FASTA = REPO / "data" / "processed" / "gene_sequences.fa"
 DEFAULT_OUT = REPO / "results" / "kmer_baseline_metrics.csv"
 
-ALL_SPLITS = ("random", "mmseqs2_40", "family", "time")
+ALL_SPLITS = ("random", "genome_clonal", "family", "time")
 MODEL_CHOICES = ("logreg", "rf", "xgb")
 DEFAULT_SEEDS = (42, 43, 44)
 K = 3
@@ -92,25 +76,6 @@ def kmer_features(seq: str, k: int = K) -> np.ndarray:
     if valid:
         vec /= valid
     return vec
-
-
-def read_fasta(path: Path) -> dict[str, str]:
-    seqs: dict[str, str] = {}
-    name, chunks = None, []
-    with path.open(encoding="utf-8") as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            if line.startswith(">"):
-                if name is not None:
-                    seqs[name] = "".join(chunks)
-                name, chunks = line[1:].split()[0], []
-            elif name is not None:
-                chunks.append(line)
-    if name is not None:
-        seqs[name] = "".join(chunks)
-    return seqs
 
 
 # ---------------------------------------------------------------- metrics
@@ -211,79 +176,64 @@ def metric_fn(name: str, y, score, threshold: float = THRESHOLD) -> float:
 
 # ---------------------------------------------------------------- bootstrap
 
-def bootstrap_ci(
-    y: np.ndarray,
-    score: np.ndarray,
-    metric: str,
-    n_boot: int = N_BOOT,
-    seed: int = BOOT_SEED,
-    threshold: float = THRESHOLD,
-) -> tuple[float, float]:
-    """Percentile 95% CI of `metric` by resampling test rows (nan dropped).
+def resampler(n, groups=None):
+    if groups is None or len(set(groups)) == n:
+        return lambda rng: rng.integers(0, n, size=n)
+    groups = np.asarray(groups)
+    if len(groups) != n:
+        raise ValueError("bootstrap group length mismatch")
+    unique = np.unique(groups)
+    members = [np.flatnonzero(groups == g) for g in unique]
+    return lambda rng: np.concatenate([members[i] for i in rng.integers(0, len(unique), len(unique))])
 
-    Fresh Generator(seed) per call, chunked index draws (QSAR paired_bootstrap
-    style) so the result is order-independent and memory stays bounded.
-    """
-    y = np.asarray(y)
-    score = np.asarray(score)
-    n = len(y)
-    if n == 0 or math.isnan(metric_fn(metric, y, score, threshold)):
+
+def resample_indices(n, rng, groups=None):
+    if groups is None:
+        return rng.integers(0, n, size=n)
+    groups = np.asarray(groups)
+    if len(groups) != n:
+        raise ValueError("bootstrap group length mismatch")
+    unique = np.unique(groups)
+    selected = rng.choice(unique, size=len(unique), replace=True)
+    members = {g: np.flatnonzero(groups == g) for g in unique}
+    return np.concatenate([members[g] for g in selected])
+
+
+def bootstrap_ci(y, score, metric, n_boot=N_BOOT, seed=BOOT_SEED,
+                 threshold=THRESHOLD, groups=None):
+    y, score = np.asarray(y), np.asarray(score)
+    if len(y) == 0 or not np.isfinite(metric_fn(metric, y, score, threshold)):
         return math.nan, math.nan
     rng = np.random.default_rng(seed)
-    vals = np.empty(n_boot, dtype=np.float64)
-    chunk = 500
-    pos = 0
-    while pos < n_boot:
-        b = min(chunk, n_boot - pos)
-        idx = rng.integers(0, n, size=(b, n))
-        for r in range(b):
-            vals[pos + r] = metric_fn(metric, y[idx[r]], score[idx[r]], threshold)
-        pos += b
-    vals = vals[np.isfinite(vals)]
-    if len(vals) == 0:
+    vals = []
+    draw = resampler(len(y), groups)
+    for _ in range(n_boot):
+        idx = draw(rng)
+        val = metric_fn(metric, y[idx], score[idx], threshold)
+        if np.isfinite(val):
+            vals.append(val)
+    if not vals:
         return math.nan, math.nan
-    lo, hi = np.percentile(vals, CI_PCT)
-    return float(lo), float(hi)
+    return tuple(float(x) for x in np.percentile(vals, CI_PCT))
 
 
-def paired_bootstrap_delta(
-    y: np.ndarray,
-    score_a: np.ndarray,
-    score_b: np.ndarray,
-    metric: str = "auroc",
-    n_boot: int = N_BOOT,
-    seed: int = BOOT_SEED,
-    threshold: float = THRESHOLD,
-) -> tuple[float, float, float]:
-    """Paired CI for delta = metric(a) - metric(b): the same resample index
-    rows are applied to both score vectors (QSAR convention). Returns
-    (point, lo, hi); degenerate resamples dropped."""
-    y = np.asarray(y)
-    score_a = np.asarray(score_a)
-    score_b = np.asarray(score_b)
-    n = len(y)
-    point = metric_fn(metric, y, score_a, threshold) - metric_fn(
-        metric, y, score_b, threshold
-    )
-    if n == 0 or not np.isfinite(point):
+def paired_bootstrap_delta(y, score_a, score_b, metric="auroc", n_boot=N_BOOT,
+                           seed=BOOT_SEED, threshold=THRESHOLD, groups=None):
+    y, score_a, score_b = map(np.asarray, (y, score_a, score_b))
+    point = metric_fn(metric, y, score_a, threshold) - metric_fn(metric, y, score_b, threshold)
+    if len(y) == 0 or not np.isfinite(point):
         return point, math.nan, math.nan
     rng = np.random.default_rng(seed)
-    deltas = np.empty(n_boot, dtype=np.float64)
-    chunk = 500
-    pos = 0
-    while pos < n_boot:
-        b = min(chunk, n_boot - pos)
-        idx = rng.integers(0, n, size=(b, n))
-        for r in range(b):
-            ya, yb = y[idx[r]], y[idx[r]]
-            ma = metric_fn(metric, ya, score_a[idx[r]], threshold)
-            mb = metric_fn(metric, yb, score_b[idx[r]], threshold)
-            deltas[pos + r] = ma - mb
-        pos += b
-    deltas = deltas[np.isfinite(deltas)]
-    if len(deltas) == 0:
-        return float(point), math.nan, math.nan
-    lo, hi = np.percentile(deltas, CI_PCT)
+    vals = []
+    draw = resampler(len(y), groups)
+    for _ in range(n_boot):
+        idx = draw(rng)
+        val = metric_fn(metric, y[idx], score_a[idx], threshold) - metric_fn(metric, y[idx], score_b[idx], threshold)
+        if np.isfinite(val):
+            vals.append(val)
+    if not vals:
+        return point, math.nan, math.nan
+    lo, hi = np.percentile(vals, CI_PCT)
     return float(point), float(lo), float(hi)
 
 
@@ -323,10 +273,8 @@ def _seed_scores(model: str, X_tr, y_tr, X_te, seeds: tuple[int, ...]) -> list[n
             scores.append(clf.predict_proba(X_te)[:, 1].astype(np.float64))
         except ImportError:
             raise
-        except Exception as exc:  # single-class train, xgboost guard, ...
-            warnings.warn(f"[16] {model} seed={seed} failed ({exc}); cell -> NaN",
-                          stacklevel=2)
-            return None
+        except Exception as exc:
+            raise RuntimeError(f"{model} seed={seed} failed") from exc
     return scores
 
 
@@ -340,6 +288,7 @@ def evaluate_cell(
     threshold: float = THRESHOLD,
     n_boot: int = N_BOOT,
     reference: str = "logreg",
+    groups=None,
 ) -> list[dict]:
     """Train every model on the same cell; one metrics row per model.
 
@@ -353,10 +302,8 @@ def evaluate_cell(
             with warnings.catch_warnings():
                 warnings.simplefilter("always")
                 scores = _seed_scores(model, X_train, y_train, X_test, seeds)
-        except ImportError as exc:  # e.g. xgboost not installed -- omit, don't crash
-            warnings.warn(f"[16] model '{model}' unavailable ({exc}) -- skipped",
-                          stacklevel=2)
-            continue
+        except ImportError:
+            raise
         if scores is None:
             scores_by_model[model] = []
         else:
@@ -399,12 +346,12 @@ def evaluate_cell(
         mean_score = np.mean(np.stack(per_seed), axis=0)
         row["auroc_ci_lo"], row["auroc_ci_hi"] = bootstrap_ci(
             y_test, mean_score, "auroc", n_boot=n_boot, seed=BOOT_SEED,
-            threshold=threshold,
+            threshold=threshold, groups=groups,
         )
         if model != reference and ref_mean is not None:
             point, lo, hi = paired_bootstrap_delta(
                 y_test, mean_score, ref_mean, "auroc", n_boot=n_boot,
-                seed=BOOT_SEED, threshold=threshold,
+                seed=BOOT_SEED, threshold=threshold, groups=groups,
             )
             row["delta_auroc_ref"] = point
             row["delta_ci_lo"], row["delta_ci_hi"] = lo, hi
@@ -416,123 +363,148 @@ def evaluate_cell(
 
 # ---------------------------------------------------------------- pipeline
 
-def run_pipeline(
-    labels: pd.DataFrame,
-    splits_dir: Path,
-    fasta_path: Path,
-    drugs: list[str],
-    splits: list[str],
-    models: tuple[str, ...],
-    seeds: tuple[int, ...],
-    threshold: float,
-    n_boot: int,
-    reference: str,
-    k: int = K,
-) -> pd.DataFrame:
-    """All (split, drug, model) cells -> metrics DataFrame."""
-    seqs = read_fasta(fasta_path)
-    feat_cache: dict[str, np.ndarray] = {}
+
+def split_module():
+    spec = importlib.util.spec_from_file_location("amr_splits", REPO / "scripts/15_make_splits.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def verified_split(path, labels, label_sha):
+    with np.load(path, allow_pickle=False) as saved:
+        data = {k: saved[k].copy() for k in saved.files}
+    if str(data.get("labels_sha256", "")) != label_sha:
+        raise ValueError("labels SHA256 does not match frozen split")
+    contract = json.loads(path.with_suffix(".json").read_text())
+    if contract.get("schema_version") != 2 or contract.get("labels_sha256") != label_sha:
+        raise ValueError("unsupported or stale split contract")
+    if contract.get("arrays_sha256") != arrays_sha256(data):
+        raise ValueError("frozen split arrays checksum mismatch")
+    split_module().validate_arrays(labels, data)
+    return data, contract
+
+
+def feature_records(inventory):
+    records = {}
+    for r in inventory.to_dict("records"):
+        if str(r["feature_eligible"]).lower() != "true":
+            continue
+        records.setdefault(r["genome_id"], {})[r["call_kind"] + ":" + r["gene_symbol"]] = 1.0
+    return records
+
+
+def pooled_features(genome_ids, inventory, fasta, k=K):
+    sequences = read_fasta(fasta)
+    inv = inventory[inventory.call_kind.eq("bla_protein") &
+                    inventory.feature_eligible.astype(str).str.lower().eq("true")]
+    by_genome = inv.groupby("genome_id").sequence_id.agg(list).to_dict()
+    matrix = np.zeros((len(genome_ids), len(kmer_vocab(k)) + 1))
+    cache = {}
+    for i, genome in enumerate(genome_ids):
+        ids = by_genome.get(genome, [])
+        for sid in ids:
+            if sid not in sequences:
+                raise ValueError(f"missing observed protein sequence: {sid}; do not substitute a nearest allele")
+            if set(sequences[sid]) - set(AA):
+                raise ValueError(f"noncanonical or incomplete protein: {sid}")
+            if sid not in cache:
+                cache[sid] = kmer_features(sequences[sid], k)
+            matrix[i, :-1] += cache[sid]
+        if ids:
+            matrix[i, :-1] /= len(ids)
+        matrix[i, -1] = len(ids)
+    return matrix
+
+
+def run_pipeline(labels, splits_dir, inventory, drugs, splits, models, seeds,
+                 threshold, n_boot, reference, label_sha, feature_mode="presence",
+                 fasta_path=None, k=K):
+    from sklearn.feature_extraction import DictVectorizer
+
+    records = feature_records(inventory)
     rows = []
-    row_drug = labels["drug"].to_numpy()
-
     for split in splits:
-        npz_path = splits_dir / f"{split}.npz"
-        if not npz_path.is_file():
-            raise SystemExit(f"split npz not found: {npz_path} (run scripts/15 first)")
-        sp = np.load(npz_path)
-        train_idx = np.asarray(sp["train_idx"], dtype=np.int64)
-        test_idx = np.asarray(sp["test_idx"], dtype=np.int64)
-
-        for drug in drugs:
-            cell_rows = np.flatnonzero(row_drug == drug)
-            if len(cell_rows) == 0:
-                continue
-            tr = train_idx[np.isin(train_idx, cell_rows)]
-            te = test_idx[np.isin(test_idx, cell_rows)]
-            if len(tr) == 0 or len(te) == 0:
-                warnings.warn(f"[16] {split}/{drug}: empty train "
-                              f"({len(tr)}) or test ({len(te)}) -- skipped",
-                              stacklevel=2)
-                continue
-
-            want = np.concatenate([tr, te])  # label-row indices: train block, then test
-            genes = labels["gene_seq_id"].to_numpy()[want]
-            X_all = np.zeros((len(want), len(kmer_vocab(k))), dtype=np.float64)
-            for i, gid in enumerate(genes):
-                vec = feat_cache.get(gid)
-                if vec is None:
-                    if gid not in seqs:
-                        raise SystemExit(
-                            f"sequence missing for {gid} in {fasta_path} -- aborting"
-                        )
-                    vec = kmer_features(seqs[gid], k)
-                    feat_cache[gid] = vec
-                X_all[i] = vec
-            y_all = (labels["sir"].to_numpy()[want] == "R").astype(np.int64)
-            n_tr = len(tr)
-            X_tr, y_tr = X_all[:n_tr], y_all[:n_tr]
-            X_te, y_te = X_all[n_tr:], y_all[n_tr:]
-
-            cell = evaluate_cell(X_tr, y_tr, X_te, y_te, models, seeds,
-                                 threshold=threshold, n_boot=n_boot,
-                                 reference=reference)
-            for r in cell:
-                rows.append({"split": split, "drug": drug, **r})
-            print(f"[16] {split}/{drug}: n_train={n_tr} n_test={len(te)} "
-                  f"models={','.join(models)}")
+        sp, contract = verified_split(splits_dir / (split + ".npz"), labels, label_sha)
+        for species in sorted(labels.species.unique()):
+            for drug in drugs:
+                cells = np.flatnonzero(labels.species.eq(species) & labels.drug.eq(drug))
+                tr = sp["train_idx"][np.isin(sp["train_idx"], cells)]
+                te = sp["test_idx"][np.isin(sp["test_idx"], cells)]
+                y_tr = labels.iloc[tr].sir.eq("R").to_numpy(dtype=int)
+                y_te = labels.iloc[te].sir.eq("R").to_numpy(dtype=int)
+                summary = {"split": split, "species": species, "drug": drug,
+                           "feature_mode": feature_mode, "n_train": len(tr), "n_test": len(te),
+                           "n_train_R": int(y_tr.sum()), "n_test_R": int(y_te.sum()),
+                           "n_test_S": int(len(te) - y_te.sum()),
+                           "bootstrap_unit": contract["group_key"],
+                           "n_test_groups": len(set(sp["group_ids"][te])),
+                           "labels_sha256": label_sha}
+                if len(tr) == 0 or len(te) == 0 or len(set(y_tr)) < 2:
+                    for model in models:
+                        rows.append({**summary, "model": model, "status": "UNAVAILABLE_CLASS_COUNTS"})
+                    continue
+                genomes = labels.iloc[np.concatenate([tr, te])].genome_id.tolist()
+                if feature_mode == "presence":
+                    vectorizer = DictVectorizer(sparse=True)
+                    X_tr = vectorizer.fit_transform([records.get(g, {}) for g in genomes[:len(tr)]])
+                    X_te = vectorizer.transform([records.get(g, {}) for g in genomes[len(tr):]])
+                    if X_tr.shape[1] == 0:
+                        raise ValueError("no training features in this cell")
+                else:
+                    if fasta_path is None:
+                        raise ValueError("pooled_kmer requires --fasta")
+                    matrix = pooled_features(genomes, inventory, fasta_path, k)
+                    X_tr, X_te = matrix[:len(tr)], matrix[len(tr):]
+                for row in evaluate_cell(X_tr, y_tr, X_te, y_te, models, seeds,
+                                         threshold, n_boot, reference, groups=sp["group_ids"][te]):
+                    rows.append({**row, **summary, "status": "OK" if len(set(y_te)) == 2 else "SINGLE_CLASS_TEST"})
     return pd.DataFrame(rows)
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="k-mer baseline over frozen splits (step 16)")
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
     ap.add_argument("--splits-dir", type=Path, default=DEFAULT_SPLITS_DIR)
-    ap.add_argument("--fasta", type=Path, default=DEFAULT_FASTA)
+    ap.add_argument("--inventory", type=Path, default=REPO / "data/processed/audit_v2/gene_inventory.csv")
+    ap.add_argument("--feature-mode", choices=("presence", "pooled_kmer"), default="presence")
+    ap.add_argument("--fasta", type=Path)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
-    ap.add_argument("--drugs", default=None,
-                    help="comma-separated subset (default: every drug in labels)")
+    ap.add_argument("--drugs")
     ap.add_argument("--splits", default=",".join(ALL_SPLITS))
-    ap.add_argument("--models", default=",".join(MODEL_CHOICES),
-                    help="comma-separated: " + ",".join(MODEL_CHOICES))
-    ap.add_argument("--seeds", default=",".join(str(s) for s in DEFAULT_SEEDS))
-    ap.add_argument("--k", type=int, default=K)
+    ap.add_argument("--models", default="logreg,rf")
+    ap.add_argument("--seeds", default="42,43,44")
     ap.add_argument("--threshold", type=float, default=THRESHOLD)
-    ap.add_argument("--n-boot", type=int, default=N_BOOT,
-                    help="bootstrap resamples (project rule: 10000 for main results)")
-    ap.add_argument("--reference", default="logreg",
-                    help="model for the paired delta-auroc columns")
+    ap.add_argument("--n-boot", type=int, default=N_BOOT)
+    ap.add_argument("--reference", default="logreg")
+    ap.add_argument("--k", type=int, default=K)
     args = ap.parse_args(argv)
-
-    if not args.labels.is_file():
-        print(f"ERROR: labels not found: {args.labels} (run scripts/14 first)",
-              file=sys.stderr)
-        return 2
-    if not args.fasta.is_file():
-        print(f"ERROR: gene FASTA not found: {args.fasta}", file=sys.stderr)
-        return 2
-
-    labels = pd.read_csv(args.labels, dtype=str, keep_default_na=False)
-    splits = [s.strip() for s in args.splits.split(",") if s.strip()]
-    drugs = ([d.strip() for d in args.drugs.split(",") if d.strip()]
-             if args.drugs else sorted(labels["drug"].unique()))
-    models = tuple(m.strip() for m in args.models.split(",") if m.strip())
-    seeds = tuple(int(s) for s in args.seeds.split(",") if s.strip())
-    bad = [m for m in models if m not in MODEL_CHOICES]
-    if bad:
-        print(f"ERROR: unknown model(s): {bad}; choices {list(MODEL_CHOICES)}",
-              file=sys.stderr)
-        return 2
-
-    table = run_pipeline(labels, args.splits_dir, args.fasta, drugs, splits,
-                         models, seeds, args.threshold, args.n_boot,
-                         args.reference, k=args.k)
+    labels, _ = split_module().load_labels(args.labels)
+    inventory = pd.read_csv(args.inventory, dtype=str, keep_default_na=False)
+    models = tuple(args.models.split(","))
+    if set(models) - set(MODEL_CHOICES):
+        raise ValueError("unknown model")
+    if args.n_boot < 1 or not 0 <= args.threshold <= 1:
+        raise ValueError("invalid bootstrap count or threshold")
+    # Validate every requested split before any expensive training.
+    for name in args.splits.split(","):
+        verified_split(args.splits_dir / (name + ".npz"), labels, sha256_file(args.labels))
+    out = run_pipeline(labels, args.splits_dir, inventory,
+                       args.drugs.split(",") if args.drugs else sorted(labels.drug.unique()),
+                       args.splits.split(","), models, tuple(map(int, args.seeds.split(","))),
+                       args.threshold, args.n_boot, args.reference, sha256_file(args.labels),
+                       args.feature_mode, args.fasta, args.k)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    table.to_csv(args.out, index=False)
-    n_nan = int(table["auroc_mean"].isna().sum()) if len(table) else 0
-    print(f"[16] {len(table)} rows -> {args.out} "
-          f"({n_nan} row(s) with undefined AUROC, kept as NaN)")
+    out.to_csv(args.out, index=False)
+    provenance = {"labels_sha256": sha256_file(args.labels), "inventory_sha256": sha256_file(args.inventory),
+                  "fasta_sha256": sha256_file(args.fasta) if args.fasta else None,
+                  "sample_unit": "genome_id x drug", "feature_mode": args.feature_mode,
+                  "threshold": args.threshold, "threshold_role": "diagnostic, not clinical",
+                  "G2": "NOT_EVALUATED", "n_boot": args.n_boot, "seeds": args.seeds}
+    args.out.with_suffix(".json").write_text(json.dumps(provenance, indent=2) + "\n")
+    print(f"wrote {len(out)} species/drug/model cells to {args.out}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

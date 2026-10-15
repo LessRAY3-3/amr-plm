@@ -1,354 +1,252 @@
 #!/usr/bin/env python3
-"""Stage 4 step 1: build gene-genome x drug labels (AMRFinder variants x BV-BRC AST).
+"""Build conservative GENOME x drug labels, never gene-level phenotype labels.
 
-Sample unit = one (genome, allele) gene-genome pair; the output carries one row
-per gene-genome pair x G1 drug that has an AST record for that genome.
-
-Inputs:
-  data/processed/amrfinder_variants.csv   long table (bla gene rows + point
-      mutation rows): genome_id, species, contig, start, stop, gene_symbol,
-      allele_name, class, identity, coverage, point_mutation, method
-  data/processed/bvbrc_ast_raw.csv        genome-level AST (20 cols, 388k rows)
-
-AST aggregation (genome_id x drug, genome-level -> gene-genome level):
-  per record the label is SIR_MAP[sir], falling back to MIC -> breakpoint
-  conversion; then "any R -> R, else any I -> I, else S". Groups whose records
-  resolve to >1 distinct label get conflict_flag=True (counts land in the run
-  log). Groups with no resolvable label (empty SIR and no usable MIC) are
-  dropped and counted.
-
-MIC -> S/I/R hook: BREAKPOINTS below are hard-coded Enterobacterales
-placeholders for the G1 main-table drugs (E. coli / K. pneumoniae share one
-table here) -- **CLSI/EUCAST version pending methodology sign-off**; override
-or extend with --breakpoints {drug: [s_max, r_min]} (mg/L) once the official
-table is fixed. The numeric MIC is compared to the breakpoints as reported
-(censored signs <=, >, ... are not re-interprebed); Nonsusceptible is mapped
-to R and Susceptible-dose dependent to I (both pending methodology).
-
-Output: data/processed/labels_gene_drug.csv
-  gene_seq_id (=genome_id|allele), genome_id, species, gene_symbol,
-  allele_name, drug, sir, mic (group max, mg/L, audit only), n_records,
-  conflict_flag, collection_year, family (TEM/SHV/CTX-M/KPC/OXA from the
-  allele name, unparseable -> OTHER).
-
-Usage (repo root):
-  .venv/bin/python scripts/14_build_labels.py
-  .venv/bin/python scripts/14_build_labels.py --breakpoints bp.json --all-drugs
+Only explicitly laboratory evidence is eligible. Prediction markers in ANY source
+field win. Unknown evidence is quarantined, conflicting S/I/R groups are excluded,
+and Intermediate/SDD/Nonsusceptible are not relabelled as binary S/R. MIC-only rows
+require an explicit, versioned breakpoint configuration; there are no defaults.
+All original rows stay in the input snapshot; audit outputs refer to its SHA256.
 """
-
 from __future__ import annotations
 
 import argparse
 import json
 import math
 import re
-import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
 
+from amr_contract import classify_source, collection_year, normalize_drug, sha256_file
+
 REPO = Path(__file__).resolve().parents[1]
-DEFAULT_VARIANTS = REPO / "data" / "processed" / "amrfinder_variants.csv"
-DEFAULT_AST = REPO / "data" / "processed" / "bvbrc_ast_raw.csv"
-DEFAULT_OUT = REPO / "data" / "processed" / "labels_gene_drug.csv"
-DEFAULT_LOG = REPO / "logs" / "14_build_labels.log"
-
-VARIANT_COLUMNS = [
-    "genome_id", "species", "contig", "start", "stop", "gene_symbol",
-    "allele_name", "class", "identity", "coverage", "point_mutation", "method",
-]
-LABEL_COLUMNS = [
-    "gene_seq_id", "genome_id", "species", "gene_symbol", "allele_name",
-    "drug", "sir", "mic", "n_records", "conflict_flag", "collection_year",
-    "family",
-]
-
-# G1 main-table drugs (proposal s5): nine shared + two K. pneumoniae additions.
-# The >=300-annotation-per-species gate is an analysis-time filter, not here.
+PROCESSED = REPO / "data/processed"
 G1_DRUGS = {
-    "ampicillin",
-    "piperacillin/tazobactam",
-    "cefotaxime",
-    "ceftazidime",
-    "ceftriaxone",
-    "aztreonam",
-    "meropenem",
-    "imipenem",
-    "ertapenem",
-    "cefpodoxime",
-    "ceftazidime/avibactam",
+    "ampicillin", "piperacillin/tazobactam", "cefotaxime", "ceftazidime",
+    "ceftriaxone", "aztreonam", "meropenem", "imipenem", "ertapenem",
+    "cefpodoxime", "ceftazidime/avibactam",
 }
-
-# SIR string -> S/I/R (case-insensitive); None = no label from this record.
-# Nonsusceptible -> R, SDD -> I (placeholder mappings, pending methodology).
-SIR_MAP = {
-    "resistant": "R",
-    "susceptible": "S",
-    "intermediate": "I",
-    "nonsusceptible": "R",
-    "susceptible-dose dependent": "I",
-    "not defined": None,
-    "": None,
-}
-
-# Placeholder breakpoints (mg/L) for the G1 main-table drugs, Enterobacterales,
-# CLSI-M100-style values -- **version/acceptance pending methodology**.
-# {drug: (s_max, r_min)}: S if mic <= s_max, R if mic >= r_min, else I.
-BREAKPOINTS: dict[str, tuple[float, float]] = {
-    "ampicillin": (8.0, 32.0),
-    "piperacillin/tazobactam": (8.0, 32.0),
-    "cefotaxime": (1.0, 4.0),
-    "ceftazidime": (1.0, 4.0),
-    "ceftriaxone": (1.0, 4.0),
-    "aztreonam": (1.0, 4.0),
-    "meropenem": (1.0, 4.0),
-    "imipenem": (1.0, 4.0),
-    "ertapenem": (0.5, 2.0),
-    "cefpodoxime": (1.0, 4.0),
-    "ceftazidime/avibactam": (8.0, 32.0),
-}
-
-# family tokens tried in order (CTX-M before any accidental TEM-like substring)
-FAMILY_PATTERNS = (
-    ("CTX-M", re.compile(r"CTX[\s_-]?M")),
-    ("TEM", re.compile(r"TEM")),
-    ("SHV", re.compile(r"SHV")),
-    ("KPC", re.compile(r"KPC")),
-    ("OXA", re.compile(r"OXA")),
-)
-
-MIC_UNITS_OK = {"", "mg/l", "ug/ml", "mcg/ml"}  # 1 ug/mL == 1 mg/L
-
-
-def normalize_drug(name: str) -> str:
-    """Lowercase + '_'/'-' -> '/' (same normalisation as scripts/03 pull)."""
-    return re.sub(r"[_-]", "/", name.strip().lower())
+SIR_MAP = {"resistant": "R", "susceptible": "S", "intermediate": "I",
+           "r": "R", "s": "S", "i": "I"}
+LABEL_COLUMNS = ["genome_id", "species", "drug", "sir", "collection_year", "families",
+                 "holdout_reason", "n_records", "n_resolved", "testing_standards"]
 
 
 def parse_family(allele: str | None, gene_symbol: str | None = None) -> str:
-    """TEM/SHV/CTX-M/KPC/OXA from the allele name (fallback gene_symbol)."""
-    for candidate in (allele, gene_symbol):
-        if not candidate:
-            continue
-        up = candidate.upper()
-        for family, pat in FAMILY_PATTERNS:
-            if pat.search(up):
+    for value in (gene_symbol, allele):
+        for family, pattern in (("CTX-M", r"CTX[ _-]?M"), ("TEM", r"TEM"),
+                                ("SHV", r"SHV"), ("KPC", r"KPC"), ("OXA", r"OXA")):
+            if re.search(pattern, (value or "").upper()):
                 return family
     return "OTHER"
 
 
-def mic_to_sir(
-    value: float,
-    sign: str,
-    unit: str,
-    species: str,
-    drug: str,
-    breakpoints: dict[str, tuple[float, float]] | None = None,
-) -> str | None:
-    """MIC (mg/L) -> S/I/R via the breakpoint table; None = no conversion.
+def mic_to_sir(value, sign, unit, species, drug, breakpoints=None):
+    """Classify an entire censored interval only when all its values agree.
 
-    `species` selects a future per-species table (shared Enterobacterales
-    placeholder today); `sign` is recorded but the reported value is compared
-    as-is (documented placeholder behaviour).
+    breakpoints is an explicitly supplied {(species, drug): (S_max, R_min)}.
+    Values between the bounds are I; unknown units/signs or spanning intervals
+    are unresolved. No rounding to a dilution step or assumed assay range.
     """
-    del species  # per-species tables hook in here later
-    table = BREAKPOINTS if breakpoints is None else breakpoints
-    unit_norm = (unit or "").strip().lower().replace("\u00b5", "u").replace("\u03bc", "u")
-    if unit_norm not in MIC_UNITS_OK:
+    if not breakpoints or not math.isfinite(value) or value < 0:
         return None
-    bp = table.get(normalize_drug(drug))
+    unit = str(unit).strip().lower().replace("µ", "u").replace("μ", "u")
+    if unit not in {"mg/l", "ug/ml", "mcg/ml"}:
+        return None
+    bp = breakpoints.get((species, normalize_drug(drug)))
     if bp is None:
         return None
-    s_max, r_min = bp
-    if value <= s_max:
-        return "S"
-    if value >= r_min:
-        return "R"
-    return "I"
+    s, r = bp
+    sign = str(sign).strip().replace("≤", "<=").replace("≥", ">=")
+    if sign in {"", "="}:
+        return "S" if value <= s else "R" if value >= r else "I"
+    if sign in {"<", "<="}:
+        return "S" if value <= s else None
+    if sign in {">", ">="}:
+        return "R" if value >= r else None
+    return None
 
 
-def resolve_record(
-    sir_raw: str,
-    mic_raw: str,
-    sign_raw: str,
-    unit_raw: str,
-    species: str,
-    drug: str,
-    breakpoints: dict[str, tuple[float, float]] | None = None,
-) -> str | None:
-    """One AST record -> S/I/R (SIR string first, MIC breakpoints as fallback)."""
-    lab = SIR_MAP.get(sir_raw.strip().lower())
-    if lab is not None:
-        return lab
-    try:
-        value = float(mic_raw)
-    except (TypeError, ValueError):
+def load_breakpoints(path):
+    """Require provenance and exact species/standard matching for MIC fallback."""
+    if path is None:
         return None
-    return mic_to_sir(value, sign_raw, unit_raw, species, drug, breakpoints)
+    cfg = json.loads(Path(path).read_text())
+    for key in ("standard", "version", "source_url", "entries"):
+        if not cfg.get(key):
+            raise ValueError(f"breakpoint config requires {key}")
+    if not str(cfg["source_url"]).startswith("https://"):
+        raise ValueError("breakpoints require an HTTPS source URL")
+    seen = set()
+    for entry in cfg["entries"]:
+        key = (entry["species"], normalize_drug(entry["drug"]))
+        s, r = float(entry["s_max"]), float(entry["r_min"])
+        if key in seen or not all(map(math.isfinite, (s, r))) or not 0 <= s < r:
+            raise ValueError("duplicate or invalid breakpoint entry")
+        seen.add(key)
+    return cfg
 
 
-def aggregate_labels(record_labels: list[str | None]) -> tuple[str | None, bool]:
-    """any-R -> R, else any-I -> I, else S; conflict = >1 distinct label."""
-    resolved = [lab for lab in record_labels if lab]
-    if not resolved:
-        return None, False
-    conflict = len(set(resolved)) > 1
-    if "R" in resolved:
-        return "R", conflict
-    if "I" in resolved:
-        return "I", conflict
-    return "S", conflict
+def resolve_record(rec, cfg=None):
+    raw = str(rec.get("sir", "")).strip().lower()
+    if raw in SIR_MAP:
+        return SIR_MAP[raw], "reported_sir"
+    # These categories are not equivalent to R or S, and MIC must not override them.
+    if raw not in {"", "not defined"}:
+        return None, "unsupported_phenotype"
+    if cfg is None:
+        return None, "mic_requires_versioned_breakpoints"
+    standard = str(rec.get("testing_standard", "")).strip().lower()
+    if standard != str(cfg["standard"]).strip().lower():
+        return None, "breakpoint_standard_mismatch"
+    try:
+        value = float(rec.get("mic_value", ""))
+    except (TypeError, ValueError):
+        return None, "invalid_mic"
+    table = {(e["species"], normalize_drug(e["drug"])):
+             (float(e["s_max"]), float(e["r_min"])) for e in cfg["entries"]}
+    lab = mic_to_sir(value, rec.get("mic_sign", ""), rec.get("mic_unit", ""),
+                     rec["species"], rec["drug"], table)
+    return lab, "mic_converted" if lab else "mic_unresolved"
 
 
-def _allele_of(row: dict[str, str]) -> str:
-    """allele_name, else point_mutation, else gene_symbol (never empty key)."""
-    return row.get("allele_name") or row.get("point_mutation") or row.get("gene_symbol") or "NA"
+def aggregate_labels(values):
+    labels = set(x for x in values if x)
+    if len(labels) > 1:
+        return None, True
+    return (next(iter(labels)) if labels else None), False
 
 
-def build_labels(
-    variants: pd.DataFrame,
-    ast: pd.DataFrame,
-    drug_allowlist: set[str] | None = G1_DRUGS,
-    breakpoints: dict[str, tuple[float, float]] | None = None,
-) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Join gene-genome pairs with genome x drug AST aggregates.
-
-    Returns (labels_df with LABEL_COLUMNS, run stats dict).
-    """
-    missing_v = [c for c in VARIANT_COLUMNS if c not in variants.columns]
-    missing_a = [c for c in ("genome_id", "drug", "sir", "mic_value") if c not in ast.columns]
-    if missing_v:
-        raise ValueError(f"variants table missing columns: {missing_v}")
-    if missing_a:
-        raise ValueError(f"AST table missing columns: {missing_a}")
-
-    # --- gene-genome pairs (unique genome x allele) ------------------------
+def gene_inventory(variants):
+    """Calling annotations are features, not per-gene AST labels."""
+    required = {"genome_id", "species", "gene_symbol", "contig", "start", "stop",
+                "point_mutation", "method", "coverage", "identity"}
+    if required - set(variants):
+        raise ValueError(f"variants missing {sorted(required - set(variants))}")
     v = variants.copy()
-    v["allele"] = [_allele_of(row) for row in v.to_dict("records")]
-    pairs = v[["genome_id", "species", "gene_symbol", "allele"]].drop_duplicates()
-    pairs = pairs.drop_duplicates(subset=["genome_id", "allele"], keep="first")
-    pairs["gene_seq_id"] = pairs["genome_id"] + "|" + pairs["allele"]
-    pairs["family"] = [
-        parse_family(a, g) for a, g in zip(pairs["allele"], pairs["gene_symbol"], strict=True)
-    ]
+    keys = ["genome_id", "contig", "start", "stop", "gene_symbol"]
+    if v.duplicated(keys).any():
+        raise ValueError("duplicate calling locus")
+    v["sequence_id"] = v[keys].agg("|".join, axis=1)
+    point = v.point_mutation.eq("1") | v.method.str.startswith("POINT")
+    bla = v.gene_symbol.str.startswith("bla")
+    v["call_kind"] = "chromosomal_point"
+    v.loc[bla & ~point, "call_kind"] = "bla_protein"
+    v.loc[bla & point, "call_kind"] = "bla_promoter_point"
+    v["family"] = [parse_family(None, s) if b else "OTHER"
+                   for s, b in zip(v.gene_symbol, bla & ~point, strict=True)]
+    coverage = pd.to_numeric(v.coverage, errors="raise")
+    v["feature_eligible"] = ((coverage >= 90) & ~v.method.str.contains("PARTIAL|INTERNAL_STOP"))
+    return v.sort_values(keys, kind="stable").reset_index(drop=True)
 
-    # --- genome x drug AST aggregates -------------------------------------
-    stats = {"ast_records": len(ast), "groups": 0, "conflict_groups": 0,
-             "unresolved_groups": 0, "mic_fallback_groups": 0}
-    agg_rows = []
-    for (genome_id, drug_raw), grp in ast.groupby(["genome_id", "drug"], sort=True):
-        drug = normalize_drug(str(drug_raw))
+
+def build_labels(variants, ast, breakpoint_config=None, drug_allowlist=G1_DRUGS):
+    required = {"genome_id", "species", "drug", "sir", "evidence", "method"}
+    if required - set(ast):
+        raise ValueError(f"AST missing {sorted(required - set(ast))}")
+    inv = gene_inventory(variants)
+    a = ast.copy().reset_index(drop=True)
+    a["raw_row_index"] = a.index
+    a["drug"] = a.drug.map(normalize_drug)
+    records = a.to_dict("records")
+    a["source_status"] = [classify_source(r) for r in records]
+    resolved = [resolve_record(r, breakpoint_config) if s == "confirmed_laboratory"
+                else (None, s) for r, s in zip(records, a.source_status, strict=True)]
+    a["resolved_label"] = [v[0] or "" for v in resolved]
+    a["reason"] = [v[1] for v in resolved]
+    a["parsed_year"] = [collection_year(r) for r in records]
+    meta = {}
+    for genome, g in a.groupby("genome_id", sort=True):
+        if g.species.nunique() != 1:
+            raise ValueError(f"inconsistent species: {genome}")
+        years = set(g.parsed_year) - {""}
+        meta[genome] = {"species": g.species.iloc[0],
+                        "collection_year": next(iter(years)) if len(years) == 1 else ""}
+    family_map = inv[inv.call_kind.eq("bla_protein")].groupby("genome_id").family.agg(
+        lambda s: ";".join(sorted(set(s)))).to_dict()
+    kpc = set(inv[inv.gene_symbol.str.startswith("blaKPC")].genome_id)
+    if set(inv.genome_id) - set(meta):
+        raise ValueError("calling genomes absent from AST cohort")
+    # Use the entire AST cohort, including zero-hit genomes; never inner-join on hits.
+    rows, groups = [], []
+    eligible = a[a.source_status.eq("confirmed_laboratory")]
+    for (genome, drug), g in eligible.groupby(["genome_id", "drug"], sort=True):
         if drug_allowlist is not None and drug not in drug_allowlist:
             continue
-        species = str(grp["species"].iloc[0]) if "species" in grp.columns else ""
-        labels, mics, years = [], [], []
-        had_sir = False
-        for rec in grp.to_dict("records"):
-            if str(rec.get("sir", "")).strip():
-                had_sir = True
-            labels.append(
-                resolve_record(
-                    str(rec.get("sir", "")), str(rec.get("mic_value", "")),
-                    str(rec.get("mic_sign", "")), str(rec.get("mic_unit", "")),
-                    species, drug, breakpoints,
-                )
-            )
-            try:
-                mics.append(float(rec.get("mic_value", "")))
-            except (TypeError, ValueError):
-                pass
-            year = str(rec.get("collection_year", "") or "").strip()
-            if year:
-                years.append(year)
-        stats["groups"] += 1
-        sir, conflict = aggregate_labels(labels)
-        if sir is None:
-            stats["unresolved_groups"] += 1
+        sir, conflict = aggregate_labels(g.resolved_label)
+        reason = "conflict" if conflict else "unresolved" if sir is None else (
+            "intermediate" if sir == "I" else "accepted")
+        standards = ";".join(sorted(set(g.testing_standard) - {""}))
+        groups.append({"genome_id": genome, "species": meta[genome]["species"],
+                       "drug": drug, "reason": reason, "sir": sir or "",
+                       "n_records": len(g), "testing_standards": standards})
+        if reason != "accepted":
             continue
-        if conflict:
-            stats["conflict_groups"] += 1
-        if not had_sir:
-            stats["mic_fallback_groups"] += 1  # label came from MIC breakpoints only
-        agg_rows.append({
-            "genome_id": str(genome_id),
-            "drug": drug,
-            "sir": sir,
-            "mic": max(mics) if mics else math.nan,
-            "n_records": len(grp),
-            "conflict_flag": conflict,
-            "collection_year": years[0] if years else "",
-        })
-    aggs = pd.DataFrame(agg_rows)
-    if aggs.empty:
-        return pd.DataFrame(columns=LABEL_COLUMNS), stats
-
-    # --- expand pairs x AST of the same genome ----------------------------
-    merged = pairs.merge(aggs, on="genome_id", how="inner")
-    labels = merged.rename(columns={"allele": "allele_name"})[
-        ["gene_seq_id", "genome_id", "species", "gene_symbol", "allele_name",
-         "drug", "sir", "mic", "n_records", "conflict_flag",
-         "collection_year", "family"]
-    ]
-    labels = labels.sort_values(["gene_seq_id", "drug"], kind="mergesort").reset_index(drop=True)
-    stats["label_rows"] = len(labels)
-    return labels, stats
+        rows.append({"genome_id": genome, **meta[genome], "drug": drug, "sir": sir,
+                     "families": family_map.get(genome, ""),
+                     "holdout_reason": "KPC_reserved_pending_Ambler_mapping" if genome in kpc else "",
+                     "n_records": len(g), "n_resolved": int(g.resolved_label.ne("").sum()),
+                     "testing_standards": standards})
+    labels = pd.DataFrame(rows, columns=LABEL_COLUMNS)
+    audit = a[["raw_row_index", "genome_id", "drug", "source_status", "resolved_label", "reason"]]
+    stats = {"sample_unit": "genome_id x drug", "ast_records": len(a),
+             "ast_genomes": a.genome_id.nunique(), "source_rows": a.source_status.value_counts().to_dict(),
+             "source_genomes": a.groupby("source_status").genome_id.nunique().to_dict(),
+             "label_rows": len(labels), "label_genomes": labels.genome_id.nunique(),
+             "intermediate_policy": "drop", "conflict_policy": "drop",
+             "mic_policy": "disabled" if breakpoint_config is None else breakpoint_config,
+             "holdout_policy": "reserve all detected KPC carriers until sequence/Ambler audit",
+             "group_outcomes": pd.Series([g["reason"] for g in groups], dtype=str).value_counts().to_dict(),
+             "calling": {"rows": len(inv), "genomes_with_hits": inv.genome_id.nunique(),
+                         "zero_hit_genomes": len(set(meta) - set(inv.genome_id)),
+                         "methods": inv.method.value_counts().to_dict(),
+                         "feature_ineligible_rows": int((~inv.feature_eligible).sum())}}
+    return labels, inv, audit, pd.DataFrame(groups), stats
 
 
-def write_log(log_path: Path, stats: dict, out: Path) -> None:
-    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    line = (
-        f"{stamp} out={out} rows={stats.get('label_rows', 0)} "
-        f"groups={stats['groups']} conflicts={stats['conflict_groups']} "
-        f"unresolved={stats['unresolved_groups']} "
-        f"mic_fallback={stats.get('mic_fallback_groups', 0)} "
-        f"ast_records={stats['ast_records']}\n"
-    )
-    log_path.parent.mkdir(parents=True, exist_ok=True)
-    with log_path.open("a", encoding="utf-8") as fh:
-        fh.write(line)
+def gate_counts(labels):
+    rows = []
+    for species in ("Escherichia coli", "Klebsiella pneumoniae"):
+        for drug in sorted(G1_DRUGS):
+            g = labels[labels.species.eq(species) & labels.drug.eq(drug)]
+            development = g[g.holdout_reason.eq("")]
+            nr, ns = int(development.sir.eq("R").sum()), int(development.sir.eq("S").sum())
+            # Feasibility only; this is not evidence of independent clone counts.
+            verdict = "COUNT_PASS_PENDING_CLONE_QC" if len(development) >= 300 and min(nr, ns) >= 30 else "CASE_ONLY"
+            rows.append({"species": species, "drug": drug, "n_genomes": len(g),
+                         "n_development": len(development), "n_R": nr, "n_S": ns,
+                         "n_reserved": len(g) - len(development), "verdict": verdict})
+    return pd.DataFrame(rows)
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="build gene-genome x drug labels (stage 4 step 14)")
-    ap.add_argument("--variants", type=Path, default=DEFAULT_VARIANTS,
-                    help="amrfinder_variants.csv (long table)")
-    ap.add_argument("--ast", type=Path, default=DEFAULT_AST, help="bvbrc_ast_raw.csv")
-    ap.add_argument("--out", type=Path, default=DEFAULT_OUT, help="output labels csv")
-    ap.add_argument("--log", type=Path, default=DEFAULT_LOG, help="run log (append)")
-    ap.add_argument("--all-drugs", action="store_true",
-                    help="keep every AST drug instead of the G1 main-table list")
-    ap.add_argument("--breakpoints", type=Path, default=None,
-                    help='JSON {drug: [s_max, r_min]} (mg/L) overriding the placeholders')
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--variants", type=Path, default=PROCESSED / "amrfinder_variants.csv")
+    ap.add_argument("--ast", type=Path, default=PROCESSED / "bvbrc_ast_raw.csv")
+    ap.add_argument("--out-dir", type=Path, default=PROCESSED / "audit_v2")
+    ap.add_argument("--breakpoints", type=Path)
     args = ap.parse_args(argv)
-
-    for path in (args.variants, args.ast):
-        if not path.is_file():
-            print(f"ERROR: input not found: {path}", file=sys.stderr)
-            return 2
-
-    breakpoints = dict(BREAKPOINTS)
-    if args.breakpoints is not None:
-        override = json.loads(args.breakpoints.read_text(encoding="utf-8"))
-        if isinstance(override, dict) and "breakpoints" in override:
-            override = override["breakpoints"]
-        breakpoints.update({normalize_drug(k): (float(v[0]), float(v[1]))
-                            for k, v in override.items()})
-
-    variants = pd.read_csv(args.variants, dtype=str, keep_default_na=False)
-    ast = pd.read_csv(args.ast, dtype=str, keep_default_na=False)
-    allowlist = None if args.all_drugs else G1_DRUGS
-    labels, stats = build_labels(variants, ast, drug_allowlist=allowlist,
-                                 breakpoints=breakpoints)
-
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    labels.to_csv(args.out, index=False)
-    write_log(args.log, stats, args.out)
-    print(f"[14] {len(labels)} label rows -> {args.out}")
-    print(f"[14] AST groups={stats['groups']} conflict={stats['conflict_groups']} "
-          f"unresolved_dropped={stats['unresolved_groups']}")
+    cfg = load_breakpoints(args.breakpoints)
+    v = pd.read_csv(args.variants, dtype=str, keep_default_na=False)
+    a = pd.read_csv(args.ast, dtype=str, keep_default_na=False)
+    labels, inv, audit, groups, stats = build_labels(v, a, cfg)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    outputs = {"labels_genome_drug.csv": labels, "gene_inventory.csv": inv,
+               "ast_record_audit.csv": audit, "ast_group_audit.csv": groups,
+               "g1_counts.csv": gate_counts(labels)}
+    for name, df in outputs.items():
+        df.to_csv(args.out_dir / name, index=False)
+    stats["inputs"] = {str(p): sha256_file(p) for p in (args.ast, args.variants)}
+    stats["outputs"] = {name: {"sha256": sha256_file(args.out_dir / name), "rows": len(df)}
+                        for name, df in outputs.items()}
+    stats["G1"] = {"criterion": "per species/drug development genomes >=300; R>=30; S>=30; clone QC required",
+                   "verdict": "PENDING_CLONE_QC", "read_unit": "independent genomes, not expanded rows"}
+    stats["G1.5"] = {"verdict": "PENDING", "reason": "catalog detectability is not a phenotype benchmark",
+                     "criterion": "per species/drug confirmed R>=30,S>=30,n>=300; callable negatives and clone QC required"}
+    (args.out_dir / "data_audit.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n")
+    print(json.dumps({k: stats[k] for k in ("source_rows", "label_rows", "label_genomes", "group_outcomes")}, ensure_ascii=False))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
