@@ -140,7 +140,7 @@
     仍保持 requires_grad=True（工厂参数优先于上下文），改为断言装饰器真实
     契约（调用期间 `torch.is_grad_enabled()` 为 False）后过。
   - ruff：win4070 amr 环境 `ruff check scripts experiments tests` 全绿。
-- **commit**：`08fccd5`（hash 于提交后回填）
+- **commit**：`5f36792`（hash 于提交后回填）
 - **产出机器署名**：win4070（RTX 4070 8G）；日期按 Asia/Shanghai。
 - **交接**：G2 已判未过——按调度红线不启动微调；研究 B（零样本 + DMS）为
   重心。`paired_delta_vs_presence.csv` / `paired_delta_g2_strongest.csv`
