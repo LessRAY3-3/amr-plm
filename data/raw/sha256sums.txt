@@ -106,3 +106,8 @@ d42da91785876648c98a2484f69ffe68ab041a963d61db45b48e671097bbf51b  15  results/em
 f7085b1cc7b9834e1cfe3e3029732ba519ada4a95a8f0be722aa4b317d0833f2  16  results/embed_baseline/paired_delta_vs_presence.json
 55ad24d5f1103c49ea964e934d909584f4d28d0e0584aa87865732bf2fd2188d  35  results/embed_baseline/paired_delta_g2_strongest.csv
 bb2826bb86679d77b12d43978d369e7e0bc223319de03a581cfaa42808c1e3f7  14  results/embed_baseline/paired_delta_g2_strongest.json
+# sha256  lines  path   (scripts/22 ESMFold2 KPC panel structures 收官, 2026-10-16; PDB 235 个 ~41MB 本地不记)
+2f4a45858a6dfad0d3037880100b0eece674c841d247f82f55a51d67e6b4ac52  240  results/structures_kpc_panel/summary.csv
+e805850d203de5e720e50ce930e97deafedd3d68d410891278dacf969116f406  56  results/structures_kpc_panel/quarantine.csv
+68747d808e49082289be972c2755f26f239cf18816ff71d5125d0606399c3bdb  1428  results/structures_kpc_panel/variants.fasta
+7538dc6417b6dced6ea98df0333a1e3323f0ecd767eea13cb8f4409bd1200f47  81  results/structures_kpc_panel/report.md

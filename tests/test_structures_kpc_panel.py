@@ -7,6 +7,7 @@ the scope filter (>=1 substitution; BLDB multi-allelic rows become
 independent singles), and a real-panel wiring check that runs wherever the
 repo data files exist. No torch / esm required.
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -46,9 +47,15 @@ REF = "ACDEFGHIKLMNPQRSTVWY"  # 20 aa synthetic reference
 
 def _row(**kw):
     base = {
-        "gene": "KPC", "enzyme_variant": "KPC-t", "position": "",
-        "wt_aa": "", "mut_aa": "", "source": "NCBI Pathogen Detection ReferenceGeneCatalog",
-        "variant_type": "sub", "numbering": "KPC-2 precursor", "genotype_context": "",
+        "gene": "KPC",
+        "enzyme_variant": "KPC-t",
+        "position": "",
+        "wt_aa": "",
+        "mut_aa": "",
+        "source": "NCBI Pathogen Detection ReferenceGeneCatalog",
+        "variant_type": "sub",
+        "numbering": "KPC-2 precursor",
+        "genotype_context": "",
     }
     base.update(kw)
     return pd.Series(base)
@@ -83,9 +90,7 @@ def test_sub_wt_assert_pass_and_quarantine(s22):
 
 def test_ambler_sub_quarantines_on_wrong_residue(s22):
     # Ambler 5 == seq 4 == E under the -1 anchor; claiming F must fail
-    ok, bad = s22.normalize_row(
-        _row(position=5, wt_aa="F", mut_aa="K", numbering="Ambler"), REF
-    )
+    ok, bad = s22.normalize_row(_row(position=5, wt_aa="F", mut_aa="K", numbering="Ambler"), REF)
     assert ok is None and bad["reason"] == "wt_assert_failed"
 
 
@@ -93,9 +98,7 @@ def test_del_and_ins_rows(s22):
     ok, bad = s22.normalize_row(_row(position=3, wt_aa="DE", variant_type="del"), REF)
     assert bad is None and ok.kind == "del" and ok.wt == "DE"
 
-    ok, bad = s22.normalize_row(
-        _row(position=4, mut_aa="GGG", variant_type="ins"), REF
-    )
+    ok, bad = s22.normalize_row(_row(position=4, mut_aa="GGG", variant_type="ins"), REF)
     assert bad is None and ok.kind == "ins" and ok.pos == 4
 
     ok, bad = s22.normalize_row(_row(position=99, mut_aa="G", variant_type="ins"), REF)
@@ -111,6 +114,7 @@ def test_del_and_ins_rows(s22):
 def s22_norm_factory(s22):
     def factory(kind, pos, wt="", mut=""):
         return s22.NormRow(kind, pos, wt, mut, "t", "KPC-2 precursor", str(pos), "")
+
     return factory
 
 
@@ -165,25 +169,70 @@ def _synthetic_panel():
         # NCBI indel-only allele: out of scope
         _row(enzyme_variant="KPC-B", position=4, mut_aa="GG", variant_type="ins"),
         # literature row for an NCBI allele: cross-check pass (Ambler 4 == seq 3)
-        _row(enzyme_variant="KPC-A", position=4, wt_aa="D", mut_aa="Y",
-             numbering="Ambler", source="Hobson 2022 AAC"),
+        _row(
+            enzyme_variant="KPC-A",
+            position=4,
+            wt_aa="D",
+            mut_aa="Y",
+            numbering="Ambler",
+            source="Hobson 2022 AAC",
+        ),
         # literature row that fails the anchor assertion
-        _row(enzyme_variant="KPC-A", position=5, wt_aa="W", mut_aa="A",
-             numbering="Ambler", source="Hobson 2022 AAC"),
+        _row(
+            enzyme_variant="KPC-A",
+            position=5,
+            wt_aa="W",
+            mut_aa="A",
+            numbering="Ambler",
+            source="Hobson 2022 AAC",
+        ),
         # Ambler indel: never applied
-        _row(enzyme_variant="KPC-A", position=6, mut_aa="TT", variant_type="ins",
-             numbering="Ambler", source="Hobson 2022 AAC"),
+        _row(
+            enzyme_variant="KPC-A",
+            position=6,
+            mut_aa="TT",
+            variant_type="ins",
+            numbering="Ambler",
+            source="Hobson 2022 AAC",
+        ),
         # literature-only variant (not in NCBI); Ambler 4 == seq 3 == D
-        _row(enzyme_variant="KPC-LIT", position=4, wt_aa="D", mut_aa="Y",
-             numbering="Ambler", source="Karaiskos 2025 Antibiotics"),
+        _row(
+            enzyme_variant="KPC-LIT",
+            position=4,
+            wt_aa="D",
+            mut_aa="Y",
+            numbering="Ambler",
+            source="Karaiskos 2025 Antibiotics",
+        ),
         # BLDB multi-allelic catalogue rows on one background -> independent singles
-        _row(enzyme_variant="KPC-2", position=7, wt_aa="G", mut_aa="S",
-             source="BLDB", numbering="Ambler", genotype_context="G175S"),
-        _row(enzyme_variant="KPC-2", position=7, wt_aa="G", mut_aa="A",
-             source="BLDB", numbering="Ambler", genotype_context="G175A"),
+        _row(
+            enzyme_variant="KPC-2",
+            position=7,
+            wt_aa="G",
+            mut_aa="S",
+            source="BLDB",
+            numbering="Ambler",
+            genotype_context="G175S",
+        ),
+        _row(
+            enzyme_variant="KPC-2",
+            position=7,
+            wt_aa="G",
+            mut_aa="A",
+            source="BLDB",
+            numbering="Ambler",
+            genotype_context="G175A",
+        ),
         # BLDB single that fails assertion -> quarantined construct
-        _row(enzyme_variant="KPC-2", position=9, wt_aa="K", mut_aa="V",
-             source="BLDB", numbering="Ambler", genotype_context="I9V"),
+        _row(
+            enzyme_variant="KPC-2",
+            position=9,
+            wt_aa="K",
+            mut_aa="V",
+            source="BLDB",
+            numbering="Ambler",
+            genotype_context="I9V",
+        ),
     ]
     panel = pd.DataFrame(rows)
     panel["confidence"] = "high"
@@ -191,9 +240,24 @@ def _synthetic_panel():
     panel["phenotype_evidence"] = ""
     panel["region"] = ""
     panel["source_ref"] = ""
-    return panel[["gene", "enzyme_variant", "position", "wt_aa", "mut_aa",
-                  "phenotype_evidence", "drug_context", "source", "confidence",
-                  "variant_type", "numbering", "region", "genotype_context", "source_ref"]]
+    return panel[
+        [
+            "gene",
+            "enzyme_variant",
+            "position",
+            "wt_aa",
+            "mut_aa",
+            "phenotype_evidence",
+            "drug_context",
+            "source",
+            "confidence",
+            "variant_type",
+            "numbering",
+            "region",
+            "genotype_context",
+            "source_ref",
+        ]
+    ]
 
 
 def test_construct_variants_synthetic(s22):

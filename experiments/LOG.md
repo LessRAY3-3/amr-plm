@@ -42,10 +42,15 @@
     `~/miniforge3/bin/conda install -n amr -c bioconda -c conda-forge foldseek -y`
     已写入 23 号脚本 docstring 与 `--check` 输出，未自行编译）；
     ProSST-2048 缓存：**已就位**（`--check` 可读，score_ready=false）。
-  - ruff + pytest：全绿见提交（新建 9 测试全过；m3 上另有 5 个与本任务
-    无关的既有失败：embed_extract lazy-no_grad / ft_pipeline 真实 split 接线，
-    本任务前即失败）。
-- **commit**：`105fe12`（hash 于本条后续 LOG 回填提交注明）。
+  - ruff + pytest（收官复核）：`ruff check .` clean；`ruff format` 补格式化
+    scripts/22 + tests/test_structures（check 层本就 clean，format 层原欠账
+    已清）；`pytest -q -m "not slow"` **185 passed, 2 skipped** 全绿。
+  - 收官落档：`results/structures_kpc_panel/report.md`（summary 终态统计 +
+    quarantine 双层计数 + foldseek 结论）；`summary.csv`（23.8 KB）force-add
+    入库；`data/raw/sha256sums.txt` 追加 summary/quarantine/variants.fasta/
+    report 四件 checksum（235 PDB ~41MB 本地不记）。
+- **commit**：`105fe12` + LOG 回填 `968583e`；收官（report + summary 入库 +
+  sha256 + format 修复）随后单独 commit。
 - **产出机器署名**：m3（ESMFold2 批量、构建、测试、commit）；
   m4air（ProSST 权重中转下载）。
 

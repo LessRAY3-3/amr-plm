@@ -92,7 +92,14 @@ LITERATURE_SOURCES = frozenset({"Hobson 2022 AAC", "Karaiskos 2025 Antibiotics"}
 
 SUMMARY_COLUMNS = ["variant", "n_variants", "seq_len", "plddt_mean", "pdb_path", "status"]
 QUARANTINE_COLUMNS = [
-    "variant", "source", "numbering", "position", "wt_aa", "mut_aa", "reason", "detail",
+    "variant",
+    "source",
+    "numbering",
+    "position",
+    "wt_aa",
+    "mut_aa",
+    "reason",
+    "detail",
 ]
 
 
@@ -177,9 +184,14 @@ def normalize_row(row: pd.Series, ref: str) -> tuple[NormRow | None, dict | None
 
     def bad(reason: str, detail: str) -> tuple[None, dict]:
         return None, {
-            "variant": enzyme, "source": source, "numbering": numbering,
-            "position": raw_pos, "wt_aa": wt, "mut_aa": mut,
-            "reason": reason, "detail": detail,
+            "variant": enzyme,
+            "source": source,
+            "numbering": numbering,
+            "position": raw_pos,
+            "wt_aa": wt,
+            "mut_aa": mut,
+            "reason": reason,
+            "detail": detail,
         }
 
     if vtype == "reference":
@@ -203,8 +215,8 @@ def normalize_row(row: pd.Series, ref: str) -> tuple[NormRow | None, dict | None
     if vtype == "del":
         if not wt or not (1 <= seq_pos <= len(ref)):
             return bad("del_out_of_range", f"seq_pos={seq_pos}")
-        if ref[seq_pos - 1: seq_pos - 1 + len(wt)] != wt:
-            actual = ref[seq_pos - 1: seq_pos - 1 + len(wt)]
+        if ref[seq_pos - 1 : seq_pos - 1 + len(wt)] != wt:
+            actual = ref[seq_pos - 1 : seq_pos - 1 + len(wt)]
             return bad("wt_assert_failed", f"seq_pos={seq_pos} ref={actual} expected={wt}")
         return NormRow("del", seq_pos, wt, mut, source, numbering, raw_pos, context), None
     # ins: mut carries the inserted residues; anchor is "after seq_pos"
@@ -263,9 +275,7 @@ def _sanitize_name(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9_-]+", "_", text).strip("_")
 
 
-def construct_variants(
-    panel: pd.DataFrame, ref: str
-) -> tuple[list[Variant], list[dict], dict]:
+def construct_variants(panel: pd.DataFrame, ref: str) -> tuple[list[Variant], list[dict], dict]:
     """Build all in-scope constructs; return (variants, quarantine_rows, stats)."""
     kpc = panel[panel["gene"] == "KPC"].copy()
     quarantines: list[dict] = []
@@ -297,13 +307,18 @@ def construct_variants(
         enzyme = _s(row["enzyme_variant"])
         vtype = _s(row["variant_type"])
         if vtype in {"ins", "del"}:
-            quarantines.append({
-                "variant": enzyme, "source": _s(row["source"]),
-                "numbering": _s(row["numbering"]), "position": _s(row["position"]),
-                "wt_aa": _s(row["wt_aa"]), "mut_aa": _s(row["mut_aa"]),
-                "reason": "ambler_indel_anchor_unreliable",
-                "detail": "Ambler indel anchors are not convertible by the 08 anchor",
-            })
+            quarantines.append(
+                {
+                    "variant": enzyme,
+                    "source": _s(row["source"]),
+                    "numbering": _s(row["numbering"]),
+                    "position": _s(row["position"]),
+                    "wt_aa": _s(row["wt_aa"]),
+                    "mut_aa": _s(row["mut_aa"]),
+                    "reason": "ambler_indel_anchor_unreliable",
+                    "detail": "Ambler indel anchors are not convertible by the 08 anchor",
+                }
+            )
             continue
         norm, badrow = normalize_row(row, ref)
         if badrow is not None:
@@ -351,11 +366,18 @@ def construct_variants(
         if seq is None:
             var.status = "quarantined"
             var.reason = conflict
-            quarantines.append({
-                "variant": var.name, "source": "", "numbering": "",
-                "position": "", "wt_aa": "", "mut_aa": "",
-                "reason": "construct_conflict", "detail": conflict,
-            })
+            quarantines.append(
+                {
+                    "variant": var.name,
+                    "source": "",
+                    "numbering": "",
+                    "position": "",
+                    "wt_aa": "",
+                    "mut_aa": "",
+                    "reason": "construct_conflict",
+                    "detail": conflict,
+                }
+            )
             in_scope.append(var)
             continue
         if n_sub == 0 and var.rows:
@@ -376,11 +398,18 @@ def construct_variants(
             continue
         var.status = "quarantined"
         var.reason = f"dedup_duplicate_of:{kept.name}"
-        quarantines.append({
-            "variant": var.name, "source": "", "numbering": "",
-            "position": "", "wt_aa": "", "mut_aa": "",
-            "reason": "dedup_duplicate", "detail": f"identical sequence to {kept.name}",
-        })
+        quarantines.append(
+            {
+                "variant": var.name,
+                "source": "",
+                "numbering": "",
+                "position": "",
+                "wt_aa": "",
+                "mut_aa": "",
+                "reason": "dedup_duplicate",
+                "detail": f"identical sequence to {kept.name}",
+            }
+        )
 
     in_scope.sort(key=lambda v: v.name)
     stats = {
@@ -414,7 +443,10 @@ def _apply_mps_patches(torch_mod) -> None:
 
 
 def fold_variants(
-    variants: list[Variant], outdir: Path, model_id: str, limit: int | None = None,
+    variants: list[Variant],
+    outdir: Path,
+    model_id: str,
+    limit: int | None = None,
 ) -> None:
     """Fold every pending variant to <outdir>/<name>.pdb; update summary.csv.
 
@@ -433,15 +465,17 @@ def fold_variants(
     print(f"[fold] loading {model_id} (mps, bf16 trunk fp32) ...", flush=True)
     t0 = time.perf_counter()
     model = EsmFold2Model.from_pretrained(
-        model_id, device="mps", esmc_precision="bf16", local_files_only=True,
+        model_id,
+        device="mps",
+        esmc_precision="bf16",
+        local_files_only=True,
     )
     model.set_kernel_backend(None)
     builder = ESMFold2InputBuilder()
     print(f"[fold] load {time.perf_counter() - t0:.1f}s", flush=True)
 
     queue = [
-        v for v in variants
-        if v.sequence is not None and v.status not in {"quarantined", "ok"}
+        v for v in variants if v.sequence is not None and v.status not in {"quarantined", "ok"}
     ]
     if limit is not None:
         queue = queue[:limit]
@@ -453,13 +487,15 @@ def fold_variants(
         tmp_path = outdir / f".{var.name}.pdb.tmp"
         t0 = time.perf_counter()
         try:
-            spi = StructurePredictionInput(
-                sequences=[ProteinInput(id="A", sequence=var.sequence)]
-            )
+            spi = StructurePredictionInput(sequences=[ProteinInput(id="A", sequence=var.sequence)])
             with torch.inference_mode(), torch.autocast(device_type="mps", dtype=torch.bfloat16):
                 result = builder.fold(
-                    model, spi, num_loops=10, num_sampling_steps=50,
-                    num_diffusion_samples=1, seed=0,
+                    model,
+                    spi,
+                    num_loops=10,
+                    num_sampling_steps=50,
+                    num_diffusion_samples=1,
+                    seed=0,
                 )
             plddt = float(result.plddt.float().mean())
             complex_pdb = result.complex.to_protein_complex().normalize_chain_ids_for_pdb()
@@ -558,7 +594,7 @@ def main(argv: list[str] | None = None) -> int:
             handle.write(f">{var.name} n_variants={var.n_variants} status={var.status}\n")
             seq = var.sequence
             for i in range(0, len(seq), 60):
-                handle.write(seq[i: i + 60] + "\n")
+                handle.write(seq[i : i + 60] + "\n")
 
     print(f"[build] ref_len={len(ref)} panel_kpc_rows={stats['kpc_rows']}", flush=True)
     print(f"[build] constructs={stats['constructs']} in_scope={stats['in_scope']}", flush=True)
