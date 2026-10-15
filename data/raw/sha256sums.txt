@@ -19,3 +19,21 @@ a23b64e211249f5917c63662d405c5e9ff37379a7468ca60a7dbbfc8ae81fb46  -  data/raw/cl
 
 # sha256  lines  path   (scripts/04_download_assemblies.py + 05_amrfinder_call.py build, 2026-10-10; lines 含表头)
 9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce  102626  data/processed/amrfinder_variants.csv
+
+# sha256  lines  path   (scripts/14_build_labels.py --out-dir data/processed/audit_v3 + scripts/17_v4_rejudgment.py build, 2026-10-15; lines 含表头, json/md 为总行数, png 记 -)
+6fb12dcf9c9ee391609ab6141441a346c203d77e595f10e3cbb0cd6897c54f37  63688  data/processed/audit_v3/labels_genome_drug.csv
+0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b  102626  data/processed/audit_v3/gene_inventory.csv
+71a3e80dce88156a18e6679ed9b7e25b45836312937eb0f5577a65bc589fa21d  388107  data/processed/audit_v3/ast_record_audit.csv
+fb858eafa5e320b3882c3c5ab423f4de5a9bb85a957e3d5c04af9d2328faefbd  103248  data/processed/audit_v3/ast_group_audit.csv
+2d98618684526c170be8bb60d9483e5c6aaedc0541a0d7cc46e00f673c308962  23  data/processed/audit_v3/g1_counts.csv
+b649e4da274b5cb603f278ee5dfd308eb6b3998025afb4b3ce455fcd98b35ef4  79  data/processed/audit_v3/data_audit.json
+03ce0455b3535f296de797dda3986b56c62b277829013dbb1ac8f9164f941b2b  23  data/processed/audit_v3/g1_counts_diff.csv
+146476cd675f16f2cb25c3e7bab37067b8e163d49a182194f33e36ee1ec6dc6e  27  data/processed/audit_v3/g15_five_numbers.csv
+9edc7926f8a7651508cdd20b6a564921642292c749ee59b2154d7989db17a775  38  data/processed/audit_v3/year_distribution.csv
+5c08b6fe43a4e0faf45fe7bc50521e25b7af5fd2696478ee56fffc592dbc3900  5  data/processed/audit_v3/year_split_candidates.csv
+5580876ce556e81a9114574d9014ec57926c1772f5675d346284984b6e930aba  11  data/processed/audit_v3/funnel.csv
+c6417368d02116730a92a12ff369d99b386c925decc5418c23d1e6e85200da25  3  data/processed/audit_v3/bla_carrying_rates.csv
+08dc597fae961f7cc70c6de3243c7b72890a6130dff2d254017b7f228471a5ed  25  data/processed/audit_v3/organism_check.json
+fcb93587cb689c340108e1577620f500aab07f43000a97b2c2b9df774d6341b3  16  data/processed/audit_v3/overlap_681_check.json
+4026d7690b66bc39994a871f91e8bdafd836f4ca658e07ef543622a6b7ce5ab3  209  data/processed/audit_v3/v4_rejudgment_report.md
+a32658053fbbf9ac7d74d8906be706f1361f869418f0b04e1cabaff07fcd8ba1  -  figures/collection_year_distribution.png

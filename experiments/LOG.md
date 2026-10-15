@@ -1,5 +1,60 @@
 # 实验日志（Experiment Log）
 
+## 2026-10-15 · V4 数据重判：confirmed-laboratory only 正式统计（audit_v3）
+
+- **问题**：标签污染修正后的正式口径重判（G1 verdict 表 + G1.5 五数字 +
+  回顾性时间切分边界 + 标签漏斗）——`classify_source` 三级分类落地后，
+  confirmed-only 统计是否成立、与旧口径差多少？
+- **方法**（m4air，repo `.venv`）：`scripts/14_build_labels.py --out-dir
+  data/processed/audit_v3`（真实输入 `bvbrc_ast_raw.csv` 388,106 行 × 20 列 +
+  `amrfinder_variants.csv` 102,625 行；confirmed-only，predicted/unverified
+  剔除并计数）+ 新增 `scripts/17_v4_rejudgment.py`（G1 对照 / G1.5 五数字 /
+  年份分布与边界候选 / 漏斗 / 三层 bla 携带率 / 681 与 organism 核验）。
+  产物 15 个文件 + 年份直方图 `figures/collection_year_distribution.png`，
+  sha256 入 `raw/sha256sums.txt` 2026-10-15 小节；报告 =
+  `data/processed/audit_v3/v4_rejudgment_report.md`。
+- **headline 数字**：3-seed mean ± std = N/A（数据重判，无模型评测）；
+  paired bootstrap 95% CI = N/A。计数型 headline：
+  - 行级三分类 confirmed **356,908** / unverified 20,124 / predicted 11,074；
+    预测基因组 **791 个（全部 Kp）**，confirmed-only 后 **0 存活 / 791 全剔除**
+    （788 个纯 predicted、3 个 predicted+unverified、0 个带 confirmed 行）。
+  - **G1 verdict：17 COUNT_PASS（全 PENDING_CLONE_QC）/ 5 CASE_ONLY**；
+    **CAZ-AVI Kp 严格口径 = development 104（R 78 / S 26，reserved 156）→
+    CASE_ONLY**；Kp 单药 KPC 预留 537–1,180 基因组（blanket holdout 已知
+    待修，3.6-d 后主表数字回升）。audit_v2 ↔ audit_v3 五个 CSV 逐字节一致
+    （`g1_counts_diff.csv` 差异全零）→ audit_v2 已是 classify_source 口径，
+    本次为正式确认而非数字漂移。
+  - **G1.5 五数字**（代表药，克隆去重 PENDING_CLONE_QC）：cipro-Ec top
+    `gyrA_S83L` φ=**0.87**、cipro-Kp top `parC_S80I` φ=**0.66**（gyrA 共现
+    0.999，谱系结构强）；colistin top φ 仅 0.13/0.23（纯 POINT 口径增量小，
+    机制在 mgrB/pmrB/crrB disruption 行，后续纳入）；碳青霉烯 top φ 0.08–0.26
+    （谱系标记；主因 bla 酶 + 孔蛋白缺失）。organism 传参核验 **PASS**
+    （21,078 基因组 0 物种不一致；ompK35/36 仅 Kp、uhpT 仅 Ec）。
+  - **时间边界**：collection_year 1970–2023、缺失 1,310（5.7%）、
+    **2024+ 行级验证 = 0**；建议主切分 **≤2017 | 2018–2023**（test 5,089
+    基因组 / 2,745 标签行，主要 G1 药 test 行 143–516）；简报示例
+    ≤2019|2020–2023 仅 812 标签行（4 药各 4 行）过薄，仅作次级检查；
+    现行 15 号脚本时间切分（≤2023|2024+）test 为空待更新。
+  - 漏斗 22,866 →（assembly/下载/报告 100%）→ 入变异表 **21,078**、
+    零命中 1,788；三层 bla 携带率：Ec any 63.1% / 获得性 61.7%，Kp any
+    99.2%（仅内源 21.0%，获得性 78.2%，获得性碳青霉烯酶基因组 4,069）；
+    **681 交集核对 PASS**（blaSHV_C-112A 354 + blaTEMp_C32T 262 +
+    blaTEMp_G162T 62 + blaTEMp_C141G 3）。
+- **commit**：本条目与数据同批提交（短 hash 提交后回填）。
+- **产出机器**：m4air（`lessraydeMacBook-Air.local`）；日期按 Asia/Shanghai。
+- **交接**：KPC blanket holdout（3.6-d）；时间边界签署后更新 15 号脚本；
+  38,000 个 unresolved 组待带版本折点 JSON；全部 PASS 仍需 95% 克隆去重。
+
+- **问题**：文档真实性与工程可审计性；不涉及新的 RQ 模型结果或 G0'–G5 门控。
+- **方法**：修订 README 与面试材料，添加 `docs/engineering_handoff.md`。
+  在同级 `../ml-data-audit/` 新建独立、仅使用合成客户数据的审计 CLI。
+- **验证**：独立工具的 11 项 unittest 本地通过；正常样例与预植入错误样例分开。
+  本次没有重跑或认证 AMR 数据处理、训练、预测管线；原有未提交脚本变更保留。
+- **headline 数字**：3-seed mean ± std = N/A；paired bootstrap 95% CI = N/A。
+- **commit**：基于 `b970605` 的未提交文档修改；独立工具不属于本仓库 Git 范围。
+- **产出机器**：m4air（`lessraydeMacBook-Air.local`）；日期按 Asia/Shanghai。
+- **交接**：详细可做项、协助边界和替代方向见工程交接清单；不把历史计数当作已认证标签。
+
 ## 约定
 
 - **Newest first**：新条目永远加在文件最上面。

@@ -97,6 +97,19 @@
 > Cloudflare）；其 Table S3（逐变体参考文献）在 asm 补充材料、未取到 →
 > Hobson 行 `confidence=medium`。Hobson 正文称 KPC-40=T237S-H274Y，与
 > NCBI 序列（ins_EL+T243S+H274Y）冲突，按各来源如实收录（脚本打印 info）。
+
+> **V4 数据重判（audit_v3）**（2026-10-15，m4air）：`processed/audit_v3/` 15 个
+> 文件 = `scripts/14_build_labels.py --out-dir data/processed/audit_v3`（6 个
+> 标签/审计表）+ `scripts/17_v4_rejudgment.py`（G1 对照、G1.5 五数字、年份
+> 分布与时间边界候选、漏斗、三层 bla 携带率、organism/681 核验）+ 报告
+> `v4_rejudgment_report.md`；输入 = `bvbrc_ast_raw.csv`（sha256
+> `e2dc82f8…5835`）+ `amrfinder_variants.csv`（`9b41d28d…f3ce`），分类 =
+> `amr_contract.classify_source` 三级（confirmed 356,908 / unverified 20,124 /
+> predicted 11,074 行；预测基因组 791 全部 Kp、confirmed-only 后 0 存活）。
+> G1 = 17 PASS（全 PENDING_CLONE_QC）/ 5 CASE_ONLY，与 audit_v2 逐字节一致
+> （audit_v2 亦为该口径，本次为正式确认）。年份直方图
+> `figures/collection_year_distribution.png`。行数 + sha256 以
+> `raw/sha256sums.txt` 2026-10-15 小节为 manifest。
 ## 来源清单（随阶段 3 更新）
 
 CARD + RGI · NCBI AMRFinderPlus / NDARO（仅染色体点突变）·

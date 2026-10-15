@@ -1,0 +1,25 @@
+{
+  "variants_species_counts": {
+    "Klebsiella pneumoniae": 54685,
+    "Escherichia coli": 47940
+  },
+  "variants_genomes": 21078,
+  "genomes_absent_from_ast_cohort": 0,
+  "species_mismatch_rows": 0,
+  "species_specific_marker_rows": {
+    "ompK36": {
+      "Klebsiella pneumoniae": 1948
+    },
+    "ompK35": {
+      "Klebsiella pneumoniae": 3948
+    },
+    "uhpT": {
+      "Escherichia coli": 4293
+    }
+  },
+  "expected_organism_flag": {
+    "Escherichia coli": "-O Escherichia",
+    "Klebsiella pneumoniae": "-O Klebsiella_pneumoniae"
+  },
+  "verdict": "PASS"
+}

@@ -1,0 +1,16 @@
+{
+  "overlap_rows": 681,
+  "by_gene_symbol": {
+    "blaSHV_C-112A": 354,
+    "blaTEMp_C32T": 262,
+    "blaTEMp_G162T": 62,
+    "blaTEMp_C141G": 3
+  },
+  "expected": {
+    "blaSHV_C-112A": 354,
+    "blaTEMp_C32T": 262,
+    "blaTEMp_G162T": 62,
+    "blaTEMp_C141G": 3
+  },
+  "verdict": "PASS"
+}

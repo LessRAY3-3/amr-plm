@@ -1,0 +1,11 @@
+step,n_genomes,n_ec,n_kp,note
+"AST genomes (BV-BRC, two species)",22866,12912,9954,genome_id distinct in bvbrc_ast_raw
+with assembly (download campaign),22866,12912,9954,"manifest status=ok (LOG 2026-10-10, win4070)"
+download success (contig md5 ok),22866,12912,9954,"22,866/22,866 status=ok"
+AMRFinder report produced,22866,12912,9954,tsv 100% incl. retry pass
+in variants table (>=1 row),21078,11194,9884,amrfinder_variants.csv
+zero-hit genomes (report header only),1788,1718,70,no bla / no point rows
+genomes with >=1 predicted AST row,791,0,791,method=Computational Prediction etc.
+predicted genomes surviving confirmed-only labels,0,0,0,retain >=1 accepted confirmed label
+predicted genomes with no accepted label left,791,0,791,dropped from labels_genome_drug
+genomes with >=1 unverified AST row,929,226,703,evidence empty and no prediction marker

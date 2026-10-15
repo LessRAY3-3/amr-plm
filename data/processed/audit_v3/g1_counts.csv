@@ -1,0 +1,23 @@
+species,drug,n_genomes,n_development,n_R,n_S,n_reserved,verdict
+Escherichia coli,ampicillin,6491,6461,3633,2828,30,COUNT_PASS_PENDING_CLONE_QC
+Escherichia coli,aztreonam,1189,1171,211,960,18,COUNT_PASS_PENDING_CLONE_QC
+Escherichia coli,cefotaxime,6590,6560,1242,5318,30,COUNT_PASS_PENDING_CLONE_QC
+Escherichia coli,cefpodoxime,175,165,93,72,10,CASE_ONLY
+Escherichia coli,ceftazidime,7029,7008,975,6033,21,COUNT_PASS_PENDING_CLONE_QC
+Escherichia coli,ceftazidime/avibactam,107,106,4,102,1,CASE_ONLY
+Escherichia coli,ceftriaxone,964,946,436,510,18,COUNT_PASS_PENDING_CLONE_QC
+Escherichia coli,ertapenem,930,904,181,723,26,COUNT_PASS_PENDING_CLONE_QC
+Escherichia coli,imipenem,1713,1699,100,1599,14,COUNT_PASS_PENDING_CLONE_QC
+Escherichia coli,meropenem,5810,5777,58,5719,33,COUNT_PASS_PENDING_CLONE_QC
+Escherichia coli,piperacillin/tazobactam,6326,6297,444,5853,29,COUNT_PASS_PENDING_CLONE_QC
+Klebsiella pneumoniae,ampicillin,3471,2487,2480,7,984,CASE_ONLY
+Klebsiella pneumoniae,aztreonam,2795,1908,1504,404,887,COUNT_PASS_PENDING_CLONE_QC
+Klebsiella pneumoniae,cefotaxime,1851,1314,893,421,537,COUNT_PASS_PENDING_CLONE_QC
+Klebsiella pneumoniae,cefpodoxime,227,163,117,46,64,CASE_ONLY
+Klebsiella pneumoniae,ceftazidime,3924,2957,1973,984,967,COUNT_PASS_PENDING_CLONE_QC
+Klebsiella pneumoniae,ceftazidime/avibactam,260,104,78,26,156,CASE_ONLY
+Klebsiella pneumoniae,ceftriaxone,2594,1951,1535,416,643,COUNT_PASS_PENDING_CLONE_QC
+Klebsiella pneumoniae,ertapenem,1808,1137,633,504,671,COUNT_PASS_PENDING_CLONE_QC
+Klebsiella pneumoniae,imipenem,2418,1476,209,1267,942,COUNT_PASS_PENDING_CLONE_QC
+Klebsiella pneumoniae,meropenem,4269,3089,472,2617,1180,COUNT_PASS_PENDING_CLONE_QC
+Klebsiella pneumoniae,piperacillin/tazobactam,2746,1983,1118,865,763,COUNT_PASS_PENDING_CLONE_QC

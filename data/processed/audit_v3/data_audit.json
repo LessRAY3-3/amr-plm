@@ -1,0 +1,79 @@
+{
+  "sample_unit": "genome_id x drug",
+  "ast_records": 388106,
+  "ast_genomes": 22866,
+  "source_rows": {
+    "confirmed_laboratory": 356908,
+    "unverified": 20124,
+    "predicted": 11074
+  },
+  "source_genomes": {
+    "confirmed_laboratory": 21149,
+    "predicted": 791,
+    "unverified": 929
+  },
+  "label_rows": 63687,
+  "label_genomes": 13502,
+  "intermediate_policy": "drop",
+  "conflict_policy": "drop",
+  "mic_policy": "disabled",
+  "holdout_policy": "reserve all detected KPC carriers until sequence/Ambler audit",
+  "group_outcomes": {
+    "accepted": 63687,
+    "unresolved": 38000,
+    "intermediate": 1494,
+    "conflict": 66
+  },
+  "calling": {
+    "rows": 102625,
+    "genomes_with_hits": 21078,
+    "zero_hit_genomes": 1788,
+    "methods": {
+      "POINTX": 58123,
+      "ALLELEX": 39412,
+      "INTERNAL_STOP": 1406,
+      "PARTIAL_CONTIG_ENDX": 1272,
+      "POINTN": 1246,
+      "BLASTX": 806,
+      "PARTIALX": 359,
+      "EXACTX": 1
+    },
+    "feature_ineligible_rows": 3167
+  },
+  "inputs": {
+    "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/bvbrc_ast_raw.csv": "e2dc82f8af95276383ef010fad72de4cf71d8f30f511d13a32ad0fa77eb15835",
+    "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/amrfinder_variants.csv": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce"
+  },
+  "outputs": {
+    "labels_genome_drug.csv": {
+      "sha256": "6fb12dcf9c9ee391609ab6141441a346c203d77e595f10e3cbb0cd6897c54f37",
+      "rows": 63687
+    },
+    "gene_inventory.csv": {
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+      "rows": 102625
+    },
+    "ast_record_audit.csv": {
+      "sha256": "71a3e80dce88156a18e6679ed9b7e25b45836312937eb0f5577a65bc589fa21d",
+      "rows": 388106
+    },
+    "ast_group_audit.csv": {
+      "sha256": "fb858eafa5e320b3882c3c5ab423f4de5a9bb85a957e3d5c04af9d2328faefbd",
+      "rows": 103247
+    },
+    "g1_counts.csv": {
+      "sha256": "2d98618684526c170be8bb60d9483e5c6aaedc0541a0d7cc46e00f673c308962",
+      "rows": 22
+    }
+  },
+  "G1": {
+    "criterion": "per species/drug development genomes >=300; R>=30; S>=30; clone QC required",
+    "verdict": "PENDING_CLONE_QC",
+    "read_unit": "independent genomes, not expanded rows"
+  },
+  "G1.5": {
+    "verdict": "PENDING",
+    "reason": "catalog detectability is not a phenotype benchmark",
+    "criterion": "per species/drug confirmed R>=30,S>=30,n>=300; callable negatives and clone QC required"
+  }
+}
