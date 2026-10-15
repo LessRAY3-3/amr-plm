@@ -22,9 +22,12 @@ jobs:
       - name: Install CI dependencies
         run: |
           python -m pip install --upgrade pip
-          # Skeleton stage: lint/test tools only. The full runtime stack lives
-          # in environment.yml / requirements.txt and is locked in stage 2.
-          pip install ruff pytest
+          # Lint/test tools + light test-deps subset (no torch), pinned to the
+          # fleet-wide dev versions so the importorskip-gated test files RUN
+          # here deterministically instead of skipping. Heavy runtime stack
+          # (torch etc.) stays in environment.yml and is covered by the
+          # pre-push two-layer gate on dev machines.
+          pip install ruff pytest numpy==2.5.3 pandas==3.0.6 scipy==1.18.1 scikit-learn==1.9.1
 
       - name: Lint (ruff)
         run: ruff check scripts experiments tests
