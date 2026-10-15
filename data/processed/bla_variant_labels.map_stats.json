@@ -1,0 +1,508 @@
+{
+  "generated_by": "scripts/08_ambler_map.py",
+  "inputs": {
+    "variants": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/amrfinder_variants.csv",
+    "cache_dir": "/Users/lessray/Desktop/kimi code/amr-plm/data/raw/bldb_cache_fasta",
+    "panel": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/clinical_variant_panel.csv",
+    "kpc_fasta": "/Users/lessray/Desktop/kimi code/amr-plm/data/raw/clinical/kpc_alleles_proteins.fasta"
+  },
+  "mode": "fetch_with_resume_cache",
+  "allele_universe": {
+    "unique_bla_symbols": 360,
+    "excluded_promoter_or_point": [
+      "blaSHV_C-112A",
+      "blaTEMp_C141G",
+      "blaTEMp_C32T",
+      "blaTEMp_G162T"
+    ],
+    "excluded_non_allele_no_digit": [
+      "bla",
+      "blaCMY",
+      "blaCTX-M",
+      "blaDHA",
+      "blaFONA",
+      "blaFOX",
+      "blaIMP",
+      "blaKPC",
+      "blaLAP",
+      "blaLEN",
+      "blaMOX",
+      "blaNDM",
+      "blaOKP-B",
+      "blaOXA",
+      "blaOXY",
+      "blaSCO",
+      "blaSHV",
+      "blaTEM",
+      "blaVIM",
+      "blaZ"
+    ],
+    "protein_alleles_considered": 336
+  },
+  "fetch": {
+    "n_http_requests_fetched": 0,
+    "n_cache_hits": 1573,
+    "n_404": 0,
+    "n_errors": 0,
+    "delay_seconds": 1.5
+  },
+  "references": {
+    "TEM": {
+      "reference_allele": "TEM-1",
+      "reference_source": "bldb_seq_prot",
+      "reference_seq_length": 286
+    },
+    "SHV": {
+      "reference_allele": "SHV-1",
+      "reference_source": "bldb_seq_prot",
+      "reference_seq_length": 286
+    },
+    "CTX-M": {
+      "reference_allele": "CTX-M-9",
+      "reference_source": "bldb_seq_prot",
+      "reference_seq_length": 291
+    },
+    "KPC": {
+      "reference_allele": "KPC-2",
+      "reference_source": "bldb_seq_prot",
+      "reference_seq_length": 293
+    },
+    "OXA": {
+      "reference_allele": "OXA-837",
+      "reference_source": "bldb_seq_prot_longest_of_sweep",
+      "reference_seq_length": 301
+    }
+  },
+  "mapped": 204,
+  "unmapped_total": 132,
+  "unmapped_by_reason": {
+    "family_out_of_scope": 131,
+    "reference_unavailable": 0,
+    "sequence_not_found": 1
+  },
+  "unmapped_alleles": {
+    "family_out_of_scope": [
+      "ACC-1",
+      "ACC-4",
+      "ACT-17",
+      "ACT-35",
+      "ACT-45",
+      "ACT-56",
+      "ADC-214",
+      "ADC-56",
+      "ADC-76",
+      "BEL-1",
+      "BKC-1",
+      "CARB-2",
+      "CMY-10",
+      "CMY-111",
+      "CMY-13",
+      "CMY-141",
+      "CMY-145",
+      "CMY-148",
+      "CMY-16",
+      "CMY-2",
+      "CMY-30",
+      "CMY-4",
+      "CMY-42",
+      "CMY-48",
+      "CMY-59",
+      "CMY-6",
+      "CMY-60",
+      "CMY-82",
+      "CMY-94",
+      "DHA-1",
+      "DHA-15",
+      "DHA-27",
+      "DHA-38",
+      "DHA-6",
+      "DHA-7",
+      "EC-15",
+      "FOX-5",
+      "GES-19",
+      "GES-20",
+      "GES-24",
+      "GES-26",
+      "GES-4",
+      "GES-5",
+      "HER-3",
+      "IMP-1",
+      "IMP-15",
+      "IMP-19",
+      "IMP-23",
+      "IMP-26",
+      "IMP-4",
+      "IMP-6",
+      "IMP-66",
+      "KLUC-3",
+      "LAP-1",
+      "LAP-2",
+      "LEN-10",
+      "LEN-11",
+      "LEN-120",
+      "LEN-126",
+      "LEN-13",
+      "LEN-135",
+      "LEN-16",
+      "LEN-17",
+      "LEN-175",
+      "LEN-18",
+      "LEN-181",
+      "LEN-19",
+      "LEN-2",
+      "LEN-25",
+      "LEN-26",
+      "LEN-27",
+      "LEN-30",
+      "LEN-61",
+      "LEN-7",
+      "LEN-77",
+      "LEN-83",
+      "LEN-9",
+      "MOX-2",
+      "NDM-1",
+      "NDM-16b",
+      "NDM-19",
+      "NDM-20",
+      "NDM-4",
+      "NDM-5",
+      "NDM-6",
+      "NDM-7",
+      "NDM-9",
+      "OKP-A-11",
+      "OKP-A-117",
+      "OKP-A-21",
+      "OKP-A-27",
+      "OKP-A-3",
+      "OKP-A-5",
+      "OKP-A-61",
+      "OKP-A-7",
+      "OKP-A-77",
+      "OKP-A-8",
+      "OKP-A-82",
+      "OKP-B-1",
+      "OKP-B-116",
+      "OKP-B-15",
+      "OKP-B-159",
+      "OKP-B-16",
+      "OKP-B-17",
+      "OKP-B-176",
+      "OKP-B-19",
+      "OKP-B-192",
+      "OKP-B-2",
+      "OKP-B-21",
+      "OKP-B-23",
+      "OKP-B-3",
+      "OKP-B-41",
+      "OKP-B-5",
+      "OKP-B-6",
+      "OKP-B-60",
+      "OKP-B-7",
+      "OKP-B-79",
+      "OKP-B-8",
+      "OKP-B-86",
+      "OXY-2-11",
+      "PER-7",
+      "PLA-4",
+      "SCO-1",
+      "SFO-1",
+      "VEB-1",
+      "VEB-5",
+      "VIM-1",
+      "VIM-19",
+      "VIM-27",
+      "VIM-33",
+      "VIM-4"
+    ],
+    "reference_unavailable": [],
+    "sequence_not_found": [
+      "OXA-932"
+    ]
+  },
+  "n_variants_distribution": {
+    "0": 4,
+    "1": 56,
+    "2": 60,
+    "3": 18,
+    "4": 8,
+    "5": 1,
+    "36": 1,
+    "43": 1,
+    "44": 3,
+    "51": 2,
+    "53": 1,
+    "59": 3,
+    "60": 6,
+    "61": 10,
+    "62": 1,
+    "63": 2,
+    "167": 1,
+    "170": 7,
+    "171": 2,
+    "172": 2,
+    "182": 1,
+    "183": 1,
+    "184": 1,
+    "185": 1,
+    "186": 1,
+    "187": 2,
+    "188": 1,
+    "189": 1,
+    "190": 1,
+    "203": 1,
+    "212": 4
+  },
+  "families": {
+    "ACC": {
+      "n_alleles": 2,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "ACT": {
+      "n_alleles": 4,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "ADC": {
+      "n_alleles": 3,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "BEL": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "BKC": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "CARB": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "CMY": {
+      "n_alleles": 17,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "CTX-M": {
+      "n_alleles": 46,
+      "mapped": 46,
+      "reference_allele": "CTX-M-9"
+    },
+    "DHA": {
+      "n_alleles": 6,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "EC": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "FOX": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "GES": {
+      "n_alleles": 6,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "HER": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "IMP": {
+      "n_alleles": 8,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "KLUC": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "KPC": {
+      "n_alleles": 13,
+      "mapped": 13,
+      "reference_allele": "KPC-2"
+    },
+    "LAP": {
+      "n_alleles": 2,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "LEN": {
+      "n_alleles": 22,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "MOX": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "NDM": {
+      "n_alleles": 9,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "OKP-A": {
+      "n_alleles": 11,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "OKP-B": {
+      "n_alleles": 21,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "OXA": {
+      "n_alleles": 28,
+      "mapped": 27,
+      "reference_allele": "OXA-837"
+    },
+    "OXY": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "PER": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "PLA": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "SCO": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "SFO": {
+      "n_alleles": 1,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "SHV": {
+      "n_alleles": 79,
+      "mapped": 79,
+      "reference_allele": "SHV-1"
+    },
+    "TEM": {
+      "n_alleles": 39,
+      "mapped": 39,
+      "reference_allele": "TEM-1"
+    },
+    "VEB": {
+      "n_alleles": 2,
+      "mapped": 0,
+      "reference_allele": null
+    },
+    "VIM": {
+      "n_alleles": 5,
+      "mapped": 0,
+      "reference_allele": null
+    }
+  },
+  "ambler_mapping": {
+    "status": "unavailable_offline",
+    "ambler_position_filled": 0,
+    "coverage": 0.0,
+    "note": "ambler_position left empty: sequential->Ambler mapping needs BLDB alignment.php (online-only) or an authoritative alignment table; cached M-BLDB pages carry Ambler-numbered mutant names but no position map."
+  },
+  "kpc_d179y_check": {
+    "reference": "KPC-2",
+    "status": "ok",
+    "sequential_ref_aa_pos178": "D",
+    "sequential_ref_aa_pos179": "T",
+    "literal_D179Y_possible_under_sequential": false,
+    "note": "BLDB KPC-2 is the 293-aa precursor; sequential position 179 is T, so the literature Omega-loop D179Y (Hobson 'Ambler') maps to sequential D178Y. Positions here are sequential/precursor, not Ambler.",
+    "mapped_kpc_alleles": [
+      "KPC-110",
+      "KPC-115",
+      "KPC-12",
+      "KPC-125",
+      "KPC-157",
+      "KPC-166",
+      "KPC-2",
+      "KPC-3",
+      "KPC-31",
+      "KPC-4",
+      "KPC-46",
+      "KPC-7",
+      "KPC-8"
+    ],
+    "alleles_with_sequential_D178Y": [
+      "KPC-110",
+      "KPC-31"
+    ],
+    "panel": {
+      "status": "ok",
+      "kpc_alleles_in_panel": 227,
+      "kpc_alleles_mapped_and_in_panel": 13,
+      "comparable_precursor_sub_rows": 21,
+      "matched": 21,
+      "missed": 0,
+      "hit_rate": 1.0,
+      "by_numbering": {
+        "KPC-2 precursor": {
+          "comparable": 21,
+          "matched": 21
+        },
+        "Ambler": {
+          "comparable": 17,
+          "matched": 0
+        }
+      },
+      "missed_examples": []
+    },
+    "bldb_KPC2_equals_clinical_KPC2": true,
+    "d179y_check": {
+      "panel_ambler_D179Y_alleles": [
+        "KPC-2/KPC-3",
+        "KPC-31",
+        "KPC-32",
+        "KPC-33",
+        "KPC-52",
+        "KPC-76",
+        "KPC-95"
+      ],
+      "covered_by_amrfinder_mapped_alleles": [
+        "KPC-31"
+      ],
+      "recovered_as_sequential_D178Y": [
+        "KPC-31"
+      ],
+      "clinical_fasta_subs_at_178_179": {
+        "KPC-31": [
+          "D178Y"
+        ],
+        "KPC-32": [
+          "D178Y"
+        ],
+        "KPC-33": [
+          "D178Y"
+        ],
+        "KPC-52": [
+          "D178Y"
+        ],
+        "KPC-76": [
+          "D178Y"
+        ],
+        "KPC-95": [
+          "D178Y"
+        ]
+      }
+    }
+  }
+}
