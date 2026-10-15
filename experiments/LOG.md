@@ -1,5 +1,58 @@
 # 实验日志（Experiment Log）
 
+## 2026-10-15 · 阶段 4 pLM 半边 win4070「接上即跑」准备完成：allele_seqs 203/355 + 嵌入三件套 + 开机脚本（G2 前置）
+
+- **问题**：阶段 4 pLM 半边在 win4070（RTX 4070 8G）上的免人工干预准备——
+  等位序列库、ESMC-600M 嵌入提取、基因组池化、与 presence 基线同切分同指标的
+  嵌入基线，以及幂等开机脚本。本条为**准备记录**，无真实数据评测、不构成 G2 判定。
+- **方法**：
+  - `scripts/17b_embed_alleles.py`：从 `amrfinder_variants.csv`（102,625 行）
+    提取 unique bla 蛋白等位——element_subtype=AMR 行、剔除 `p_` 启动子符号、
+    POINT 突变行与空 bla 符号 → **355** 个等位；序列源 BLDB 缓存
+    （`data/raw/bldb_cache_fasta/`，1540 个 `<CLS>-<allele>-prot.fasta`）优先，
+    `--amrprot` 接 AMRFinder AMRProt.fa 兜底（header 按管/空白切字段多键索引、
+    双向 bla 前缀；非 canonical 残基计 missing，不入嵌入）。m4 建成
+    `data/processed/allele_seqs.fa` 203 条 + `missing_alleles.txt` 152 条。
+  - `scripts/embed_01_extract_esmc600m.py`：ESMC-600M（~/esm 官方包、
+    local_files_only）残基 token mean-pool（去 CLS/EOS、按真实长度 mask）→
+    1152 维 float32；torch 懒加载沿用 zs_01 `_load_torch`/`_lazy_no_grad`/
+    TYPE_CHECKING 模式，纯逻辑（设备选择/显存自适应批大小/池化 mask/npz 契约）
+    无 torch 可测；设备 cuda(bf16)→mps(bf16)→cpu(fp32) 兜底，批大小按显存自适应
+    （4070 8G → batch 16，未知显存按 8G 保守起步）；npz 契约
+    ids+embedding+sha256(+model/pooling)，resume 按 FASTA sha+ids 跳过；
+    `--limit`/`--ids-file` 子集参数。
+  - `scripts/embed_02_genome_pool.py`：读 allele npz + 变异表（复用 17b 行过滤），
+    每基因组特征 = 其 bla 等位嵌入按基因组去重后的 mean；无 bla 基因组零向量
+    `has_bla=0` 标记，有等位但缺嵌入记 `n_alleles_used=0`；基因组全集 =
+    labels ∪ 变异表（覆盖全部 13,502 个 audit_v3 标签基因组）；npz 携带
+    allele/variants/labels 三级 sha256，输入变更 freshness 失效即重算。
+  - `scripts/20_embed_baseline.py`：复用 16 的 `verified_split`/`evaluate_cell`
+    内核——audit_v3 labels + `data/processed/splits` 冻结切分**先全量验签再训练**，
+    logreg/rf/xgb 3-seed + 分组 bootstrap B=10,000 + ECE，`results/embed_baseline/
+    metrics.csv` 列序逐列对齐 16 presence 运行的 30 列 schema
+    （feature_mode=allele_embedding，与 presence 同切分同指标可直接并表），
+    sklearn/xgb 经 16 懒加载；特征缺失基因组零向量补位并计入 provenance JSON。
+  - `scripts/bootstrap_win4070.sh`：7 步幂等开机脚本（`set -euo pipefail`，
+    日志 `logs/bootstrap_win4070_<ts>.log`，每步 echo 进度）：git pull
+    --rebase --autostash → 碎片清理（`~/bvbrc_assemblies/*.fna`、ESMFold2 HF
+    缓存、`/tmp/interconnect_test.bin`、`~/smoke_*.py`）→ allele_seqs 补建
+    （AMRProt 源，缺失则告警降级 BLDB-only）→ embed_01 → embed_02 →
+    20_embed_baseline → 数据文件变更才 commit、无 ahead 跳过 push。
+- **headline 数字**：3-seed mean ± std = N/A；paired bootstrap 95% CI = N/A
+  （准备条目，未跑真实数据评测）。计数型 headline：
+
+  | 项 | 数 |
+  |---|---|
+  | unique bla 蛋白等位（变异表 AMR 子集） | 355 |
+  | `allele_seqs.fa` m4 建成 | **203**（全部来自 BLDB 缓存） |
+  | `missing_alleles.txt`（win4070 用 AMRProt 按等位名补） | **152**（B/C 类金属酶与 AmpC：CMY/LEN/OKP/NDM/IMP/VIM 等 + 泛家族无等位号符号） |
+  | 嵌入维度 / 4070 8G 批大小 | 1152 / 16 |
+  | 测试 | `test_embed_*` 4 文件 67 项全绿（含 20 的冻结切分 CLI 端到端 + labels 篡改 abort）；全量 `pytest -m "not slow"`：.venv-ci 131 passed 2 skipped、.venv 137 passed 1 skipped；新文件 ruff clean |
+
+- **commit**：`6f37f43`（流水线 + 数据 + 前三个测试文件）+ `043da66`
+  （`test_embed_baseline.py`）；本 LOG 条目随后单独提交。
+- **产出机器署名**：m4air（`lessraydeMacBook-Air.local`）；日期按 Asia/Shanghai。
+
 ## 2026-10-15 · 阶段 5 零样本校准 G3a/G3b（v4 口径，m3 MPS 批处理）
 
 - **问题**：阶段 5 决策门——(G3a) TEM-1 ProteinGym 四 assay 上 masked-marginal ΔLLR
