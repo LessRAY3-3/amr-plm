@@ -5,8 +5,10 @@ import importlib.util
 import sys
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
+import pytest
+
+np = pytest.importorskip("numpy")
+pd = pytest.importorskip("pandas")
 
 REPO = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO / "scripts"
