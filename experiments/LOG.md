@@ -40,7 +40,7 @@
     99.2%（仅内源 21.0%，获得性 78.2%，获得性碳青霉烯酶基因组 4,069）；
     **681 交集核对 PASS**（blaSHV_C-112A 354 + blaTEMp_C32T 262 +
     blaTEMp_G162T 62 + blaTEMp_C141G 3）。
-- **commit**：本条目与数据同批提交（短 hash 提交后回填）。
+- **commit**：`401ab86`（数据 + 本条目同批提交；本行 hash 于该提交后回填）。
 - **产出机器**：m4air（`lessraydeMacBook-Air.local`）；日期按 Asia/Shanghai。
 - **交接**：KPC blanket holdout（3.6-d）；时间边界签署后更新 15 号脚本；
   38,000 个 unresolved 组待带版本折点 JSON；全部 PASS 仍需 95% 克隆去重。
