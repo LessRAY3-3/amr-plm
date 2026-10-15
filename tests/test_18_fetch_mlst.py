@@ -90,6 +90,13 @@ def test_parse_mlst_real_world_variants():
     assert m18.parse_mlst("MLST.klebsiella.-") == (None, None)  # placeholder ST
 
 
+# ----------------------------------------------------------- species_prefix
+
+def test_species_prefix():
+    assert m18.species_prefix("Escherichia coli") == "Ec"
+    assert m18.species_prefix("Klebsiella pneumoniae") == "Kp"
+
+
 # ------------------------------------------------------------------ fetch
 
 def test_fetch_batches_and_cache(tmp_path):
@@ -147,10 +154,10 @@ def test_build_clone_groups(tmp_path):
     rows, _cov = _built(tmp_path)
     by_id = {r["genome_id"]: r for r in rows}
     assert by_id["100.1"]["mlst"] == "11"
-    assert by_id["100.1"]["clone_group"] == "ST11"
-    assert by_id["100.2"]["clone_group"] == "ST11"  # shared ST -> same group
-    assert by_id["100.3"]["clone_group"] == "ST131"
-    assert by_id["200.1"]["clone_group"] == "ST258"
+    assert by_id["100.1"]["clone_group"] == "Ec_ST11"
+    assert by_id["100.2"]["clone_group"] == "Ec_ST11"  # shared ST -> same group
+    assert by_id["100.3"]["clone_group"] == "Ec_ST131"
+    assert by_id["200.1"]["clone_group"] == "Kp_ST258"  # species prefix: no Ec/Kp homonym
     for gid in ("100.4", "200.2", NO_DOC_ID):
         assert by_id[gid]["clone_group"] == "SINGLE_" + gid
         assert by_id[gid]["mlst"] == ""

@@ -1,0 +1,27 @@
+class,drug,species,n_pheno_R,n_pheno_S,n_pheno_with_point_R,n_pheno_with_point_S,n_mutation_genome_pairs,top_mutation,top_carrier_R,top_carrier_S,top_phi,gyrA_cooccur_top,n_clones,top1_st,top3_st
+quinolone,ciprofloxacin,Escherichia coli,1828,5456,1808,3405,16426,gyrA_S83L,1779,354,0.8654,0.8068,1953,0.1285,0.2625
+quinolone,ciprofloxacin,Klebsiella pneumoniae,1831,1180,1531,341,6398,parC_S80I,1230,5,0.6625,0.9992,608,0.1445,0.2604
+quinolone,levofloxacin,Escherichia coli,279,110,276,73,1790,gyrA_S83L,275,38,0.7272,0.869,111,0.3265,0.4036
+quinolone,levofloxacin,Klebsiella pneumoniae,1006,369,972,100,4375,parC_S80I,837,7,0.74,0.9988,229,0.2756,0.4611
+quinolone,nalidixic acid,Escherichia coli,250,950,244,545,2027,gyrA_S83L,233,11,0.9287,0.7541,483,0.08,0.1758
+quinolone,nalidixic acid,Klebsiella pneumoniae,61,6,53,2,193,parC_S80I,43,0,0.4198,1.0,12,0.2836,0.5224
+quinolone,moxifloxacin,Escherichia coli,28,17,23,5,100,gyrA_S83L,21,1,0.6704,0.8636,37,0.1111,0.2
+quinolone,moxifloxacin,Klebsiella pneumoniae,4,0,4,0,13,parC_S80I,4,0,,1.0,3,0.5,1.0
+quinolone,norfloxacin,Escherichia coli,42,169,39,32,162,gyrA_S83L,37,4,0.8651,0.561,120,0.0664,0.1706
+quinolone,norfloxacin,Klebsiella pneumoniae,28,175,20,73,176,oqxR_D95E,0,43,-0.2074,0.0,113,0.1429,0.2611
+quinolone,ofloxacin,Escherichia coli,8,13,4,3,10,gyrA_S83L,3,0,0.5204,0.3333,21,0.0476,0.1429
+quinolone,ofloxacin,Klebsiella pneumoniae,47,27,34,6,125,parC_S80I,34,1,0.6618,1.0,25,0.3378,0.5946
+quinolone,delafloxacin,Escherichia coli,0,0,0,0,0,,0,0,,,0,0.0,0.0
+quinolone,delafloxacin,Klebsiella pneumoniae,0,0,0,0,0,,0,0,,,0,0.0,0.0
+polymyxin,colistin,Escherichia coli,51,193,44,156,603,gyrA_S83L,35,101,0.1334,0.4338,100,0.082,0.2131
+polymyxin,colistin,Klebsiella pneumoniae,164,745,149,532,2245,parC_S80I,136,395,0.2333,1.0,185,0.1331,0.3333
+polymyxin,polymyxin b,Escherichia coli,2,0,2,0,12,acrR_T207RfsTer37,2,0,,1.0,1,1.0,1.0
+polymyxin,polymyxin b,Klebsiella pneumoniae,32,3,12,3,51,parC_S80I,10,3,-0.3983,1.0,15,0.1714,0.3429
+carbapenem,meropenem,Escherichia coli,58,5719,53,4043,12766,gyrA_S83L,46,1717,0.1067,0.7453,1598,0.1326,0.2718
+carbapenem,meropenem,Klebsiella pneumoniae,472,2617,414,1452,6538,parC_S80I,302,894,0.2203,0.9992,619,0.1353,0.2612
+carbapenem,imipenem,Escherichia coli,100,1599,96,1300,5138,gyrA_S83L,92,621,0.2535,0.7756,392,0.1878,0.3225
+carbapenem,imipenem,Klebsiella pneumoniae,209,1267,183,924,4459,parC_S80I,147,707,0.1026,0.9988,247,0.2547,0.416
+carbapenem,ertapenem,Escherichia coli,181,723,141,607,3042,gyrA_S83L,105,348,0.0791,0.8278,245,0.2345,0.3396
+carbapenem,ertapenem,Klebsiella pneumoniae,633,504,509,261,2600,parC_S80I,321,129,0.2551,1.0,241,0.124,0.2806
+carbapenem,doripenem,Escherichia coli,17,67,16,63,442,gyrA_S83L,14,53,0.0325,0.9403,33,0.3214,0.5
+carbapenem,doripenem,Klebsiella pneumoniae,62,21,56,18,303,parC_S80I,47,11,0.222,1.0,30,0.1205,0.3373

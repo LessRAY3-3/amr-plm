@@ -11,8 +11,10 @@ Queries the public BV-BRC Data API (RQL syntax, no auth) genome core for the
 
 The raw ``mlst`` value looks like ``MLST.<scheme>.<ST>`` (e.g.
 ``MLST.ecoli_achtman_4.11``); the ``mlst`` column carries the parsed sequence
-type number and ``clone_group`` is ``ST<st>``. Genomes without a usable MLST
-value fall back to the "singleton" rule: each one forms its own group
+type number and ``clone_group`` is species-prefixed (``Ec_ST<st>`` /
+``Kp_ST<st>``; prefix = genus initial + species-epithet initial, so the same
+ST number from two species never shares a group). Genomes without a usable
+MLST value fall back to the "singleton" rule: each one forms its own group
 (``clone_group = SINGLE_<genome_id>``). No clustering is fabricated for them; a
 mash-sketch merge is recorded as ``fallback_plan`` for a future enhancement.
 
@@ -141,6 +143,16 @@ def _gid_key(gid: str):
         return (0, gid)
 
 
+def species_prefix(species: str) -> str:
+    """Binomial name -> two-letter prefix: 'Escherichia coli' -> 'Ec', 'Klebsiella
+    pneumoniae' -> 'Kp'. Guards against cross-species ST homonyms in clone_group."""
+    parts = species.split()
+    if len(parts) >= 2 and parts[0] and parts[1]:
+        return parts[0][0].upper() + parts[1][0].lower()
+    letters = re.sub(r"[^A-Za-z]", "", species)
+    return letters[:2].capitalize() if letters else "X"
+
+
 def load_genome_species(path: Path) -> dict[str, str]:
     """genome_id -> species (first seen) from the AMRFinder variants table."""
     out: dict[str, str] = {}
@@ -218,7 +230,7 @@ def build_outputs(genome_species: dict[str, str], cache: dict):
         rec = cache.get(gid)
         st = rec.get("st") if rec else None
         if st:
-            clone_group = "ST" + st
+            clone_group = "%s_ST%s" % (species_prefix(species), st)
             n_with += 1
             st_counts[st] = st_counts.get(st, 0) + 1
         else:
@@ -255,6 +267,8 @@ def build_outputs(genome_species: dict[str, str], cache: dict):
         "coverage_overall": round(n_with / total, 4) if total else 0.0,
         "coverage_target": COVERAGE_TARGET,
         "coverage_pass": bool(total) and (n_with / total) >= COVERAGE_TARGET,
+        "clone_group_format": "<species_prefix>_ST<st> (Ec/Kp; cross-species ST homonyms "
+                              "kept distinct), singleton fallback SINGLE_<genome_id>",
         "per_species": {
             sp: {
                 "n": s["n"],

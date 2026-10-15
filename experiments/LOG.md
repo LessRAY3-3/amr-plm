@@ -1,5 +1,37 @@
 # 实验日志（Experiment Log）
 
+## 2026-10-15 · 克隆 QC 收官：G1/G1.5 PENDING_CLONE_QC 解除
+
+- **问题**：G1/G1.5 全部 PASS 自 v4 重判起挂 PENDING_CLONE_QC——MLST 克隆
+  组成型后，终判（含谱系塌缩预警）能否解除该待定项？
+- **方法**（m4air，repo `.venv`）：`scripts/18_fetch_mlst.py` clone_group
+  物种前缀化（`Ec_ST`/`Kp_ST`，消除 150 个跨物种同名 ST）+ `build` 重跑
+  （BV-BRC 缓存命中，离线秒级）+ 新增 `scripts/19_clone_qc.py`（克隆组 join
+  development 标签 → 每格 n_clones / top1_st / top3_st；终判
+  n_dev≥300 且 R≥30 且 S≥30 → PASS，top3_st≥0.50 加 CLONE_WARNING）。
+  产出 `audit_v3/g1_counts_with_clones.csv`（22 格）与
+  `g15_five_numbers_with_clones.csv`（26 行）；报告追加
+  `v4_rejudgment_report.md` §8；sha256 入 `raw/sha256sums.txt` 2026-10-15
+  clone-QC 小节。
+- **headline 数字**：3-seed mean ± std = N/A；paired bootstrap 95% CI = N/A。
+  计数型 headline：
+  - MLST 覆盖 **20,728/21,078 = 98.34%**（Ec 99.47% / Kp 97.06%；350 个
+    singleton 兜底）。
+  - **G1 终判：17 PASS（0 带 CLONE_WARNING）/ 5 CASE_ONLY 维持**；无 PASS 格
+    top3_st ≥ 0.50——格层面 top-3 ST 集中度温和（top1 9–25%、top3 20–42%）；
+    塌缩最重的 Kp ceftazidime/avibactam（n_clones=20、top1=0.654）本就
+    CASE_ONLY。跨物种重名修复后 934 个 Ec 组 + 914 个 Kp 组完全分离。
+  - **G1.5 克隆修正**：cipro-Ec top3 = 0.263（Ec_ST131 12.9%）、cipro-Kp
+    0.260（Kp_ST307 14.4% > ST258 5.2%）、levo-Ec 0.404（ST131 32.7%）、
+    levo-Kp 0.461（ST307 27.6% + ST258 11.5%）——ST131/ST307/CG258 谱系骨架
+    现形但全部低于 0.50 预警线。
+  - 披露：G1 标签基因组 1,523/13,502（11.3%）无变异表行、未 MLST 查询，
+    各按独立 UNMAPPED 组计（保守稀释集中度）；Ec cipro 格占 18.7%。
+- **commit**：`XXXXXXX`（hash 于提交后回填）。
+- **产出机器**：m4air（`lessraydeMacBook-Air.local`）；日期按 Asia/Shanghai。
+- **交接**：95% 近重复去重（序列层面，与 MLST 正交）仍为 G2 前独立待办；
+  如需收紧 UNMAPPED，可对零命中基因组补一轮 18 号 fetch。
+
 ## 2026-10-15 · V4 数据重判：confirmed-laboratory only 正式统计（audit_v3）
 
 - **问题**：标签污染修正后的正式口径重判（G1 verdict 表 + G1.5 五数字 +

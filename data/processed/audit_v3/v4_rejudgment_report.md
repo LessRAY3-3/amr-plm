@@ -207,3 +207,88 @@ Caveat：① SHV 的 ESBL 变体（如 SHV-12）按族前缀计入内源层 → 
 5. `audit_v2/` 为 2026-10-14 留档（与 audit_v3 一致），本轮 commit 不含该目录；
    `scripts/14/15/16`、`scripts/amr_contract.py` 的工作区改动归属并行轮次提交，
    本报告记录的再生命令以工作区现状为准。
+
+
+## 8. 克隆 QC（2026-10-15）— G1/G1.5 PENDING_CLONE_QC 解除
+
+本节为 §1/§2 克隆待办与 §7.4 的收官，取代全部 PENDING_CLONE_QC 注记。
+
+**方法**。`scripts/18_fetch_mlst.py build` 重跑：clone_group 物种前缀化
+（`Ec_ST<st>` / `Kp_ST<st>`，前缀 = 属名首字母 + 种加词首字母），消除跨物种
+ST 重名——旧 `ST<st>` 口径下有 **150 个 ST 号**（ST70、ST443、ST978 等）为两物种
+共用，现 934 个 Ec 组与 914 个 Kp 组完全分离。MLST 覆盖 **20,728/21,078 = 98.34%**
+（Ec 11,135/11,194 = 99.47%；Kp 9,593/9,884 = 97.06%）；350 个无 MLST 基因组按
+singleton 规则各自成组（`SINGLE_<genome_id>`）。新增 `scripts/19_clone_qc.py`：
+把克隆组 join 到 development 标签（`holdout_reason == ""`，与 G1/G1.5 同口径；
+G1.5 的喹诺酮/多黏菌素/doripenem 格按 17 号脚本同口径用 14 号脚本对原始 AST 重建），
+每格输出 **n_clones**（dev 集独立克隆组数）、**top1_st / top3_st**（最大 / 最大三
+个克隆组占 dev 集比例）。终判规则：n_dev≥300 且 R≥30 且 S≥30 → **PASS**；
+PASS 格 top3_st≥0.50 加 **`CLONE_WARNING`**；否则维持 **CASE_ONLY**。n_clones 不设
+硬门槛，塌缩重的格在报告中点名。复现：
+
+```bash
+.venv/bin/python scripts/18_fetch_mlst.py build
+.venv/bin/python scripts/19_clone_qc.py   # 产出本节目录两个 *_with_clones.csv
+```
+
+**G1 终判**（`g1_counts_with_clones.csv`，22 格）：**17 PASS（0 格 CLONE_WARNING）/
+5 CASE_ONLY 维持**。没有任何 PASS 格的 top3_st 达到 0.50——MLST 克隆结构在
+species×drug 格层面比"谱系塌缩"假设乐观：最大的单谱系（多为 Ec ST131、Kp ST307）
+占格内 9%–25%，top3 占 20%–42%。
+
+| species | drug | n_dev | n_clones | top1_st | top3_st | verdict |
+|---|---|---|---|---|---|---|
+| E. coli | ampicillin | 6,461 | 1,787 | 0.120 | 0.264 | PASS |
+| E. coli | aztreonam | 1,171 | 359 | 0.202 | 0.335 | PASS |
+| E. coli | cefotaxime | 6,560 | 1,775 | 0.118 | 0.262 | PASS |
+| E. coli | cefpodoxime | 165 | 81 | 0.109 | 0.285 | CASE_ONLY |
+| E. coli | ceftazidime | 7,008 | 1,939 | 0.118 | 0.260 | PASS |
+| E. coli | ceftazidime/avibactam | 106 | 49 | 0.132 | 0.255 | CASE_ONLY |
+| E. coli | ceftriaxone | 946 | 348 | 0.245 | 0.322 | PASS |
+| E. coli | ertapenem | 904 | 245 | 0.235 | 0.340 | PASS |
+| E. coli | imipenem | 1,699 | 392 | 0.188 | 0.323 | PASS |
+| E. coli | meropenem | 5,777 | 1,598 | 0.133 | 0.272 | PASS |
+| E. coli | piperacillin/tazobactam | 6,297 | 1,629 | 0.124 | 0.277 | PASS |
+| K. pneumoniae | ampicillin | 2,487 | 453 | 0.165 | 0.310 | CASE_ONLY (S=7) |
+| K. pneumoniae | aztreonam | 1,908 | 333 | 0.203 | 0.381 | PASS |
+| K. pneumoniae | cefotaxime | 1,314 | 319 | 0.091 | 0.203 | PASS |
+| K. pneumoniae | cefpodoxime | 163 | 57 | 0.129 | 0.319 | CASE_ONLY |
+| K. pneumoniae | ceftazidime | 2,957 | 587 | 0.146 | 0.272 | PASS |
+| K. pneumoniae | ceftazidime/avibactam | 104 | 20 | 0.654 | 0.769 | CASE_ONLY (n_dev<300) |
+| K. pneumoniae | ceftriaxone | 1,951 | 408 | 0.203 | 0.344 | PASS |
+| K. pneumoniae | ertapenem | 1,137 | 241 | 0.124 | 0.281 | PASS |
+| K. pneumoniae | imipenem | 1,476 | 247 | 0.255 | 0.416 | PASS |
+| K. pneumoniae | meropenem | 3,089 | 619 | 0.135 | 0.261 | PASS |
+| K. pneumoniae | piperacillin/tazobactam | 1,983 | 430 | 0.181 | 0.314 | PASS |
+
+点名（n_clones 无门槛，如实报告）：**Kp ceftazidime/avibactam 塌缩最重**——dev 仅
+104 个基因组却集中在 20 个克隆组，top1（Kp_ST258）占 65.4%、top3 占 76.9%；该格
+因 n_dev<300 维持 CASE_ONLY，不进主分析。其余 4 个 CASE_ONLY 格（Ec/Kp cefpodoxime、
+Ec ceftazidime/avibactam、Kp ampicillin）克隆结构正常，维持原判。
+
+**G1.5 克隆修正**（`g15_five_numbers_with_clones.csv`，26 行；碳青霉烯行与 G1 同源
+完全一致）。cipro/levoflox 四格的 ST131/ST258 预期塌缩**现形但温和**，未达预警线：
+
+| drug | species | 表型 R+S | n_clones | top1_st | top3_st | top 谱系（占格） |
+|---|---|---|---|---|---|---|
+| ciprofloxacin | E. coli | 7,284 | 1,953 | 0.129 | 0.263 | Ec_ST131 936（12.9%）、Ec_ST95 548（7.5%） |
+| ciprofloxacin | K. pneumoniae | 3,011 | 608 | 0.145 | 0.260 | Kp_ST307 435（14.4%）、Kp_ST15 191（6.3%）、Kp_ST258 158（5.2%） |
+| levofloxacin | E. coli | 389 | 111 | 0.327 | 0.404 | Ec_ST131 127（32.7%） |
+| levofloxacin | K. pneumoniae | 1,375 | 229 | 0.276 | 0.461 | Kp_ST307 379（27.6%）、Kp_ST258 158（11.5%）、Kp_ST147 97（7.1%） |
+
+即 Kp 喹诺酮耐药的谱系骨架是 **ST307 + CG258（ST258）**，Ec 是 **ST131**；与
+§2 的 gyrA 共现率（Kp 0.999）互相印证——谱系结构真实存在，随机切分仍会泄漏
+谱系信号，G1.5 判读继续以 40% 簇切分与家族外推为准，但"少数克隆吞掉半个格"
+的情形在 MLST 口径下不存在。其余格：nalidixic-Kp top3 = 0.52、ofloxacin-Kp
+0.59、moxifloxacin/delafloxacin/polymyxin B 为小样本（n≤37，polymyxin B Ec 仅
+2 个基因组 = 1 个组），小样本格的 top 占比不作为塌缩证据。
+
+**披露**：G1 标签基因组 13,502 个中 **1,523 个（11.3%）无 AMRFinder 变异表行**
+（零命中基因组，多为全敏感株），不在 18 号脚本的 MLST 查询集内；这些基因组按
+保守原则各计一个独立 UNMAPPED 组（稀释而非夸大集中度），Ec 喹诺酮格最显著
+（cipro-Ec 1,359/7,284 = 18.7%）。后续如需收紧，可对零命中基因组补一轮 MLST
+查询（18 号脚本 fetch 子命令可恢复式扩展）。
+
+**结论：G1/G1.5 的 PENDING_CLONE_QC 已解除。** G1 = 17 PASS / 5 CASE_ONLY；
+G1.5 数字按上表克隆修正后可进入 G2 报告；95% 近重复去重（序列层面，与 MLST
+谱系正交）仍为 G2 前的独立待办。

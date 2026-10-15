@@ -10,6 +10,7 @@
  "coverage_overall": 0.9834,
  "coverage_target": 0.7,
  "coverage_pass": true,
+ "clone_group_format": "<species_prefix>_ST<st> (Ec/Kp; cross-species ST homonyms kept distinct), singleton fallback SINGLE_<genome_id>",
  "per_species": {
   "Escherichia coli": {
    "n": 11194,

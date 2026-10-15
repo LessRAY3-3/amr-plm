@@ -37,3 +37,10 @@ c6417368d02116730a92a12ff369d99b386c925decc5418c23d1e6e85200da25  3  data/proces
 fcb93587cb689c340108e1577620f500aab07f43000a97b2c2b9df774d6341b3  16  data/processed/audit_v3/overlap_681_check.json
 4026d7690b66bc39994a871f91e8bdafd836f4ca658e07ef543622a6b7ce5ab3  209  data/processed/audit_v3/v4_rejudgment_report.md
 a32658053fbbf9ac7d74d8906be706f1361f869418f0b04e1cabaff07fcd8ba1  -  figures/collection_year_distribution.png
+
+# sha256  lines  path   (scripts/18_fetch_mlst.py species-prefixed rebuild + scripts/19_clone_qc.py, 2026-10-15; lines 含表头, json/md 为总行数)
+27d698169b996fe9388e4dc92ad852232905eecec458125925dcee4936d46d10  21079  data/processed/genome_clones.csv
+aed2867d1d5eba6fcd952f76dffa20615c9cd2e761ef8a08d13c2428ec52e545  87  data/processed/mlst_coverage.json
+e417d0a15d47d5c1d09a582f561434fb7cd28e7c096299afaa81395fe2b35d4b  23  data/processed/audit_v3/g1_counts_with_clones.csv
+cf967f4f6029e23fe8fcd3aef7c1a703429ebe83583fa71a4c9470bf1017a09b  27  data/processed/audit_v3/g15_five_numbers_with_clones.csv
+677d3ed331eefb095f9833e83be1c6e6dda19c586acee3862b3024ea6e673f69  294  data/processed/audit_v3/v4_rejudgment_report.md
