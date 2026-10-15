@@ -1,0 +1,86 @@
+{
+ "generated": "2026-10-15",
+ "source": "BV-BRC Data API genome core, field 'mlst' (scripts/18_fetch_mlst.py)",
+ "target_genomes": 21078,
+ "n_with_mlst": 20728,
+ "n_empty_mlst": 350,
+ "n_not_found": 0,
+ "n_unparsed_mlst": 13,
+ "n_singleton_fallback": 350,
+ "coverage_overall": 0.9834,
+ "coverage_target": 0.7,
+ "coverage_pass": true,
+ "per_species": {
+  "Escherichia coli": {
+   "n": 11194,
+   "n_with_mlst": 11135,
+   "coverage": 0.9947
+  },
+  "Klebsiella pneumoniae": {
+   "n": 9884,
+   "n_with_mlst": 9593,
+   "coverage": 0.9706
+  }
+ },
+ "top_st": [
+  {
+   "st": "131",
+   "n": 2444,
+   "frac": 0.116
+  },
+  {
+   "st": "258",
+   "n": 1193,
+   "frac": 0.0566
+  },
+  {
+   "st": "307",
+   "n": 892,
+   "frac": 0.0423
+  },
+  {
+   "st": "95",
+   "n": 727,
+   "frac": 0.0345
+  },
+  {
+   "st": "15",
+   "n": 711,
+   "frac": 0.0337
+  },
+  {
+   "st": "73",
+   "n": 705,
+   "frac": 0.0334
+  },
+  {
+   "st": "69",
+   "n": 658,
+   "frac": 0.0312
+  },
+  {
+   "st": "11",
+   "n": 529,
+   "frac": 0.0251
+  },
+  {
+   "st": "405",
+   "n": 341,
+   "frac": 0.0162
+  },
+  {
+   "st": "512",
+   "n": 329,
+   "frac": 0.0156
+  }
+ ],
+ "fallback": {
+  "rule": "singleton",
+  "count": 350,
+  "n_empty_mlst": 350,
+  "n_not_found": 0,
+  "clone_group_prefix": "SINGLE_",
+  "description": "genomes without a usable MLST sequence type each form their own clone group (clone_group = SINGLE_<genome_id>); no clustering is fabricated for them",
+  "fallback_plan": "future enhancement: mash/sourmash MinHash sketch clustering to merge singletons with their nearest MLST-typed genomes"
+ }
+}
