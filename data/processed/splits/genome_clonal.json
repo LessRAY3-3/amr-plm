@@ -1,12 +1,12 @@
 {
-  "arrays_sha256": "2be150594862b3816bf8288cedb793b5752fe443276a183b870358e489efcb6b",
+  "arrays_sha256": "548218cc52cad718bb5efebf739d787d94c059f9c53ea7a244acc2cc1247221d",
   "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
   "group_key": "cluster_id",
   "holdout_policy": "exclude all nonempty holdout_reason",
   "inputs": {
     "clone_groups": "27d698169b996fe9388e4dc92ad852232905eecec458125925dcee4936d46d10"
   },
-  "labels_sha256": "6fb12dcf9c9ee391609ab6141441a346c203d77e595f10e3cbb0cd6897c54f37",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
   "purpose": "clone_generalization",
   "sample_unit": "genome_id x drug",
   "schema_version": 2,

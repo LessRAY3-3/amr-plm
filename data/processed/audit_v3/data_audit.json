@@ -17,7 +17,7 @@
   "intermediate_policy": "drop",
   "conflict_policy": "drop",
   "mic_policy": "disabled",
-  "holdout_policy": "reserve all detected KPC carriers until sequence/Ambler audit",
+  "holdout_policy": "none at genome level; study B D179Y/Ω-loop red line is allelic (study_b_d179y_exclusion.csv)",
   "group_outcomes": {
     "accepted": 63687,
     "unresolved": 38000,
@@ -40,13 +40,32 @@
     },
     "feature_ineligible_rows": 3167
   },
+  "study_b_exclusion": {
+    "source": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/bla_variant_labels.csv",
+    "source_sha256": "a3de01d340172eb3dde530d07c9bc3c38dab00e324c1e12a0466bce216fa1b7d",
+    "output": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/study_b_d179y_exclusion.csv",
+    "output_sha256": "5672c32609a48a429c6ceabbb443eb4b94ee0ca56581ebd3d4e312313bcb4987",
+    "rows": 50,
+    "by_reason": {
+      "omega_loop_sequential_163_182": 48,
+      "kpc_d178y_equals_ambler_d179y;omega_loop_sequential_163_182": 2
+    },
+    "by_family": {
+      "OXA": 27,
+      "TEM": 10,
+      "KPC": 7,
+      "CTX-M": 4,
+      "SHV": 2
+    },
+    "role": "stage-7 study B allelic input; genome labels are not filtered by this table"
+  },
   "inputs": {
     "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/bvbrc_ast_raw.csv": "e2dc82f8af95276383ef010fad72de4cf71d8f30f511d13a32ad0fa77eb15835",
     "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/amrfinder_variants.csv": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce"
   },
   "outputs": {
     "labels_genome_drug.csv": {
-      "sha256": "6fb12dcf9c9ee391609ab6141441a346c203d77e595f10e3cbb0cd6897c54f37",
+      "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
       "rows": 63687
     },
     "gene_inventory.csv": {
@@ -62,7 +81,7 @@
       "rows": 103247
     },
     "g1_counts.csv": {
-      "sha256": "2d98618684526c170be8bb60d9483e5c6aaedc0541a0d7cc46e00f673c308962",
+      "sha256": "596f07cf1be3d02725e8cf24bc4c74774dd8441e1629ca270cdc3a17111b7619",
       "rows": 22
     }
   },

@@ -1,5 +1,68 @@
 # 实验日志（Experiment Log）
 
+## 2026-10-15 · 3.6-d 终版：KPC 基因组释放入研究 A + D179Y 等位级排除 + G1 终版与非 pLM 基线全链重跑
+
+- **问题**：v4 裁决落地——KPC blanket holdout（3.6-c 遗留）废除后，研究 A
+  主表回升多少、study B 红线移到等位级后排除集多大、非 pLM 基线
+  （G2 参照）数字如何变化？
+- **方法**（m4air，repo `.venv`，未动 08/15/16/17/18/zs_* 与
+  zero_shot_tem1_calibration）：① `scripts/14_build_labels.py` 删除 blanket
+  holdout（`holdout_reason` 恒空，KPC 携带基因组进入 study A development）
+  并新增 `study_b_exclusion()`：从 `bla_variant_labels.csv` 产出
+  `data/processed/study_b_d179y_exclusion.csv`——KPC 家族 sequential
+  **D178Y**（=文献 Ambler D179Y）等位 + 任意家族 sequential **163-182**
+  Ω-loop 窗口变异等位；列 allele / gene_family / exclusion_reason /
+  variants_json。它是**阶段 7 的输入**，不是 14 的过滤条件。② 重跑 14 →
+  audit_v3；`g15_five_numbers.csv` 以 17 号脚本自带 `g15_five_numbers()`
+  按新口径刷新（audit_v2 已删、17 main 的 g1_diff 无法重跑，仅调用函数，
+  17 本身未改）；重跑 19 → G1 终版；15 四切分重冻结（`data/processed/splits/`
+  先清目录再冻结；时间边界 ≤2017|2018-2023 签署版与 15 逻辑均未动）；
+  16 非 pLM 基线重跑（presence × logreg/rf/xgb × 3-seed × B=10,000 分组
+  bootstrap × random+genome_clonal）+ drop 表按同口径重算。
+- **headline 数字**（3-seed mean ± std 的格中位数；bootstrap 95% CI 在
+  metrics.csv 逐行）：
+  - **exclusion 表：50 行等位**（OXA 27 / TEM 10 / KPC 7 / CTX-M 4 /
+    SHV 2）；reason：Ω-loop(163-182) 48 行，KPC D178Y+Ω-loop 双因 2 行
+    （KPC-31、KPC-110，即文献 D179Y）。
+  - **G1 回升（Kp n_dev 前→后，delta=释放的 KPC 预留行）**：meropenem
+    3,089→4,269 (+1,180)、ampicillin 2,487→3,471 (+984)、ceftazidime
+    2,957→3,924 (+967)、imipenem 1,476→2,418 (+942)、aztreonam
+    1,908→2,795 (+887)、piperacillin/tazobactam 1,983→2,746 (+763)、
+    ertapenem 1,137→1,808 (+671)、ceftriaxone 1,951→2,594 (+643)、
+    cefotaxime 1,314→1,851 (+537)、ceftazidime/avibactam 104→260 (+156)、
+    cefpodoxime 163→227 (+64)；Ec 各药回升 +1～+33。终判
+    **17 PASS（2 个 +CLONE_WARNING：Kp aztreonam top3=0.504、Kp imipenem
+    top3=0.554）/ 5 CASE_ONLY 维持**；CAZ-AVI Kp 260<300 仍 CASE_ONLY
+    （n_S 26→181）。G1.5 五数字随口径刷新：碳青霉烯 Kp top φ 大幅上修
+    （meropenem 0.22→0.49、imipenem 0.10→0.37、ertapenem 0.26→0.42——
+    KPC 携带进入表型集），cipro-Kp 0.66→0.71；top mutation 身份不变
+    （gyrA/parC）。
+  - **四切分重冻结**：random 51,017/12,670/0、genome_clonal
+    49,580/14,107/0、family 16,543/1,701/45,443、time 57,919/2,745/3,023
+    （train/test/excluded 标签行）；泄漏断言 4/4 过（train∩test
+    genome=0、group=0）；labels sha `38a5a4f6…`。
+  - **AUROC 中位数前→后**（同 17 PASS 格集；前=c9cc059 数字）：
+    random logreg 0.9605→**0.9802**、rf 0.9565→**0.9737**、xgb
+    0.9477→**0.9696**；clonal logreg 0.9719→**0.9722**、rf
+    0.9603→**0.9568**、xgb 0.9591→**0.9477**。132 格本次全 OK（前次 3 格
+    SINGLE_CLASS_TEST 消失：Ec CAZ-AVI clonal test 随释放获得 R 类）。
+  - **random−clonal 掉分**：中位数 −0.0052→**+0.0165**（logreg +0.0072 /
+    rf +0.0186 / xgb +0.0191）——方向翻转为随机切分更高。掉分最大：
+    **Ec meropenem 模型均值 0.1300（xgb 0.3595：random 0.8937 vs clonal
+    0.5341）**、Ec aztreonam 0.0424、Kp imipenem 0.0248；clonal 反超格：
+    Kp ceftriaxone +0.0076、Ec cefotaxime +0.0028、Ec pip/tazo −0.0198。
+    机制注记：KPC 释放后碳青霉烯 R 的谱系结构显形（Ec meropenem 随机切分
+    通胀、克隆留出崩落），正是 G2 对照"最强非 pLM 基线"的泄漏敏感格。
+  - sanity：gene_inventory 字节未变（2,084 维 presence，无 SIR/MIC/AST
+    派生列，无新泄漏通道）；random >0.98 格 22/66（前 4），仍为 ESBL
+    presence 对三代头孢的决定性信号。
+- **commit**：`____`（hash 于提交后回填）。
+- **产出机器署名**：m4air（`lessraydeMacBook-Air.local`）；日期按 Asia/Shanghai。
+- **交接**：`study_b_d179y_exclusion.csv` 供阶段 7 / 微调面板按 allele
+  join；17 号脚本未动（其 main 的 g1_diff 依赖已删除的 audit_v2，如需正式
+  `g1_counts_diff.csv` 需重建 audit_v2）；G2 开跑前仍欠 95% 近重复去重；
+  m3 在途的 zero_shot_tem1_calibration 未触碰。
+
 ## 2026-10-15 · 阶段 4 非 pLM 半区收官：四切分冻结 + 最强非 pLM 基线（G2 参照）
 
 - **问题**：G2（pLM 是否超越非 pLM 基线）开跑前，非 pLM 半区能否在本机

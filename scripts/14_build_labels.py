@@ -6,6 +6,12 @@ field win. Unknown evidence is quarantined, conflicting S/I/R groups are exclude
 and Intermediate/SDD/Nonsusceptible are not relabelled as binary S/R. MIC-only rows
 require an explicit, versioned breakpoint configuration; there are no defaults.
 All original rows stay in the input snapshot; audit outputs refer to its SHA256.
+
+Genome labels never hold out KPC carriers: study A (strain-level main table)
+keeps every accepted genome x drug row. The study B red line (D179Y and other
+Ω-loop variants, proposal §2) is enforced at the ALLELE level instead, via
+study_b_d179y_exclusion.csv generated here from bla_variant_labels.csv — an
+input for stage 7, never a genome-level filter of this table.
 """
 from __future__ import annotations
 
@@ -30,6 +36,12 @@ SIR_MAP = {"resistant": "R", "susceptible": "S", "intermediate": "I",
            "r": "R", "s": "S", "i": "I"}
 LABEL_COLUMNS = ["genome_id", "species", "drug", "sir", "collection_year", "families",
                  "holdout_reason", "n_records", "n_resolved", "testing_standards"]
+EXCLUSION_COLUMNS = ["allele", "gene_family", "exclusion_reason", "variants_json"]
+# Sequential window (inclusive) of the class-A Ω-loop in bla_variant_labels.csv
+# numbering; KPC sequential D178Y equals the literature Ambler D179Y.
+OMEGA_LOOP_WINDOW = range(163, 183)
+KPC_D179Y_REASON = "kpc_d178y_equals_ambler_d179y"
+OMEGA_REASON = "omega_loop_sequential_163_182"
 
 
 def parse_family(allele: str | None, gene_symbol: str | None = None) -> str:
@@ -164,7 +176,9 @@ def build_labels(variants, ast, breakpoint_config=None, drug_allowlist=G1_DRUGS)
                         "collection_year": next(iter(years)) if len(years) == 1 else ""}
     family_map = inv[inv.call_kind.eq("bla_protein")].groupby("genome_id").family.agg(
         lambda s: ";".join(sorted(set(s)))).to_dict()
-    kpc = set(inv[inv.gene_symbol.str.startswith("blaKPC")].genome_id)
+    # v4 ruling: KPC carriers stay in the study A development table; the study B
+    # D179Y/Ω-loop red line is allelic (study_b_d179y_exclusion.csv), not a
+    # genome holdout here.
     if set(inv.genome_id) - set(meta):
         raise ValueError("calling genomes absent from AST cohort")
     # Use the entire AST cohort, including zero-hit genomes; never inner-join on hits.
@@ -184,7 +198,7 @@ def build_labels(variants, ast, breakpoint_config=None, drug_allowlist=G1_DRUGS)
             continue
         rows.append({"genome_id": genome, **meta[genome], "drug": drug, "sir": sir,
                      "families": family_map.get(genome, ""),
-                     "holdout_reason": "KPC_reserved_pending_Ambler_mapping" if genome in kpc else "",
+                     "holdout_reason": "",
                      "n_records": len(g), "n_resolved": int(g.resolved_label.ne("").sum()),
                      "testing_standards": standards})
     labels = pd.DataFrame(rows, columns=LABEL_COLUMNS)
@@ -195,7 +209,8 @@ def build_labels(variants, ast, breakpoint_config=None, drug_allowlist=G1_DRUGS)
              "label_rows": len(labels), "label_genomes": labels.genome_id.nunique(),
              "intermediate_policy": "drop", "conflict_policy": "drop",
              "mic_policy": "disabled" if breakpoint_config is None else breakpoint_config,
-             "holdout_policy": "reserve all detected KPC carriers until sequence/Ambler audit",
+             "holdout_policy": "none at genome level; study B D179Y/Ω-loop red line is "
+                              "allelic (study_b_d179y_exclusion.csv)",
              "group_outcomes": pd.Series([g["reason"] for g in groups], dtype=str).value_counts().to_dict(),
              "calling": {"rows": len(inv), "genomes_with_hits": inv.genome_id.nunique(),
                          "zero_hit_genomes": len(set(meta) - set(inv.genome_id)),
@@ -219,12 +234,48 @@ def gate_counts(labels):
     return pd.DataFrame(rows)
 
 
+def study_b_exclusion(bla_labels):
+    """Alleles barred from study B supervised training (stage 7 input).
+
+    Two criteria on bla_variant_labels.csv (sequential positions, the numbering
+    the file already carries): KPC-family alleles carrying D178Y — the
+    literature Ambler D179Y — plus every allele with any variant inside the
+    Ω-loop window 163-182. Reasons join with ";" when both match; each row keeps
+    the full variants_json. Genome-level labels are never filtered by this table.
+    """
+    required = {"allele", "gene_family", "variants_json"}
+    if required - set(bla_labels):
+        raise ValueError(f"bla variant labels missing {sorted(required - set(bla_labels))}")
+    rows = []
+    for rec in bla_labels.to_dict("records"):
+        variants = json.loads(rec["variants_json"])
+        reasons = []
+        if rec["gene_family"] == "KPC" and any(
+                v.get("pos") == 178 and v.get("ref_aa") == "D" and v.get("mut_aa") == "Y"
+                for v in variants):
+            reasons.append(KPC_D179Y_REASON)
+        if any(v.get("pos") in OMEGA_LOOP_WINDOW for v in variants):
+            reasons.append(OMEGA_REASON)
+        if reasons:
+            rows.append({"allele": rec["allele"], "gene_family": rec["gene_family"],
+                         "exclusion_reason": ";".join(reasons),
+                         "variants_json": rec["variants_json"]})
+    table = pd.DataFrame(rows, columns=EXCLUSION_COLUMNS)
+    table = table.sort_values(["gene_family", "allele"], kind="stable").reset_index(drop=True)
+    if table.allele.duplicated().any():
+        raise ValueError("duplicate allele in study B exclusion table")
+    return table
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--variants", type=Path, default=PROCESSED / "amrfinder_variants.csv")
     ap.add_argument("--ast", type=Path, default=PROCESSED / "bvbrc_ast_raw.csv")
     ap.add_argument("--out-dir", type=Path, default=PROCESSED / "audit_v2")
     ap.add_argument("--breakpoints", type=Path)
+    ap.add_argument("--bla-variants", type=Path, default=PROCESSED / "bla_variant_labels.csv")
+    ap.add_argument("--exclusion-out", type=Path,
+                    default=PROCESSED / "study_b_d179y_exclusion.csv")
     args = ap.parse_args(argv)
     cfg = load_breakpoints(args.breakpoints)
     v = pd.read_csv(args.variants, dtype=str, keep_default_na=False)
@@ -236,6 +287,17 @@ def main(argv=None):
                "g1_counts.csv": gate_counts(labels)}
     for name, df in outputs.items():
         df.to_csv(args.out_dir / name, index=False)
+    bla = pd.read_csv(args.bla_variants, dtype=str, keep_default_na=False)
+    exclusion = study_b_exclusion(bla)
+    args.exclusion_out.parent.mkdir(parents=True, exist_ok=True)
+    exclusion.to_csv(args.exclusion_out, index=False)
+    stats["study_b_exclusion"] = {
+        "source": str(args.bla_variants), "source_sha256": sha256_file(args.bla_variants),
+        "output": str(args.exclusion_out), "output_sha256": sha256_file(args.exclusion_out),
+        "rows": len(exclusion),
+        "by_reason": exclusion.exclusion_reason.value_counts().to_dict(),
+        "by_family": exclusion.gene_family.value_counts().to_dict(),
+        "role": "stage-7 study B allelic input; genome labels are not filtered by this table"}
     stats["inputs"] = {str(p): sha256_file(p) for p in (args.ast, args.variants)}
     stats["outputs"] = {name: {"sha256": sha256_file(args.out_dir / name), "rows": len(df)}
                         for name, df in outputs.items()}

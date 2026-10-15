@@ -1,17 +1,17 @@
 {
-  "labels_sha256": "6fb12dcf9c9ee391609ab6141441a346c203d77e595f10e3cbb0cd6897c54f37",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
   "splits": {
     "random": {
       "status": "READY",
-      "train": 44423,
-      "test": 11240,
-      "excluded": 8024
+      "train": 51017,
+      "test": 12670,
+      "excluded": 0
     },
     "genome_clonal": {
       "status": "READY",
-      "train": 44346,
-      "test": 11317,
-      "excluded": 8024
+      "train": 49580,
+      "test": 14107,
+      "excluded": 0
     },
     "family": {
       "status": "READY",
@@ -21,9 +21,9 @@
     },
     "time": {
       "status": "READY",
-      "train": 50242,
-      "test": 2731,
-      "excluded": 10714
+      "train": 57919,
+      "test": 2745,
+      "excluded": 3023
     }
   },
   "benchmark_ready": true

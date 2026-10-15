@@ -2,8 +2,10 @@
 
 Fixture: 20 fake genomes x 2 species -- a small world with a conflict group,
 an Intermediate group, a predicted-only group, MIC-only records (resolved only
-under a versioned breakpoint config), KPC holdout genomes, pure TEM/SHV versus
-pure CTX-M genomes, co-carriers, a zero-hit genome, and a missing-year genome.
+under a versioned breakpoint config), KPC carriers (released to study A; the
+study B D179Y/Ω-loop red line is the allelic exclusion table), pure TEM/SHV
+versus pure CTX-M genomes, co-carriers, a zero-hit genome, and a
+missing-year genome.
 
 Covers the v4 genome x drug APIs: 14 (build_labels + audit + CLI), 15 (frozen
 splits random/genome_clonal/family/time with contract v2, availability report),
@@ -167,12 +169,29 @@ def build_fixture(root: Path) -> dict[str, Path]:
         "fasta": root / "genes.fa", "clone": root / "clone_groups.csv",
         "out": root / "audit", "splits": root / "splits",
         "breakpoints": root / "breakpoints.json",
+        "bla_labels": root / "bla_variant_labels.csv",
+        "exclusion": root / "study_b_d179y_exclusion.csv",
     }
     pd.DataFrame(variants, columns=VARIANT_COLUMNS).to_csv(paths["variants"], index=False)
     pd.DataFrame(ast, columns=AST_COLUMNS).to_csv(paths["ast"], index=False)
     paths["fasta"].write_text("\n".join(fasta) + "\n", encoding="utf-8")
     clone.to_csv(paths["clone"], index=False)
     paths["breakpoints"].write_text(json.dumps(BREAKPOINTS) + "\n", encoding="utf-8")
+    bla = pd.DataFrame([
+        {"allele": "KPC-900", "gene_family": "KPC", "source": "fixture",
+         "variants_json": json.dumps([{"type": "sub", "pos": 100, "ref_aa": "A",
+                                       "mut_aa": "T", "ambler_position": None}])},
+        {"allele": "KPC-901", "gene_family": "KPC", "source": "fixture",
+         "variants_json": json.dumps([{"type": "sub", "pos": 178, "ref_aa": "D",
+                                       "mut_aa": "Y", "ambler_position": None}])},
+        {"allele": "CTX-M-900", "gene_family": "CTX-M", "source": "fixture",
+         "variants_json": json.dumps([{"type": "sub", "pos": 170, "ref_aa": "G",
+                                       "mut_aa": "D", "ambler_position": None}])},
+        {"allele": "TEM-900", "gene_family": "TEM", "source": "fixture",
+         "variants_json": json.dumps([{"type": "sub", "pos": 200, "ref_aa": "L",
+                                       "mut_aa": "Q", "ambler_position": None}])},
+    ])
+    bla.to_csv(paths["bla_labels"], index=False)
     return paths
 
 
@@ -182,6 +201,8 @@ def fx(tmp_path: Path) -> dict[str, Path]:
     rc = m14.main([
         "--variants", str(paths["variants"]), "--ast", str(paths["ast"]),
         "--out-dir", str(paths["out"]),
+        "--bla-variants", str(paths["bla_labels"]),
+        "--exclusion-out", str(paths["exclusion"]),
     ])
     assert rc == 0
     paths["labels"] = paths["out"] / "labels_genome_drug.csv"
@@ -308,7 +329,7 @@ def test_build_labels_fixture(fx):
     g6 = labels[(labels.genome_id == "G06") & (labels.drug == "cefotaxime")]
     assert g6.iloc[0].n_records == "2" and g6.iloc[0].sir == "R"
     g17 = labels[labels.genome_id == "G17"]
-    assert g17.holdout_reason.eq("KPC_reserved_pending_Ambler_mapping").all()
+    assert g17.holdout_reason.eq("").all()  # KPC carriers released to study A (v4)
     assert labels[labels.genome_id == "G05"].holdout_reason.eq("").all()
     assert labels[labels.genome_id == "G13"].iloc[0].families == "CTX-M;TEM"
     assert labels[labels.genome_id == "G20"].iloc[0].collection_year == ""
@@ -351,7 +372,8 @@ def test_gate_counts_table(fx):
     ec_ctx = gate[(gate.species == "Escherichia coli") & (gate.drug == "cefotaxime")]
     assert ec_ctx.iloc[0].n_genomes == 6 and ec_ctx.iloc[0].n_reserved == 0
     kp_ctx = gate[(gate.species == "Klebsiella pneumoniae") & (gate.drug == "cefotaxime")]
-    assert kp_ctx.iloc[0].n_genomes == 10 and kp_ctx.iloc[0].n_reserved == 2  # G17+G18 KPC
+    assert kp_ctx.iloc[0].n_genomes == 10 and kp_ctx.iloc[0].n_reserved == 0  # KPC released
+    assert kp_ctx.iloc[0].n_development == 10
     assert set(gate.verdict) == {"CASE_ONLY"}
 
 
@@ -363,6 +385,23 @@ def test_cli_14_writes_audit_outputs(fx):
     stats = json.loads(fx["audit_json"].read_text(encoding="utf-8"))
     assert set(stats["inputs"]) == {str(fx["variants"]), str(fx["ast"])}
     assert stats["G1"]["verdict"] == "PENDING_CLONE_QC"
+
+
+def test_study_b_exclusion_table(fx):
+    """Allelic D179Y/Ω-loop exclusion: KPC D178Y + sequential 163-182 hits."""
+    assert fx["exclusion"].is_file()
+    table = pd.read_csv(fx["exclusion"], dtype=str, keep_default_na=False)
+    assert list(table.columns) == m14.EXCLUSION_COLUMNS
+    by_allele = dict(zip(table.allele, table.exclusion_reason, strict=True))
+    assert set(by_allele) == {"KPC-901", "CTX-M-900"}  # KPC-900/TEM-900 stay eligible
+    assert by_allele["KPC-901"] == "kpc_d178y_equals_ambler_d179y;omega_loop_sequential_163_182"
+    assert by_allele["CTX-M-900"] == "omega_loop_sequential_163_182"
+    # the table is a stage-7 input, never a genome-level filter
+    labels = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False)
+    assert labels.holdout_reason.eq("").all()
+    stats = json.loads(fx["audit_json"].read_text(encoding="utf-8"))
+    assert stats["study_b_exclusion"]["rows"] == 2
+    assert stats["study_b_exclusion"]["output"] == str(fx["exclusion"])
 
 
 # ---------------------------------------------------------------- 15
@@ -379,11 +418,11 @@ def test_splits_four_and_reproducible(fx):
     assert _genome_splits(fx, "family") == family
 
     time_split = _genome_splits(fx, "time")
-    assert {g for g, s in time_split.items() if s == "excluded"} == {"G17", "G18", "G20"}
+    assert {g for g, s in time_split.items() if s == "excluded"} == {"G20"}  # missing year only
     assert {g for g, s in time_split.items() if s == "train"} == {
         "G01", "G02", "G03", "G04", "G05", "G06", "G07", "G08", "G11", "G12"}
     assert {g for g, s in time_split.items() if s == "test"} == {
-        "G09", "G10", "G13", "G14", "G15", "G16", "G19"}
+        "G09", "G10", "G13", "G14", "G15", "G16", "G17", "G18", "G19"}
 
     clone = _genome_splits(fx, "genome_clonal")
     idx = pd.read_csv(fx["splits"] / "genome_clonal.csv", dtype=str,
@@ -391,7 +430,7 @@ def test_splits_four_and_reproducible(fx):
     for cid in idx.group_id.unique():
         sides = set(idx[idx.group_id == cid].split)
         assert len(sides) == 1  # whole clone clusters stay together
-    assert set(clone.values()) == {"train", "test", "excluded"}
+    assert set(clone.values()) == {"train", "test"}  # no KPC holdout left to exclude
 
     first_arrays: dict[str, dict[str, np.ndarray]] = {}
     for name in m15.ALL_SPLITS:
@@ -418,7 +457,7 @@ def test_splits_four_and_reproducible(fx):
 def test_split_time_and_label_row_counts(fx):
     assert _freeze_all(fx, splits="time") == 0
     d = np.load(fx["splits"] / "time.npz", allow_pickle=False)
-    assert (len(d["train_idx"]), len(d["test_idx"]), len(d["excluded_idx"])) == (14, 9, 3)
+    assert (len(d["train_idx"]), len(d["test_idx"]), len(d["excluded_idx"])) == (14, 11, 1)
     contract = json.loads((fx["splits"] / "time.json").read_text(encoding="utf-8"))
     assert contract["time_cutoff"] == 2017 and contract["time_test_max"] == 2023
 

@@ -61,3 +61,27 @@ d139cbc499d9e01f61df0c460c36feb229be02e3b76a44c64f7a09bca86b30fc  13503  data/pr
 d1a2c7a402c9e1ff37c0d096f8168efdcbf33954823edcbe89604f22d43474ee  133  results/kmer_baseline/metrics.csv
 7231433dcf281ea9719fe35757bed750bc3523dd388e9ec3a018a136ebe28b67  12  results/kmer_baseline/metrics.json
 489ce0270a856245d381ac6b4740b2192f53cd2a7232fa5a35f0cec6ddd5e1b4  52  results/kmer_baseline/random_vs_clonal_drop.csv
+# sha256  lines  path   (3.6-d 终版: 14 释放 KPC + study_b exclusion 表 + G1 终版 + 四切分重冻结 + 非 pLM 基线重跑, 2026-10-15; npz 二进制 lines=-)
+5672c32609a48a429c6ceabbb443eb4b94ee0ca56581ebd3d4e312313bcb4987  51  data/processed/study_b_d179y_exclusion.csv
+38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e  63688  data/processed/audit_v3/labels_genome_drug.csv
+596f07cf1be3d02725e8cf24bc4c74774dd8441e1629ca270cdc3a17111b7619  23  data/processed/audit_v3/g1_counts.csv
+1001347a69f886d09a71f9bd01281752512563d100593ef1e8e5348b9cc6ec53  98  data/processed/audit_v3/data_audit.json
+bb275c4c3eb36311693549eab8458bab41591dfa402adf455808564be76e574b  27  data/processed/audit_v3/g15_five_numbers.csv
+2685a88c0f30fcc56149461b021ea969c0e069f4908f044ac8c3b510609b573e  23  data/processed/audit_v3/g1_counts_with_clones.csv
+72ad483fecc0b7c09595e73fd4f301eb4e926a8a97e5491cd98c18643c9e1549  27  data/processed/audit_v3/g15_five_numbers_with_clones.csv
+e3eda1c85893f147d7bc35038e7118b1f0eb725e91114847f1087e133229ebf2  30  data/processed/splits/availability.json
+92e46743d1987d45b85bf72abb0686e6a736d949a5fa724c24e56c860d9bb35c  13503  data/processed/splits/random.csv
+1aecb0090e7147d541d4e43414bc0e3dd715cded2236531904f211c251bda831  16  data/processed/splits/random.json
+58ff9761191af4e96b05fe59eafdf744da147a71feb8e8f07dcc68826a5188fe  -  data/processed/splits/random.npz
+4e28b488f904989e8bebc3da86fbc3ffb14f4e274c84a650e39f79d316ea7de8  13503  data/processed/splits/genome_clonal.csv
+8655a71e55da13cc8331b49333b38864e04f06161369c5ce6cd63b3b77369461  20  data/processed/splits/genome_clonal.json
+dff91080d7cf5051004e4fd8ea941fb86baf7b5cfaebb3c116ed66c709bf1423  -  data/processed/splits/genome_clonal.npz
+aac987ebbbf8d329498f80c9fb9fc3b61823fc049588bdbdf5abed69df737305  13503  data/processed/splits/family.csv
+834c49602dbf64a72218ada340ba97ff393dbb685f1760afe775110d648864e8  16  data/processed/splits/family.json
+8dc1dee21c2e68a5d76f796c012ae33838dc9baf3e05933cea9a00e0b44303ac  -  data/processed/splits/family.npz
+9328ec0a6e326e82a0ba634b83279db19e252492b9ee248b3a01075ba9bd2a42  13503  data/processed/splits/time.csv
+46b9d9fb0b78ace39c7698c0ba64dc756bcdb1f2ffa038c80c5ddbe219626292  16  data/processed/splits/time.json
+7fa9c207d5cb7129497c53490b48f94716de172999f3fdfc1e5066ebc6083673  -  data/processed/splits/time.npz
+f87c1da2046d659afdb5dd74bb219c2a7ff616a8f696617cf40fc848b0898cf0  133  results/kmer_baseline/metrics.csv
+27690eeac5cb27d9ac05b59f0e0f0fff680c082e321702acae0a8c16eb7e51b1  12  results/kmer_baseline/metrics.json
+6c571f039d979e6801f962929d3af98d477e50ff0ad5abedcf098e1aa294b6e2  52  results/kmer_baseline/random_vs_clonal_drop.csv
