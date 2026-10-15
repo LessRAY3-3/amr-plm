@@ -56,7 +56,7 @@
   - sanity：gene_inventory 字节未变（2,084 维 presence，无 SIR/MIC/AST
     派生列，无新泄漏通道）；random >0.98 格 22/66（前 4），仍为 ESBL
     presence 对三代头孢的决定性信号。
-- **commit**：`____`（hash 于提交后回填）。
+- **commit**：`9fe212f`（hash 于提交后回填）。
 - **产出机器署名**：m4air（`lessraydeMacBook-Air.local`）；日期按 Asia/Shanghai。
 - **交接**：`study_b_d179y_exclusion.csv` 供阶段 7 / 微调面板按 allele
   join；17 号脚本未动（其 main 的 g1_diff 依赖已删除的 audit_v2，如需正式
