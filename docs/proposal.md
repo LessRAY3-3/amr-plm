@@ -1,7 +1,9 @@
 # AMR-pLM：面向临床的 β-内酰胺酶耐药变异预警系统
-## 项目方案 v3 定稿（2026-10-09）
+## 项目方案 v4（2026-10-15）
 
-> v3 定稿（2026-10-09），基于 kimik3 初稿 + 两轮文献/可行性联网核查（核查记录摘要见附录）。
+> **v4（2026-10-15）：融合双审计修正，v3 主干不变。**
+> v4 修订依据：双审计（Claude 审计 / GPT 审计）结论与 `audit_v3` 对账留痕；五 RQ、故事核、模型阵容、并行调度与风险文化全部保留，修订集中于**双研究结构、标签来源纪律、切分矩阵、时间边界与决策门**。
+> v3 沿革（2026-10-09）：基于 kimik3 初稿 + 两轮文献/可行性联网核查（核查记录摘要见附录）。
 > 执行模式：全部工作等三机互联就绪后开工；阶段按依赖序推进，不设日历工期；过不去决策门就砍分支，绝不顺延总范围。
 
 ---
@@ -32,6 +34,13 @@
 
 不做一个"嵌入 + 分类器"的平庸应用，而是做一个回答五个真问题的系统研究：**在杜绝同源泄漏的前提下，当代蛋白语言模型能否对"还没见过的新耐药变异"提前预警，其决策依据是否符合已知耐药机制，以及距离临床可用还差多远。**
 
+**v4 双研究结构**（全项目组织方式）：整株药敏是基因组整体表型，join 到单个等位基因即构成归因谬误——双审计实证：按 v3 的展开方案约 **91.9% 样本存在基因组级泄漏、108,227 行存在标签错归因**（Claude 审计 / GPT 审计；对账留痕见 `data/processed/audit_v3/`）。v4 起项目拆为两条相互独立的研究线：
+
+| 研究 | 样本单元 | 监督真值来源 | 覆盖 RQ / 阶段 |
+|---|---|---|---|
+| **研究 A · 菌株级耐药预测** | genome × drug | BV-BRC `confirmed_laboratory` 药敏；AMRFinder 检出作为联合特征 | RQ1、RQ5；阶段 3–4、6 |
+| **研究 B · 变异功能级预警** | 等位 / 单变异 | 仅 DMS / 酶学 / 定向进化 / 临床面板（文献 MIC） | RQ2–RQ4；阶段 5、7–9 |
+
 2026 年 10 月的领域坐标（均已联网核实，见附录）：
 
 - 主干模型已换代：ESMC（ESM Cambrian）由 EvolutionaryScale 于 **2024-12 首发**；团队 2025-11 并入 Biohub 后，**2026-05-27** 发布 world-model 整合包（ESMC + ESMFold2 + ESM Atlas：68 亿蛋白 / 11 亿结构）。规格**仅 300M / 600M / 6B** 三档，新权重为 MIT 许可。本项目以 ESMC-600M 为表征/微调/结构主干，ESM-2 650M 为对照。
@@ -42,37 +51,49 @@
 
 ## 2. 五个研究问题（RQ）
 
-| # | 问题 | 对应争议 |
-|---|---|---|
-| RQ1 | 严格同源分层下，pLM 嵌入 vs k-mer / 规则工具的真实差距？ | AMR 文献普遍随机切分、分数虚高 |
-| RQ2 | 零样本打分（多面板）能否预警训练时不存在的变异？ | ProteinGym 式评测向临床耐药场景迁移 |
-| RQ3 | 冻结嵌入 / LoRA / 全量微调，小数据下谁值得？ | 工程实践争议，无系统答案；微调经济学五档曲线 |
-| RQ4 | 模型（及 SAE 拆出的单特征）关注的位点是否落在已知耐药决定簇？ | 可解释性 × 机制知识（独家优势） |
-| RQ5 | 能否同时预测"耐药 + 附带敏感性"这对 trade-off？ | KPC × CAZ-AVI 临床真实场景 |
+| # | 问题 | 对应争议 | 研究线（v4） |
+|---|---|---|---|
+| RQ1 | 严格同源分层下，pLM 嵌入 vs k-mer / 规则工具的真实差距？ | AMR 文献普遍随机切分、分数虚高 | 研究 A |
+| RQ2 | 零样本打分（多面板）能否预警训练时不存在的变异？ | ProteinGym 式评测向临床耐药场景迁移 | 研究 B |
+| RQ3 | 冻结嵌入 / LoRA / 全量微调，小数据下谁值得？ | 工程实践争议，无系统答案；微调经济学五档曲线 | 研究 B |
+| RQ4 | 模型（及 SAE 拆出的单特征）关注的位点是否落在已知耐药决定簇？ | 可解释性 × 机制知识（独家优势） | 研究 B |
+| RQ5 | 能否同时预测"耐药 + 附带敏感性"这对 trade-off？ | KPC × CAZ-AVI 临床真实场景 | 研究 A（多任务头）+ 研究 B（案例） |
 
-**故事核（贯穿全项目的临床案例）**：KPC 变异导致的头孢他啶-阿维巴坦（CAZ-AVI）耐药。截至 2025 年 3 月 NCBI 已收录 131 个抑制剂耐药型 KPC 变异，且仍在增长；Ω-loop 的 **D179Y** 突变削弱阿维巴坦抑制、改变头孢他啶水解特性，同时反常地恢复美罗培南敏感性（机制表述用文献精确版：D179Y 整体催化效率下降，初稿"增强水解"是简化——Taracila 2022 NMR、Alsenani 2022；"131"出自 Karaiskos 2025 转引 NCBI refgene 动态目录）。能同时预测"对 A 耐药、对 B 复敏"的模型才具有临床意义——这是规则工具（只认已收录变异）做不到、纯计算背景的人也讲不透的部分。**执行红线：D179Y 等 Ω-loop 变异全程剔除出训练。**
+**故事核（贯穿全项目的临床案例）**：KPC 变异导致的头孢他啶-阿维巴坦（CAZ-AVI）耐药。截至 2025 年 3 月 NCBI 已收录 131 个抑制剂耐药型 KPC 变异，且仍在增长；Ω-loop 的 **D179Y** 突变削弱阿维巴坦抑制、改变头孢他啶水解特性，同时反常地恢复美罗培南敏感性（机制表述用文献精确版：D179Y 整体催化效率下降，初稿"增强水解"是简化——Taracila 2022 NMR、Alsenani 2022；"131"出自 Karaiskos 2025 转引 NCBI refgene 动态目录）。能同时预测"对 A 耐药、对 B 复敏"的模型才具有临床意义——这是规则工具（只认已收录变异）做不到、纯计算背景的人也讲不透的部分。**执行红线（v4 收窄边界）**：D179Y 等 Ω-loop 变异剔除出**研究 B 的监督训练集（等位级，含阶段 6 微调）**；零样本打分器面板与 SAE 无等位级监督，不受此限；阶段 7 案例重打分**只用零样本打分器 + 文献对照**，微调模型不参与 Ω-loop 变异打分；阶段 9 生成设计不受限（生成非训练）。
 
 ## 3. 数据资产清单
 
 | 数据源 | 内容 | 用途 | 获取方式 |
 |---|---|---|---|
 | CARD + RGI | 耐药基因本体、参考序列、现有规则工具 | 基线对照 + 参考序列库 | card.mcmaster.ca 下载 + RGI CLI |
-| NCBI AMRFinderPlus / Pathogen Detection | 参考基因目录 + 点突变库（2026-08 版 1515 条，**仅染色体靶点** ftsI、ompK35/36 等，不含 bla 酶点突变） | 金标准变异目录、规则基线、染色体任务族标签 | NCBI FTP / amrfinder 更新包 / BigQuery |
-| ResFinder / PointFinder | 染色体突变目录（同样不含 bla） | 染色体任务族交叉校验 | 官方下载 |
-| BV-BRC（PATRIC） | 基因组级 AMR 表型（MIC + S/I/R），大肠杆菌/肺炎克雷伯菌等 | 主监督数据集，经管线升为变异级标签 | BV-BRC API / FTP 批量拉取（p3 CLI） |
-| BLDB（bldb.eu） | β-内酰胺酶专门库：TEM/SHV/CTX-M/KPC 的 curated 突变-表型、Ambler 编号；**无批量导出/API** | 机制验证金标准 | **脚本化抓取三家族页面**（HTML 解析 + 缓存）；失败降级手工整理 ~50 个关键临床变异 |
-| ProteinGym | TEM-1 DMS（Firnberg 2014 多药浓度梯度、Stiffler 2015；Judge 2024 双突变；2025 饱和图谱） | 零样本校准主面板 | proteingym.org / HuggingFace |
-| DMS 扩面 | **无 KPC-2 CZA 全基因 DMS**；可得 KPC-2 定向进化集（Nat Ecol Evol 2026，CAZ 选择下 40 个有益替换 / 18 条轨迹，补充材料）、CTX-M-14 活性位点 DMS（Commun Biol 2023，~323 突变、3 种选择压力，脚本需邮件索取） | 零样本验证面板扩面 | 文献补充材料 / 作者索取；**OXA-48 无 DMS，明确不覆盖** |
-| 临床变异面板 | BLDB 收录 + NCBI refgene KPC 清单 + 文献 MIC 报道（D179Y 等） | 零样本半定量验证 + Phase 4 案例 | 脚本整理 + 2024–2026 文献精读（领域优势环节） |
+| NCBI AMRFinderPlus / Pathogen Detection | 参考基因目录 + 点突变库（2026-08 版 1515 条，**仅染色体靶点** ftsI、ompK35/36 等，不含 bla 酶点突变） | 研究 A 联合特征、规则基线、染色体证据 | NCBI FTP / amrfinder 更新包 / BigQuery |
+| ResFinder / PointFinder | 染色体突变目录（同样不含 bla） | 染色体证据交叉校验 | 官方下载 |
+| BV-BRC（PATRIC） | 基因组级 AMR 表型（MIC + S/I/R），大肠杆菌/肺炎克雷伯菌等 | **研究 A 主监督数据集**（样本 = genome × drug，`confirmed_laboratory` only） | BV-BRC API / FTP 批量拉取（p3 CLI） |
+| BLDB（bldb.eu） | β-内酰胺酶专门库：TEM/SHV/CTX-M/KPC 的 curated 突变-表型、Ambler 编号；**无批量导出/API** | 机制验证金标准（研究 B） | **脚本化抓取三家族页面**（HTML 解析 + 缓存）；失败降级手工整理 ~50 个关键临床变异 |
+| ProteinGym | TEM-1 DMS（Firnberg 2014 多药浓度梯度、Stiffler 2015；Judge 2024 双突变；2025 饱和图谱） | 零样本校准主面板（研究 B） | proteingym.org / HuggingFace |
+| DMS 扩面 | **无 KPC-2 CZA 全基因 DMS**；可得 KPC-2 定向进化集（Nat Ecol Evol 2026，CAZ 选择下 40 个有益替换 / 18 条轨迹，补充材料）、CTX-M-14 活性位点 DMS（Commun Biol 2023，~323 突变、3 种选择压力，脚本需邮件索取） | 零样本验证面板扩面（研究 B） | 文献补充材料 / 作者索取；**OXA-48 无 DMS，明确不覆盖** |
+| 临床变异面板 | BLDB 收录 + NCBI refgene KPC 清单 + 文献 MIC 报道（D179Y 等） | 零样本半定量验证 + Phase 4 案例（研究 B） | 脚本整理 + 2024–2026 文献精读（领域优势环节） |
 
-**标签管线（v3 新增，基因组级 → 变异级）**：BV-BRC 基因组级 AST 下载 → assembly 下载 → AMRFinderPlus（nucc）调用 bla 基因/点突变 → 变异清单 → 与基因组级 AST join（多 bla 基因按"基因-基因组对"展开并保留集合特征）→ 变异级标签；折点版本与冲突规则入数据卡。
+**标签来源三级分类（v4 核心纪律，对账：audit_v3 `data_audit.json`）**：
+
+| 来源级别 | 含义 | 原始行数 | 基因组数 | 监督用途 |
+|---|---|---|---|---|
+| `confirmed_laboratory` | 实验室实测（evidence = Laboratory Method） | 356,908 | 21,149 | **唯一可用监督标签** |
+| `unverified` | 无来源声明的 legacy 行 | 20,124 | 929 | 剔除 |
+| `predicted` | 计算预测表型（`computational_method` 行） | 11,074 | 791 | 剔除（实证混入：5 个主表 β-内酰胺药各 791 行） |
+
+监督标签只用 `confirmed_laboratory`；`predicted` / `unverified` 已在标签重判中剔除并在 audit_v3 留痕。sha256 只证明字节一致，不证明标签真实——**来源三级分类才是真实性口径**。据此重判 G1（对账：audit_v3 `g1_counts.csv`）：多数 β-内酰胺主表药为 `COUNT_PASS_PENDING_CLONE_QC`（计数过线、待克隆 QC 终判）；**`ceftazidime/avibactam` 严格 lab-only 口径 n<300（Ec 107 / Kp 260 基因组）→ 降为设计内案例研究药**，不进主表；旧的行数/非 lab-only 口径达标说法废止，任何场合不再引用。
+
+**标签管线（v4 重定义）**：v3 的"基因组级 AST join 变异清单 → 变异级标签"升格线**废止**（归因谬误）。两条替代线：
+- **研究 A 线**：BV-BRC 基因组级 AST（confirmed-only）→ genome × drug 标签（any-R 聚合规则入 methodology）；AMRFinder 变异长表（102,625 行 calling 表）按基因组聚合为**检出/未检出联合特征**，不作表型标签。
+- **研究 B 线**：等位级真值只来自 DMS / 酶学 / 定向进化 / 临床面板四源；BLDB 三家族 + Ambler 编号映射是 join 底座。**前置（对账发现 D5）**：变异总表 bla 行目前只有等位名（如 blaKPC-28）、无氨基酸位点坐标——`08_ambler_map.py`（BLDB 比对 → Ambler 编号映射）为阶段 4 研究 B 侧硬前置，映射完成前变异级真值 join 不成立。
 
 **数据工程规范**（沿用 QSAR 仓库标准）：
 
 1. 去重与聚类：MMseqs2 linclust，40% 一致性建簇（切分用），95% 去近重复（训练用）；
-2. Ambler 编号统一：以 BLDB 比对为准，所有变异映射到标准编号；
+2. Ambler 编号统一：以 BLDB 比对为准，所有变异映射到标准编号（`08_ambler_map.py`）；
 3. 标签协调：MIC → S/I/R 按 CLSI/EUCAST 折点，记录折点版本与冲突处理规则；
-4. 溯源：每行数据的来源、下载日期、版本写入数据卡；sha256 + 原始文件快照，复现脚本一键重建；
+4. 溯源：每行数据的来源、下载日期、版本写入数据卡；sha256 + 原始文件快照，复现脚本一键重建；sha256 对**规范化排序表**计算（固定键排序后入 hash）；
 5. 嵌入缓存契约：npz（序列 id + 层均值池化 + sha256），换模型/换层即换文件名，下游全读缓存。
 
 ## 4. 模型阵容
@@ -90,22 +111,37 @@
 | 生成设计 | ESM3-1.4B（`esm3-sm-open-v1`，Cambrian 非商用许可；7B/98B 仅 Forge API） | 新增复敏变异设计模块（阶段 9） |
 
 ESMC 代码按 `github.com/Biohub/esm` 官方实现安装（不走 transformers 主线），smoke test 过才进下游。
+**v4 归属注记**：冻结嵌入/多任务头主要服务研究 A（阶段 4/6）；零样本面板、SAE、结构、生成设计主要服务研究 B（阶段 5/7/8/9）；同一模型资产跨研究复用，但**评估单元与真值来源严格按 §1 双研究定义**，不得混报。
 
 ## 5. 评估设计
 
-**切分矩阵**（每个主实验都跑全套）：
+**切分矩阵 v4**（每个主实验按所属研究线跑对应全套）：
 
-| 切分 | 目的 |
-|---|---|
-| random 80/20 | 对照诊断，暴露文献虚高 |
-| MMseqs2 40% 簇切分 | 诚实泛化：新同源家族 |
-| 家族外推（TEM+SHV 训练 → CTX-M 测试） | 极限泛化 |
-| 时间切分（≤2023 训练 → 2024–2026 测试） | 模拟真实耐药监测预警 |
+| 切分 | 分组键 | 服务研究 | 目的 |
+|---|---|---|---|
+| random 80/20 | 行级 seeded shuffle（仅诊断） | A/B 共用对照 | 对照诊断，暴露文献虚高 |
+| **genome_clonal** | BV-BRC `mlst` 序列型；缺失 `mlst` 的基因组 fallback 为 mash 距离聚类 | **研究 A 主判切分** | 诚实泛化：新克隆/新序列型 |
+| **protein_family** | MMseqs2 40% 一致性建簇；极限档 = 家族外推（TEM+SHV 训练 → CTX-M 测试） | **研究 B 主判切分** | 诚实泛化：新同源家族 |
+| **time** | `collection_year` 回顾性边界（见下） | A/B 共用 | 模拟真实耐药监测预警 |
 
-**任务族**：主任务族为 bla 酶变异级耐药标签（BV-BRC + BLDB + 文献）；**第二任务族为染色体突变**（NDARO/PointFinder 点突变 + BV-BRC 染色体表型，如 ftsI、ompK35/36；仅染色体靶点，不含 bla 突变），由 G1.5 门控。
+v3 的"MMseqs2 40% 簇切分"并入 protein_family 行；研究 A 不再以蛋白簇为分组键（基因组/克隆才是菌株级样本的独立单位），研究 B 不再以基因组为分组键（等位级样本的独立单位是蛋白家族）。
 
-**指标**：二分类 AUROC / AUPRC / 临床阈值下 MCC；MIC 与 DMS 用 Spearman；预警排序用 top-k recall；选择预测（拒判）用 risk-coverage 曲线；校准用 ECE。
-**统计规矩**（沿用 QSAR）：3-seed 均值 ± std；Δ 效应量 + paired bootstrap（B=10,000）95% CI；frozen splits 复现校验失败即 abort；数据卡 + sha256 + 溯源；LOG.md newest-first 带机器署名与 commit；ruff 100 + pytest slow + CI 第 1 天生效；决策门结论必落 LOG.md。
+**时间切分重定（v4）**：实证 BV-BRC `collection_year` 最大值为 **2023**（audit_v3 对账），不存在 2024–2026 的未来测试窗，v3 的"≤2023 → 2024–2026"作废。v4 改为**回顾性边界模拟**：边界候选为 **≤2019 | 2020–2023**（train ≤2019 / test 2020–2023），终判以 audit_v3 年份分布产物（`year_distribution.csv` / `year_split_candidates.csv`）为准——标签表中 2019 年及以前占已标注年份行的约 98.7%，2020 后样本薄，测试窗规模如实报告。
+**模型预训练截止声明表（v4 新增）**：每份主表随附各模型预训练数据截止声明（模型 / 训练语料时间截止 / 是否晚于时间边界）；**前瞻表述仅对"预训练截止早于时间边界"的模型作为主判据**，截止晚于边界或未知的模型，其 time 切分成绩只作回顾性对照报告，不作前瞻宣称。
+
+**任务族（v4 归属）**：
+- **研究 A**：菌株级 genome × drug 药敏预测（confirmed-only），AMRFinder 检出为联合特征；R/S 类别不平衡按分组口径报告。
+- **研究 B**：主任务族 = bla 酶变异级功能真值（DMS / 酶学 / 定向进化 / 临床面板）；**染色体点突变**（NDARO/PointFinder 点突变目录 + BV-BRC 染色体表型，如 ftsI、ompK35/36；仅染色体靶点，不含 bla 突变）降为研究 A 侧辅助分析线，其旧 G1.5 门并入新的 G1.5 五数字证据。
+
+**指标**：二分类 AUROC / AUPRC / 临床阈值下 MCC；MIC 与 DMS 用 Spearman（前置 WT 残基断言，见下）；预警排序用 top-k recall；临床变异面板 v4 起统一以 **AUROC / top-k** 报告（替代旧的半定量表述）；选择预测（拒判）用 risk-coverage 曲线；校准用 ECE。
+
+**统计规矩（v4 修订，沿用 QSAR 底座）**：
+- **分组 bootstrap**：paired bootstrap（B=10,000）的重采样单位 = genome / clone 分组，不再按行重采样；
+- **双计数同报**：一切样本量与主指标同报 `n_rows` 与 `n_genomes`（克隆去重独立单位另列），不得以行数论证样本量；
+- **多重比较**：位点/决定簇富集检验一律 BH-FDR 校正后报告 q 值；
+- **Spearman 前置断言**：计算 DMS/MIC Spearman 前先断言打分序列与面板 WT 残基逐位一致，断言失败即 abort 不出数；
+- **sha256 规范化**：所有入库/入 hash 的排序表先按固定键规范化排序再计算 sha256（字节级可复现）；
+- 3-seed 均值 ± std；Δ 效应量 + 95% CI；frozen splits 复现校验失败即 abort；数据卡 + 溯源；LOG.md newest-first 带机器署名与 commit；ruff 100 + pytest slow + CI 第 1 天生效；决策门结论必落 LOG.md。
 
 ## 6. 执行计划（按依赖序，不设日历周数）
 
@@ -115,7 +151,7 @@ ESMC 代码按 `github.com/Biohub/esm` 官方实现安装（不走 transformers 
 
 ### 阶段 1 · 仓库骨架与文档（M4 Air）
 - QSAR 同款：目录骨架（scripts/ data/ docs/ results/ figures/ experiments/）、`pyproject.toml`（ruff 100 + pytest slow）、`environment.yml` + `requirements.txt`、CI、`.gitignore`。
-- `docs/proposal.md`（本 v3 定稿）、`docs/literature_audit.md`（两轮核查逐条含 URL）、`docs/methodology.md` 骨架、`experiments/LOG.md` 建立。
+- `docs/proposal.md`（本 v4 定稿）、`docs/literature_audit.md`（两轮核查逐条含 URL）、`docs/methodology.md` 骨架、`experiments/LOG.md` 建立。
 - **里程碑**：骨架 + 文档三件 + CI 第 1 天生效。
 
 ### 阶段 2 · 环境与权重（三机并行）→ G0'
@@ -125,59 +161,74 @@ ESMC 代码按 `github.com/Biohub/esm` 官方实现安装（不走 transformers 
 - **里程碑**：三机 smoke test 全过（含一条 TEM-1 序列端到端打分）。
 - **决策门 G0'**：MIT 权重许可确认（HF gated，接受许可即可下）；未过 → 回退 2024-12 非商用版（学术可用，衍生命名约束入文档）。
 
-### 阶段 3 · 数据工程（主战场 M3 Max）→ G1 + G1.5
-- 脚本链：CARD 下载 → AMRFinderPlus 库更新 → BV-BRC AST 拉取 → assembly 下载 → AMRFinderPlus 调用 → 变异级标签构建 → MMseqs2 聚类（95% 去近重复 / 40% 建簇）→ Ambler 映射 → BLDB 三家族抓取+缓存 → ProteinGym 整理 → KPC-2 定向进化集 + CTX-M-14 DMS 整理 → 临床变异面板 → frozen splits（random / 40% 簇 / 家族 / 时间）→ 染色体任务族。
-- **里程碑**：数据卡 v1 + 各药类别样本量统计表。
-- **决策门 G1**：某药类别标注 <300 → 降级为案例研究，不进主表。**决策门 G1.5**：染色体突变数据量/质量达标 → 进主表，否则砍第二任务族。
+### 阶段 3 · 数据工程（主战场 M3 Max）→ G1 + G1.5（v3 口径，部分已被 3.6 接管）
+- 脚本链：CARD 下载 → AMRFinderPlus 库更新 → BV-BRC AST 拉取（**confirmed_laboratory only，来源三级分类入数据卡**）→ assembly 下载 → AMRFinderPlus 调用 → **研究 A genome × drug 标签表** → MMseqs2 聚类（95% 去近重复 / 40% 建簇）→ BLDB 三家族抓取+缓存 → ProteinGym 整理 → KPC-2 定向进化集 + CTX-M-14 DMS 整理 → 临床变异面板 → frozen splits（random / genome_clonal / protein_family / time）→ 染色体证据线。
+- **里程碑**：数据卡 v1 + 各药 confirmed-only 基因组级样本量统计表（n_rows + n_genomes 双列）。
 
-### 阶段 4 · 诚实基准矩阵 → 主表 1 → G2
-- 嵌入提取（4070 主力 + m3max 分片，按家族分片、落一片同步一片）→ 3-mer+LR/RF、RGI、AMRFinderPlus、冻结嵌入+XGB/MLP × 四切分；AUROC/AUPRC/临床阈值 MCC + ECE；3-seed + paired bootstrap。
-- **里程碑**：主表 1——random 与同源切分的分数落差（本项目的"random vs scaffold"时刻）。
-- **决策门 G2**：冻结嵌入同源切分 AUROC ≥0.75；未过 → 重心转向零样本 + DMS 路线。
+### 阶段 3.6 · 数据修正六件（v4 新增，全部为已决定动作，逐件入 LOG）
+| # | 修正件 | 内容 | 状态口径 |
+|---|---|---|---|
+| 1 | 测试修复 | 标签/切分/基线脚本（14/15/16）按 confirmed-only 与新切分矩阵修 fixture 测试 | 待执行 |
+| 2 | 标签重判 | G1 按 confirmed-only + genome 计数重判；CZA-AVI（Ec 107 / Kp 260 基因组）n<300 → 设计内案例研究药 | 重判表已出（audit_v3），克隆 QC 待补 |
+| 3 | mlst 补齐 | BV-BRC `mlst` 拉取入库；缺失基因组 fallback mash 距离聚类 → `genome_clonal` 分组表 | 待执行 |
+| 4 | KPC 门控 | KPC 携带者 holdout 落地（audit_v3 已按"reserve all detected KPC carriers pending Ambler audit"执行预留） | 预留中，Ambler 映射后解封 |
+| 5 | 文档恢复 | proposal v4 本体 + README/methodology/interview 与 v4 口径对齐（README v4 口径声明已先行落地） | proposal = 本文档；其余归各文件负责人 |
+| 6 | Ambler 映射 | `08_ambler_map.py` 前置到阶段 4（研究 B 侧）；变异总表 bla 行现状只有等位名（对账发现 D5），映射后才有氨基酸级坐标 | 待执行 |
+- **决策门 G1（v4 终判）**：confirmed-only ≥300 基因组 + R≥30 + S≥30 + **克隆 QC 通过**（四条件同时满足才进研究 A 主表）；未过 → 降案例研究。
+- **决策门 G1.5（v4 重定义，五数字证据）**：逐药报告——①分药 R/S（confirmed 基因组数）；②克隆去重后的独立单位数；③top-3 ST 占比（克隆结构）；④相对最强规则基线的增量（ΔAUROC 或覆盖差）；⑤organism 核验（AST 物种 vs 变异表物种一致性，audit_v3 `organism_check` 口径）。五数字齐且②③显示非单克隆主导 → 辅助分析线进主文；否则只作补充材料。
 
-### 阶段 5 · 零样本预警（多打分器面板）→ 主表 2 → G3
+### 阶段 4 · 诚实基准矩阵（研究 A）→ 主表 1 → G2
+- 嵌入提取（4070 主力 + m3max 分片，按家族分片、落一片同步一片）→ 3-mer+LR/RF、RGI、AMRFinderPlus、冻结嵌入+XGB/MLP（AMRFinder 检出为联合特征消融）× 切分矩阵（random / **genome_clonal** / time）；AUROC/AUPRC/临床阈值 MCC + ECE；3-seed + **分组 bootstrap**；主表同时报 n_rows / n_genomes。
+- **里程碑**：主表 1——random 与 genome_clonal 的分数落差（本项目的 "random vs clone" 时刻）。
+- **决策门 G2（v4 改判据）**：绑定 **genome_clonal** 切分，判据改为**相对判据**——冻结嵌入 AUROC 相对最强非 pLM 基线（3-mer / 规则工具取强）的 **ΔAUROC 95% CI 下界 > 0**；未过 → 重心转向零样本 + DMS 路线（研究 B）。
+
+### 阶段 5 · 零样本预警（多打分器面板，研究 B）→ 主表 2 → G3a / G3b
+**可与阶段 4 并行**（不依赖研究 A 产物；4070 侧 ProteinGym 校准在 T1 窗口已预热）。
 - **打分器面板**：ESMC-600M ΔLLR、ESMC-6B 量化 ΔLLR、ESM-2 650M ΔLLR、ProSST-2048（结构 token 经 ESMFold2 生成；TEM-1 全面板 ~5k 次单条结构预测，双机排队可承受，临床面板轻量）；GEMME 列为富余期可选。
-- **验证面板**：ProteinGym TEM-1×2（对标 per-assay ESM2-650M 参考值）+ KPC-2 定向进化集 + CTX-M-14 子集 + 临床变异面板 + BV-BRC 时间切分 top-k recall（≤2023 → 2024–2026 新临床变异）；OXA-48 不覆盖。明确报告对五条线 0.414 / 0.455 / 0.507 / 0.518 / 0.551 的位置（注明框架/检索属性）。
-- **决策门 G3（重标定）**：主判据 = TEM-1 per-assay Spearman 不低于 ESM2-650M 同题参考（执行时从 ProteinGym 榜单 CSV 取精确值）；全局均线 0.414/0.507 仅作位置报告。全部面板 <0.30 → 写入预置的"零样本在临床耐药预警的边界"阴性结果章节，后续模块照常。
+- **验证面板**：ProteinGym TEM-1×2（对标 per-assay ESM2-650M 参考值）+ KPC-2 定向进化集 + CTX-M-14 子集 + 临床变异面板（AUROC / top-k 化）+ 研究 A 时间切分 top-k recall（回顾性边界，前瞻宣称受预训练截止声明表约束）；OXA-48 不覆盖。明确报告对五条线 0.414 / 0.455 / 0.507 / 0.518 / 0.551 的位置（注明框架/检索属性）。
+- **决策门 G3a（TEM-1 assay 自对标）**：主判据 = 4 个 TEM-1 assay 的 per-assay Spearman 不低于 ESM2-650M 同题参考 **− δ（δ=0.02）**（执行时从 ProteinGym 榜单 CSV 取精确参考值）；全局均线 0.414/0.507 仅作位置报告。
+- **决策门 G3b（KPC-2 有益集）**：主判据 = KPC-2 定向进化有益集上，面板最优打分器 **AUROC 显著高于 one-hot 编码基线与同源（家族内 WT-LR）基线**（分组 bootstrap CI 下界 > 0）。
+- 未过处置：G3a/G3b 任一未过 → 写入预置的"零样本在临床耐药预警的边界"阴性结果章节，后续模块照常。
 - **里程碑**：主表 2 + 零样本能力边界结论。
 
-### 阶段 6 · 微调经济学（五档曲线）→ 主表 3 → G4
-- frozen-600M+head（基线）/ LoRA-600M（4070，bf16+梯度检查点+累积）/ fullFT-300M（4070）/ fullFT-600M（m3max 64G 统一内存，bf16+检查点，慢但可行）/ LoRA-6B（m3max，stretch 档）。同源切分 + 嵌套 CV；多任务序数头支撑 RQ5。
+### 阶段 6 · 微调经济学（五档曲线，研究 B 等位级）→ 主表 3 → G4
+- frozen-600M+head（基线）/ LoRA-600M（4070，bf16+梯度检查点+累积）/ fullFT-300M（4070）/ fullFT-600M（m3max 64G 统一内存，bf16+检查点，慢但可行）/ LoRA-6B（m3max，stretch 档）。protein_family 切分 + 嵌套 CV；训练集 = 研究 B 等位级 confirmed 功能真值（Ω-loop 红线生效）；多任务序数头（研究 A 侧 RQ5）同阶段出。
 - **里程碑**：主表 3——微调收益 vs 成本五档曲线。
-- **决策门 G4**：LoRA-600M 相对冻结提升 <0.02 AUROC → 记录为经济学结论，不再追加调参。
+- **决策门 G4（v4 改标定）**：LoRA-600M 相对冻结的 ΔAUROC 判定改为 **10-seed 标定 + TOST 等价检验**（等价界 ±0.02）；判定为等价 → 记录为经济学结论，不再追加调参；判定为劣于 → 同样停（阴性入正文）。
 
-### 阶段 7 · 临床案例：KPC × CAZ-AVI（叙事核心 + 独立证据线）
-- D179Y 等 Ω-loop 变异全程剔除出训练 → 测试模型能否预测"CAZ-AVI 耐药 + 美罗培南复敏"反向对 → 与 RGI / AMRFinderPlus 正面 PK（规则工具在此必败——只认已收录变异）。
+### 阶段 7 · 临床案例：KPC × CAZ-AVI（叙事核心 + 独立证据线，研究 B）
+- D179Y 等 Ω-loop 变异全程剔除出监督训练 → 测试模型能否预测"CAZ-AVI 耐药 + 美罗培南复敏"反向对；**案例重打分只用零样本打分器 + 文献对照**（微调模型不参与）；与 RGI / AMRFinderPlus 对照只报覆盖率差异（规则工具对目录外新变异只能报"未知"——可验证的覆盖性限制，不作"必败"宣称）。
 - **Boltz-2 独立证据线**：WT vs 关键变异的 KPC×配体复合物**相对亲和力 Δ + ipTM**（m3max MPS，≥3 次采样取中位、固定种子）。只取相对值，不与实验 Ki 绝对值对标；正文声明阿维巴坦共价抑制剂、头孢他啶可水解底物 → 亲和力头训于非共价、分布外。
 - 机制表述用文献精确版。
 - **里程碑**：案例研究报告（独立成节，面试主讲故事）。
 
-### 阶段 8 · SAE 可解释性 × 结构
+### 阶段 8 · SAE 可解释性 × 结构（研究 B）
 - esmc-600m 嵌入（1152 维）上训 ReLU SAE（扩 32×、词典 ~40,960，参考 PLM-SAE/InterPLM）；单特征 → Ambler 位点归因。
-- top 特征对已知决定簇（Ω-loop 164–179、Ser70、SDN motif）的超几何富集检验（BLDB 金标准）；ESMFold2 出 WT 与关键变异结构 → PyMOL 归因-结构叠合图。
+- top 特征对已知决定簇（Ω-loop 164–179、Ser70、SDN motif）的超几何富集检验（BLDB 金标准，**BH-FDR 校正**）；ESMFold2 出 WT 与关键变异结构 → PyMOL 归因-结构叠合图。SAE 为无标签模块，不受 Ω-loop 训练红线限制。
 - 期望管理：零样本增益按 +0.005 量级预估；价值在"没人拆过耐药机制"。
 - **里程碑**：机制富集分析 + 结构图组。
 
-### 阶段 9 · 复敏变异设计（新增模块）→ G5
-- **ESM3-1.4B masked/条件生成**：以 KPC 序列为骨架，对 Ω-loop 及周边位点掩码生成候选变异 → 经阶段 5 打分器面板 + 阶段 6 微调模型重打分 → 排序输出"预测复敏"候选表 → 与文献已知复敏变异对照（命中即报告）。
+### 阶段 9 · 复敏变异设计（研究 B）→ G5
+- **ESM3-1.4B masked/条件生成**：以 KPC 序列为骨架，对 Ω-loop 及周边位点掩码生成候选变异 → 经阶段 5 打分器面板重打分（研究 B 真值线）→ 排序输出"预测复敏"候选表 → 与文献已知复敏变异对照（命中即报告）。
 - 许可：Cambrian 非商用（学术 + 微调 + 衍生明确允许；衍生模型"ESM" 命名 + "Built with ESM" 标注约束落 methodology）。
 - **决策门 G5**：学术身份/资助情况不适配许可，或 G4 后资源不足 → 砍模块（非关键路径，不影响主线）。
 - **里程碑**：候选表 + 对照命中报告（阴性同样入正文）。
 
 ### 阶段 10 · 打包发布
-- GitHub 仓库四件套（主结果表、诚实阴性结果、复现脚本、methodology）+ sha256 清单 + Release 大文件（QSAR 同款 fetch_artifacts 模式）。
-- bioRxiv 规格报告（含阴性结果章节模板）；若零样本或 SAE 出正面结果可投 workshop（MLCB / AI4Science 类）；可选 HF Spaces demo（输入序列 → 耐药风险 + 位点归因图）。
+- GitHub 仓库四件套（主结果表、诚实阴性结果、复现脚本、methodology）+ sha256 清单（规范化排序表）+ Release 大文件（QSAR 同款 fetch_artifacts 模式）。
+- bioRxiv 规格报告（含阴性结果章节模板，研究 A / 研究 B 分列主表）；若零样本或 SAE 出正面结果可投 workshop（MLCB / AI4Science 类）；可选 HF Spaces demo（输入序列 → 耐药风险 + 位点归因图）。
 
-### 决策门总表
+### 决策门总表（v4）
 
-| 门 | 位置 | 判据 | 未过处置 |
+| 门 | 位置 | 判据（v4） | 未过处置 |
 |---|---|---|---|
 | G0' | 阶段 2 | MIT 权重许可确认 | 回退 2024-12 非商用版（学术可用） |
-| G1 | 阶段 3 | 每药标注 ≥300 | 降案例研究 |
-| G1.5 | 阶段 3 | 染色体突变数据量/质量达标 | 砍第二任务族 |
-| G2 | 阶段 4 | 冻结嵌入同源切分 AUROC ≥0.75 | 转零样本 + DMS 路线 |
-| G3 | 阶段 5 | TEM-1 per-assay ρ 达 ESM2-650M 同题参考 | 阴性结果章节（预置模板） |
-| G4 | 阶段 6 | LoRA-600M 增益 ≥0.02 AUROC | 经济学结论，停调参 |
+| G1 | 阶段 3.6 | confirmed-only ≥300 基因组 + R/S≥30 + 克隆 QC | 降案例研究（CZA-AVI 已按此降） |
+| G1.5 | 阶段 3.6 | 五数字证据：分药 R/S、去克隆独立单位、top-3 ST 占比、相对规则基线增量、organism 核验 | 辅助分析线只入补充材料 |
+| G2 | 阶段 4 | genome_clonal 切分上冻结嵌入 ΔAUROC vs 最强非 pLM 基线，CI 下界 > 0 | 转零样本 + DMS 路线 |
+| G3a | 阶段 5 | 4 个 TEM-1 assay per-assay ρ ≥ ESM2-650M 参考 − 0.02 | 阴性结果章节（预置模板） |
+| G3b | 阶段 5 | KPC-2 有益集 AUROC 显著高于 one-hot / 同源基线 | 阴性结果章节（预置模板） |
+| G4 | 阶段 6 | LoRA-600M ΔAUROC 经 10-seed + TOST 判等价（±0.02） | 经济学结论，停调参 |
 | G5 | 阶段 9 | ESM3 许可适配 + 资源允许 | 砍生成模块 |
 
 ### 并行调度（目标：三机同时有活）
@@ -185,26 +236,30 @@ ESMC 代码按 `github.com/Biohub/esm` 官方实现安装（不走 transformers 
 | 窗口 | rtx4070 | M3 Max | M4 Air |
 |---|---|---|---|
 | T0 环境 | env + 权重 smoke test | env + CARD/BV-BRC 拉取 + Boltz/ESM3/ProSST 预热 | 仓库 + 文档 + CI |
-| T1 数据工程 | ProteinGym 零样本校准（ESM2/ESMC-600M，不依赖 BV-BRC） | AMRFinder calling → 聚类 → BLDB 抓取 → DMS/临床面板整理 | 数据卡模板、审计脚本 |
-| T2 基准期 | 嵌入提取分片 → 主表 1 | 嵌入分片（MPS）+ ProSST 结构 token 排队 + 6B 量化零样本 | 图表文档 |
+| T1 数据工程/修正 | ProteinGym 零样本校准（ESM2/ESMC-600M，不依赖 BV-BRC） | AMRFinder calling → 聚类 → BLDB 抓取 → DMS/临床面板整理 → **3.6 六件** | 数据卡模板、审计脚本、proposal v4 |
+| T2 基准期 | 嵌入提取分片 → 主表 1（研究 A） | 嵌入分片（MPS）+ ProSST 结构 token 排队 + 6B 量化零样本（**研究 B 阶段 5 与阶段 4 并行**） | 图表文档 |
 | T3 微调/重头戏 | LoRA-600M + fullFT-300M 3-seed | fullFT-600M / LoRA-6B / Boltz-2 复合物 / ESM3 设计 / SAE + bootstrap | 案例报告初稿 |
 | T4 收尾 | KPC 案例评测 | 渲染 + 复测 | 报告 + 打包 + demo |
 
-调度机制：跨机种子级并行（4070 跑 seed 1/2，m3max 跑 seed 3）；长任务 nohup + `logs/`；**G2 出来前不启动微调**；**G3 只改报告不改流水线**；每阶段与每个决策门（G0'–G5）暂停并向用户汇报结论再进下一步。
+调度机制：跨机种子级并行（4070 跑 seed 1/2，m3max 跑 seed 3）；长任务 nohup + `logs/`；**G2 出来前不启动微调**；**G3a/G3b 只改报告不改流水线**；**阶段 5 可与阶段 4 并行**（真值线独立）；每阶段与每个决策门（G0'–G5）暂停并向用户汇报结论再进下一步。
 
 ## 7. 风险登记册
 
 | 风险 | 概率 | 对策 |
 |---|---|---|
 | ESMC 零样本平庸（官方 0.405 < 0.414） | 已证实 | 打分器面板化 + DMS/临床面板验证，零样本不再是单点依赖；ESMC 转任表征/微调/结构主干 |
+| **整株药敏被误当变异真值（归因谬误）** | 已证实（91.9% 泄漏 / 108,227 行错归因） | 双研究结构硬隔离：研究 A 真值只到 genome × drug；研究 B 真值只来自 DMS/酶学/定向进化/临床面板 |
+| **标签来源混入 predicted** | 已证实（11,074 行，5 主表药各 791 行） | 三级分类 + confirmed-only；剔除留痕 audit_v3；数据卡逐行记来源 |
 | BLDB 无批量导出/API | 高 | 脚本化抓取三家族 + 缓存；失败降级手工 ~50 关键临床变异 |
-| BV-BRC 标签噪声大 | 中 | 限定 β-内酰胺酶基因 + 严格折点规则；标签审计独立成节（QSAR ultra-potent audit 同款） |
+| bla 氨基酸级标签缺失（等位名无坐标） | 已证实（对账 D5） | `08_ambler_map.py` 前置阶段 4（研究 B 侧）；未映射前变异级 join 不开闸 |
+| 克隆结构主导表型计数 | 中 | genome_clonal 切分 + G1.5 五数字（去克隆单位、top-3 ST 占比）把关 |
 | Boltz-2 分布外（共价抑制剂/底物） | 已证实 | 只报相对 Δ + ipTM（≥3 采样中位、固定种子），正文声明分布外 |
 | ProSST 结构 token 成本高（~5k 次结构预测） | 中 | TEM-1 面板双机排队；只保留临床面板为硬性交付 |
 | ESM3 衍生模型许可约束 | 中 | 衍生命名/标注约束落 methodology；G5 把关，不适配即砍 |
 | 小样本微调过拟合 | 中 | 嵌套 CV + 3-seed + LoRA 优先 |
 | 8G 显存贴顶/OOM | 中 | 梯度检查点 + 小 batch + 梯度累积；仍贴顶则任务移交 m3max |
-| 零样本全面阴性 | 中 | G3 预置阴性章节："零样本在临床耐药预警的边界"——人设就是诚实 |
+| time 切分无真实前瞻窗（数据止于 2023） | 已证实 | 回顾性边界 ≤2019\|2020–2023 + 预训练截止声明表；前瞻宣称只对 cutoff<边界模型 |
+| 零样本全面阴性 | 中 | G3a/G3b 预置阴性章节："零样本在临床耐药预警的边界"——人设就是诚实 |
 | 范围蔓延 | 高 | 每阶段有决策门（G1.5/G5 门控砍分支），绝不顺延总范围 |
 
 **预案矩阵（可行性兜底）**
@@ -216,20 +271,21 @@ ESMC 代码按 `github.com/Biohub/esm` 官方实现安装（不走 transformers 
 | ESMC MIT 权重 gated 受阻 | 2024-12 非商用版（学术微调允许，衍生命名约束入文档） |
 | BV-BRC API 变更/限流 | NCBI Pathogen Detection FTP + BigQuery 替代 |
 | BLDB 抓取被封 | 只手工整理 ~50 个关键临床变异（Ω-loop + 已知决定簇） |
+| mlst 字段大面积缺失 | mash 距离聚类 fallback（v4 已内置为 genome_clonal 的第二分组键） |
 | ProSST / GEMME 跑不通 | 报告官方榜单数字 + 自家 ESMC/ESM2 复现，不阻塞主线 |
 | Boltz-2 MPS 失败 | 4070 降采样参数试跑；再败砍独立证据线（非关键路径） |
 | ESM3 许可不适配（企业资助等） | 砍阶段 9，不影响主线 |
-| 零样本全面阴性 | G3 预置阴性章节，照常完成其余模块 |
+| 零样本全面阴性 | G3a/G3b 预置阴性章节，照常完成其余模块 |
 
 ## 8. 交付物与叙事
 
-1. **GitHub 仓库**：完整复现管线 + 数据卡 + methodology + interview 文档（QSAR 仓库同款**四件套**：主结果表、诚实阴性结果、复现脚本、methodology.md）+ sha256 清单 + Release 大文件。
+1. **GitHub 仓库**：完整复现管线 + 数据卡（含来源三级分类与 n_rows/n_genomes 双列统计）+ methodology + interview 文档（QSAR 仓库同款**四件套**：主结果表、诚实阴性结果、复现脚本、methodology.md）+ sha256 清单（规范化排序表）+ Release 大文件。主表按研究 A / 研究 B 分列，不混报。
 2. **报告**：bioRxiv 规格；阴性结果章节预置（零样本边界 / 微调经济学 / SAE 期望管理均可阴性成文）。
 3. **组合叙事**：QSAR（小分子一侧，诚实基准）→ AMR-pLM（蛋白/靶一侧，临床预警 + 机制解释）→ 第三期候选：抑制剂 × 变异联合预测（两仓库合并，预测某 KPC 变异对某抑制剂组合的反应）。"计算 + 耐药机制 + 湿实验"三线合一，差异化无人能复制。
 
 ---
 
-## 附录 A：文献核查记录摘要
+## 附录 A：文献核查与审计记录摘要
 
 **第一轮（事实核实与修正，开工时写入 `docs/literature_audit.md`）**
 
@@ -251,4 +307,17 @@ ESMC 代码按 `github.com/Biohub/esm` 官方实现安装（不走 transformers 
 | DMS 资产 | 无 KPC-2 CZA 全基因 DMS；可得 KPC-2 定向进化集（40 替换/18 轨迹）、CTX-M-14 子集（~323 突变，邮件索取）；OXA-48 无 DMS | 面板扩面 + 临床变异面板；OXA-48 明确不覆盖 |
 | 复合物结构+亲和力 | Boltz-2 MIT 权重；m3max 64G（boltz-community MPS 分支）已实测 ~294 aa 端到端跑通；亲和力头训于非共价 → 共价/底物分布外 | KPC 案例独立证据线，只取相对 Δ + ipTM + 分布外声明 |
 | 生成式设计 | ESM3 仅 1.4B 开放（`esm3-sm-open-v1`，非商用：学术+衍生允许，命名/标注约束）；7B/98B 仅 API | 新增复敏变异设计模块；许可落 G5 |
-| 第二标签源 | NDARO/AMRFinderPlus 点突变库仅含染色体靶点，不含 bla；BigQuery/FTP 通畅 | bla 标签仍靠 BV-BRC+BLDB+文献；新增染色体任务族（G1.5 门控） |
+| 第二标签源 | NDARO/AMRFinderPlus 点突变库仅含染色体靶点，不含 bla；BigQuery/FTP 通畅 | bla 功能真值仍靠 DMS/酶学/临床面板；染色体点突变降为研究 A 辅助分析线 |
+
+**第三轮（v4 依据：双审计 + audit_v3 对账，2026-10-14/15）**
+
+| 审计/对账发现 | 数字/证据 | 方案处置（v4） |
+|---|---|---|
+| 整株药敏升格变异级 = 归因谬误（Claude 审计 / GPT 审计） | 实证 ~91.9% 基因组级泄漏；108,227 行错归因 | 双研究结构：A = genome × drug；B = 等位级，真值只来自功能实验 |
+| BV-BRC 来源三级分类（对账 audit_v3） | confirmed 356,908 / predicted 11,074 / unverified 20,124 行；predicted 涉 791 基因组 | 监督只用 confirmed；predicted/unverified 剔除留痕 |
+| G1 重判（对账 audit_v3 `g1_counts.csv`） | CZA-AVI 严格 lab-only：Ec 107 / Kp 260 基因组 < 300；旧 "Kp CZA 760 达标"废止 | CZA-AVI 降为设计内案例研究药；G1 四条件 + 克隆 QC |
+| `collection_year` 实测上界（对账 audit_v3） | 最大 2023；标签表 ≤2019 占已标注 ~98.7% | time 切分改回顾性边界 ≤2019\|2020–2023；新增预训练截止声明表 |
+| 切分分组键错位（Claude 审计） | 行级/蛋白簇级切分无法约束菌株克隆传播 | genome_clonal（mlst，fallback mash）为研究 A 主判；G2 绑定 + 相对判据 |
+| G3 单门过粗（GPT 审计） | 单一 TEM-1 门无法覆盖 KPC-2 有益集 | 拆 G3a（4 assay，δ=0.02）/ G3b（有益集 vs one-hot/同源） |
+| 统计口径行级偏倚（对账） | 行数 ≠ 独立样本量；行级 bootstrap 克隆相关性失真 | 分组 bootstrap；n_rows/n_genomes 同报；BH-FDR；WT 断言；规范化 sha256 |
+| bla 行无氨基酸坐标（对账 D5） | 变异总表 bla 行只有等位名 | `08_ambler_map.py` 前置阶段 4（研究 B 侧） |
