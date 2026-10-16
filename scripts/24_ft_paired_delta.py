@@ -52,6 +52,14 @@ FAMILIES = {
         "pattern": "results/ft02/*/s*/preds_random.csv",
         "focus_cell_only": True,  # one fullFT run per focus cell
     },
+    "ft_tier1": {
+        "pattern": "results/ft_tier1/*/s*/preds_random.csv",
+        "focus_cell_only": True,  # frozen-600M+head control (G4 tier 1)
+    },
+    "ft_tier4": {
+        "pattern": "results/ft_tier4/*/s*/preds_random.csv",
+        "focus_cell_only": True,  # fullFT-600M on m3max (G4 tier 4)
+    },
 }
 
 
