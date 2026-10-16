@@ -55,6 +55,11 @@
     与 summary n_variants 不符，入 error 行不硬编）。KPC-31（D178Y+H272Y）
     +0.205（案例正向最高档）；KPC-3（仅 H272Y）−0.069 ≈ 中性——与"KPC-3 非
     D179Y 型"口径相容。每变体 dllr 和分，WT KPC-2 基线 0。
+  - **ProSST G3b 全扫描（10-17 补，m3max MPS 12.9s）**：KPC-2 5,567 单突变
+    dllr 落 `results/g3b_kpc2/prosst-2048__kpc2_full_scan.csv`（第四打分器，
+    与 esm2-650m/esmc-600m/esmc-6b 并列）。**D178Y dllr=−0.767，排名
+    5215/5567（偏低侧）**——ProSST 亦不认为单 D178Y 有益（与 Boltz-2 "方向
+    相容、特异性不足"同向；案例报告如实标注多打分器分歧）。
 - **工程修复**（`scripts/23_prosst_score.py`，全部运行期实证）：
   torch_scatter shim 补 `scatter_add` 别名；量化输出 `detach()` + KMeans
   predict 前 float32（新版 sklearn Cython buffer 要求）+ 1.2.2 时代 pickle
