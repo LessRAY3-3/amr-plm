@@ -1,5 +1,43 @@
 # 实验日志（Experiment Log）
 
+## 2026-10-16 · 阶段 6 收菜（一）：ft03 三 seed 翻案判读（未翻案）+ RQ5 联合预测 + ProSST-2048 面板 233/235（win4070 训练 / m4air 判读）
+
+- **问题**：HANDOFF §6 今晚收菜——ft03（ESMC-300M fullFT 多任务序数头）三 seed
+  落档后的微调翻案判读、RQ5 trade-off 统计、ProSST-2048 面板打分。
+- **方法**：ft03/ft01 逐格 test AUROC（3-seed mean±std）vs `results/kmer_baseline/
+  metrics.csv` presence 最优基线（random split）；RQ5 用 ft03 自带
+  `joint_summary_random.csv`（队列驱动 `--extra-drugs ceftazidime/avibactam`
+  的 RQ5 头）；ProSST 在 m4air `.venv-prosst` 跑 `--device mps`。
+- **Headline 数字**：
+  - **微调未翻案**（ft03，random split 19 格含 2 CASE_ONLY 追加头）：主表 17 格
+    Δ(均值)全负（最差 Ec ampicillin −0.278；Kp cefotaxime +0.0016 ≈ 平）。
+    唯二正值：Ec CAZ-AVI +0.238（AUROC=1.0，n_test=19，设计内案例药不进主表）、
+    Kp cefotaxime +0.0016。注意：此处是 3-seed 均值差；严格 ΔCI>0 口径需
+    基线逐基因组 preds（presence 基线未存 preds，G4 终判前补或按均值差+seed
+    离散度如实标注）。ft03 等位子集排除使测试集与基线不完全同人群
+    （allelic strip 语义见 win4070 未提交脚本 diff，今晚已入库）。
+  - **RQ5**：ft03 预测 CAZ-AVI R ∧ meropenem S 在携带排除等位基因组中
+    Kp 17.7±2.4%（s43/s44 口径，n_carrier=334/fold），Ec 0%；而实测表型
+    0/46（Kp）——多任务头**系统性高估**"CAZ-AVI 耐药→碳青霉烯敏感"
+    trade-off 模式。s42 的 joint 行为 fleet 级旧口径（989+933 合计误标两行），
+    弃用。表型侧全库：4,957 携带者基因组中 R∧S 仅 1 株（0.020%；两药齐测
+    n=354 中 0.282%）。
+  - **ft01（LoRA-600M）**：Kp mero 3-seed 0.9544 vs presence 0.9840（Δ−0.030，
+    未翻案）；Kp pip-tazo s42/s43 已落档。队列续跑中（pip-tazo s44 →
+    Ec aztreonam / Ec ceftazidime / Kp ertapenem ×3seed，预计次日晚收齐）。
+  - **ProSST-2048 面板**：233 ok / 2 error（KPC-197/KPC-260：构建序列解析 sub 数
+    与 summary n_variants 不符，入 error 行不硬编）。KPC-31（D178Y+H272Y）
+    +0.205（案例正向最高档）；KPC-3（仅 H272Y）−0.069 ≈ 中性——与"KPC-3 非
+    D179Y 型"口径相容。每变体 dllr 和分，WT KPC-2 基线 0。
+- **工程修复**（`scripts/23_prosst_score.py`，全部运行期实证）：
+  torch_scatter shim 补 `scatter_add` 别名；量化输出 `detach()` + KMeans
+  predict 前 float32（新版 sklearn Cython buffer 要求）+ 1.2.2 时代 pickle
+  的 `cluster_centers_` 就地转 float32；`save_tokens` 返回 payload（原返回
+  Path 致缓存未命中路径必崩）。配套环境：torch_geometric 2.8.1、
+  biotite==0.39.0、numpy 1.26.4、scikit-learn 1.5.2（.venv-prosst 专用）。
+- commit：（本条目随修复一起入库后补 hash）
+- **产出机器署名**：训练 win4070；判读/ProSST/修复 m4air。
+
 ## 2026-10-16 · 阶段 5 KPC 临床面板结构批量：ESMFold2 打 235 个变体 + ProSST-2048 权重就位（m3）
 
 - **问题**：RQ2 零样本多打分器面板里的 ProSST-2048（结构 token 路线）需要

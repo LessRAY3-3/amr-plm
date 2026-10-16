@@ -292,6 +292,7 @@ def _install_torch_scatter_shim() -> None:
 
     module = types.ModuleType("torch_scatter")
     module.scatter_sum = _make("sum")
+    module.scatter_add = _make("sum")  # alias used by ProSST layer.py
     module.scatter_mean = _make("mean")
     module.scatter_max = _make("max")  # unused by the quantizer path
     sys.modules["torch_scatter"] = module
@@ -373,7 +374,13 @@ class ProSSTQuantizer:
 
         import joblib
 
-        self.cluster = joblib.load(static / "2048.joblib")
+        cluster = joblib.load(static / "2048.joblib")
+        # sklearn>=1.3 Cython wants float32 buffers; the 1.2.2-era pickle may
+        # carry float64 centers — cast in place, semantics unchanged.
+        centers = getattr(cluster, "cluster_centers_", None)
+        if centers is not None and centers.dtype != "float32":
+            cluster.cluster_centers_ = centers.astype("float32")
+        self.cluster = cluster
 
     def quantize(self, pdb_path: Path) -> tuple[str, list[int]]:
         """PDB -> (protein sequence, structure tokens); tokens == len(sequence)."""
@@ -403,8 +410,8 @@ class ProSSTQuantizer:
             h_E = (batch.edge_s, batch.edge_v)
             emb = self.model.get_embedding(h_V, batch.edge_index, h_E)
             pooled = _scatter_mean()(emb, batch.batch, dim=0)
-            normed = F.normalize(pooled, p=2, dim=1).cpu().numpy()
-            labels = self.cluster.predict(normed)
+            normed = F.normalize(pooled, p=2, dim=1).detach().cpu().numpy()
+            labels = self.cluster.predict(normed.astype("float32", copy=False))
             tokens.extend(int(x) for x in labels)
         if len(tokens) != len(graph.aa_seq):
             raise RuntimeError(
@@ -623,7 +630,7 @@ def save_tokens(variant: str, pdb_path: Path, sequence: str, tokens: list[int]) 
     tmp = path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(payload))
     tmp.rename(path)
-    return path
+    return payload
 
 
 def ensure_structure_tokens(

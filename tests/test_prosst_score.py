@@ -8,6 +8,7 @@ ProSST-2048 chain uses the GVP quantizer) and is only probed for provenance.
 """
 from __future__ import annotations
 
+import csv
 import importlib.util
 import json
 import sys
@@ -219,3 +220,53 @@ def test_json_payload_schema_keys(s23):
         "variant", "pdb", "quantizer", "n_tokens", "seq_len", "sequence", "tokens"
     }
     assert json.loads(json.dumps(payload))["tokens"] == [0]
+
+
+# ---------------------------------------------------------------------------
+# run_panel plumbing with fakes (no torch / no weights)
+# ---------------------------------------------------------------------------
+
+
+def test_run_panel_plumbing(tmp_path, monkeypatch, s23):
+    ref = s23.read_fasta_record(s23.REF_FASTA, s23.REF_SEQ_ID)
+    assert len(ref) == 293, "allele_seqs.fa KPC-2 reference changed"
+    mut = ref[:177] + ("Y" if ref[177] != "Y" else "A") + ref[178:]
+
+    structures = tmp_path / "structures"
+    structures.mkdir()
+    (structures / "variants.fasta").write_text(
+        f">KPC-2 n_variants=0 status=ok\n{ref}\n"
+        f">KPC-2__D178Y n_variants=1 status=ok\n{mut}\n"
+        f">broken n_variants=1 status=ok\n{ref}\n"  # seq_len mismatch -> error row
+    )
+    summary = structures / "summary.csv"
+    summary.write_text(
+        "variant,n_variants,seq_len,plddt_mean,pdb_path,status\n"
+        "KPC-2,0,293,0.9,x.pdb,ok\n"
+        "KPC-2__D178Y,1,293,0.9,x.pdb,ok\n"
+        "broken,1,10,0.9,x.pdb,ok\n"
+    )
+
+    monkeypatch.setattr(s23, "OUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(s23, "_quantizer_or_none", lambda: None)
+
+    def fake_tokens(quantizer, variant, pdb_path):
+        seq = ref if variant != "KPC-2__D178Y" else mut
+        return {"sequence": seq, "tokens": [7] * len(seq)}
+
+    monkeypatch.setattr(s23, "ensure_structure_tokens", fake_tokens)
+
+    class FakeScorer:
+        def dllr_batch(self, seq, triples, structure_tokens):
+            assert len(structure_tokens) == len(seq)
+            return [1.5] * len(triples)
+
+    out = s23.run_panel(FakeScorer(), structures, summary)
+    rows = {r["variant"]: r for r in csv.DictReader(out.open())}
+    assert rows["KPC-2"]["status"] == "ok"
+    assert float(rows["KPC-2"]["prosst_score"]) == 0.0        # WT baseline
+    assert rows["KPC-2__D178Y"]["status"] == "ok"
+    assert float(rows["KPC-2__D178Y"]["prosst_score"]) == 1.5  # 1 sub x 1.5
+    assert rows["KPC-2__D178Y"]["n_tokens"] == "293"
+    assert rows["broken"]["status"].startswith("error:")       # isolated
+    assert (tmp_path / "out" / "scores.sha256").exists()
