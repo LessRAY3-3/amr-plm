@@ -89,3 +89,11 @@
    只做 CLI、测试侧 importorskip 兜底的脚本（如 14/17/19 的 pandas）可顶层导入。
 5. **新增测试的默认模板**：先写 `pytest.importorskip`，再 import；fixture 与
    纯逻辑测试必须在 `.venv-ci` 下也能跑过（这是"纯逻辑"的定义）。
+6. **仓库相对产物的加载必须 skip-guard**（2026-10-16 教训）：测试/脚本函数若按
+   默认相对路径加载 gitignored 产物（splits npz、results npz、embeddings 等），
+   在全新检出的 CI 上必然 FileNotFoundError 而本地永远绿。规则：测试内加载前
+   `if not path.exists(): pytest.skip("artifact not in git; regenerate via <script>")`；
+   小体积可重建产物（如 splits npz，~14MB，contract 带校验和）**优先直接入库**。
+7. **推送纪律**：任何机器 push 前跑本地双层门（m4 有 pre-push 钩子；m3/win4070
+   手动跑 ruff+pytest，钩子副本今晚补齐）；push 后 CI 是唯一远端 truth——CI 红
+   = 立即修，不积压（CI 看门狗 cron 会自动派修，ID 见 CronList）。
