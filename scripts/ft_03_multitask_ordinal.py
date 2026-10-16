@@ -16,6 +16,16 @@ MIC 分档真值的预备通路，本文件同时提供纯函数 ``coral_categor
 （类别概率 → 期望等级），已有测试覆盖——真值接入后把每头输出扩为 K-1
 即可切换，损失与评估接口不变。
 
+* **D179Y/Ω-loop 等位级排除（案例红线，3.6-d 语义）**：``--exclude-alleles``
+  指向 study_b 排除表时按**等位子集排除**——train/valid 基因组只剔除命中的
+  排除等位、保留其余等位（不做整基因组 holdout），剔空的基因组跳过并计数；
+  红线作用域 = 监督训练（proposal §2「剔除出训练 → 测试反向对」），**测试
+  输入默认保留完整等位**，``--exclude-eval`` 改为测试同剔；预测行带
+  ``carries_excluded_allele`` 标记供两种口径复算。
+* **CASE_ONLY 追加头（RQ5 素材）**：``--extra-drugs`` 追加指定药的 CASE_ONLY
+  格为额外头（如 ceftazidime/avibactam——G1 判定仍 CASE_ONLY，不进主表；
+  默认空 = 17 PASS 头不变）。启用时额外产出 CAZ-AVI×meropenem 逐基因组联合
+  预测表与汇总（含携带排除等位子集的预测反向对比例）。
 * **样本 = 基因组，标签 = 任务向量**：等位逐条前向 → masked-mean 等位
   表示 → 基因组 mean pooling → 17 头输出。某基因组只对它有 AST 记录的
   任务贡献损失（mask）。
@@ -30,6 +40,7 @@ MIC 分档真值的预备通路，本文件同时提供纯函数 ``coral_categor
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import math
@@ -58,6 +69,8 @@ MODEL_REPOS = {
 DEFAULT_SEEDS = (42, 43, 44)
 G1_PASS_VERDICTS = ("PASS", "PASS+CLONE_WARNING")
 EXPECTED_G1_CELLS = 17
+CASE_JOINT_DRUG = "ceftazidime/avibactam"  # RQ5 joint-prediction drug (CASE_ONLY)
+JOINT_THRESHOLD = 0.5  # diagnostic only, never a clinical operating point
 HEAD_DROPOUT = 0.1
 MODE_FULL = "full"
 MODE_FROZEN = "frozen-head"
@@ -134,7 +147,62 @@ def segment_mean(values: np.ndarray, counts: list[int]) -> np.ndarray:
     return out
 
 
-def load_allele_index(variants_path: Path, fasta_path: Path) -> tuple[dict[str, list[str]], dict]:
+def load_exclusion_alleles(path: Path | None) -> tuple[set[str], dict]:
+    """study_b D179Y/Ω-loop exclusion CSV (``allele`` column) -> id set + stats.
+
+    等位级排除表（3.6-d：allelic red line, NOT a genome-level holdout）。
+    ``None`` -> 空集 + ``{"enabled": False}``；文件缺失 / 无 allele 列 / 空表
+    fail-closed 抛错。统计含 sha256 供 provenance。
+    """
+    if path is None:
+        return set(), {"enabled": False}
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(path)
+    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    if "allele" not in df.columns:
+        raise ValueError(f"exclusion table missing 'allele' column: {path}")
+    alleles = sorted({a for a in df["allele"] if a})
+    if not alleles:
+        raise ValueError(f"empty exclusion allele list: {path}")
+    stats = {
+        "enabled": True,
+        "path": str(path),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "n_excluded_alleles": len(alleles),
+        "scope": "allele-subset strip on train/valid (3.6-d allelic semantics); "
+                 "test inputs intact unless --exclude-eval",
+    }
+    return set(alleles), stats
+
+
+def exclusion_carrier_genomes(variants_path: Path, fasta_path: Path,
+                              excluded: set[str]) -> set[str]:
+    """Genomes carrying >=1 excluded allele that has a FASTA sequence.
+
+    RQ5 子集标记：这些基因组在测试预测里带 ``carries_excluded_allele``；
+    与是否被 ``--exclude-eval`` 剔除无关（记录的是携带事实）。
+    """
+    if not excluded:
+        return set()
+    m17 = load_script("17b_embed_alleles")
+    variants = pd.read_csv(variants_path, dtype=str, keep_default_na=False)
+    rows = m17.protein_allele_rows(variants)
+    seqs = m17.read_fasta(fasta_path)
+    carriers: set[str] = set()
+    for genome, allele in zip(
+        rows["genome_id"].astype(str), rows["allele_id"].astype(str), strict=True
+    ):
+        if allele in excluded and allele in seqs:
+            carriers.add(genome)
+    return carriers
+
+
+def load_allele_index(
+    variants_path: Path,
+    fasta_path: Path,
+    exclude_alleles: set[str] | None = None,
+) -> tuple[dict[str, list[str]], dict]:
     """genome_id -> deduped observed bla allele sequences (embed-pipeline inputs).
 
     Joins ``amrfinder_variants.csv`` (row filter imported from
@@ -142,6 +210,10 @@ def load_allele_index(variants_path: Path, fasta_path: Path) -> tuple[dict[str, 
     ``allele_seqs.fa`` (allele_id -> sequence, built by 17b). Alleles missing
     from the FASTA are dropped and counted; genomes left with zero sequences
     never enter the index and are counted later by ``build_multitask_samples``.
+
+    ``exclude_alleles`` = **等位子集排除**：命中等位的 (genome, allele) 对不入
+    索引并计数，基因组其余等位保留（非整基因组剔除）；剔空的基因组不入索引并
+    以 ``n_genomes_empty_after_exclusion`` 计数。
     """
     for p in (variants_path, fasta_path):
         if not Path(p).exists():
@@ -149,14 +221,17 @@ def load_allele_index(variants_path: Path, fasta_path: Path) -> tuple[dict[str, 
                 f"{p} not found (embed 管线产物：先跑 17b_embed_alleles 生成 "
                 "allele_seqs.fa，再微调)"
             )
+    excluded = set(exclude_alleles or ())
     m17 = load_script("17b_embed_alleles")
     variants = pd.read_csv(variants_path, dtype=str, keep_default_na=False)
     rows = m17.protein_allele_rows(variants)
     seqs = m17.read_fasta(fasta_path)
     index: dict[str, list[str]] = {}
     seen: dict[str, set[str]] = {}
+    seen_excluded: dict[str, set[str]] = {}
     n_pairs = 0
     n_missing = 0
+    n_excluded = 0
     for genome, allele in zip(
         rows["genome_id"].astype(str), rows["allele_id"].astype(str), strict=True
     ):
@@ -164,6 +239,10 @@ def load_allele_index(variants_path: Path, fasta_path: Path) -> tuple[dict[str, 
         seq = seqs.get(allele)
         if seq is None:
             n_missing += 1
+            continue
+        if allele in excluded:
+            if allele not in seen_excluded.setdefault(genome, set()):
+                n_excluded += 1
             continue
         if allele in seen.setdefault(genome, set()):
             continue
@@ -177,8 +256,29 @@ def load_allele_index(variants_path: Path, fasta_path: Path) -> tuple[dict[str, 
         "n_pairs_allele_missing_in_fasta": n_missing,
         "n_genomes_with_alleles": len(index),
         "n_fasta_alleles": len(seqs),
+        "n_pairs_excluded": int(n_excluded),
+        "n_genomes_hit_by_exclusion": len(seen_excluded),
+        "n_genomes_empty_after_exclusion": len(set(seen_excluded) - set(index)),
+        "n_excluded_alleles_listed": len(excluded),
     }
     return index, stats
+
+
+def load_case_tasks(path: Path, drugs: set[str]) -> list[tuple[str, str]]:
+    """Cells for ``drugs`` regardless of G1 verdict (CASE_ONLY extra heads).
+
+    RQ5 联合预测（CAZ-AVI×meropenem）需要 CASE_ONLY 格的头；G1 判定与
+    ``EXPECTED_G1_CELLS`` fail-closed 校验不受影响（仅在 17 PASS 头之后追加）。
+    """
+    if not drugs:
+        return []
+    if not Path(path).exists():
+        raise FileNotFoundError(path)
+    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    if not {"species", "drug"} <= set(df.columns):
+        raise ValueError(f"g1_counts missing species/drug columns: {path}")
+    ok = df[df.drug.isin(drugs)]
+    return sorted({(r.species, r.drug) for r in ok.itertuples(index=False)})
 
 
 def load_g1_tasks(path: Path, expected: int | None = None) -> list[tuple[str, str]]:
@@ -429,7 +529,8 @@ def build_net(backbone, heads):
             genome.index_add_(0, idx, allele)
             genome = genome / torch.as_tensor(counts, dtype=genome.dtype,
                                               device=genome.device).unsqueeze(1)
-            return torch.cat([head(genome) for head in self.heads], dim=1)
+            # pooled features follow the backbone dtype (bf16); heads are fp32
+            return torch.cat([head(genome.float()) for head in self.heads], dim=1)
 
     return MultitaskGenomeNet(backbone, heads)
 
@@ -644,6 +745,17 @@ def build_parser() -> argparse.ArgumentParser:
                    help="amrfinder_variants.csv; genome -> allele calls (17b filter)")
     p.add_argument("--g1-counts", type=Path, default=DEFAULT_G1_COUNTS,
                    help="G1 verdict table; PASS/PASS+CLONE_WARNING cells = tasks")
+    p.add_argument("--exclude-alleles", type=Path, default=None,
+                   help="study_b D179Y/Ω-loop exclusion CSV (allele column); "
+                        "等位子集排除 on train/valid —— 命中等位剔除、基因组保留 "
+                        "其余等位（3.6-d allelic 语义，非整基因组 holdout）")
+    p.add_argument("--exclude-eval", action="store_true",
+                   help="test inputs also strip excluded alleles "
+                        "(default: test intact — red line scopes supervised training)")
+    p.add_argument("--extra-drugs", default="",
+                   help="comma drugs: append their cells (any G1 verdict, e.g. "
+                        "CASE_ONLY ceftazidime/avibactam) as extra heads for the "
+                        "RQ5 joint table; default empty = 17 PASS heads only")
     p.add_argument("--outer-fold", default="random", choices=list(ALL_SPLITS),
                    help="frozen split used as the outer CV fold")
     p.add_argument("--species", default="", help="comma filter over task species")
@@ -709,6 +821,15 @@ def validate_args(args, mode: str) -> list[tuple[str, str]]:
              and (not drugs_filter or t[1] in drugs_filter)]
     if not tasks:
         raise ValueError("no G1 tasks left after --species/--drugs filters")
+    # --extra-drugs 是显式点名的追加头（RQ5），不受 --species/--drugs 过滤影响
+    extra_drugs = {d.strip() for d in args.extra_drugs.split(",") if d.strip()}
+    if extra_drugs:
+        extras = load_case_tasks(args.g1_counts, extra_drugs)
+        missing = extra_drugs - {t[1] for t in extras}
+        if missing:
+            raise ValueError(f"--extra-drugs not found in g1_counts: {sorted(missing)}")
+        known = set(tasks)
+        tasks = tasks + [t for t in extras if t not in known]
     return tasks
 
 
@@ -728,17 +849,33 @@ def main(argv=None) -> int:
         args.splits_dir / f"{args.outer_fold}.npz", labels, label_sha
     )
     group_ids = np.asarray(split["group_ids"])
-    allele_index, allele_stats = load_allele_index(args.variants, args.allele_fasta)
+    excluded, excl_stats = load_exclusion_alleles(args.exclude_alleles)
+    allele_index_tr, allele_stats = load_allele_index(
+        args.variants, args.allele_fasta, excluded
+    )
+    if excluded and not args.exclude_eval:
+        allele_index_te, _ = load_allele_index(args.variants, args.allele_fasta)
+        eval_scope = "intact"
+    else:
+        allele_index_te = allele_index_tr
+        eval_scope = "stripped" if excluded else "n/a"
+    carriers = (
+        exclusion_carrier_genomes(args.variants, args.allele_fasta, excluded)
+        if excluded else set()
+    )
+    print(f"[exclusion] enabled={bool(excluded)} eval_inputs={eval_scope} "
+          f"excluded_alleles={len(excluded)} carrier_genomes={len(carriers)} "
+          f"stats={excl_stats}", flush=True)
     print(f"[data] labels={len(labels)} rows sha={label_sha[:12]} "
           f"split={args.outer_fold} (schema {contract['schema_version']}, "
           f"group_key={contract['group_key']}) alleles={allele_stats} "
           f"tasks={n_tasks} seeds={seeds}", flush=True)
 
     samples_tr_all, skip_tr = build_multitask_samples(
-        labels, split["train_idx"], group_ids, tasks, allele_index
+        labels, split["train_idx"], group_ids, tasks, allele_index_tr
     )
     samples_te, skip_te = build_multitask_samples(
-        labels, split["test_idx"], group_ids, tasks, allele_index
+        labels, split["test_idx"], group_ids, tasks, allele_index_te
     )
     print(f"[multitask] train_genomes={len(samples_tr_all)} "
           f"test_genomes={len(samples_te)} "
@@ -754,8 +891,25 @@ def main(argv=None) -> int:
 
     tok = EsmcTokenizer()
 
+    task_idx = {t: j for j, t in enumerate(tasks)}
+    pass_set = set(load_g1_tasks(args.g1_counts, expected=EXPECTED_G1_CELLS))
+    genome_species = (
+        labels.groupby("genome_id", sort=False)["species"].first().to_dict()
+    )
+    has_cazavi = any(d == CASE_JOINT_DRUG for _, d in tasks)
+    joint_species = sorted(
+        {sp for (sp, d) in tasks if d == CASE_JOINT_DRUG and (sp, "meropenem") in task_idx}
+    )
+    if not has_cazavi:
+        print("[rq5] no CAZ-AVI head — rerun with "
+              "--extra-drugs ceftazidime/avibactam for the joint table", flush=True)
+    elif not joint_species:
+        print("[rq5] CAZ-AVI head present but meropenem head missing; "
+              "joint table skipped", flush=True)
+
     pred_rows: list[dict] = []
     metric_rows: list[dict] = []
+    joint_rows: list[dict] = []
     dry_done = False
 
     for seed in seeds:
@@ -803,6 +957,8 @@ def main(argv=None) -> int:
                 "model": args.model, "mode": mode, "tasks": [list(t) for t in tasks],
                 "labels_sha256": label_sha,
                 "split_arrays_sha256": contract.get("arrays_sha256"),
+                "exclusion": excl_stats, "exclude_eval": bool(args.exclude_eval),
+                "eval_allele_scope": eval_scope,
                 "best_epoch": summary["best_epoch"],
                 "best_valid_score": summary["best_score"],
                 "valid_metric": summary["val_metric"],
@@ -821,6 +977,7 @@ def main(argv=None) -> int:
             metric_rows.append(
                 {"outer_fold": args.outer_fold, "seed": seed, "species": species,
                  "drug": drug, "model": args.model, "mode": mode,
+                 "cell_kind": "PASS" if (species, drug) in pass_set else "CASE_ONLY",
                  "status": status, "n_train": int(n_tr[j]),
                  "n_valid": int(n_va[j]), "n_test": int(n_te[j]),
                  "n_skipped_no_allele": skip_tr + skip_te,
@@ -836,8 +993,25 @@ def main(argv=None) -> int:
                     {"outer_fold": args.outer_fold, "seed": seed,
                      "species": species, "drug": drug,
                      "genome_id": s["genome_id"], "group_id": s["group_id"],
+                     "carries_excluded_allele": s["genome_id"] in carriers,
                      "y_true": int(y_te[int(i), j]),
                      "y_prob": float(p_te[int(i), j])}
+                )
+        # ---- RQ5: CAZ-AVI x meropenem joint predictions (test genomes of
+        # each species only — the other species' heads are out-of-domain) ----
+        for sp in joint_species:
+            jz, jm = task_idx[(sp, CASE_JOINT_DRUG)], task_idx[(sp, "meropenem")]
+            for i, s in enumerate(samples_te):
+                if genome_species.get(s["genome_id"]) != sp:
+                    continue
+                joint_rows.append(
+                    {"outer_fold": args.outer_fold, "seed": seed, "species": sp,
+                     "genome_id": s["genome_id"], "group_id": s["group_id"],
+                     "carries_excluded_allele": s["genome_id"] in carriers,
+                     "p_cazavi": float(p_te[i, jz]),
+                     "p_meropenem": float(p_te[i, jm]),
+                     "y_cazavi": float(y_te[i, jz]) if m_te[i, jz] > 0 else math.nan,
+                     "y_meropenem": float(y_te[i, jm]) if m_te[i, jm] > 0 else math.nan}
                 )
         n_ok = sum(1 for r in metric_rows
                    if r.get("seed") == seed and r.get("status") == "OK")
@@ -855,21 +1029,79 @@ def main(argv=None) -> int:
     pd.DataFrame(pred_rows).to_csv(preds_path, index=False)
     metrics_path = out_dir / f"metrics_{args.outer_fold}.csv"
     pd.DataFrame(metric_rows).to_csv(metrics_path, index=False)
+
+    # ---- RQ5 deliverable: joint CAZ-AVI x meropenem table + proportions ----
+    joint_path = None
+    if joint_rows:
+        jdf = pd.DataFrame(joint_rows)
+        joint_path = out_dir / f"joint_cazavi_meropenem_{args.outer_fold}.csv"
+        jdf.to_csv(joint_path, index=False)
+        sum_rows = []
+        for (seed, sp), g in jdf.groupby(["seed", "species"], sort=True):
+            car_mask = g["carries_excluded_allele"].to_numpy()
+            pred_rs = (
+                (g["p_cazavi"].to_numpy() >= JOINT_THRESHOLD)
+                & (g["p_meropenem"].to_numpy() < JOINT_THRESHOLD)
+            )
+            obs = g.dropna(subset=["y_cazavi", "y_meropenem"])
+            obs_rs = int(
+                ((obs["y_cazavi"] >= 0.5) & (obs["y_meropenem"] < 0.5)).sum()
+            )
+            n_car = int(car_mask.sum())
+            sum_rows.append(
+                {"outer_fold": args.outer_fold, "seed": seed, "species": sp,
+                 "threshold": JOINT_THRESHOLD,
+                 "n_test_genomes": int(len(g)),
+                 "n_carriers": n_car,
+                 "n_carriers_pred_R_S": int(pred_rs[car_mask].sum()),
+                 "prop_carriers_pred_R_S": (float(pred_rs[car_mask].mean())
+                                            if n_car else math.nan),
+                 "n_all_pred_R_S": int(pred_rs.sum()),
+                 "prop_all_pred_R_S": float(pred_rs.mean()),
+                 "n_obs_both_labels": int(len(obs)),
+                 "n_obs_true_R_S": obs_rs}
+            )
+        summary_path = out_dir / f"joint_summary_{args.outer_fold}.csv"
+        pd.DataFrame(sum_rows).to_csv(summary_path, index=False)
+        for r in sum_rows:
+            print(f"[rq5] seed={r['seed']} {r['species']}: carriers="
+                  f"{r['n_carriers']} pred_R_S={r['n_carriers_pred_R_S']} "
+                  f"prop={r['prop_carriers_pred_R_S']:.4f} "
+                  f"(all: {r['n_all_pred_R_S']}/{r['n_test_genomes']})",
+                  flush=True)
+        print(f"[rq5] joint table -> {joint_path}; summary -> {summary_path}",
+              flush=True)
+
     provenance = {"labels_sha256": label_sha,
                   "split_arrays_sha256": contract.get("arrays_sha256"),
                   "outer_fold": args.outer_fold, "seeds": list(seeds),
                   "model": args.model, "mode": mode, "n_tasks": n_tasks,
+                  "n_pass_tasks": sum(1 for t in tasks if t in pass_set),
                   "tasks": [list(t) for t in tasks],
                   "full_finetune_flag": bool(args.full_finetune),
                   "lr": args.lr, "allele_stats": allele_stats,
+                  "exclusion": excl_stats,
+                  "exclude_eval": bool(args.exclude_eval and excluded),
+                  "eval_allele_scope": eval_scope,
+                  "n_excluded_carrier_genomes": len(carriers),
+                  "extra_drugs": [d.strip() for d in args.extra_drugs.split(",")
+                                  if d.strip()],
                   "sample_unit": "genome_id (multi-label over G1 cells)",
                   "loss": "mean over observed per-task BCE",
                   "threshold_role": "diagnostic, not clinical",
                   "pooling": "allele masked-mean -> genome mean; per-drug heads",
+                  "rq5_case_material": "stage-6 only; stage-7 case re-scoring uses "
+                                       "zero-shot scorers (proposal §2)",
                   "g2": "NOT_EVALUATED", "g4": "NOT_EVALUATED"}
     (out_dir / f"provenance_{args.outer_fold}.json").write_text(
         json.dumps(provenance, indent=2, ensure_ascii=False) + "\n"
     )
+    if device.type == "cuda":
+        torch, _ = _load_torch()
+        print(f"[mem] cuda_max_allocated_GiB="
+              f"{torch.cuda.max_memory_allocated() / 2 ** 30:.2f} "
+              f"cuda_max_reserved_GiB={torch.cuda.max_memory_reserved() / 2 ** 30:.2f}",
+              flush=True)
     n_ok = sum(1 for r in metric_rows if r.get("status") == "OK")
     print(f"[done] {len(pred_rows)} prediction rows -> {preds_path}; "
           f"{n_ok}/{len(metric_rows)} cell-seed metrics -> {metrics_path}",

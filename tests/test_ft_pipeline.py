@@ -436,3 +436,70 @@ def test_build_multitask_samples_on_real_split(ft03):
         assert s["seqs"]
     n_obs = ft03.observed_counts(samples, 17)
     assert n_obs.shape == (17,) and n_obs.sum() > 0
+
+
+# ---------------------------------------------------------------------------
+# D179Y/Ω-loop allele-level exclusion (study B red line, 3.6-d semantics)
+# ---------------------------------------------------------------------------
+
+
+def test_load_exclusion_alleles(tmp_path, ft01, ft03):
+    for mod in (ft01, ft03):
+        excl, stats = mod.load_exclusion_alleles(None)
+        assert excl == set() and stats == {"enabled": False}
+        p = tmp_path / "exclusion.csv"
+        p.write_text(
+            "allele,gene_family,exclusion_reason\n"
+            "KPC-31,KPC,kpc_d178y_equals_ambler_d179y;omega_loop\n"
+            "TEM-20,TEM,omega_loop_sequential_163_182\n"
+            "KPC-31,KPC,duplicate row must dedupe\n"
+        )
+        excl, stats = mod.load_exclusion_alleles(p)
+        assert excl == {"KPC-31", "TEM-20"}
+        assert stats["enabled"] is True
+        assert stats["n_excluded_alleles"] == 2
+        assert len(stats["sha256"]) == 64
+        with pytest.raises(FileNotFoundError):
+            mod.load_exclusion_alleles(tmp_path / "missing.csv")
+        empty = tmp_path / "empty.csv"
+        empty.write_text("allele,gene_family\n")
+        with pytest.raises(ValueError):
+            mod.load_exclusion_alleles(empty)
+
+
+def test_load_allele_index_exclusion_subset(tmp_path, ft01, ft03):
+    for mod in (ft01, ft03):
+        variants, fasta = _write_fixture_inputs(tmp_path)
+        index, stats = mod.load_allele_index(variants, fasta, exclude_alleles={"KPC-2"})
+        # allele-subset: g1 keeps TEM-1 (genome NOT dropped); g4 (only KPC-2) empties
+        assert index == {"g1": ["MKTAA"]}
+        assert stats["n_pairs_excluded"] == 2
+        assert stats["n_genomes_hit_by_exclusion"] == 2
+        assert stats["n_genomes_empty_after_exclusion"] == 1
+        index0, stats0 = mod.load_allele_index(variants, fasta)
+        assert set(index0) == {"g1", "g4"}  # default path unchanged
+        assert stats0["n_pairs_excluded"] == 0
+
+
+def test_exclusion_carrier_genomes(tmp_path, ft01, ft03):
+    for mod in (ft01, ft03):
+        variants, fasta = _write_fixture_inputs(tmp_path)
+        assert mod.exclusion_carrier_genomes(variants, fasta, {"KPC-2"}) == {"g1", "g4"}
+        assert mod.exclusion_carrier_genomes(variants, fasta, set()) == set()
+
+
+def test_load_case_tasks_and_extra_drugs(ft03):
+    cells = ft03.load_case_tasks(ft03.DEFAULT_G1_COUNTS, {"ceftazidime/avibactam"})
+    assert cells == [
+        ("Escherichia coli", "ceftazidime/avibactam"),
+        ("Klebsiella pneumoniae", "ceftazidime/avibactam"),
+    ]
+    assert ft03.load_case_tasks(ft03.DEFAULT_G1_COUNTS, set()) == []
+    args = ft03.build_parser().parse_args(["--extra-drugs", "ceftazidime/avibactam"])
+    tasks = ft03.validate_args(args, "full")
+    assert len(tasks) == ft03.EXPECTED_G1_CELLS + 2
+    assert ("Klebsiella pneumoniae", "ceftazidime/avibactam") in tasks
+    assert len(ft03.validate_args(ft03.build_parser().parse_args([]), "full")) == 17
+    bad = ft03.build_parser().parse_args(["--extra-drugs", "no/such-drug"])
+    with pytest.raises(ValueError):
+        ft03.validate_args(bad, "full")

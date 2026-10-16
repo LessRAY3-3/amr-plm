@@ -378,7 +378,8 @@ def build_net(backbone, head):
             genome.index_add_(0, idx, allele)
             genome = genome / torch.as_tensor(counts, dtype=genome.dtype,
                                               device=genome.device).unsqueeze(1)
-            return self.head(genome).squeeze(-1)
+            # pooled features follow the backbone dtype (bf16); heads are fp32
+            return self.head(genome.float()).squeeze(-1)
 
     return AlleleGenomeNet(backbone, head)
 
