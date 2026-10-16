@@ -19,7 +19,7 @@ results/
 checkpoints/
 release/
 
-# 数值产物按需再生（嵌入缓存、split 索引等；保留 id + sha256 溯源）
+# 数值产物按需再生（嵌入缓存、模型权重等；保留 id + sha256 溯源）
 *.npz
 *.pt
 *.pth
@@ -29,6 +29,10 @@ release/
 *.hdf5
 *.sdf
 *.zip
+
+# 例外：frozen split 索引 npz 入库（共 ~14MB，含 contract 校验和，CI 测试直接加载；
+# 由 scripts/15_make_splits.py 从已入库 CSV 确定性重建）
+!data/processed/splits/*.npz
 
 # 系统垃圾
 .DS_Store
