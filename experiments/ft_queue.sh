@@ -79,6 +79,20 @@ for cell in "${FT01_CELLS[@]}"; do
   done
 done
 
+# ---- Phase 3: ft_02 fullFT-300M 5 cells x 3 seeds (G4 tier 3; 2026-10-17 补排) ----
+for cell in "${FT01_CELLS[@]}"; do
+  sp="${cell%%|*}"
+  dr="${cell##*|}"
+  slug="$("$PY" -c 'import re,sys;print(re.sub(r"[^a-z0-9]+", "-", (sys.argv[1] + "-" + sys.argv[2]).lower()).strip("-"))' "$sp" "$dr")"
+  for seed in 42 43 44; do
+    run_job "ft02_${slug}_s$seed" scripts/ft_02_fullft_esmc300m.py \
+      --seeds "$seed" \
+      --species "$sp" --drugs "$dr" \
+      --exclude-alleles "$EXCL" --no-save-backbone \
+      --out-dir "results/ft02/$slug/s$seed"
+  done
+done
+
 # ---- Merge per-seed / per-cell outputs into per-fold tables ----
 "$PY" - <<'EOF'
 import glob
@@ -94,6 +108,8 @@ PAIRS = [
     ("results/ft03/s*/joint_summary_random.csv", "results/ft03/joint_summary_random.csv"),
     ("results/ft01/*/s*/metrics_random.csv", "results/ft01/metrics_random.csv"),
     ("results/ft01/*/s*/preds_random.csv", "results/ft01/preds_random.csv"),
+    ("results/ft02/*/s*/metrics_random.csv", "results/ft02/metrics_random.csv"),
+    ("results/ft02/*/s*/preds_random.csv", "results/ft02/preds_random.csv"),
 ]
 for pattern, out in PAIRS:
     files = sorted(glob.glob(pattern))
