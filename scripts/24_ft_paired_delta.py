@@ -174,11 +174,11 @@ def run_family(family: str, args, m16, labels, label_sha, records, seeds,
     if not files:
         raise SystemExit(f"no ft preds for family {family}: {cfg['pattern']}")
     if cfg["focus_cell_only"]:
-        # group files by run dir; evaluate only the dir's focus cell
-        by_dir: dict[Path, list[Path]] = {}
+        # group seed dirs under each cell slug so seeds aggregate per cell
+        by_slug: dict[str, list[Path]] = {}
         for f in files:
-            by_dir.setdefault(f.parent, []).append(f)
-        groups = [(slug_to_cell(d.parent.name), fs) for d, fs in by_dir.items()]
+            by_slug.setdefault(f.parent.parent.name, []).append(f)
+        groups = [(slug_to_cell(slug), fs) for slug, fs in by_slug.items()]
         groups = [(c, fs) for c, fs in groups if c is not None]
     else:
         groups = [(None, files)]
