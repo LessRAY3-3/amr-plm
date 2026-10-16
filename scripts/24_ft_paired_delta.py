@@ -75,7 +75,7 @@ def aggregate_ft_preds(files: list[Path]) -> pd.DataFrame:
 
     y_true must agree across seeds for every row; disagreements raise.
     """
-    frames = [pd.read_csv(f) for f in files]
+    frames = [pd.read_csv(f, dtype={"genome_id": str}) for f in files]
     base_cols = {"species", "drug", "genome_id", "y_true", "y_prob"}
     for f, df in zip(files, frames):
         missing = base_cols - set(df.columns)
