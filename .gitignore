@@ -36,3 +36,6 @@ release/
 
 # 系统垃圾
 .DS_Store
+
+# 外部只读代码镜像（ProSST 量化器等；不入库，克隆脚本可重建）
+third_party/
