@@ -1,5 +1,25 @@
 # 实验日志（Experiment Log）
 
+## 2026-10-17 · 阶段 6 微调队列收官：ft01 五格×3seed 全落档，严格翻盘总计 0/24（win4070 训练 / m4air+m3max 判读）
+
+- **问题**：ft_queue 全部 14 任务收尾（ft03×3 + ft01 五格×3，2026-10-17T03:34:55
+  ALL DONE，零 FAIL），补全最后一格 Kp ertapenem 的翻案判读。
+- **方法**：同 10-16 条目（24 号脚本，presence 侧在 ft 测试人群重拟合 +
+  grouped paired bootstrap B=10,000）；ft01 每格 3-seed 聚合。
+- **Headline 数字**（ft01 五格，每格取 presence 最优模型对照）：
+  Kp ertapenem Δ=−0.020 [−0.035,−0.008]、Kp mero Δ=−0.028 [−0.042,−0.014]、
+  Kp pip-tazo Δ=−0.092 [−0.121,−0.063] 三格 CI 全程 <0（ft 显著劣于 presence）；
+  Ec aztreonam Δ=−0.026 [−0.064,+0.009]、Ec ceftazidime Δ=−0.011 [−0.024,+0.002]
+  CI 跨 0 但点估计负。**ft01 0/5 + ft03 0/19 = 微调严格翻盘 0/24 格**。
+  Kp ertapenem 即 G2 时代 frozen 嵌入反超基线的 3 格之一——微调后该优势
+  未能守住（LoRA-600M Δ 显著为负）。
+- **口径备忘**：已跑档 = ft01（LoRA-600M）、ft03（fullFT-300M 多任务头）；
+  ft02（fullFT-300M 单格）与 ft_04/05 未排入队列——G4 微调经济学的完整
+  TOST 五档判定仍欠 ft02， Resume 方式：`nohup bash experiments/ft_queue.sh`
+  仅会补跑缺失档（done-marker 跳过已完成）。
+- commit：（本条入库后补）
+- **产出机器署名**：训练 win4070；判读 m4air/m3max。
+
 ## 2026-10-16 · 阶段 6 收菜（一）：ft03 三 seed 翻案判读（未翻案）+ RQ5 联合预测 + ProSST-2048 面板 233/235（win4070 训练 / m4air 判读）
 
 - **问题**：HANDOFF §6 今晚收菜——ft03（ESMC-300M fullFT 多任务序数头）三 seed
