@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -95,8 +96,23 @@ def aggregate_ft_preds(files: list[Path]) -> pd.DataFrame:
     return agg
 
 
+def slugify(text: str) -> str:
+    """'Klebsiella pneumoniae' -> 'klebsiella-pneumoniae'; same for drugs."""
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def dump_cell_preds(dump_dir: Path, family: str, species: str, drug: str,
+                    model: str, frame: pd.DataFrame) -> Path:
+    """Write per-genome ft/presence scores for one (cell, model) as csv."""
+    dump_dir.mkdir(parents=True, exist_ok=True)
+    out = dump_dir / f"{family}_{slugify(species)}_{slugify(drug)}_{model}.csv"
+    frame.to_csv(out, index=False)
+    return out
+
+
 def cell_rows(m16, labels, sp, contract, records, species, drug, ft_cell,
-              models, seeds, n_boot, label_sha) -> list[dict]:
+              models, seeds, n_boot, label_sha, dump_dir: Path | None = None,
+              family: str = "") -> list[dict]:
     """One paired-delta row per presence model for one cell."""
     from sklearn.feature_extraction import DictVectorizer
 
@@ -151,6 +167,14 @@ def cell_rows(m16, labels, sp, contract, records, species, drug, ft_cell,
     for model in models:
         scores_p = m16._seed_scores(model, x_p_tr, y_tr, x_p_te, seeds)
         s_p = np.mean(np.stack(scores_p), axis=0)
+        if dump_dir is not None:
+            dump_cell_preds(dump_dir, family, species, drug, model, pd.DataFrame({
+                "genome_id": te_genomes,
+                "y_true": y_te,
+                "group": groups,
+                "s_ft": s_ft,
+                "s_presence": s_p,
+            }))
         auroc_ft = float(m16.metric_fn("auroc", y_te, s_ft))
         auroc_p = float(m16.metric_fn("auroc", y_te, s_p))
         point, lo, hi = m16.paired_bootstrap_delta(
@@ -172,7 +196,7 @@ def cell_rows(m16, labels, sp, contract, records, species, drug, ft_cell,
 
 
 def run_family(family: str, args, m16, labels, label_sha, records, seeds,
-               models, n_boot) -> pd.DataFrame:
+               models, n_boot, dump_dir: Path | None = None) -> pd.DataFrame:
     cfg = FAMILIES[family]
     files = sorted(REPO.glob(cfg["pattern"]))
     if not files:
@@ -201,7 +225,8 @@ def run_family(family: str, args, m16, labels, label_sha, records, seeds,
                     continue
                 rows.extend(cell_rows(
                     m16, labels, sp, contract, records, species, drug,
-                    ft_cell, models, seeds, n_boot, label_sha))
+                    ft_cell, models, seeds, n_boot, label_sha,
+                    dump_dir=dump_dir, family=family))
     out = pd.DataFrame(rows)
     out.insert(0, "family", family)
     return out
@@ -217,6 +242,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--models", default=",".join(MODEL_CHOICES))
     ap.add_argument("--seeds", default=",".join(str(s) for s in DEFAULT_SEEDS))
     ap.add_argument("--n-boot", type=int, default=N_BOOT)
+    ap.add_argument("--dump-preds", type=Path, default=None, metavar="DIR",
+                    help="write per-genome ft/presence scores under DIR "
+                         "({family}_{species}_{drug}_{model}.csv); default: no dump")
     args = ap.parse_args(argv)
 
     m16 = load_script("amr_16_kmer", REPO / "scripts/16_kmer_baseline.py")
@@ -232,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
     seeds = tuple(int(s) for s in args.seeds.split(","))
 
     frame = run_family(args.family, args, m16, labels, label_sha, records,
-                       seeds, models, args.n_boot)
+                       seeds, models, args.n_boot, dump_dir=args.dump_preds)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     out_csv = args.out_dir / f"paired_delta_{args.family}_vs_presence.csv"
     frame.to_csv(out_csv, index=False)
@@ -249,6 +277,7 @@ def main(argv: list[str] | None = None) -> int:
         "models": args.models,
         "splits": ",".join(ALL_SPLITS),
         "preds_pattern": FAMILIES[args.family]["pattern"],
+        "dump_preds": str(args.dump_preds) if args.dump_preds else None,
     }
     out_csv.with_suffix(".json").write_text(
         json.dumps(provenance, indent=2) + "\n")
