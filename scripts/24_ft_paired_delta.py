@@ -47,6 +47,10 @@ FAMILIES = {
         "pattern": "results/ft01/*/s*/preds_random.csv",
         "focus_cell_only": True,  # one LoRA run per focus cell
     },
+    "ft02": {
+        "pattern": "results/ft02/*/s*/preds_random.csv",
+        "focus_cell_only": True,  # one fullFT run per focus cell
+    },
 }
 
 
