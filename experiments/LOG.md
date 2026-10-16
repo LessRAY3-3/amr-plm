@@ -12,10 +12,14 @@
   - **微调未翻案**（ft03，random split 19 格含 2 CASE_ONLY 追加头）：主表 17 格
     Δ(均值)全负（最差 Ec ampicillin −0.278；Kp cefotaxime +0.0016 ≈ 平）。
     唯二正值：Ec CAZ-AVI +0.238（AUROC=1.0，n_test=19，设计内案例药不进主表）、
-    Kp cefotaxime +0.0016。注意：此处是 3-seed 均值差；严格 ΔCI>0 口径需
-    基线逐基因组 preds（presence 基线未存 preds，G4 终判前补或按均值差+seed
-    离散度如实标注）。ft03 等位子集排除使测试集与基线不完全同人群
-    （allelic strip 语义见 win4070 未提交脚本 diff，今晚已入库）。
+    Kp cefotaxime +0.0016。ft03 等位子集排除使测试集与基线不完全同人群
+    （allelic strip 语义见 ft_03 docstring）。
+  - **严格判定（补，`scripts/24_ft_paired_delta.py`，m3max CPU）**：presence 侧
+    按 21 号口径在 ft 自己的测试人群上重拟合，grouped paired bootstrap
+    B=10,000。**ft03 0/19 格、ft01 0/4 格 ΔCI_lo>0 全部未过**（Ec CAZ-AVI
+    Δ=+0.167 但 CI_lo=0.000 贴线不算）。跨机复算（m4air vs m3max，38+8 共享行）
+    逐位一致——钉版环境下流水线确定性，跨机零漂移。xgboost 档仅 m4air 可算
+    （m3max xgboost 3.4.1 × numpy 2.5 segfault，环境债记于此）。
   - **RQ5**：ft03 预测 CAZ-AVI R ∧ meropenem S 在携带排除等位基因组中
     Kp 17.7±2.4%（s43/s44 口径，n_carrier=334/fold），Ec 0%；而实测表型
     0/46（Kp）——多任务头**系统性高估**"CAZ-AVI 耐药→碳青霉烯敏感"
