@@ -74,6 +74,8 @@ def test_help_and_defaults(name):
     assert proc.returncode == 0, proc.stderr
     assert "--dry-run" in proc.stdout
     assert "--outer-fold" in proc.stdout
+    assert "--exclude-alleles" in proc.stdout
+    assert args.exclude_alleles is None  # exclusion off unless the CSV is given
 
 
 @pytest.mark.parametrize("name", FT_SCRIPTS)
@@ -443,8 +445,8 @@ def test_build_multitask_samples_on_real_split(ft03):
 # ---------------------------------------------------------------------------
 
 
-def test_load_exclusion_alleles(tmp_path, ft01, ft03):
-    for mod in (ft01, ft03):
+def test_load_exclusion_alleles(tmp_path, ft01, ft02, ft03):
+    for mod in (ft01, ft02, ft03):
         excl, stats = mod.load_exclusion_alleles(None)
         assert excl == set() and stats == {"enabled": False}
         p = tmp_path / "exclusion.csv"
@@ -467,8 +469,8 @@ def test_load_exclusion_alleles(tmp_path, ft01, ft03):
             mod.load_exclusion_alleles(empty)
 
 
-def test_load_allele_index_exclusion_subset(tmp_path, ft01, ft03):
-    for mod in (ft01, ft03):
+def test_load_allele_index_exclusion_subset(tmp_path, ft01, ft02, ft03):
+    for mod in (ft01, ft02, ft03):
         variants, fasta = _write_fixture_inputs(tmp_path)
         index, stats = mod.load_allele_index(variants, fasta, exclude_alleles={"KPC-2"})
         # allele-subset: g1 keeps TEM-1 (genome NOT dropped); g4 (only KPC-2) empties
@@ -481,8 +483,8 @@ def test_load_allele_index_exclusion_subset(tmp_path, ft01, ft03):
         assert stats0["n_pairs_excluded"] == 0
 
 
-def test_exclusion_carrier_genomes(tmp_path, ft01, ft03):
-    for mod in (ft01, ft03):
+def test_exclusion_carrier_genomes(tmp_path, ft01, ft02, ft03):
+    for mod in (ft01, ft02, ft03):
         variants, fasta = _write_fixture_inputs(tmp_path)
         assert mod.exclusion_carrier_genomes(variants, fasta, {"KPC-2"}) == {"g1", "g4"}
         assert mod.exclusion_carrier_genomes(variants, fasta, set()) == set()

@@ -17,6 +17,11 @@ LoRA 档在 ft_01；RQ5 多任务序数头在 ft_03。
 * 数据：audit_v3 labels + ``allele_seqs.fa`` / ``amrfinder_variants.csv``
   （17b 过滤 import 复用，缺等位跳过计数）；frozen splits contract v2 经
   ``16_kmer_baseline.verified_split``（import，不复制）。
+* **D179Y/Ω-loop 等位级排除（案例红线，3.6-d 语义）**：``--exclude-alleles``
+  指向 study_b 排除表时按**等位子集排除**——train/valid 基因组只剔除命中的
+  排除等位、保留其余等位（不做整基因组 holdout），剔空的基因组跳过并计数；
+  红线作用域 = 监督训练（proposal §2），**测试输入默认保留完整等位**，
+  ``--exclude-eval`` 改为测试同剔；预测行带 ``carries_excluded_allele`` 标记。
 * 模式：``--full-finetune``（默认，主干全参数可训 + 梯度检查点 + AMP bf16 +
   梯度累积）vs ``--frozen-head-only``（主干冻结、仅头可训的对照；此时不开梯度
   检查点、主干共享于同 seed 的各 cell）。两者同传报错。
@@ -29,6 +34,7 @@ LoRA 档在 ft_01；RQ5 多任务序数头在 ft_03。
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import math
@@ -133,7 +139,62 @@ def segment_mean(values: np.ndarray, counts: list[int]) -> np.ndarray:
     return out
 
 
-def load_allele_index(variants_path: Path, fasta_path: Path) -> tuple[dict[str, list[str]], dict]:
+def load_exclusion_alleles(path: Path | None) -> tuple[set[str], dict]:
+    """study_b D179Y/Ω-loop exclusion CSV (``allele`` column) -> id set + stats.
+
+    等位级排除表（3.6-d：allelic red line, NOT a genome-level holdout）。
+    ``None`` -> 空集 + ``{"enabled": False}``；文件缺失 / 无 allele 列 / 空表
+    fail-closed 抛错。统计含 sha256 供 provenance。
+    """
+    if path is None:
+        return set(), {"enabled": False}
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(path)
+    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    if "allele" not in df.columns:
+        raise ValueError(f"exclusion table missing 'allele' column: {path}")
+    alleles = sorted({a for a in df["allele"] if a})
+    if not alleles:
+        raise ValueError(f"empty exclusion allele list: {path}")
+    stats = {
+        "enabled": True,
+        "path": str(path),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "n_excluded_alleles": len(alleles),
+        "scope": "allele-subset strip on train/valid (3.6-d allelic semantics); "
+                 "test inputs intact unless --exclude-eval",
+    }
+    return set(alleles), stats
+
+
+def exclusion_carrier_genomes(variants_path: Path, fasta_path: Path,
+                              excluded: set[str]) -> set[str]:
+    """Genomes carrying >=1 excluded allele that has a FASTA sequence.
+
+    预测行的 ``carries_excluded_allele`` 标记来源；与是否被 ``--exclude-eval``
+    剔除无关（记录的是携带事实）。
+    """
+    if not excluded:
+        return set()
+    m17 = load_script("17b_embed_alleles")
+    variants = pd.read_csv(variants_path, dtype=str, keep_default_na=False)
+    rows = m17.protein_allele_rows(variants)
+    seqs = m17.read_fasta(fasta_path)
+    carriers: set[str] = set()
+    for genome, allele in zip(
+        rows["genome_id"].astype(str), rows["allele_id"].astype(str), strict=True
+    ):
+        if allele in excluded and allele in seqs:
+            carriers.add(genome)
+    return carriers
+
+
+def load_allele_index(
+    variants_path: Path,
+    fasta_path: Path,
+    exclude_alleles: set[str] | None = None,
+) -> tuple[dict[str, list[str]], dict]:
     """genome_id -> deduped observed bla allele sequences (embed-pipeline inputs).
 
     Joins ``amrfinder_variants.csv`` (row filter imported from
@@ -141,6 +202,10 @@ def load_allele_index(variants_path: Path, fasta_path: Path) -> tuple[dict[str, 
     ``allele_seqs.fa`` (allele_id -> sequence, built by 17b). Alleles missing
     from the FASTA are dropped and counted; genomes left with zero sequences
     never enter the index and are counted later by ``build_cell_samples``.
+
+    ``exclude_alleles`` = **等位子集排除**：命中等位的 (genome, allele) 对不入
+    索引并计数，基因组其余等位保留（非整基因组剔除）；剔空的基因组不入索引并
+    以 ``n_genomes_empty_after_exclusion`` 计数。
     """
     for p in (variants_path, fasta_path):
         if not Path(p).exists():
@@ -148,14 +213,17 @@ def load_allele_index(variants_path: Path, fasta_path: Path) -> tuple[dict[str, 
                 f"{p} not found (embed 管线产物：先跑 17b_embed_alleles 生成 "
                 "allele_seqs.fa，再微调)"
             )
+    excluded = set(exclude_alleles or ())
     m17 = load_script("17b_embed_alleles")
     variants = pd.read_csv(variants_path, dtype=str, keep_default_na=False)
     rows = m17.protein_allele_rows(variants)
     seqs = m17.read_fasta(fasta_path)
     index: dict[str, list[str]] = {}
     seen: dict[str, set[str]] = {}
+    seen_excluded: dict[str, set[str]] = {}
     n_pairs = 0
     n_missing = 0
+    n_excluded = 0
     for genome, allele in zip(
         rows["genome_id"].astype(str), rows["allele_id"].astype(str), strict=True
     ):
@@ -163,6 +231,10 @@ def load_allele_index(variants_path: Path, fasta_path: Path) -> tuple[dict[str, 
         seq = seqs.get(allele)
         if seq is None:
             n_missing += 1
+            continue
+        if allele in excluded:
+            if allele not in seen_excluded.setdefault(genome, set()):
+                n_excluded += 1
             continue
         if allele in seen.setdefault(genome, set()):
             continue
@@ -176,6 +248,10 @@ def load_allele_index(variants_path: Path, fasta_path: Path) -> tuple[dict[str, 
         "n_pairs_allele_missing_in_fasta": n_missing,
         "n_genomes_with_alleles": len(index),
         "n_fasta_alleles": len(seqs),
+        "n_pairs_excluded": int(n_excluded),
+        "n_genomes_hit_by_exclusion": len(seen_excluded),
+        "n_genomes_empty_after_exclusion": len(set(seen_excluded) - set(index)),
+        "n_excluded_alleles_listed": len(excluded),
     }
     return index, stats
 
@@ -572,6 +648,13 @@ def build_parser() -> argparse.ArgumentParser:
                    help="amrfinder_variants.csv; genome -> allele calls (17b filter)")
     p.add_argument("--g1-counts", type=Path, default=DEFAULT_G1_COUNTS,
                    help="G1 verdict table; PASS/PASS+CLONE_WARNING cells are trained")
+    p.add_argument("--exclude-alleles", type=Path, default=None,
+                   help="study_b D179Y/Ω-loop exclusion CSV (allele column); "
+                        "等位子集排除 on train/valid —— 命中等位剔除、基因组保留 "
+                        "其余等位（3.6-d allelic 语义，非整基因组 holdout）")
+    p.add_argument("--exclude-eval", action="store_true",
+                   help="test inputs also strip excluded alleles "
+                        "(default: test intact — red line scopes supervised training)")
     p.add_argument("--outer-fold", default="random", choices=list(ALL_SPLITS),
                    help="frozen split used as the outer CV fold")
     p.add_argument("--species", default="", help="comma filter, default all G1 species")
@@ -657,7 +740,23 @@ def main(argv=None) -> int:
         args.splits_dir / f"{args.outer_fold}.npz", labels, label_sha
     )
     group_ids = np.asarray(split["group_ids"])
-    allele_index, allele_stats = load_allele_index(args.variants, args.allele_fasta)
+    excluded, excl_stats = load_exclusion_alleles(args.exclude_alleles)
+    allele_index_tr, allele_stats = load_allele_index(
+        args.variants, args.allele_fasta, excluded
+    )
+    if excluded and not args.exclude_eval:
+        allele_index_te, _ = load_allele_index(args.variants, args.allele_fasta)
+        eval_scope = "intact"
+    else:
+        allele_index_te = allele_index_tr
+        eval_scope = "stripped" if excluded else "n/a"
+    carriers = (
+        exclusion_carrier_genomes(args.variants, args.allele_fasta, excluded)
+        if excluded else set()
+    )
+    print(f"[exclusion] enabled={bool(excluded)} eval_inputs={eval_scope} "
+          f"excluded_alleles={len(excluded)} carrier_genomes={len(carriers)} "
+          f"stats={excl_stats}", flush=True)
     print(f"[data] labels={len(labels)} rows sha={label_sha[:12]} "
           f"split={args.outer_fold} (schema {contract['schema_version']}, "
           f"group_key={contract['group_key']}) alleles={allele_stats} "
@@ -696,11 +795,12 @@ def main(argv=None) -> int:
                 tr_idx, group_ids, args.inner_val_fraction, seed
             )
             samples_tr, skip_tr = build_cell_samples(
-                labels, tr_sub, group_ids, allele_index
+                labels, tr_sub, group_ids, allele_index_tr
             )
-            samples_va, _ = build_cell_samples(labels, va_idx, group_ids, allele_index)
+            samples_va, _ = build_cell_samples(labels, va_idx, group_ids,
+                                               allele_index_tr)
             samples_te, skip_te = build_cell_samples(labels, te_idx, group_ids,
-                                                     allele_index)
+                                                     allele_index_te)
             row_base["n_skipped_no_allele"] = skip_tr + skip_te
             if not samples_tr or not samples_va or not samples_te:
                 metric_rows.append({**row_base, "status": "NO_ALLELES",
@@ -739,6 +839,9 @@ def main(argv=None) -> int:
                     "outer_fold": args.outer_fold, "model": args.model,
                     "mode": mode, "labels_sha256": label_sha,
                     "split_arrays_sha256": contract.get("arrays_sha256"),
+                    "exclusion": excl_stats,
+                    "exclude_eval": bool(args.exclude_eval and excluded),
+                    "eval_allele_scope": eval_scope,
                     "best_epoch": summary["best_epoch"],
                     "best_valid_score": summary["best_score"],
                     "valid_metric": summary["val_metric"],
@@ -764,6 +867,8 @@ def main(argv=None) -> int:
                                   "species": species, "drug": drug,
                                   "genome_id": s["genome_id"],
                                   "group_id": s["group_id"],
+                                  "carries_excluded_allele":
+                                      s["genome_id"] in carriers,
                                   "y_true": int(yv), "y_prob": float(pv)})
             if mode == MODE_FULL:
                 del net, head, base  # fullFT mutates the backbone: reload next cell
@@ -786,6 +891,10 @@ def main(argv=None) -> int:
                   "model": args.model, "mode": mode,
                   "full_finetune_flag": bool(args.full_finetune),
                   "lr": args.lr, "allele_stats": allele_stats,
+                  "exclusion": excl_stats,
+                  "exclude_eval": bool(args.exclude_eval and excluded),
+                  "eval_allele_scope": eval_scope,
+                  "n_excluded_carrier_genomes": len(carriers),
                   "n_cells": len(cells), "sample_unit": "genome_id x drug",
                   "threshold_role": "diagnostic, not clinical",
                   "pooling": "allele masked-mean -> genome mean; genome-level BCE",
