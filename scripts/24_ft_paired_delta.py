@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Paired ΔAUROC (grouped bootstrap): fine-tuned pLM heads vs presence baseline.
+
+Stage-6 G4-grade statistics. ``16_kmer_baseline`` stores no per-genome scores,
+so the presence side is re-fit here exactly as in 21_g2_paired_delta (same
+frozen split verify, same DictVectorizer presence branch, same 3-seed
+protocol, BOOT_SEED from 16) and evaluated on the *ft model's own test
+population* (ft eval sets differ from the frozen test rows because of the
+allelic exclusion strip, so pairing happens on the ft genomes — both scorers
+predict exactly those genomes, bootstrap resamples them identically).
+
+Population contract: every ft-pred genome must exist in the frozen-split test
+rows of its cell; violations fail the cell loudly (no silent drop).
+
+Usage (repo root):
+    .venv/bin/python scripts/24_ft_paired_delta.py --family ft03
+    .venv/bin/python scripts/24_ft_paired_delta.py --family ft01
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from amr_contract import sha256_file
+
+REPO = Path(__file__).resolve().parents[1]
+DEFAULT_LABELS = REPO / "data/processed/audit_v3/labels_genome_drug.csv"
+DEFAULT_SPLITS_DIR = REPO / "data/processed/splits"
+DEFAULT_INVENTORY = REPO / "data/processed/audit_v3/gene_inventory.csv"
+DEFAULT_OUT_DIR = REPO / "results" / "ft_paired_delta"
+ALL_SPLITS = ("random",)  # ft queue has only run the random outer fold so far
+MODEL_CHOICES = ("logreg", "rf", "xgb")
+DEFAULT_SEEDS = (42, 43, 44)
+N_BOOT = 10_000
+
+FAMILIES = {
+    "ft03": {
+        "pattern": "results/ft03/s*/preds_random.csv",
+        "focus_cell_only": False,  # multitask: all cells in one run
+    },
+    "ft01": {
+        "pattern": "results/ft01/*/s*/preds_random.csv",
+        "focus_cell_only": True,  # one LoRA run per focus cell
+    },
+}
+
+
+def load_script(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def slug_to_cell(slug: str) -> tuple[str, str] | None:
+    """'klebsiella-pneumoniae-meropenem' -> (species, drug); None if unknown."""
+    known = {
+        "klebsiella-pneumoniae-meropenem": ("Klebsiella pneumoniae", "meropenem"),
+        "klebsiella-pneumoniae-piperacillin-tazobactam":
+            ("Klebsiella pneumoniae", "piperacillin/tazobactam"),
+        "escherichia-coli-aztreonam": ("Escherichia coli", "aztreonam"),
+        "escherichia-coli-ceftazidime": ("Escherichia coli", "ceftazidime"),
+        "klebsiella-pneumoniae-ertapenem": ("Klebsiella pneumoniae", "ertapenem"),
+    }
+    return known.get(slug)
+
+
+def aggregate_ft_preds(files: list[Path]) -> pd.DataFrame:
+    """Mean ft probability per (species, drug, genome_id) across seed files.
+
+    y_true must agree across seeds for every row; disagreements raise.
+    """
+    frames = [pd.read_csv(f) for f in files]
+    base_cols = {"species", "drug", "genome_id", "y_true", "y_prob"}
+    for f, df in zip(files, frames):
+        missing = base_cols - set(df.columns)
+        if missing:
+            raise ValueError(f"{f} missing columns {sorted(missing)}")
+    all_rows = pd.concat(frames, ignore_index=True)
+    chk = all_rows.groupby(["species", "drug", "genome_id"]).y_true.nunique()
+    if (chk > 1).any():
+        raise ValueError("conflicting y_true across ft seed files")
+    agg = (all_rows.groupby(["species", "drug", "genome_id"], as_index=False)
+           .agg(y_true=("y_true", "first"), y_prob=("y_prob", "mean"),
+                n_seeds=("y_prob", "size")))
+    return agg
+
+
+def cell_rows(m16, labels, sp, contract, records, species, drug, ft_cell,
+              models, seeds, n_boot, label_sha) -> list[dict]:
+    """One paired-delta row per presence model for one cell."""
+    from sklearn.feature_extraction import DictVectorizer
+
+    cells = np.flatnonzero(labels.species.eq(species) & labels.drug.eq(drug))
+    tr = sp["train_idx"][np.isin(sp["train_idx"], cells)]
+    te = sp["test_idx"][np.isin(sp["test_idx"], cells)]
+    y_tr = labels.iloc[tr].sir.eq("R").to_numpy(dtype=int)
+    test_frame = labels.iloc[te][["genome_id"]].copy()
+    test_frame["y_te"] = labels.iloc[te].sir.eq("R").to_numpy(dtype=int)
+    test_frame["group"] = np.asarray(sp["group_ids"][te])
+
+    summary = {
+        "split": str(sp.get("split_name", contract.get("split", ""))),
+        "species": species,
+        "drug": drug,
+        "n_train": int(len(tr)),
+        "n_test_ft": int(len(ft_cell)),
+        "n_test_split": int(len(te)),
+        "bootstrap_unit": str(contract.get("group_key", "")),
+        "labels_sha256": label_sha,
+    }
+    if len(set(y_tr)) < 2:
+        return [{**summary, "model": m, "status": "UNAVAILABLE_TRAIN"}
+                for m in models]
+
+    j = ft_cell.merge(test_frame, on="genome_id", how="left", indicator=True)
+    missing = int((j._merge != "both").sum())
+    if missing:
+        # ft population must be a subset of the frozen test rows
+        return [{**summary, "model": m, "n_missing_from_split": missing,
+                 "status": "FT_GENOMES_OUTSIDE_FROZEN_SPLIT"}
+                for m in models]
+    if not (j.y_true.to_numpy() == j.y_te.to_numpy()).all():
+        return [{**summary, "model": m, "status": "FT_LABELS_CONFLICT"} for m in models]
+    if len(set(j.y_te)) < 2:
+        return [{**summary, "model": m, "status": "SINGLE_CLASS_TEST"}
+                for m in models]
+
+    tr_genomes = labels.iloc[tr].genome_id.tolist()
+    te_genomes = j.genome_id.tolist()
+    vectorizer = DictVectorizer(sparse=True)
+    x_p_tr = vectorizer.fit_transform([records.get(g, {}) for g in tr_genomes])
+    x_p_te = vectorizer.transform([records.get(g, {}) for g in te_genomes])
+    if x_p_tr.shape[1] == 0:
+        raise ValueError(f"no presence training features in cell {species}/{drug}")
+
+    y_te = j.y_te.to_numpy(dtype=int)
+    groups = j.group.to_numpy()
+    s_ft = j.y_prob.to_numpy(dtype=float)
+
+    rows = []
+    for model in models:
+        scores_p = m16._seed_scores(model, x_p_tr, y_tr, x_p_te, seeds)
+        s_p = np.mean(np.stack(scores_p), axis=0)
+        auroc_ft = float(m16.metric_fn("auroc", y_te, s_ft))
+        auroc_p = float(m16.metric_fn("auroc", y_te, s_p))
+        point, lo, hi = m16.paired_bootstrap_delta(
+            y_te, s_ft, s_p, "auroc", n_boot=n_boot, seed=m16.BOOT_SEED,
+            groups=groups,
+        )
+        rows.append({
+            **summary,
+            "model": model,
+            "auroc_ft": auroc_ft,
+            "auroc_presence": auroc_p,
+            "delta_auroc": float(point),
+            "delta_ci_lo": float(lo),
+            "delta_ci_hi": float(hi),
+            "n_missing_from_split": 0,
+            "status": "OK",
+        })
+    return rows
+
+
+def run_family(family: str, args, m16, labels, label_sha, records, seeds,
+               models, n_boot) -> pd.DataFrame:
+    cfg = FAMILIES[family]
+    files = sorted(REPO.glob(cfg["pattern"]))
+    if not files:
+        raise SystemExit(f"no ft preds for family {family}: {cfg['pattern']}")
+    if cfg["focus_cell_only"]:
+        # group files by run dir; evaluate only the dir's focus cell
+        by_dir: dict[Path, list[Path]] = {}
+        for f in files:
+            by_dir.setdefault(f.parent, []).append(f)
+        groups = [(slug_to_cell(d.parent.name), fs) for d, fs in by_dir.items()]
+        groups = [(c, fs) for c, fs in groups if c is not None]
+    else:
+        groups = [(None, files)]
+
+    rows: list[dict] = []
+    for split in ALL_SPLITS:
+        sp, contract = m16.verified_split(
+            args.splits_dir / (split + ".npz"), labels, label_sha)
+        for focus, fs in groups:
+            agg = aggregate_ft_preds(fs)
+            cells = ([focus] if focus is not None else
+                     sorted({(r.species, r.drug) for r in agg.itertuples()}))
+            for species, drug in cells:
+                ft_cell = agg[(agg.species == species) & (agg.drug == drug)]
+                if ft_cell.empty:
+                    continue
+                rows.extend(cell_rows(
+                    m16, labels, sp, contract, records, species, drug,
+                    ft_cell, models, seeds, n_boot, label_sha))
+    out = pd.DataFrame(rows)
+    out.insert(0, "family", family)
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
+    ap.add_argument("--splits-dir", type=Path, default=DEFAULT_SPLITS_DIR)
+    ap.add_argument("--inventory", type=Path, default=DEFAULT_INVENTORY)
+    ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
+    ap.add_argument("--family", choices=sorted(FAMILIES), required=True)
+    ap.add_argument("--models", default=",".join(MODEL_CHOICES))
+    ap.add_argument("--seeds", default=",".join(str(s) for s in DEFAULT_SEEDS))
+    ap.add_argument("--n-boot", type=int, default=N_BOOT)
+    args = ap.parse_args(argv)
+
+    m16 = load_script("amr_16_kmer", REPO / "scripts/16_kmer_baseline.py")
+    labels, _ = m16.split_module().load_labels(args.labels)
+    label_sha = sha256_file(args.labels)
+    models = tuple(args.models.split(","))
+    if set(models) - set(MODEL_CHOICES):
+        raise ValueError("unknown model")
+    if args.n_boot < 1:
+        raise ValueError("invalid bootstrap count")
+    inventory = pd.read_csv(args.inventory, dtype=str, keep_default_na=False)
+    records = m16.feature_records(inventory)
+    seeds = tuple(int(s) for s in args.seeds.split(","))
+
+    frame = run_family(args.family, args, m16, labels, label_sha, records,
+                       seeds, models, args.n_boot)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    out_csv = args.out_dir / f"paired_delta_{args.family}_vs_presence.csv"
+    frame.to_csv(out_csv, index=False)
+    provenance = {
+        "labels_sha256": label_sha,
+        "inventory": str(args.inventory),
+        "inventory_sha256": sha256_file(args.inventory),
+        "delta_definition": "auroc_ft - auroc_presence on the ft test "
+                            "population, paired grouped bootstrap",
+        "population_note": "pairing population = ft model's own eval genomes; "
+                           "presence side predicts the same genomes",
+        "n_boot": args.n_boot,
+        "seeds": args.seeds,
+        "models": args.models,
+        "splits": ",".join(ALL_SPLITS),
+        "preds_pattern": FAMILIES[args.family]["pattern"],
+    }
+    out_csv.with_suffix(".json").write_text(
+        json.dumps(provenance, indent=2) + "\n")
+    n_ok = int((frame.status == "OK").sum())
+    print(f"wrote {len(frame)} rows ({n_ok} OK) to {out_csv}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
