@@ -1,5 +1,25 @@
 # 实验日志（Experiment Log）
 
+## 2026-10-18 · 阶段 6 微调队列收官（二）：ft02 五格×3seed 终值，tier3 严格翻盘 0/5（win4070 训练 / m4air 判读）
+
+- **问题**：G4 微调经济学 tier3（ESMC-300M fullFT 单任务头）ft_queue resume 后
+  补齐 Kp ertapenem s43/s44（2026-10-18T02:05:42 ALL DONE，零 FAIL，前 13 任务
+  done-marker 跳过），刷新此前 1-seed 临时值，落 3-seed 终判。
+- **方法**：同 10-17 条目（24 号脚本 `--family ft02`，presence 侧在 ft 测试人群
+  重拟合 + grouped paired bootstrap B=10,000）；每格 3-seed 聚合。
+- **Headline 数字**（ft02 五格，每格取 presence 最优模型对照）：
+  Ec aztreonam Δ=−0.034 [−0.064,−0.009]、Ec ceftazidime Δ=−0.028 [−0.046,−0.011]、
+  Kp ertapenem Δ=−0.030 [−0.048,−0.015]、Kp mero Δ=−0.020 [−0.033,−0.008]、
+  Kp pip-tazo Δ=−0.071 [−0.098,−0.046]——**五格 CI 全程 <0，ft02 0/5 翻盘**。
+  Kp ertapenem 由 1-seed 临时值（Δ−0.036）刷新为 3-seed 终值（Δ−0.030），
+  判定不变（显著劣于基线）。累计：ft01 0/5 + ft02 0/5 + ft03 0/19 = **0/29**。
+  tier3 与 tier2 同向：fullFT-300M 未能翻案；与 G2 frozen 嵌入时代 Kp
+  ertapenem 反超基线的格局相比，微调后优势亦未守住。
+- **口径备忘**：`results/ft_paired_delta/paired_delta_ft02_vs_presence.csv`
+  15 行全 OK；tier1/tier4（m3 队列）未收，五档总表待其终值。
+- commit：（本条入库后补）
+- **产出机器署名**：训练 win4070；判读 m4air。
+
 ## 2026-10-17 · 阶段 6 微调队列收官：ft01 五格×3seed 全落档，严格翻盘总计 0/24（win4070 训练 / m4air+m3max 判读）
 
 - **问题**：ft_queue 全部 14 任务收尾（ft03×3 + ft01 五格×3，2026-10-17T03:34:55

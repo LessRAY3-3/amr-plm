@@ -2,7 +2,7 @@
 
 口径：presence 基线在 ft 测试人群重拟合，grouped paired bootstrap B=10,000，ΔCI_lo>0 为严格翻盘。每格取 presence 三模型中最优行。
 
-状态：tier2/5 完成（3-seed）；tier3 的 Kp ertapenem 为 1-seed 临时值（s43 被用户暂停打断，晚间 resume 后刷新）；tier1/tier4 在 m3 队列中。
+状态：tier2/3/5 完成（3-seed，tier3 于 2026-10-18 02:05 ALL DONE 后终收）；tier1/tier4 在 m3 队列中。
 
 | tier | 格 | ft AUROC | presence | Δ | CI_lo | CI_hi | 判定 |
 |---|---|---|---|---|---|---|---|
@@ -14,7 +14,7 @@
 | tier2_lora600m (ft01) | **小计** | | | | | | **0/5 翻盘** |
 | tier3_fullft300m (ft02) | Escherichia aztreonam | 0.9404 | 0.9741 | -0.0337 | -0.0638 | -0.0094 | 显著劣于基线 |
 | tier3_fullft300m (ft02) | Escherichia ceftazidime | 0.9461 | 0.9737 | -0.0276 | -0.0460 | -0.0113 | 显著劣于基线 |
-| tier3_fullft300m (ft02) | Klebsiella ertapenem | 0.9529 | 0.9891 | -0.0362 | -0.0567 | -0.0186 | 显著劣于基线 |
+| tier3_fullft300m (ft02) | Klebsiella ertapenem | 0.9589 | 0.9891 | -0.0302 | -0.0477 | -0.0152 | 显著劣于基线 |
 | tier3_fullft300m (ft02) | Klebsiella meropenem | 0.9639 | 0.9839 | -0.0200 | -0.0329 | -0.0080 | 显著劣于基线 |
 | tier3_fullft300m (ft02) | Klebsiella piperacillin/tazobactam | 0.8810 | 0.9523 | -0.0713 | -0.0985 | -0.0455 | 显著劣于基线 |
 | tier3_fullft300m (ft02) | **小计** | | | | | | **0/5 翻盘** |
