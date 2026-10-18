@@ -71,6 +71,10 @@ LR_FROZEN = 1e-3
 
 _TORCH: dict = {}
 _SCRIPTS: dict = {}
+# Process-level token cache for encode_batch: raw allele sequence -> truncated,
+# unpadded input_ids. max_length is constant for the process (args.max_length
+# set once at CLI parse), so it is deliberately not part of the key.
+_ENC_CACHE: dict[str, list[int]] = {}
 
 
 def _load_torch():
@@ -493,12 +497,56 @@ def enable_gradient_checkpointing(backbone) -> int:
     return n
 
 
+def tokenize_allele_seqs(tok, seqs: list[str], max_length: int) -> list[list[int]]:
+    """Tokenize sequences via the process-level id cache (unpadded rows).
+
+    The cache saves CPU only: hit and miss paths return bit-identical ids to
+    uncached per-sequence tokenization. Keys are raw sequence strings and
+    deliberately omit max_length — it is constant for the process
+    (``args.max_length`` fixed once at CLI parse).
+    """
+    rows: list[list[int]] = []
+    for seq in seqs:
+        ids = _ENC_CACHE.get(seq)
+        if ids is None:
+            ids = tok(seq, truncation=True, max_length=max_length)["input_ids"]
+            _ENC_CACHE[seq] = ids
+        rows.append(ids)
+    return rows
+
+
+def right_pad_ids(
+    rows: list[list[int]], pad_id: int
+) -> tuple[list[list[int]], list[list[int]]]:
+    """Right-pad rows to the batch max: (input_ids, attention_mask) as lists.
+
+    Right padding matches HF ``padding=True`` on the ESMC tokenizer
+    (``EsmSequenceTokenizer`` leaves transformers' ``padding_side`` default,
+    which is ``"right"``).
+    """
+    max_len = max(len(r) for r in rows)
+    ids = [r + [pad_id] * (max_len - len(r)) for r in rows]
+    mask = [[1] * len(r) + [0] * (max_len - len(r)) for r in rows]
+    return ids, mask
+
+
 def encode_batch(tok, samples, args, device):
-    """Tokenize the packed allele batch; returns (ids, mask, counts) on device."""
+    """Tokenize the packed allele batch; returns (ids, mask, counts) on device.
+
+    Token ids come from the process-level cache ``_ENC_CACHE``: the cache
+    saves CPU only — cached and uncached tokenization are bit-identical.
+    Cache keys are sequence strings without max_length (constant for the
+    process via ``args.max_length``). Padding is right-side with
+    ``tok.pad_token_id``, matching HF ``padding=True`` (ESMC tokenizer
+    default ``padding_side="right"``).
+    """
+    torch, _ = _load_torch()
     flat, counts = pack_allele_batch([s["seqs"] for s in samples])
-    enc = tok(flat, return_tensors="pt", padding=True, truncation=True,
-              max_length=args.max_length)
-    return (enc["input_ids"].to(device), enc["attention_mask"].to(device), counts)
+    rows = tokenize_allele_seqs(tok, flat, args.max_length)
+    ids, mask = right_pad_ids(rows, tok.pad_token_id)
+    input_ids = torch.tensor(ids, dtype=torch.long)
+    attention_mask = torch.tensor(mask, dtype=torch.long)
+    return (input_ids.to(device), attention_mask.to(device), counts)
 
 
 # ---------------------------------------------------------------------------

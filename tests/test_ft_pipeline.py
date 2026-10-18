@@ -148,6 +148,121 @@ def test_segment_mean(ft01):
         ft01.segment_mean(v[None], [3])  # not 2-D
 
 
+# ---------------------------------------------------------------------------
+# ft_02 token cache: per-sequence memoization + right padding (pure logic)
+# ---------------------------------------------------------------------------
+
+
+class _FakeTok:
+    """Callable stand-in for EsmcTokenizer: counts single-sequence calls.
+
+    Mirrors the HF single-string contract the cache relies on: returns
+    ``{"input_ids": list[int]}`` truncated to ``max_length`` when asked.
+    """
+
+    pad_token_id = 0
+
+    def __init__(self):
+        self.n_calls = 0
+
+    def __call__(self, seq, truncation=False, max_length=None, **kwargs):
+        assert isinstance(seq, str), "cached path must tokenize one sequence at a time"
+        self.n_calls += 1
+        ids = [(ord(c) % 31) + 1 for c in seq]  # ids in 1..31, never pad (0)
+        if truncation and max_length is not None:
+            ids = ids[:max_length]
+        return {"input_ids": ids}
+
+
+def _naive_right_pad(rows, pad_id):
+    """Independent reference: pad each row position-wise to the batch max."""
+    max_len = max(len(r) for r in rows)
+    exp_ids, exp_mask = [], []
+    for r in rows:
+        row_ids, row_mask = list(r), [1] * len(r)
+        while len(row_ids) < max_len:
+            row_ids.append(pad_id)
+            row_mask.append(0)
+        exp_ids.append(row_ids)
+        exp_mask.append(row_mask)
+    return exp_ids, exp_mask
+
+
+def test_encode_token_cache_dedupes_and_matches_reference(ft02):
+    ft02._ENC_CACHE.clear()
+    tok = _FakeTok()
+    args = SimpleNamespace(max_length=8)
+    samples = [
+        {"seqs": ["MKTAYIAK", "MKTA"]},
+        {"seqs": ["MKTAYIAK", "QQ"]},  # MKTAYIAK repeats across genomes
+    ]
+    flat, counts = ft02.pack_allele_batch([s["seqs"] for s in samples])
+    rows = ft02.tokenize_allele_seqs(tok, flat, args.max_length)
+    # (a) one single-sequence tokenize per unique sequence, not per occurrence
+    assert tok.n_calls == 3
+    assert counts == [2, 2]
+
+    # second identical set: fully cache-served, zero new tok calls
+    rows2 = ft02.tokenize_allele_seqs(tok, flat, args.max_length)
+    assert tok.n_calls == 3
+    assert rows2 == rows
+
+    # (b) right-padded ids/mask equal an independent naive reference
+    ids, mask = ft02.right_pad_ids(rows, tok.pad_token_id)
+    exp_ids, exp_mask = _naive_right_pad(rows, tok.pad_token_id)
+    assert ids == exp_ids
+    assert mask == exp_mask
+    max_len = max(len(r) for r in rows)
+    assert [len(r) for r in ids] == [max_len] * len(rows)
+    assert [len(r) for r in mask] == [max_len] * len(rows)
+    # padding uses pad id + zero mask; real tokens keep mask 1
+    for row_ids, row_mask, src in zip(ids, mask, rows):
+        assert row_ids[: len(src)] == src
+        assert row_ids[len(src):] == [tok.pad_token_id] * (max_len - len(src))
+        assert row_mask == [1] * len(src) + [0] * (max_len - len(src))
+
+    # (c) truncation: overlong sequence is cut to max_length at cache time
+    ft02._ENC_CACHE.clear()
+    tok2 = _FakeTok()
+    long_seq = "M" * 20
+    rows3 = ft02.tokenize_allele_seqs(tok2, [long_seq, "MK"], args.max_length)
+    assert len(rows3[0]) == args.max_length == 8
+    assert rows3[0] == tok2(long_seq, truncation=True, max_length=8)["input_ids"]
+    assert rows3[1] == tok2("MK", truncation=True, max_length=8)["input_ids"]
+    ids3, mask3 = ft02.right_pad_ids(rows3, tok2.pad_token_id)
+    assert all(len(r) == args.max_length for r in ids3)
+    assert mask3[1] == [1, 1] + [0] * (args.max_length - 2)
+
+
+def test_encode_batch_cache_end_to_end():
+    """encode_batch wires cache + padding + counts with real torch dtypes."""
+    torch = pytest.importorskip("torch")
+    ft02 = _load("ft_02_fullft_esmc300m")
+    ft02._ENC_CACHE.clear()
+    tok = _FakeTok()
+    args = SimpleNamespace(max_length=8)
+    samples = [
+        {"seqs": ["MKTAYIAK", "MKTA"]},
+        {"seqs": ["MKTAYIAK"]},
+    ]
+    ids, mask, counts = ft02.encode_batch(tok, samples, args, torch.device("cpu"))
+    assert counts == [2, 1]
+    assert tok.n_calls == 2  # MKTAYIAK tokenized once for two genomes
+    assert ids.dtype == torch.long and mask.dtype == torch.long
+    assert ids.shape == mask.shape == (3, args.max_length)
+    assert ids.device.type == mask.device.type == "cpu"
+    # position-wise identical to an uncached reference tokenization
+    uncached = _FakeTok()
+    rows = [
+        uncached(seq, truncation=True, max_length=args.max_length)["input_ids"]
+        for s in samples
+        for seq in s["seqs"]
+    ]
+    exp_ids, exp_mask = _naive_right_pad(rows, tok.pad_token_id)
+    assert ids.tolist() == exp_ids
+    assert mask.tolist() == exp_mask
+
+
 def test_pooling_forward_matches_numpy():
     """AlleleGenomeNet pooling == numpy reference (dummy backbone, no weights)."""
     torch = pytest.importorskip("torch")
