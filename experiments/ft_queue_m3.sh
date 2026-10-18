@@ -83,7 +83,7 @@ for cell in "${FT01_CELLS[@]}"; do
       --species "$sp" --drugs "$dr" \
       --exclude-alleles "$EXCL" \
       --full-finetune --model esmc-600m --no-save-backbone \
-      --batch-size 16 --grad-accum 1 --no-gradient-checkpointing \
+      --batch-size 16 --grad-accum 1 \
       --out-dir "results/ft_tier4/$slug/s$seed"
   done
 done
