@@ -1,0 +1,200 @@
+# 阶段 7 案例报告数字卷宗（工作稿 2026-10-18）
+
+所有数字原样摘自下列来源，不重算、不编造；补算项单独标注。缺数据源的写"缺"。
+
+来源缩写：
+- **LOG** = `experiments/LOG.md`（条目日期见各节）
+- **v2** = `results/g3b_kpc2/g3b_auroc_summary_v2.csv`（本卷宗配套新表；原表
+  `g3b_auroc_summary.csv` 15 行 + prosst-2048 4 行）
+- **G3a csv** = `results/zero_shot_tem1_calibration/g3a_spearman_summary.csv`
+- **tiers** = `experiments/g4_tiers_summary.md`
+- **pd3** = `results/ft_paired_delta/paired_delta_ft03_vs_presence.csv`
+- **wrapup** = `results/ft03/wrapup_vs_presence.csv`、`wrapup_rq5_*`、
+  `s43|s44/joint_summary_random.csv`
+- **dump** = `results/ft_paired_delta/presence_preds/`（本卷宗配套补产物，见 §6 说明）
+- **panel** = `results/prosst_kpc_panel/scores.csv`
+
+---
+
+## 1. G3a：TEM-1 ProteinGym 四 assay 零样本校准
+
+**口径更正**：G3a 的指标是 **Spearman ρ**（masked-marginal ΔLLR vs
+DMS_score），不是 AUROC（LOG 2026-10-15 条目、G3a csv 均为 spearman 列）。
+下表按真实口径列出。
+
+判定：**G3a_usability_PASS**（8/8 ΔCI 下界 > −0.02；`g3a_verdict.txt`）。
+判定条件为 ESMC 相对 ESM2-650M 的可用性，6B 与 600M 两组 Δ 全部 PASS。
+
+| assay | n | ESM2-650M ρ | ESMC-600M ρ | ESMC-6B ρ | Δ(6B−ESM2) 95% CI | 判定 |
+|---|---|---|---|---|---|---|
+| Deng_2012 | 4996 | 0.5276 | 0.5279 | **0.5497** | +0.0222 [+0.0101, +0.0342] | PASS |
+| Firnberg_2014 | 4783 | 0.7361 | 0.7399 | **0.7563** | +0.0202 [+0.0089, +0.0320] | PASS |
+| Jacquier_2013 | 989 | 0.7031 | 0.7068 | **0.7587** | +0.0557 [+0.0309, +0.0827] | PASS |
+| Stiffler_2015 | 4996 | 0.7305 | 0.7365 | **0.7567** | +0.0262 [+0.0149, +0.0380] | PASS |
+
+Δ(600M−ESM2) 亦全部 PASS（+0.0003/+0.0038/+0.0038/+0.0060，CI 见 G3a csv）。
+全精度值（spearman_rho，原样）：
+
+```
+Deng_2012     esm2-650m 0.5275564234966891  esmc-600m 0.5278880190455151  esmc-6b 0.5497453764263376
+              Δ(6b−esm2) 0.02218895292964851 CI [0.010112940655076346, 0.03419332152117799]
+Firnberg_2014 esm2-650m 0.7361202374348089  esmc-600m 0.739883387582693   esmc-6b 0.7563429193838438
+              Δ(6b−esm2) 0.02022268194903487 CI [0.008877801881840886, 0.032022546094541415]
+Jacquier_2013 esm2-650m 0.703074033152993   esmc-600m 0.7068491258424499  esmc-6b 0.758742940363084
+              Δ(6b−esm2) 0.05566890721009099 CI [0.030933685987782032, 0.08272886387684068]
+Stiffler_2015 esm2-650m 0.7304984818223332  esmc-600m 0.7364701410936557  esmc-6b 0.7566948315242649
+              Δ(6b−esm2) 0.02619634970193163 CI [0.014854077940487773, 0.037976130105697475]
+```
+
+contamination_note（G3a csv 原文）：ESM2 UniRef50 2021_04；ESMC 截止
+~2024-12，TEM-1/KPC 同源物可能在预训练集，Spearman 按**上界**解读。
+
+## 2. G3b：KPC-2 全扫描四打分器 AUROC（v2 新表）
+
+n=5,567 单突变 / 37 beneficial（金标准同上；LOG 10-15：论文摘要称 40，
+Fig.5B 37 unique）。标签口径：beneficial = `kpc2_directed_evolution.csv`
+的 mutant 集合（与 `esmc-6b__kpc2_eval_detail.csv` 的 label 列同一定义）。
+
+**Join**：prosst 逐行按 `mutant` 字符串（如 D178Y）与
+`esmc-6b__kpc2_eval_detail.csv` join，**5567/5567 全中，0 丢失**；无需
+sequential_pos+wt_aa+mut_aa 组合键（已核对组合键字段 0 冲突）。
+
+| model | baseline | auroc | 95% CI | n_total | n_beneficial |
+|---|---|---|---|---|---|
+| esm2-650m | masked_marginal_dllr | 0.7055 | [0.6118, 0.7930] | 5567 | 37 |
+| esmc-600m | masked_marginal_dllr | 0.7344 | [0.6439, 0.8163] | 5567 | 37 |
+| esmc-6b | masked_marginal_dllr | **0.7578** | [0.6690, 0.8374] | 5567 | 37 |
+| **prosst-2048** | masked_marginal_dllr | **0.4606** | **[0.3714, 0.5570]** | 5567 | 37 |
+
+共享基线（四模型行值相同，v2 中照抄）：onehot_omega_loop 0.6034、
+onehot_known_decision 0.6121、random_expectation 0.5。
+
+prosst-2048 行全精度（v2 原样）：
+
+```
+prosst-2048,masked_marginal_dllr,0.4605786618444846,0.37143600224361967,0.5569501794224392,5567,37,37
+prosst-2048,onehot_omega_loop,0.6033991496016812,,,5567,37,37
+prosst-2048,onehot_known_decision,0.6121279507355457,,,5567,37,37
+prosst-2048,random_expectation,0.5,,,5567,37,37
+```
+
+**补算口径备忘**：prosst 行的 CI 为本卷宗补算——B=**1000**（任务指定）、
+seed=20261015、全量索引重采样 + 单类跳过 + nanpercentile（与
+`zs_02_g3_stats.py::g3b_auroc` 同方案）；原三行 CI 为该脚本默认 B=**10000**。
+B 不同导致 prosst CI 与原三行不完全同精度水平，正文引用时建议注明或统一
+重跑 B=10000。行键 `masked_marginal_dllr` 沿用原表"打分器 dllr 行"语义，
+ProSST 实为结构 token ΔLLR（非序列 masked-marginal），行名只为表格可并。
+
+top-40 富集（位置报告）：esm2 1/40、600m 2/40、6b 3/40（原表）；
+**prosst 0/40（本卷宗补算，未入 v2 表——任务未要求该行）**。
+
+### D178Y 在各打分器全扫中的位置
+
+| 打分器 | D178Y dllr | 排名（降序，1=最高） |
+|---|---|---|
+| esm2-650m | −13.15625 | 缺（未逐行算，csv 可查） |
+| esmc-600m | −10.3125 | 缺（同上） |
+| esmc-6b | −11.03125 | 4840/5567（本卷宗补算） |
+| **prosst-2048** | **−0.766667** | **5215/5567**（与 LOG 10-17 一致；本卷宗从 csv 复核） |
+
+LOG 10-17 原文："D178Y dllr=−0.767，排名 5215/5567（偏低侧）——ProSST 亦
+不认为单 D178Y 有益"。
+
+## 3. 微调总判（G4 经济学）+ RQ5
+
+**三档 0/29**（tiers + LOG 10-17/10-18）：
+- ft01（tier2 LoRA-600M）**0/5**
+- ft02（tier3 fullFT-300M 单任务）**0/5**
+- ft03（tier5 多任务序数头）**0/19**
+- 累计 **0/29 严格翻盘**（判据：ΔCI_lo>0；presence 基线在 ft 测试人群
+  重拟合 + grouped paired bootstrap B=10,000）。tier1/tier4（m3 队列）未收。
+
+**RQ5**（LOG 2026-10-16 条目 headline）：
+- ft03 预测 CAZ-AVI R ∧ meropenem S，携带排除等位基因组中：
+  **Kp 17.7±2.4%**（s43/s44 口径，n_carrier=334/fold），Ec 0%。
+- 实测表型：**Kp 0/46**，Ec 0/19。
+- 结论（LOG 原文）：多任务头**系统性高估**该 trade-off 模式。
+- s42 的 joint 行为 fleet 级旧口径（989+933 合计误标两行），弃用。
+- **复核备注（异常，如实报告）**：由 `results/ft03/s43|s44/joint_summary_random.csv`
+  复算 s43=68/334=20.36%、s44=52/334=15.57%，均值 **18.0±2.4%**（std0），
+  与 LOG 的 17.7±2.4% 差约 0.3 个百分点（std 一致）；`wrapup_rq5_per_seed.csv`
+  仅含 s42/s43 两行（无 s44），其 aggregate（s42+s43）为 18.81±2.19%。
+  正式引用建议以 LOG headline 或终表统一口径复核后落版。
+
+## 4. ProSST-2048 临床面板关键等位（panel scores.csv 原样）
+
+| variant | prosst_score | 备注 |
+|---|---|---|
+| KPC-2（WT 基线） | 0.000000 | 每变体 dllr 和分，WT 基线 0 |
+| KPC-31（D178Y+H272Y） | **+0.205112** | 案例正向最高档（LOG +0.205） |
+| KPC-3（仅 H272Y） | **−0.068571** | ≈中性（LOG −0.069），"KPC-3 非 D179Y 型"口径相容 |
+
+面板总况（LOG 10-16）：233 ok / 2 error（KPC-197/KPC-260：构建序列解析
+sub 数与 summary n_variants 不符，入 error 行不硬编）。
+
+## 5. Boltz-2 结构侧（来源：LOG 2026-10-15 条目；`results/boltz2_kpc_case/summary.csv` 在本 checkout **缺**——目录下仅 `msa/`，下述数字全部照抄 LOG，未从 csv 复核）
+
+- 规模：9 对象 × 2 配体设置 = **18/18 完成**；ipTM 全表 0.9163–0.9656，
+  **全部 ≥0.91** 高质量；seed=42 单种子固定；affinity 越低=预测结合越弱；
+  Δ = 等位 − KPC-2。
+- **WT（KPC-2）**：caz_avi（binder=ceftazidime）affinity **−1.7522**，
+  ipTM **0.9291**；mero（binder=meropenem）affinity **−1.3935**，ipTM **0.9556**。
+- D178Y 等位 Δ（caz_avi / mero）：
+  - KPC-31（D178Y+H272Y）：**−0.0736 / −0.1093**
+  - KPC-110（G42R+D178Y+H272Y）：**−0.1374 / −0.0823**
+  - 两等位两设置 Δ 均为负（预测结合小幅变弱）。
+- KPC-3 对照（仅 H272Y，非 D178Y）：**−0.1253 / −0.1117**——与 D178Y 双突变
+  同量级，**预测 Δ 并非 D178Y 特异**。
+- 其余排除等位 Δ：KPC-12 +0.1762/+0.0694；KPC-115 +0.0940/+0.2912；
+  KPC-125(D178A+H272Y) −0.0715/−0.0925；KPC-166 −0.0477/+0.1539；
+  KPC-46 +0.0294/+0.0379。
+- OOD 声明：avibactam 共价抑制剂、CAZ/MEM 可水解 β-内酰胺，亲和力头训于
+  非共价配体 → 只读 WT 相对 Δ + ipTM，不对标实验绝对值。
+
+## 6. PK 表核心数：Kp ceftazidime/avibactam（零样本/多任务头 vs 规则工具基线）
+
+**数据源说明（异常+补产物）**：`results/ft_paired_delta/presence_preds/`
+在本 checkout **原本不存在**（`scripts/24_ft_paired_delta.py` 的
+`--dump-preds` 未在原跑启用）。本卷宗用同一脚本、同一 labels/splits、
+seeds 42/43/44 重新 dump 到该目录（out-dir 指向 /tmp，**未触碰任何现有
+文件**）；复算的 57 行 auroc_ft/auroc_presence/delta_auroc 与现有
+`paired_delta_ft03_vs_presence.csv` **逐位一致（max abs diff = 0.0）**。
+
+Kp ceftazidime/avibactam，ft03 测试人群 n_test=49（18 R / 31 S）：
+
+| 方法 | AUROC | 来源/口径 |
+|---|---|---|
+| **presence logreg**（规则工具基线；ft 测试人群重拟合，3-seed 预测均值） | **0.967741935483871** | dump `ft03_klebsiella-pneumoniae_ceftazidime-avibactam_logreg.csv` 逐基因组 preds 直接 `roc_auc_score`；与 pd3 对应行一致 |
+| presence rf（同口径） | 0.9775985663082436 | dump rf 行 |
+| presence xgb（同口径） | 0.9525089605734767 | dump xgb 行 |
+| **ft03 多任务头**（3-seed 预测均值，同人群） | **0.9121863799283154** | pd3 logreg 行 auroc_ft（各 presence 行的 auroc_ft 相同） |
+| ft03 逐 seed（s42/s43/s44） | 0.9373 / 0.9229 / 0.8441 | 由 `results/ft03/s*/preds_random.csv` 复算（本卷宗补算） |
+| ft03 3-seed mean±std | 0.9014±0.0502（ddof=1） | wrapup_vs_presence.csv 原样 |
+| Δ(ft03 − presence logreg) | −0.0556 [−0.1293, 0.0000] | pd3 logreg 行 |
+| Δ(ft03 − best presence=rf) | −0.0654 [−0.1425, −0.0051] | pd3 rf 行；tiers 判"显著劣于基线" |
+| **ProSST-2048** | **N/A** | ProSST 仅做变体级零样本打分，**无基因组级训练 preds、CAZ-AVI 格无头**——不能进该格 |
+
+对照（Ec CAZ-AVI，案例药格，设计内不进微调主表）：ft03 AUROC=1.0
+（n_test=19），presence logreg 0.8333，Δ=+0.1667 [0.0000, +0.3529]——
+CI_lo=0 贴线，严格判定**不算翻盘**（LOG 10-16、tiers）。
+
+## 7. 表型侧基率（LOG 2026-10-16 条目）
+
+- 携带者基因组（排除等位口径）**4,957** 个中，CAZ-AVI R ∧ meropenem S
+  仅 **1 株（0.020%）**。
+- 两药齐测的携带者 n=354 中 0.282%（即该 1/354）。
+
+## 8. 异常与缺项汇总
+
+1. `results/ft_paired_delta/presence_preds/` 原缺 → 本卷宗以脚本 24
+   `--dump-preds` 再生（57 文件；与现有 paired_delta 逐位一致）。
+2. `results/boltz2_kpc_case/summary.csv` 在本 checkout **缺**（仅 `msa/`）；
+   §5 数字全部照抄 LOG 10-15，未从 csv 复核。
+3. `wrapup_rq5_per_seed.csv` 缺 s44 行；RQ5 的 17.7±2.4%（LOG）与
+   joint_summary 复算 18.0±2.4% 有 ~0.3pp 口径差（std 一致）——引用前建议
+   统一终口径。
+4. G3a 任务描述写"ΔAUROC"，实际口径为 **ΔSpearman**（已在 §1 更正）。
+5. v2 表 prosst 行 CI 用 B=1000（任务指定），原三模型行 B=10000——如需
+   完全同精度可对 prosst 行按 B=10000 重跑 `zs_02_g3_stats.py` 同款循环。
+6. prosst-2048 未加 top40_by_dllr_enrichment 行（任务未列该行；补算值
+   0/40 见 §2）。
