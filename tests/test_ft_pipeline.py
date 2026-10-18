@@ -96,6 +96,25 @@ def test_mode_resolution(ft02, ft03):
             mod.resolve_mode(both)
 
 
+def test_compile_flag_help_and_frozen_conflict(ft02):
+    """--compile (experimental tier-4 switch): help exposure + frozen-head conflict."""
+    proc = subprocess.run(
+        [sys.executable, str(SCRIPTS / "ft_02_fullft_esmc300m.py"), "--help"],
+        capture_output=True, text=True, timeout=120,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "--compile" in proc.stdout
+    assert ft02.build_parser().parse_args([]).compile is False  # opt-in
+    assert ft02.resolve_mode(ft02.build_parser().parse_args(["--compile"])) == "full"
+    # conflict: resolve_mode runs first in main(), so this exits before any
+    # data/model work — same SystemExit path as --full-finetune/--frozen-head-only
+    both = ft02.build_parser().parse_args(["--compile", "--frozen-head-only"])
+    with pytest.raises(SystemExit):
+        ft02.resolve_mode(both)
+    with pytest.raises(SystemExit):
+        ft02.main(["--compile", "--frozen-head-only"])
+
+
 def test_validate_args_cells_and_lr(ft02, ft03):
     args = ft02.build_parser().parse_args([])
     cells = ft02.validate_args(args, "full")

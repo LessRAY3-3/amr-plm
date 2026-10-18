@@ -6,7 +6,9 @@ Five-tier fine-tuning economics (proposal §6) mapping for this script:
 * **tier 1 frozen-600M+head（基线对照）**：``--frozen-head-only --model esmc-600m``
 * **tier 3 fullFT-300M（win4070，默认）**：不加开关即全量微调，``--model esmc-300m``
 * **tier 4 fullFT-600M（m3max）**：``--full-finetune --model esmc-600m``
-  （``--full-finetune`` 是显式开关，记录进 provenance；默认就是全量微调）
+  （``--full-finetune`` 是显式开关，记录进 provenance；默认就是全量微调；
+  ``--compile`` 为实验性 torch.compile 提速开关，仅 m3max tier4 提速验证，
+  与 ``--frozen-head-only`` 互斥，compile 失败自动回退 eager 并记 provenance）
 LoRA 档在 ft_01；RQ5 多任务序数头在 ft_03。
 
 与 ft_01 相同的接口和数据契约（差异只有主干训练方式）：
@@ -715,6 +717,10 @@ def build_parser() -> argparse.ArgumentParser:
                    help="freeze the backbone, train the head only (tier-1 baseline)")
     p.add_argument("--no-save-backbone", action="store_true",
                    help="full mode: save head weights only (disk-constrained runs)")
+    p.add_argument("--compile", action="store_true",
+                   help="实验性：torch.compile 包装训练网络，仅用于 m3max tier4 "
+                        "提速验证；与 --frozen-head-only 互斥（compile 只验证 "
+                        "fullFT 路径），compile 失败自动回退 eager")
     p.add_argument("--seeds", default=",".join(map(str, DEFAULT_SEEDS)))
     p.add_argument("--batch-size", type=int, default=4, help="genomes per micro-batch")
     p.add_argument("--grad-accum", type=int, default=4, help="micro-batches per step")
@@ -745,6 +751,11 @@ def build_parser() -> argparse.ArgumentParser:
 def resolve_mode(args) -> str:
     if args.full_finetune and args.frozen_head_only:
         raise SystemExit("--full-finetune and --frozen-head-only are mutually exclusive")
+    if args.compile and args.frozen_head_only:
+        raise SystemExit(
+            "--compile and --frozen-head-only are mutually exclusive "
+            "(compile only validates the fullFT path)"
+        )
     if args.frozen_head_only:
         return MODE_FROZEN
     return MODE_FULL  # default, with or without the explicit --full-finetune switch
@@ -820,6 +831,8 @@ def main(argv=None) -> int:
     pred_rows: list[dict] = []
     metric_rows: list[dict] = []
     dry_done = False
+    compile_applied = False  # torch.compile took effect on >=1 net (full mode + --compile)
+    eager_fallback = False  # a torch.compile attempt raised; ran eager from then on
 
     for seed in seeds:
         shared = None
@@ -867,6 +880,17 @@ def main(argv=None) -> int:
                     enable_gradient_checkpointing(base)
             head = build_head(int(base.config.hidden_size))
             net = build_net(base, head).to(device)
+
+            if mode == MODE_FULL and args.compile:
+                torch_mod, _ = _load_torch()
+                try:
+                    net = torch_mod.compile(net)
+                    compile_applied = True
+                    print("[compile] torch.compile(net) applied", flush=True)
+                except Exception as exc:
+                    eager_fallback = True
+                    print(f"[warn] torch.compile failed, falling back to eager: {exc}",
+                          flush=True)
 
             # ---- dry-run: first batch materialized, then stop before forward ----
             if args.dry_run:
@@ -938,6 +962,9 @@ def main(argv=None) -> int:
                   "outer_fold": args.outer_fold, "seeds": list(seeds),
                   "model": args.model, "mode": mode,
                   "full_finetune_flag": bool(args.full_finetune),
+                  "compile": bool(args.compile),
+                  "compile_applied": compile_applied,
+                  "eager_fallback": eager_fallback,
                   "lr": args.lr, "allele_stats": allele_stats,
                   "exclusion": excl_stats,
                   "exclude_eval": bool(args.exclude_eval and excluded),
