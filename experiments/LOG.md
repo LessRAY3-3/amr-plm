@@ -1,3 +1,25 @@
+# 实验日志（Experiment Log）
+
+## 2026-10-20 · 阶段 9 ESM3 复敏设计首跑：13/96 候选过闸，S181T 双打分器唯一双正（win4070）
+
+- **问题**（G5 素材）：能否用生成式 pLM（ESM3-open 1.4B）设计让 KPC-2 对
+  CAZ-AVI 重新敏感的候选变异（复敏设计）？
+- **方法**（`scripts/26_esm3_design.py`）：KPC-2 骨架，Ω-loop（163-182）+
+  活性位点邻近（S69/K72/S129/D130/N131/E165/K233，Ambler 映射已核）为设计池，
+  ESM3 迭代 masked generation（8 轮 x 12 采样，退火关、逐样本种子）；筛选闸：
+  6B ΔLLR 加性近似（G3b 全扫）+ esmc-600m 多突变 ΔLLR，identity≥0.97、
+  n_mut≤6。权重 biohub/esm3-sm-open-v1 @47f0545（hf-mirror 下载，
+  sha256=5ead5a13...）；许可快照 licenses/ESM3-open.LICENSE（三代并存：现行
+  MIT / Cambrian NC / 用户接受的原始 Community License）。
+- **Headline**：96 生成 -> **13 accepted**（14 unique）；**top = S181T**
+  （Ω-loop 内，d6b=+2.09 / d600m=+3.00，唯一双正候选）；其余多为 W164* 系
+  （双负）、L168M、D175K 等。重复率 83/96（ESM3 后验尖锐，如实入 CSV）。
+- **口径**：生成候选是**假设生成**，不是实验验证；写报告须带 "candidate,
+  not validated"；G5 门判定（是否采信生成线）待用户裁。
+- 产出：`results/esm3_design/candidates.csv`（96 行+sha256）+ provenance +
+  design_log.jsonl。管线 2.5 分钟/全量（4070）。
+- **产出机器署名**：win4070。
+
 ## 2026-10-20 · C 线扩面零样本：ESMC-600M 对 ESM2-650M 的 TEM-1 平价不跨蛋白普适，胜负随 assay 异质（win4070）
 
 - **问题**（G3a 追问）：6B/600M 在 TEM-1 四 assay 的零样本表现是 TEM-1 特例
