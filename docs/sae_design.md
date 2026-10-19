@@ -1,0 +1,60 @@
+# 阶段 8 SAE 可解释性设计方案（v1，2026-10-19）
+
+> 状态：待施工（m3/win4070 可达后派单）。产出红线：解释性结论必须经用户过目
+> 才进报告；阴性结果如实报。
+
+## 1. 科学问题
+
+给研究 B 的全部判定补一层"为什么"：
+
+- **Q1**：ESMC 嵌入空间里是否存在可解释的稀疏特征（SAE latent），其激活与
+  耐药功能（DMS 效应）、结构区域（Ω-loop）、或表型相关？
+- **Q2**：若有——它们能否解释两个已落判的现象：微调 0/29（监督信号破坏了
+  哪些特征？）与零样本 6B 的排序能力（排序信号来自哪些特征？）。
+- 次要：latent 激活能否区分 KPC 案例等位组合（KPC-31 vs KPC-3）——
+  与 ProSST 面板的 +0.205/−0.069 对表。
+
+## 2. 数据与输入
+
+- **SAE 训练集**：bla 等位序列库（354 等位，allele_seqs.fa）+ 变异长表展开的
+  唯一序列（amrfinder_variants 102k 行 → 去重估计 5~8 万条）。全部为
+  **天然/临床序列**，不含 DMS 人造突变——避免 SAE 记 DMS 答案。
+- **嵌入**：ESMC-600M 等位级、指定中间层（建议第 18/36 层，mean-pool，
+  d=1280）。**资产待盘点**：`results/embeddings/` 在 m4 不存在，需确认
+  m3/win4070 上的既有嵌入是等位级还是基因组级；若只有基因组级 pooled，
+  需补一次等位级提取（复用 17b/18 嵌入链，m3 MPS，~1h）。
+- **分析标注**（不参与训练）：TEM-1 DMS 四 assay 效应分、KPC-2 全扫 37
+  beneficial、Ω-loop 残基区间（sequential 163–182）、KPC 面板等位标签。
+
+## 3. 模型与训练（保守配方，先小后大）
+
+- 结构：经典 SAE——encoder 线性 d→dict，ReLU，L1 稀疏惩罚；untied decoder。
+- **Starter**：d=1280 → dict=32,768（16x 超完备），L1 α=0.02，batch=1024，
+  Adam lr=3e-4，50 epoch。估算：CPU（m3 14 核）每 epoch ~2-3 分钟，
+  全程 ~2.5h——**刻意走 CPU，避开与 tier4 的 MPS 争抢**（tier4 是 GPU 活，
+  CPU 空闲）。
+- 跑通后再视增益上 dict=65,536 档；两档都留 provenance。
+- 重建质量门槛：cosine sim 与 L0（平均激活数）入 LOG，达不到
+  （cos<0.95 或 L0>200）如实报阴性，不硬调。
+
+## 4. 分析计划（BH-FDR 全程）
+
+对每个 latent（3.2 万）：
+1. **功能关联**：latent 激活 vs TEM-1 DMS 效应分 Spearman（四 assay 合并 +
+   分列）；KPC-2 全扫 37 beneficial 的秩检验。
+2. **结构关联**：max-activating 序列的 Ω-loop 覆盖率 vs 基线（超几何检验）。
+3. **案例对表**：KPC-31 vs KPC-3 vs WT 的 latent 激活差异 top-N。
+4. 多重检验：BH-FDR，q<0.05 为显著；latent 数多，效应量（ρ/Δ）与 CI 必报。
+
+## 5. 交付物
+
+- `results/sae/`：latent×annotation 关联表（csv+sha256）、top-latent 的
+  max-activating 序列集、模型权重（gitignored，provenance json）。
+- LOG.md 条目（机器署名 m3max CPU）。
+- 报告素材：机制解释节草稿（等用户过目结论后进 `docs/report_draft.md`）。
+
+## 6. 风险与边界
+
+- 嵌入若只有基因组级 → 补提取一步，方案不变。
+- SAE 解释性是**假设生成**不是机制证明——报告措辞用"consistent with"。
+- tier4 队列在跑期间 CPU 负载需让路：nice -n 10 跑 SAE。
