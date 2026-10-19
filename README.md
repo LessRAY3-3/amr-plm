@@ -20,28 +20,41 @@ screening from clinical early warning?", not a leaderboard win. Deep detail:
 
 ## Results
 
-Pending stage 4 (honest baseline matrix). Placeholder:
+Headline numbers (3-seed mean ± std + grouped paired bootstrap 95% CI; per
+`experiments/LOG.md` conventions; full draft report:
+[docs/report_draft.md](docs/report_draft.md)):
 
-| Task | Split | Model | AUROC | AUPRC | MCC | Status |
-|---|---|---|---|---|---|---|
-| β-lactamase variant resistance | MMseqs2 40% cluster | frozen ESMC-600M + head | TBD | TBD | TBD | pending stage 4 |
-| β-lactamase variant resistance | time (≤2023 → 2024–2026) | zero-shot scorer panel | TBD | TBD | TBD | pending stage 5 |
+| Line | Finding |
+|---|---|
+| Study A baseline (G2) | presence rules already reach AUROC 0.96–0.98 on 17 G1 cells; frozen ESMC-600M embeddings flip **0/17** cells → G2 failed, main line moved to Study B |
+| Zero-shot (G3a/G3b) | ESMC-6B significantly beats ESM2-650M on 4 TEM-1 DMS assays (ΔSpearman +0.020~+0.056, CI_lo > 0); KPC-2 full-scan AUROC 0.758 (ESM2 0.706, ProSST-2048 0.461) |
+| Fine-tuning (G4) | strict flip count **0/29** cells across LoRA-600M (0/5), fullFT-300M (0/5, all significantly worse than baseline), multitask (0/19); tier4 fullFT-600M finalizing on an M3 Max ⏳ |
+| Trade-off (RQ5) | multitask head over-predicts the "CAZ-AVI R ∧ meropenem S" pattern 17.7±2.4% vs 0/46 observed — a clinically dangerous false coupling |
+| Case study | no scorer scores isolated D178Y as beneficial (combination allele KPC-31 tops the ProSST panel at +0.205); Boltz-2 Δ "direction-compatible, not mutation-specific"; rules (0.968) beat the fine-tuned head (0.912) on the CAZ-AVI case cell |
 
-All cells are **待阶段 4 填充** —3-seed mean ± std plus paired bootstrap
-95% CI, per `experiments/LOG.md` conventions.
+Honest answer to "how far is zero-shot screening from clinical early
+warning?": the defensible pLM increment today is **zero-shot functional
+ranking**, not supervised fine-tuning; the recommended decision chain for
+KPC variants is presence rules + allele-combination annotation + ESMC-6B
+zero-shot ranking as mechanistic triage.
 
 **v4 口径声明**：监督标签仅来自 BV-BRC 来源三级分类中的 `confirmed_laboratory`
 实测行，`predicted`/`unverified` 已剔除并在 `audit_v3` 留痕；行数 ≠ 独立样本量，
 样本量一律按基因组/克隆分组口径报 `n_genomes` 与克隆去重后 n，评估亦按基因组/克隆
-分组，不做行级论证；时间切分（`collection_year` ≤2023 → 2024–2026）是回顾性边界
-模拟而非前瞻验证。细节见 [docs/methodology.md](docs/methodology.md)。
+分组，不做行级论证；时间切分（`collection_year` ≤2017 → 2018–2023，已签署）是
+回顾性边界模拟而非前瞻验证（BV-BRC 公开库 2024+ 为零，前瞻表述仅对预训练 cutoff
+早于边界的 ESM2 成立）。细节见 [docs/methodology.md](docs/methodology.md)。
 
 ## Reproduce
 
-Pending stages 2–4. Planned: `conda env create -f environment.yml` (env
-name `amr`), download data per `data/README.md`, regenerate frozen splits,
-then run the evaluation pipeline. Until then this repository is the
-stage-1 skeleton; CI (ruff + pytest) is live from day 1.
+Environment per `docs/setup_*.md` (three-machine fleet: M4 Air orchestrator,
+M3 Max CPU/MPS heavy lifting, RTX 4070 GPU serial queue). Data per
+`data/README.md`; frozen splits are committed with contract checksums;
+all results carry sha256 manifests. Pipeline entry points: `scripts/`
+(numbered by stage, e.g. `16_kmer_baseline.py`, `21_g2_paired_delta.py`,
+`23_prosst_score.py`, `24_ft_paired_delta.py`). Experiment log:
+[experiments/LOG.md](experiments/LOG.md). ~200 tests + dual-layer
+pre-push gate + CI (ruff + `pytest -m "not slow"`).
 
 ## Data
 
@@ -57,7 +70,7 @@ Splits, models, statistics, license notes: [docs/methodology.md](docs/methodolog
 
 - `scripts/` — data acquisition, featurization, training (stage 2+)
 - `experiments/LOG.md` — experiment log, newest first, machine-signed
-- `docs/` — proposal v3, literature audit, methodology, interview prep
+- `docs/` — proposal v4, methodology, literature audit, case report, draft report, handoff
 - `data/` — `raw/` (gitignored) + `processed/` (committed); see `data/README.md`
 - `tests/`, `.github/workflows/` — CI (ruff line-length 100, `pytest -m "not slow"`)
 - `figures/`, `results/`, `models/`, `logs/`, `notebooks/`, `release/` — outputs (mostly gitignored)
