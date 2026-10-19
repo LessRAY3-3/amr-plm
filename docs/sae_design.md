@@ -30,9 +30,8 @@
 
 - 结构：经典 SAE——encoder 线性 d→dict，ReLU，L1 稀疏惩罚；untied decoder。
 - **Starter**：d=1280 → dict=32,768（16x 超完备），L1 α=0.02，batch=1024，
-  Adam lr=3e-4，50 epoch。估算：CPU（m3 14 核）每 epoch ~2-3 分钟，
-  全程 ~2.5h——**刻意走 CPU，避开与 tier4 的 MPS 争抢**（tier4 是 GPU 活，
-  CPU 空闲）。
+  Adam lr=3e-4，50 epoch。**算力归 win4070 CUDA**（2026-10-19 用户裁决：m3
+  GPU 由 tier4 独占，A/B/C 全部归 4070）；4070 上预计分钟级，无需 nice 让路。
 - 跑通后再视增益上 dict=65,536 档；两档都留 provenance。
 - 重建质量门槛：cosine sim 与 L0（平均激活数）入 LOG，达不到
   （cos<0.95 或 L0>200）如实报阴性，不硬调。
@@ -55,6 +54,6 @@
 
 ## 6. 风险与边界
 
-- 嵌入若只有基因组级 → 补提取一步，方案不变。
+- 嵌入若只有基因组级 → 补提取一步（win4070 跑 extract），方案不变。
 - SAE 解释性是**假设生成**不是机制证明——报告措辞用"consistent with"。
-- tier4 队列在跑期间 CPU 负载需让路：nice -n 10 跑 SAE。
+- tier4 队列在 m3 独占 GPU 期间，SAE/零样本扩面/ESM3 一律在 win4070 执行。
