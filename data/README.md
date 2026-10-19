@@ -118,3 +118,20 @@ ResFinder / PointFinder · BV-BRC（基因组级 AST）· BLDB（脚本抓取，
 CTX-M-14 活性位点 DMS）· 临床变异面板（BLDB + NCBI refgene + 文献 MIC）
 
 背景与可行性核查见 [literature_audit.md](literature_audit.md)。
+
+> **C 线扩面零样本（2026-10-20，win4070）**：`raw/proteingym_ext/` = ProteinGym
+> v1.3 substitutions zip（`https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_ProteinGym_substitutions.zip`，
+> 2026-10-20 下载，sha256 `3a837662…3b921`，与 G3a TEM-1 同版本同哈希）+
+> 从中抽取的 8 个单蛋白 DMS 集（排除 BLAT_ECOLX/TEM-1）：β-内酰胺酶家族
+> VIM-2 金属酶（`A4GRB6_PSEAI_Chen_2020`，ProteinGym 内唯一非 TEM 的 β-内酰胺酶）、
+> AMR 酶 3 个（`KKA2_KLEPN_Melnikov_2014` 氨基糖苷磷酸转移酶、
+> `AACC1_PSEAI_Dandage_2018` 庆大霉素乙酰转移酶、`DYR_ECOLI_Thompson_2019`
+> DHFR/甲氧苄啶靶点）、多样酶 4 个（`MTH3_HAEAE_RockahShmuel_2015` 甲基转移酶、
+> `TPMT_HUMAN_Matreyek_2018` 硫嘌呤甲基转移酶、
+> `CP2C9_HUMAN_Amorosi_2021_activity` CYP2C9 活性、`RASH_HUMAN_Bandaru_2017` HRAS）。
+> `scripts/zs_03_ext_zero_shot.py convert` 抽取原始 csv（`proteingym_ext/*.csv`）
+> 并生成 zs_01 口径归一化副本（`proteingym_ext/normalized/`，列
+> mutant/mutated_sequence/DMS_score；全部单替换、0 丢弃、WT 反向重建 +
+> 残基一致性断言 8/8 通过）。逐文件来源 URL/日期/sha256 见
+> `proteingym_ext/sources_append.tsv`；行数 + sha256 manifest 见
+> `raw/sha256sums.txt` 2026-10-20 C-line 小节。raw 不入库规矩照守。

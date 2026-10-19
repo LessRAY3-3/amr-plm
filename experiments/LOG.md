@@ -1,3 +1,68 @@
+## 2026-10-20 · C 线扩面零样本：ESMC-600M 对 ESM2-650M 的 TEM-1 平价不跨蛋白普适，胜负随 assay 异质（win4070）
+
+- **问题**（G3a 追问）：6B/600M 在 TEM-1 四 assay 的零样本表现是 TEM-1 特例
+  还是跨蛋白成立？本任务把 G3a 式 masked-marginal 扩到 8 个非 TEM 单蛋白
+  DMS 集（β-内酰胺酶家族 VIM-2 + 3 个 AMR 酶 + 4 个多样酶）。
+- **方法**：
+  - 数据：ProteinGym v1.3 substitutions zip（sha256 `3a837662…3b921`，与 G3a
+    同版本同哈希；marks.hms.harvard.edu 直链 2026-10-20 下载）；8 assay 选集
+    `A4GRB6_PSEAI_Chen_2020`（VIM-2 金属β-内酰胺酶，ProteinGym 内唯一非 TEM
+    β-内酰胺酶）、`KKA2_KLEPN_Melnikov_2014`（APH(3')）、`AACC1_PSEAI_Dandage_2018`
+    （庆大霉素乙酰转移酶）、`DYR_ECOLI_Thompson_2019`（DHFR/TMP 靶点）、
+    `MTH3_HAEAE_RockahShmuel_2015`（M.HaeIII 甲基转移酶）、`TPMT_HUMAN_Matreyek_2018`、
+    `CP2C9_HUMAN_Amorosi_2021_activity`、`RASH_HUMAN_Bandaru_2017`。
+    WT 反向重建 + 残基一致性断言 8/8 通过，0 行丢弃。
+  - 打分：`scripts/zs_03_ext_zero_shot.py`（新适配器；zs_01 本体零改动，
+    import + 模块属性重绑定复用 `score_tem1_assay`）；win4070 RTX 4070 8G
+    CUDA bf16 单卡串行，nohup `scripts/zs_ext_driver.sh`（pid 13842，PPID=1）。
+    ESMC-6B 不可跑：权重不在 win4070 缓存 + bf16 ≈12GB > 8.2GB VRAM
+    （探针 `logs/zs_ext_6b_probe.log`），按预案降级 600M+ESM2 两档并注明。
+  - 统计：Spearman vs DMS_score + bootstrap B=1000 seed=20261015（G3a 口径）；
+    paired bootstrap Δ(600M−ESM2)；`results/zero_shot_extended/summary.csv` +
+    `deltas.csv` + 逐文件 sha256 sidecar。
+- **headline 数字**（ρ，esm2-650m / esmc-600m；Δ 及 95%CI）：
+
+  | assay | n | ESM2-650M | ESMC-600M | Δ(600M−ESM2) 95%CI |
+  |---|---|---|---|---|
+  | VIM-2 (A4GRB6_PSEAI) | 5004 | **0.738** | 0.714 | −0.023 [−0.030,−0.016] **FAIL** |
+  | KKA2_KLEPN（APH(3')） | 4960 | 0.601 | **0.650** | +0.049 [+0.039,+0.059] PASS |
+  | AACC1_PSEAI（GAT） | 1801 | 0.491 | 0.498 | +0.007 [−0.013,+0.026] PASS |
+  | DYR_ECOLI（DHFR） | 2363 | 0.479 | **0.510** | +0.031 [+0.017,+0.046] PASS |
+  | MTH3_HAEAE | 1777 | 0.528 | **0.664** | +0.137 [+0.114,+0.162] PASS |
+  | TPMT_HUMAN | 3648 | 0.539 | **0.561** | +0.023 [+0.011,+0.035] PASS |
+  | CP2C9_HUMAN（活性） | 6142 | **0.679** | 0.623 | −0.056 [−0.067,−0.047] **FAIL** |
+  | RASH_HUMAN | 3134 | **0.500** | 0.364 | −0.136 [−0.159,−0.111] **FAIL** |
+
+- **判定**：TEM-1 四 assay 上 600M≈ESM2（G3a Δ 全 PASS 且≈0）**不是跨蛋白
+  普适结论**——扩面后 5/8 PASS（600M 胜）、3/8 显著 FAIL（600M 负），
+  连 β-内酰胺酶家族内（VIM-2 class B）也是 ESM2 占优。600M 优势最大的是
+  MTH3/KKA2（紧凑单域酶全扫描），劣势最大的是 HRAS/CYP2C9。ESMC 全局零样本
+  平庸（模型卡 0.405 vs ESM2 0.414）与本表一致：TEM-1 是同源富集的特高
+  区间（0.71–0.76），不能外推。6B 侧"TEM-1 优势跨蛋白成立与否"在 8G 机器
+  上**无法检验**（见异常 1），本判定只覆盖 600M 档。
+- **产出**：
+  - `scripts/zs_03_ext_zero_shot.py`（convert/score/stats 三子命令）、
+    `scripts/zs_ext_driver.sh`（串行 GPU 驱动）
+  - `data/raw/proteingym_ext/`（zip + 8 raw csv + `normalized/` + `sources_append.tsv`）
+  - `results/zero_shot_extended/{model}__{assay}.csv` ×16 + sha256、
+    `summary.csv`（sha256 `883cd182…41e8d`）、`deltas.csv`（`5535ce81…497c`）、
+    smoke 样例 `smoke/`（VIM-2 前 50 突变×2 模型）
+  - `logs/zs_ext_download.log` / `zs_ext_smoke.log` / `zs_ext_6b_probe.log` /
+    `zs_ext_full.log`（win4070）
+- **commit**：未提交（按指令禁 commit/push；工作树变更在 m4 与 win4070 双侧）
+- **产出机器署名**：win4070（conda amr，torch 2.14.1+cu126 CUDA bf16）；
+  全量墙钟 ≈108s（07:05:43→07:07:31 +08）
+- **blocked / 诚实边界**：
+  1. ESMC-6B 未跑：win4070 无权重缓存且 8G VRAM < bf16 12GB（探针留档
+     `logs/zs_ext_6b_probe.log`）；6B 跨蛋白结论需 m3max（64G 统一内存）
+     补跑后并表。
+  2. 选集 n=8 非随机抽样（按 AMR 相关性+酶学多样性人工选定）；rho 均值
+     不可与 ProteinGym 全局 leaderboard 均值直接比。
+  3. bootstrap CI 为 B=1000（任务口径；G3a delta 用的是 B=10000，量级结论
+     不受影响）。
+  4. RASH_HUMAN 为 Bandaru 2017 解析性 DMS（GTPase 开关循环），npos=165，
+     与功能深扫描 assay 的可比性有限，但方向性差异（−0.136）显著。
+
 ## 2026-10-20 · 阶段 8 SAE 可解释性收官：vanilla SAE 未学到可解释稀疏特征，功能级信号不在表示层（win4070）
 
 - **问题**：ESMC 嵌入空间是否存在可解释稀疏特征（SAE latent），能否解释
