@@ -167,11 +167,11 @@ winning-cell label. **Embedding geometry (UMAP + family-centroid distances):** E
 embeddings cluster by family (intra-family distances ~6× tighter than
 inter-family); CTX-M's nearest family centroid is KPC (0.258), not TEM/SHV
 (0.37/0.39) — the family fold's TEM/SHV→CTX-M transfer **crosses a real
-family gap**. The transfer therefore cannot be "CTX-M happens to sit next to
-TEM"; rather, **the R/S-discriminative direction learned in training remains
-valid across the gap** — the direction is family-transcending, a stronger
-reading than neighborhood similarity
-(figures/fig_allele_embedding_space.png). Post-hoc mechanism analysis
+family gap**. Combined with the calibration correction, the direction that
+holds across the gap is **more likely a lineage/subfamily direction than a
+functional one** (D240G lineage, BLDB subfamily and ST are collinear); the
+existence of a variant-level functional direction is independently supported
+by G3 (DMS truth). (figures/fig_allele_embedding_space.png) Post-hoc mechanism analysis
 (descriptive, n=8):
 **presence strength determines the sign of Δ (ρ=−0.96)** — cephalosporin
 resistance is presence-type signal (which gene), whereas pip-tazo/ertapenem
