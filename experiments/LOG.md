@@ -1,3 +1,46 @@
+## 2026-10-24 · 外推区增量深度包收官：机制（presence 强度定符号）+ 配方（三族逐格择优）+ 规模（6B 中位 Δ x30）+ 8-seed 稳定（9/10）
+
+- **种子稳定性**：8-seed 复验家族折翻盘 9/10 稳定；logreg/xgb 逐位不变，仅 rf 格摆动
+  （ertapenem-rf 失/ceftazidime-rf 得，互抵）；核心格 pip-tazo 三模型/ertapenem-logreg
+  判定全不变。
+- **特征族扩容（融合实验）**：零样本 dllr 基因组统计为第三特征族（meropenem dllr 0.941、
+  ceftazidime 0.815；8/16 格超 presence）；朴素三族硬拼接 3/16 不成立——实用配方 =
+  逐格择优/stacking（presence 管哪个基因，嵌入/dllr 管哪个变异）。
+- **规模效应**：6B 嵌入（d=2560）家族折中位 Δ 0.005→0.168（logreg -0.077→+0.194 转正），
+  4/24 翻盘（ceftazidime logreg -0.31→+0.19），pip-tazo +0.81 保持；逐格异质性依旧。
+- **机制（post-hoc）**：presence AUROC vs Δ 相关 ρ=-0.96——presence 强度决定 Δ 符号；
+  OOV 假说不成立（家族折测试基因组 100% 带 OOV，指标无变异）；ampicillin Δ>0 为
+  presence 反随机（0.05）产物，不作正面证据。
+- 产出：results/embed_baseline/（family_seed8、family_6b、mechanism）、
+  results/fusion_features/（dllr 特征+融合评估）、scripts/embed_0{1,2,3}/fusion_0{1,2,3}。
+- **产出机器署名**：win4070（评估/提取）+ m3max（6B 提取，nice 并发）。
+
+## 2026-10-24 · 任务 B 家族折特征融合：presence ⊕ ESMC-600M ⊕ 零样本 dllr——朴素拼接仅 3/16 格达最佳单族，实用配方=逐格择优（win4070+m4）
+
+- **问题**：family 折 presence 崩塌区（G2-family 补测：嵌入 10/24 格翻盘），三族特征
+  硬拼接能否"全面 ≥ 单族"？
+- **方法**：354 条库内等位 → 家族参照（BLDB annotated WT → bare symbol → -1 → medoid；
+  与 WT 全局一致性 <0.90 回退家族内最近邻，63 条回退，主因 OXA 跨亚家族
+  [annotated OXA-837 不在库] 与 CTX-M group1 vs CTX-M-9）→ ESMC-600M joint
+  masked-marginal ΔLLR（26/zs_04 公式，indel 不计分 17 条）。基因组级
+  [dllr_max, dllr_mean, n_alleles, n_oov]；Ec 8 药格 × {logreg, rf} × 7 特征集，
+  3-seed mean，grouped paired bootstrap B=10,000 vs presence（21 号内核原样复用）。
+  质量闸：presence×logreg 逐格重跑 vs 既有 family 折 max|Δ|≤5.6e-17（闸线 ±1e-3，8/8 过）；
+  dllr 抽查 TEM-3（Q37K/E102K/G236S）、KPC-3（H272Y）、SHV-100（Y3F+indel）变异串↔
+  逐突变分↔总分一致（1e-15）；KPC-3 joint −0.688 vs g3b 全扫 −0.812 为 bf16 跨批
+  数值差（masked 输入逐位相同，本管线 run-to-run 确定）。
+- **Headline**：全量拼接 vs presence 严格翻盘 **6/16** 格（ΔCI_lo>0）、显著回退 3/16；
+  **≥ 三族单列全部仅 3/16**——朴素特征拼接被尺度/正则稀释，不成立。单族最强分布：
+  embedding 7 / dllr 5 / presence 4 格；dllr 单列在外推区提供独立增量（8/16 格
+  dllr>presence；meropenem logreg 0.941、ceftazidime 0.815、ampicillin 0.45 vs
+  presence 0.05）；emb+dllr（去 presence）在 logreg aztreonam 0.733>0.680、
+  ceftazidime 0.837>0.815 出现协同。
+- **判定**：任务 B 阴性（"拼接全面 ≥ 单族"不成立）；实用配方 = 逐格择优/stacking，
+  且 dllr 统计应作为 embedding 之外的独立族参与选择（非硬拼）。
+- 产出：results/fusion_features/（allele_dllr_jobs/allele_dllr_600m(+_mutations)/
+  genome_dllr_features/fusion_family + summary.md，全部带 sha256）。
+- **产出机器署名**：win4070（CUDA 打分 + 融合评估）+ m4air（jobs 构建/QC/分析）。
+
 ## 2026-10-24 · 全 ProteinGym 零样本扫描（189 assay）：600M 与 ESM2-650M 全库平局——异质性是常态（win4070）
 
 - 补 12-assay 抽样结论的最后一个推广性问题：跨蛋白"蛋白依赖"是普适格局还是
