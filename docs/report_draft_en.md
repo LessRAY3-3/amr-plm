@@ -152,7 +152,16 @@ biology; the SHV leg is untestable at 5% train coverage); ertapenem ← TEM
 126% (super-additive: removing TEM flips Δ negative) + CTX 52% (the KPC leg
 is not testable in this fold); ceftazidime-xgb ← CTX 98%. Shares are
 non-additive and CTX carries a structural component (test features vanish
-without CTX), noted as caveats. Post-hoc mechanism analysis (descriptive, n=8):
+without CTX), noted as caveats. **Embedding geometry (UMAP + family-centroid distances):** ESMC allele
+embeddings cluster by family (intra-family distances ~6× tighter than
+inter-family); CTX-M's nearest family centroid is KPC (0.258), not TEM/SHV
+(0.37/0.39) — the family fold's TEM/SHV→CTX-M transfer **crosses a real
+family gap**. The transfer therefore cannot be "CTX-M happens to sit next to
+TEM"; rather, **the R/S-discriminative direction learned in training remains
+valid across the gap** — the direction is family-transcending, a stronger
+reading than neighborhood similarity
+(figures/fig_allele_embedding_space.png). Post-hoc mechanism analysis
+(descriptive, n=8):
 **presence strength determines the sign of Δ (ρ=−0.96)** — cephalosporin
 resistance is presence-type signal (which gene), whereas pip-tazo/ertapenem
 resistance is allele/variant-level (inhibitor resistance depends on specific
