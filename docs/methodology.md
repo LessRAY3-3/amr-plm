@@ -306,7 +306,10 @@ SAE 训练超参 → **阶段 4/5/6/8 填写**。
 - **每个主实验跑全套四切分**（random / 40% 簇 / 家族外推 / 时间）。
 - **指标口径**：二分类 AUROC / AUPRC / 临床阈值下 MCC；MIC 与 DMS 用 Spearman；
   预警排序用 top-k recall；选择预测（拒判）用 **risk-coverage 曲线**；校准用
-  **ECE**。
+  **ECE**（10 bin equal-width，区间 [0,1]，逐 bin 权重 n_b/n、项 |校准率−均概率|，
+  与 `scripts/16_kmer_baseline.py::ece` 同实现；主表实测为 presence logreg 的
+  `s_presence`——3-seed 均值概率，见 `results/ft_paired_delta/ece_presence_logreg.csv`）。
+  配套分类指标的决策阈值 0.5 为 **diagnostic 口径**，非临床验证操作点。
 - **决策门（G0'–G5）结论必落 `experiments/LOG.md`**（newest first；每条含日期、
   问题、方法、headline 数字——没有就写 N/A、commit 短 hash、产出机器署名；跨机
   并行分别署名）。
