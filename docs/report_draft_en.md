@@ -98,7 +98,17 @@ all-zero out of vocabulary), while frozen ESMC embeddings **flip 10/24 cells**
 0.145→0.959, Δ+0.81; ertapenem 0.271→0.753; ampicillin positive across all
 three models) but significantly losing where presence still works (ceftazidime
 −0.31). The increment is conditional: it rescues under extrapolation and adds
-nothing in-distribution.
+nothing in-distribution. Post-hoc mechanism analysis (descriptive, n=8):
+**presence strength determines the sign of Δ (ρ=−0.96)** — cephalosporin
+resistance is presence-type signal (which gene), whereas pip-tazo/ertapenem
+resistance is allele/variant-level (inhibitor resistance depends on specific
+bla variants), where one-hot features are blind and embeddings provide genuine
+absolute signal (pip-tazo 0.959, ertapenem 0.753). The out-of-vocabulary-gene
+hypothesis is not supported (every test genome carries OOV genes under family
+holdout; the metric has no variance). Caveat: the ampicillin Δ>0 is an artifact
+of presence being anti-random (0.05); embedding absolute AUROC is only
+0.13–0.50 there and is not counted as positive evidence. Limitations: n=8,
+three winning cells, post-hoc analysis.
 
 ### 4.2 Study B zero-shot — real but protein-dependent
 | Evidence | Number |
