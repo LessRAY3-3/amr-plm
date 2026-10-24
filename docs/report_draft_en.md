@@ -113,7 +113,22 @@ significantly negative) — presence stays at median 0.975 there, leaving no
 room; against the family fold (10/24, median +0.005), the increment
 concentrates on family extrapolation, not temporal extrapolation (G2 verdict
 on the pre-registered random/clonal folds unchanged at 0/17).
-**Scale effect (6B on family fold):** 6B allele embeddings (d=2560) raise the median Δ from 0.005 to
+**Time-fold mechanism (post-hoc):** the temporal-OOV hypothesis is
+**falsified** (Kp temporal-OOV is 3.7%, significantly *below* Ec's 19.0% —
+the "Kp churns more" premise is rejected); the real driver is **era-driven
+resistance-mechanism composition drift** — train-R vs test-R allele-spectrum
+TVD correlates negatively with Δ (ρ=−0.72, p=0.006). The extreme case,
+Ec imipenem (Δ=−0.80): a KPC-era train set (24 R) vs an all-NDM test era
+(69 R); the 1152-dim embedding head overfits the train-era composition and
+**inverts** (0.199) while presence one-hots hold at 1.0 — embeddings are not
+robust to mechanism-era switching, recorded as a boundary of the embedding
+increment.
+**Unifying principle (cross-split synthesis):** the pLM embedding increment
+appears **wherever the gene-presence assumption fails** — family-specific
+association inversion on the family fold (presence-strength rule, ρ=−0.96)
+and mechanism-era switching on the time fold (TVD rule, ρ=−0.72); **it has
+nothing to do with out-of-vocabulary genes** (both OOV variants falsified or
+degenerate). **Scale effect (6B on family fold):** 6B allele embeddings (d=2560) raise the median Δ from 0.005 to
 **0.168** (logreg median turns positive, −0.077→+0.194); 4/24 cells flip
 (strongest: ceftazidime logreg −0.31→+0.19), pip-tazo logreg stays +0.81 —
 larger models amplify the extrapolation increment, with the usual per-cell
