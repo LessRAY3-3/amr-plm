@@ -10,9 +10,15 @@ We ask whether contemporary protein language models (pLM) can warn about
 β-lactamase resistance variants they have never seen, under splits that forbid
 homology leakage, and whether the evidence they rely on matches known resistance
 mechanisms. Using pre-registered decision gates and frozen four-way splits, we
-arrive at a layered answer. **(1) Supervised increment does not exist:**
-gene-presence rules already reach AUROC 0.96–0.98 on 17 drug-species cells;
-frozen ESMC embeddings flip 0/17 cells (G2 failed); and a complete five-tier
+arrive at a layered answer. **(1) Supervised increment does not exist in-distribution — but appears under
+extrapolation:** gene-presence rules reach AUROC 0.96–0.98 on 17 drug-species
+cells (random/clonal folds; ECE 0.039); frozen ESMC embeddings flip 0/17 cells
+on the pre-registered splits (G2 failed); yet on the **family-extrapolation
+fold, embeddings flip 10/24 cells** (ΔCI_lo>0), rescuing exactly the cells
+where presence collapses on out-of-vocabulary genes (pip-tazo 0.145→0.959,
+Δ+0.81; ertapenem 0.271→0.753) while losing where rules still work
+(ceftazidime −0.31) — a conditional increment that appears precisely in the
+extrapolation regime, corroborating the novel-allele zero-shot story; and a complete five-tier
 fine-tuning economics curve ends at **0/39 strict flips**, with the largest
 model (fullFT-6B-tier) significantly *worse* than the rule baseline in all five
 cells — capability scales, harm scales. **(2) Zero-shot functional ranking is
@@ -79,9 +85,17 @@ interpretability; ESM3-open generative design (license snapshotted).
 
 ## 4. Results
 
-### 4.1 Study A — rules are strong; embeddings add nothing (G2 negative)
-Presence logreg reaches AUROC 0.96–0.98 on 17 cells; frozen ESMC-600M
-embeddings flip 0/17 → G2 failed; the main line moved to Study B.
+### 4.1 Study A — rules are strong in-distribution; embeddings partially rescue family extrapolation
+Presence logreg reaches AUROC 0.96–0.98 on 17 cells (ECE 0.039); frozen ESMC-600M
+embeddings flip 0/17 on the pre-registered splits → G2 failed; main line moved
+to Study B. **Family-extrapolation fold (added 2026-10-24):** the presence
+baseline collapses (logreg median 0.42; Ec ampicillin 0.048 — unseen genes are
+all-zero out of vocabulary), while frozen ESMC embeddings **flip 10/24 cells**
+(ΔCI_lo>0; rf median Δ +0.131), rescuing the worst collapses (pip-tazo
+0.145→0.959, Δ+0.81; ertapenem 0.271→0.753; ampicillin positive across all
+three models) but significantly losing where presence still works (ceftazidime
+−0.31). The increment is conditional: it rescues under extrapolation and adds
+nothing in-distribution.
 
 ### 4.2 Study B zero-shot — real but protein-dependent
 | Evidence | Number |
