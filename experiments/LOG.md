@@ -1,3 +1,16 @@
+## 2026-10-24 · C 线收官：6B 跨蛋白扫描——蛋白依赖不变，"更大=更通用"被证伪（m3max）
+
+- 8 assay × esmc-6b masked-marginal（m3 MPS bf16，15 分钟）：**细菌/AMR 酶家族
+  6B 全面占优**（vs 600M：APH +0.062/MTH3 +0.097/AAC +0.028/VIM-2 +0.019；
+  vs ESM2：MTH3 +0.234/APH +0.110）——G3a 的 ESMC 优势在酶类上随规模加强；
+  **人源蛋白反噬**（RASH 单调恶化 0.500→0.364→0.276；CYP2C9 ESM2 仍领先）。
+- **VIM-2（唯一非 TEM β-内酰胺酶）6B 仅追平 ESM2（Δρ −0.004）**——"ESMC 优于
+  ESM2"不可外推全家族。
+- 结论：零样本排序能力 = 模型先验 × 蛋白家族交互；"更大=更通用"不成立。
+  实践指引：AMR 酶变异筛选用 6B，人源靶点回退 ESM2-650M。
+- 产出：results/zero_shot_extended/ 28 文件（3 模型 24 行总表 + 6B deltas ×2）。
+- **产出机器署名**：m3max（6B 打分）。
+
 ## 2026-10-24 · 阳性三件套其二：S181T 三线复核存活（top0.5%/ProSST p97/文献无反证）+ 新等位分诊演示 RED 全中已知决定簇（win4070/m3）
 
 - **S181T 复核**（results/esm3_design/recheck_summary.md）：600M joint 复算 12/12
