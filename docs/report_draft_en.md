@@ -98,7 +98,17 @@ all-zero out of vocabulary), while frozen ESMC embeddings **flip 10/24 cells**
 0.145→0.959, Δ+0.81; ertapenem 0.271→0.753; ampicillin positive across all
 three models) but significantly losing where presence still works (ceftazidime
 −0.31). The increment is conditional: it rescues under extrapolation and adds
-nothing in-distribution. Post-hoc mechanism analysis (descriptive, n=8):
+nothing in-distribution. Seed stability (8-seed re-run): 9/10 flips are stable — logreg/xgb verdicts
+are bit-identical across seeds (convex/deterministic); only rf cells swing
+(ertapenem-rf lost, ceftazidime-rf gained, cancelling out); the core positive
+cells (pip-tazo all three models, ertapenem-logreg) are unchanged.
+**Feature-family extension (fusion experiment):** zero-shot dllr genome
+statistics form a third feature family (meropenem dllr 0.941, ceftazidime dllr
+0.815; beats presence in 8/16 cells); naive three-way concatenation does not
+dominate (3/16) — the practical recipe is **per-cell selection (or stacking)
+among presence / embedding / dllr families**: presence covers "which gene",
+embeddings and dllr cover "which variant". Post-hoc mechanism analysis
+(descriptive, n=8):
 **presence strength determines the sign of Δ (ρ=−0.96)** — cephalosporin
 resistance is presence-type signal (which gene), whereas pip-tazo/ertapenem
 resistance is allele/variant-level (inhibitor resistance depends on specific
