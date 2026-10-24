@@ -191,6 +191,7 @@ three winning cells, post-hoc analysis.
 | KPC-2 full-scan AUROC (37 beneficial) | 6B **0.758** > 600M 0.734 > ESM2 0.706 > ProSST 0.461 |
 | Cross-protein subset (12 assays, incl. 6B) | AMR enzymes: 6B dominant; human: reversal (HRAS 0.500→0.364→0.276) — "bigger=universal" falsified |
 | Full-library scan (189 assays, 600M vs ESM2) | **Tie**: median Δ +0.006, win rate 53–58%, range −0.49~+0.45 |
+| Pipeline external validation | 189/189 assays matched to the official ProteinGym v1.3 leaderboard: Spearman 0.88 (ESM2) / 0.81 (600M), median bias ≈0.0005, 65% of assays within |Δρ|≤0.01; the library-wide tie holds on official numbers (Δ correlation 0.84, sign agreement 90.5%); official library mean for ESMC is 0.405 — identical to our pipeline |
 | Verdict | capability = model prior × protein family; "bigger = universal" **falsified**; on VIM-2 (the only non-TEM β-lactamase) 6B merely ties ESM2 |
 
 ### 4.3 Fine-tuning economics — five tiers, 0/39 flips (G4 final)
