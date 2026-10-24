@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""G5 structure recheck: ESMFold2-fold design candidates + ProSST-2048 score.
+
+Selected ESM3 design candidates (plus the KPC-2 WT baseline) are folded with
+the ESMFold2 path of ``scripts/22_structures_kpc_panel.py`` (MPS bf16), then
+scored with the ``scripts/23_prosst_score.py`` machinery (mutant sequence +
+its own fold as context; zs_01 masked-marginal convention; WT baseline = 0).
+
+All outputs land in ``results/prosst_design_check/`` so the stage-5 panel
+(``results/prosst_kpc_panel/``, ``results/structures_kpc_panel/``) is not
+touched: 22/23 bodies are NOT edited — their modules are imported and out/cache
+paths are rebound at runtime (zs_03-style module-attribute rebinding).
+
+Phases (two interpreters on m3):
+  --phase fold    conda amr env          : ESMFold2 fold + summary + variants.fasta
+  --phase score   .venv-prosst           : ProSST-2048 scoring -> scores.csv
+
+Usage:
+  python scripts/27_design_check_prosst.py --phase fold  --muts S181T,W164Y,D175K
+  python scripts/27_design_check_prosst.py --phase score
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import importlib.util
+import os
+import re
+import sys
+from pathlib import Path
+
+REPO = Path(os.environ.get("AMR_PLM_ROOT", Path.home() / "amr-plm"))
+FASTA = REPO / "data" / "processed" / "allele_seqs.fa"
+SCRIPT22 = REPO / "scripts" / "22_structures_kpc_panel.py"
+SCRIPT23 = REPO / "scripts" / "23_prosst_score.py"
+OUT_BASE = REPO / "results" / "prosst_design_check"
+STRUCTURES = OUT_BASE / "structures"
+MODEL_ID = "biohub/ESMFold2"
+
+WT_NAME = "KPC-2"
+WT_EXPECTED = {69: "S", 72: "K", 129: "S", 130: "D", 131: "N", 165: "E", 178: "D", 233: "K"}
+MUT_RE = re.compile(r"^([ACDEFGHIKLMNPQRSTVWY])([0-9]+)([ACDEFGHIKLMNPQRSTVWY])$")
+
+
+def load_kpc2(path: Path = FASTA) -> str:
+    seq_parts: list[str] = []
+    grab = False
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line.startswith(">"):
+                if grab:
+                    break
+                grab = line[1:].split()[0] == "KPC-2"
+                continue
+            if grab:
+                seq_parts.append(line)
+    seq = "".join(seq_parts)
+    if len(seq) != 293:
+        raise SystemExit(f"KPC-2 length {len(seq)} != 293")
+    for pos, aa in WT_EXPECTED.items():
+        if seq[pos - 1] != aa:
+            raise SystemExit(f"KPC-2 pos {pos} is {seq[pos-1]!r}, expected {aa!r}")
+    return seq
+
+
+def apply_mut(wt: str, token: str) -> tuple[str, int]:
+    m = MUT_RE.match(token)
+    if m is None:
+        raise SystemExit(f"bad mutation token {token!r}")
+    wt_aa, pos, mut_aa = m.group(1), int(m.group(2)), m.group(3)
+    if wt[pos - 1] != wt_aa:
+        raise SystemExit(f"WT has {wt[pos-1]!r} at {pos}, token claims {wt_aa!r}")
+    chars = list(wt)
+    chars[pos - 1] = mut_aa
+    return "".join(chars), 1
+
+
+def _load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"cannot load {path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod  # py3.12 dataclasses resolve cls.__module__ via sys.modules
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def phase_fold(mut_tokens: list[str]) -> int:
+    wt = load_kpc2()
+    mod = _load_module("sp22_structures", SCRIPT22)
+
+    constructs: list[tuple[str, str, int]] = [(WT_NAME, wt, 0)]
+    for token in mut_tokens:
+        seq, n = apply_mut(wt, token)
+        constructs.append((token, seq, n))
+
+    variants = [
+        mod.Variant(name=name, sequence=seq, n_variants=n, status="pending")
+        for name, seq, n in constructs
+    ]
+    STRUCTURES.mkdir(parents=True, exist_ok=True)
+    mod.fold_variants(variants, STRUCTURES, MODEL_ID)
+    mod.write_summary(variants, STRUCTURES / "summary.csv")
+
+    with open(STRUCTURES / "variants.fasta", "w", encoding="utf-8") as fh:
+        for name, seq, n in constructs:
+            fh.write(f">{name} n_variants={n} recheck=design_check\n")
+            for i in range(0, len(seq), 60):
+                fh.write(seq[i : i + 60] + "\n")
+
+    for v in variants:
+        print(f"[fold-summary] {v.name} status={v.status} {v.reason}", flush=True)
+    return 0 if all(v.status == "ok" for v in variants) else 1
+
+
+def phase_score() -> int:
+    mod = _load_module("sp23_prosst", SCRIPT23)
+    cache_dir = OUT_BASE / "structure_tokens"
+    # zs_03-style rebinding: keep the panel cache/out dirs untouched.
+    mod.CACHE_DIR = cache_dir
+    mod.OUT_DIR = OUT_BASE
+    summary = STRUCTURES / "summary.csv"
+    report = mod.readiness(STRUCTURES)
+    print(report, flush=True)
+    if not report["score_ready"]:
+        print("blocked: ProSST weights/code missing", file=sys.stderr)
+        return 2
+    OUT_BASE.mkdir(parents=True, exist_ok=True)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    scorer = mod.ProSSTScorer(device="mps", dtype="float32")
+    out = mod.run_panel(scorer, STRUCTURES, summary)
+    print(f"[score] wrote {out}", flush=True)
+
+    with open(out, newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            print(
+                f"  {row['variant']:<12} prosst_score={row['prosst_score'] or 'n/a':>12} "
+                f"status={row['status']}",
+                flush=True,
+            )
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
+    p.add_argument("--phase", required=True, choices=["fold", "score"])
+    p.add_argument("--muts", default="S181T,W164Y,D175K")
+    args = p.parse_args(argv)
+    tokens = [t.strip() for t in args.muts.split(",") if t.strip()]
+    if args.phase == "fold":
+        return phase_fold(tokens)
+    return phase_score()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
