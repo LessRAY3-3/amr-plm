@@ -28,9 +28,10 @@ significantly outperforms ESM2-650M on four TEM-1 DMS assays (ΔSpearman
 a subset scan (12 assays) shows the advantage growing with scale on
 bacterial/AMR enzymes (MTH3 +0.234, APH +0.110 vs ESM2) but reversing on human
 proteins (HRAS degrades 0.500→0.364→0.276); the full-library scan (189
-ProteinGym assays) shows ESMC-600M and ESM2-650M are library-wide **tied**
-(median Δ +0.006, IQR −0.04~+0.04, range −0.49~+0.45) — per-assay selection
-is mandatory and no universal winner exists.
+ProteinGym assays) shows ESMC-600M and ESM2-650M are **near-tied with a
+slightly positive median** (Δ +0.006, TOST equivalence not established,
+IQR −0.04~+0.04, range −0.49~+0.45) — per-assay selection is mandatory and
+no universal winner exists.
 **(3) Mechanistic interpretation is a real deliverable:** the case effect is
 combination-background dependent (isolated D178Y is scored non-beneficial by
 every scorer, while KPC-31 = D178Y+H272Y tops the ProSST panel at +0.205);
@@ -190,7 +191,7 @@ three winning cells, post-hoc analysis.
 | TEM-1 assays (ΔSpearman, 6B−ESM2) | +0.020/+0.020/+0.056/+0.026, all CI_lo > 0 (G3a 8/8) |
 | KPC-2 full-scan AUROC (37 beneficial) | 6B **0.758** > 600M 0.734 > ESM2 0.706 > ProSST 0.461 |
 | Cross-protein subset (12 assays, incl. 6B) | AMR enzymes: 6B dominant; human: reversal (HRAS 0.500→0.364→0.276) — "bigger=universal" falsified |
-| Full-library scan (189 assays, 600M vs ESM2) | **Tie**: median Δ +0.006, win rate 53–58%, range −0.49~+0.45 |
+| Full-library scan (189 assays, 600M vs ESM2) | **Near-tie, slightly positive**: median Δ +0.006 (TOST equivalence not established, 90% CI [−0.001,+0.011] marginally crosses the bound), win rate 53–58%, range −0.49~+0.45; the human_viral group CI leans positive — the subset's "human reversal" is a heavy-tail artifact, not the library-wide pattern |
 | Pipeline external validation | 189/189 assays matched to the official ProteinGym v1.3 leaderboard: Spearman 0.88 (ESM2) / 0.81 (600M), median bias ≈0.0005, 65% of assays within |Δρ|≤0.01; the library-wide tie holds on official numbers (Δ correlation 0.84, sign agreement 90.5%); official library mean for ESMC is 0.405 — identical to our pipeline |
 | Verdict | capability = model prior × protein family; "bigger = universal" **falsified**; on VIM-2 (the only non-TEM β-lactamase) 6B merely ties ESM2 |
 
