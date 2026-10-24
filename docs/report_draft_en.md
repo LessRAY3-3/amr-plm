@@ -107,8 +107,13 @@ statistics form a third feature family (meropenem dllr 0.941, ceftazidime dllr
 0.815; beats presence in 8/16 cells); naive three-way concatenation does not
 dominate (3/16) — the practical recipe is **per-cell selection (or stacking)
 among presence / embedding / dllr families**: presence covers "which gene",
-embeddings and dllr cover "which variant". **Scale effect (6B on family
-fold):** 6B allele embeddings (d=2560) raise the median Δ from 0.005 to
+embeddings and dllr cover "which variant". **Complete four-split cross-check (time fold added):** on the time fold,
+embeddings flip 6/39 cells (all K. pneumoniae, median Δ +0.0003, two
+significantly negative) — presence stays at median 0.975 there, leaving no
+room; against the family fold (10/24, median +0.005), the increment
+concentrates on family extrapolation, not temporal extrapolation (G2 verdict
+on the pre-registered random/clonal folds unchanged at 0/17).
+**Scale effect (6B on family fold):** 6B allele embeddings (d=2560) raise the median Δ from 0.005 to
 **0.168** (logreg median turns positive, −0.077→+0.194); 4/24 cells flip
 (strongest: ceftazidime logreg −0.31→+0.19), pip-tazo logreg stays +0.81 —
 larger models amplify the extrapolation increment, with the usual per-cell
