@@ -107,8 +107,12 @@ statistics form a third feature family (meropenem dllr 0.941, ceftazidime dllr
 0.815; beats presence in 8/16 cells); naive three-way concatenation does not
 dominate (3/16) — the practical recipe is **per-cell selection (or stacking)
 among presence / embedding / dllr families**: presence covers "which gene",
-embeddings and dllr cover "which variant". Post-hoc mechanism analysis
-(descriptive, n=8):
+embeddings and dllr cover "which variant". **Scale effect (6B on family
+fold):** 6B allele embeddings (d=2560) raise the median Δ from 0.005 to
+**0.168** (logreg median turns positive, −0.077→+0.194); 4/24 cells flip
+(strongest: ceftazidime logreg −0.31→+0.19), pip-tazo logreg stays +0.81 —
+larger models amplify the extrapolation increment, with the usual per-cell
+heterogeneity. Post-hoc mechanism analysis (descriptive, n=8):
 **presence strength determines the sign of Δ (ρ=−0.96)** — cephalosporin
 resistance is presence-type signal (which gene), whereas pip-tazo/ertapenem
 resistance is allele/variant-level (inhibitor resistance depends on specific
