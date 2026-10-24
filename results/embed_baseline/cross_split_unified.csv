@@ -1,0 +1,22 @@
+split,species,drug,auroc_presence,delta_auroc,mean_genome_oov_frac,frac_any_oov
+family,Escherichia coli,ampicillin,0.0476190476190476,0.0813492063492063,0.3156615562742044,1.0
+family,Escherichia coli,aztreonam,0.4845454545454545,-0.1209090909090909,0.1650049123453378,1.0
+family,Escherichia coli,cefotaxime,0.7829977628635347,-0.3643736017897092,0.2743225250626566,1.0
+family,Escherichia coli,ceftazidime,0.661354248074132,-0.308027241263816,0.2798732782369146,1.0
+family,Escherichia coli,ceftriaxone,0.7269076305220884,-0.1987951807228916,0.1988795764958555,1.0
+family,Escherichia coli,ertapenem,0.2705479452054795,0.4828767123287671,0.2215502645502645,1.0
+family,Escherichia coli,meropenem,0.3559322033898305,-0.0322033898305084,0.2330440017940017,1.0
+family,Escherichia coli,piperacillin/tazobactam,0.145,0.8141666666666666,0.2617641648270787,1.0
+time,Escherichia coli,ampicillin,0.9824509220701964,-0.007188181637914,,
+time,Escherichia coli,aztreonam,0.625,-0.25,,
+time,Escherichia coli,ceftriaxone,1.0,-0.0038461538461538,,
+time,Escherichia coli,imipenem,1.0,-0.8007246376811594,,
+time,Klebsiella pneumoniae,ampicillin,0.8592233009708737,0.1407766990291262,,
+time,Klebsiella pneumoniae,aztreonam,0.9747810329205678,0.0142706131078224,,
+time,Klebsiella pneumoniae,ceftazidime,0.9830409356725146,0.0051169590643275,,
+time,Klebsiella pneumoniae,ceftazidime/avibactam,1.0,-0.1666666666666666,,
+time,Klebsiella pneumoniae,ceftriaxone,0.9859877188398224,0.0041481578259733,,
+time,Klebsiella pneumoniae,ertapenem,0.9929643527204502,-0.0175109443402126,,
+time,Klebsiella pneumoniae,imipenem,0.974779319041614,-0.0403530895334173,,
+time,Klebsiella pneumoniae,meropenem,0.9964040025015636,-0.0168855534709193,,
+time,Klebsiella pneumoniae,piperacillin/tazobactam,0.90171858216971,0.0003356605800214,,

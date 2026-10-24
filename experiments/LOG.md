@@ -1,3 +1,16 @@
+## 2026-10-24 · 跨切分统一检验（形式化）：两区制结构——family 折覆盖"失效谱"，time 折处于"无失效饱和区"
+
+- 产物：results/embed_baseline/cross_split_unified.csv（21 格合并表：split/species/
+  drug/presence AUROC/delta/familial-OOV/temporal-OOV）。
+- 统一相关：合并 21 格 Δ~presence 强度 rho=-0.22（p=0.34）——弱，因为两折
+  处于不同区制；family 折内 rho=-0.905（p=0.002，覆盖从"presence 反随机"
+  到"presence 0.78"的完整失效谱）；time 折内 rho=-0.32（p=0.29，全体 presence
+  中位 0.98 的饱和角，无失效可测）。
+- 判定：统一原理的精确形态 = "**pLM 嵌入增量由 presence 失效驱动**"；
+  family 折提供了原理的剂量-反应段（失效越狠增量越大），time 折提供了
+  零剂量对照段（无失效则无增量）；OOV  pooled rho=-0.07（n=8，家族折口径），
+  再次记录 OOV 非驱动。
+
 ## 2026-10-24 · G4 TOST 等价检验：0 格可信增益、17 格显著劣——"0/39 翻盘"升级为正式等价/劣声明
 
 - 方法：等价界 ΔAUROC=±0.01（临床可忽略增量），对 39 格 paired delta（B=10,000

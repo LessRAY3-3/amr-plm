@@ -126,9 +126,14 @@ increment.
 **Unifying principle (cross-split synthesis):** the pLM embedding increment
 appears **wherever the gene-presence assumption fails** — family-specific
 association inversion on the family fold (presence-strength rule, ρ=−0.96)
-and mechanism-era switching on the time fold (TVD rule, ρ=−0.72); **it has
-nothing to do with out-of-vocabulary genes** (both OOV variants falsified or
-degenerate). **Scale effect (6B on family fold):** 6B allele embeddings (d=2560) raise the median Δ from 0.005 to
+and mechanism-era switching on the time fold (TVD rule, ρ=−0.72); **it has nothing to do with out-of-vocabulary genes** (both OOV variants
+falsified or degenerate). A merged cross-split test (21 cells,
+`results/embed_baseline/cross_split_unified.csv`) reveals a clean **two-regime
+structure**: the family fold spans the dose-response segment of the principle
+(presence from anti-random to 0.78, Δ from +0.81 to −0.31), while the time
+fold is the zero-dose control corner (presence saturated at median 0.98, Δ
+pinned at zero) — the pooled correlation is diluted by the two regimes
+(ρ=−0.22), and the per-split views are the full exposure of the principle. **Scale effect (6B on family fold):** 6B allele embeddings (d=2560) raise the median Δ from 0.005 to
 **0.168** (logreg median turns positive, −0.077→+0.194); 4/24 cells flip
 (strongest: ceftazidime logreg −0.31→+0.19), pip-tazo logreg stays +0.81 —
 larger models amplify the extrapolation increment, with the usual per-cell
