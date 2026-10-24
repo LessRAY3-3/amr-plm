@@ -152,7 +152,18 @@ biology; the SHV leg is untestable at 5% train coverage); ertapenem ← TEM
 126% (super-additive: removing TEM flips Δ negative) + CTX 52% (the KPC leg
 is not testable in this fold); ceftazidime-xgb ← CTX 98%. Shares are
 non-additive and CTX carries a structural component (test features vanish
-without CTX), noted as caveats. **Embedding geometry (UMAP + family-centroid distances):** ESMC allele
+without CTX), noted as caveats. **Within-family alignment (underpowered, reported as such):** all CTX-M
+alleles carried by the 421 test genomes are tazobactam-susceptible 2be ESBLs
+(**zero variance on the inhibitor axis**; published IRL alleles CTX-M-178/255/
+190/199 are all absent from this fold) — inhibitor-phenotype alignment is not
+testable and is deferred to DMS/allele supplementation. Structural insight: on
+pure-CTX-M test genomes the genome score is a **constant function of the
+carried allele** (302 genomes → 11 distinct scores, bit-identical feature
+vectors within allele groups) — the family-fold increment reduces entirely to
+**ranking ~11 unseen alleles**; descriptively the ranking stratifies by the
+D240G lineage and BLDB subfamily (not the inhibitor axis). CTX-M-189 (S130G,
+a BBLI-resistance hotspot) is the sole potential IRL candidate but carries no
+winning-cell label. **Embedding geometry (UMAP + family-centroid distances):** ESMC allele
 embeddings cluster by family (intra-family distances ~6× tighter than
 inter-family); CTX-M's nearest family centroid is KPC (0.258), not TEM/SHV
 (0.37/0.39) — the family fold's TEM/SHV→CTX-M transfer **crosses a real
