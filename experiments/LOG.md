@@ -148,6 +148,16 @@
   `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
 - **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
 
+## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
+
+- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
+- **Headline**：五档合计严格翻盘 **0/34** 格
+  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
+- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
+- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
+  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
+- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
+
 # 实验日志（Experiment Log）
 
 ## 2026-10-20 · 阶段 9 ESM3 复敏设计首跑：13/96 候选过闸，S181T 双打分器唯一双正（win4070）
