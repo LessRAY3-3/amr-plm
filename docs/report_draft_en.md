@@ -1,0 +1,181 @@
+# Zero-Shot Early Warning of Novel β-Lactamase Resistance Variants: the Usable Form and the Boundary of Protein Language Models
+
+**AMR-pLM: an honest-benchmark study (working draft 2026-10-24)**
+All numbers traceable to `experiments/LOG.md`, `experiments/g4_tiers_summary.md`,
+and sha256-manifested `results/`.
+
+## Abstract
+
+We ask whether contemporary protein language models (pLM) can warn about
+β-lactamase resistance variants they have never seen, under splits that forbid
+homology leakage, and whether the evidence they rely on matches known resistance
+mechanisms. Using pre-registered decision gates and frozen four-way splits, we
+arrive at a layered answer. **(1) Supervised increment does not exist:**
+gene-presence rules already reach AUROC 0.96–0.98 on 17 drug-species cells;
+frozen ESMC embeddings flip 0/17 cells (G2 failed); and a complete five-tier
+fine-tuning economics curve ends at **0/39 strict flips**, with the largest
+model (fullFT-6B-tier) significantly *worse* than the rule baseline in all five
+cells — capability scales, harm scales. **(2) Zero-shot functional ranking is
+the defensible pLM increment, and it is protein-dependent:** ESMC-6B
+significantly outperforms ESM2-650M on four TEM-1 DMS assays (ΔSpearman
++0.020~+0.056, CI lower bounds > 0) and scores 0.758 on the KPC-2 full scan;
+across 11 DMS assays the advantage grows with scale on bacterial/AMR enzymes
+(MTH3 +0.234, APH +0.110 vs ESM2) but reverses on human proteins (HRAS degrades
+monotonically 0.500→0.364→0.276) — "bigger = more universal" is falsified.
+**(3) Mechanistic interpretation is a real deliverable:** the case effect is
+combination-background dependent (isolated D178Y is scored non-beneficial by
+every scorer, while KPC-31 = D178Y+H272Y tops the ProSST panel at +0.205);
+multitask heads systematically over-predict the "CAZ-AVI-R ∧ meropenem-S"
+trade-off (17.7% predicted vs 0/46 observed); sparse autoencoders on 342
+alleles learn family-level, not functional, features. **(4) Clinical-facing
+workflow demonstrated:** zero-shot triage of rule-library-outside bla alleles
+places RED alerts on known resistance determinants (CTX-M-178/255, the same
+G239S in two genetic backgrounds, family percentile 0.98); and ESM3-generated
+candidate **S181T survives triple independent verification** (score
+recomputation to 1e-5, top-0.5% on the 6B full scan, ProSST p97.4, no
+counter-evidence in the literature), proposed as the sole wet-lab validation
+candidate. The honest decision chain for KPC variants is: presence rules for
+known alleles, zero-shot functional ranking for novel alleles (6B for AMR
+enzymes, ESM2-650M for human targets), allele-combination annotation, and
+structure evidence as interpretive support — not supervised fine-tuning.
+
+## 1. Background
+
+AMR-ML literature over-reports on random splits; genome-level split leakage
+(replicated here at 91.9%), empty prospective windows (BV-BRC has zero public
+records for 2024+), and contaminated labels (11,074 predicted rows removed in
+this work) are systemic. AMR-pLM is an honest-benchmark project by design:
+frozen four-way splits (random / 40%-cluster / family / time ≤2017|2018–2023),
+contract checks, grouped bootstrap, and negative results published as results.
+Clinical anchor: KPC β-lactamase under ceftazidime-avibactam (CAZ-AVI)
+pressure; Ambler D179Y ≡ sequential D178Y (offset empirically anchored).
+
+## 2. Data
+
+BV-BRC: 22,866 genomes / 388,106 AST rows after three-level source auditing
+(17 G1 PASS + 5 CASE_ONLY cells). AMRFinderPlus: 102,625 variant rows; MLST
+clone coverage 98.3%. Study-B gold standards (independent of whole-genome
+phenotypes): KPC-2 directed evolution (5,567 single mutants, 37 beneficial),
+four TEM-1 DMS assays, eight ProteinGym extension assays (VIM-2, AAC, APH,
+DHFR, MTH3, TPMT, CYP2C9, HRAS), BLDB 879 enzymes, a 354/355-allele bla
+sequence library. Structures: ESMFold2 monomers for 235 KPC variants
+(median plDDT 0.969); Boltz-2 complexes 18/18. Red line: 50 D179Y/Ω-loop
+alleles excluded from supervised training by allele-subset stripping.
+
+## 3. Methods (three lines)
+
+**Study A (genome × drug):** presence features (DictVectorizer) + logreg/rf/xgb;
+frozen ESMC-600M allele embeddings + identical-protocol heads; 3-seed mean ± std
+with grouped paired bootstrap (B=10,000).
+
+**Study B (variant function level):** zero-shot scorer panel (ESM2-650M,
+ESMC-600M, ESMC-6B masked-marginal ΔLLR; ProSST-2048 structural-token ΔLLR);
+five-tier fine-tuning economics (frozen-600M+head, LoRA-600M, fullFT-300M,
+fullFT-600M, multitask ordinal heads) all with allelic exclusion; SAE
+interpretability; ESM3-open generative design (license snapshotted).
+
+**Structure line:** Boltz-2 complexes (caz_avi / mero ligand settings; relative
+Δ + ipTM only, OOD declaration); ESMFold2 + ProSST panel scoring.
+
+## 4. Results
+
+### 4.1 Study A — rules are strong; embeddings add nothing (G2 negative)
+Presence logreg reaches AUROC 0.96–0.98 on 17 cells; frozen ESMC-600M
+embeddings flip 0/17 → G2 failed; the main line moved to Study B.
+
+### 4.2 Study B zero-shot — real but protein-dependent
+| Evidence | Number |
+|---|---|
+| TEM-1 assays (ΔSpearman, 6B−ESM2) | +0.020/+0.020/+0.056/+0.026, all CI_lo > 0 (G3a 8/8) |
+| KPC-2 full-scan AUROC (37 beneficial) | 6B **0.758** > 600M 0.734 > ESM2 0.706 > ProSST 0.461 |
+| Cross-protein (11 assays) | AMR enzymes: 6B dominant (MTH3 +0.234 vs ESM2); human: reversal (HRAS 0.500→0.364→0.276) |
+| Verdict | capability = model prior × protein family; "bigger = universal" **falsified**; on VIM-2 (the only non-TEM β-lactamase) 6B merely ties ESM2 |
+
+### 4.3 Fine-tuning economics — five tiers, 0/39 flips (G4 final)
+| Tier | Flips | Note |
+|---|---|---|
+| frozen-600M+head | 0/5 | frozen backbone also non-positive |
+| LoRA-600M | 0/5 | 3/5 significantly worse |
+| fullFT-300M | 0/5 | all 5 significantly worse |
+| **fullFT-600M** | **0/5** | **all 5 significantly worse (Δ −0.016~−0.078) — the largest model degrades most consistently** |
+| multitask ordinal | 0/19 | 11/19 significantly worse |
+| **Total** | **0/39** | paired bootstrap B=10,000; presence re-fit on each ft test population |
+
+RQ5: the multitask head predicts the CAZ-AVI-R ∧ meropenem-S pattern in 17.7±2.4%
+of exclusion-allele-carrying genomes vs **0/46 observed** (1 genome in 4,957,
+0.020%, library-wide) — a clinically dangerous false coupling.
+
+### 4.4 Mechanistic interpretation — the KPC × CAZ-AVI case study
+- **Epistasis demonstrated:** isolated D178Y ranks low in every sequence scorer
+  and ProSST (6B rank 4,840/5,567), while combination allele KPC-31 tops the
+  ProSST panel (+0.205; KPC-3 = H272Y only, −0.069). The unit of early warning
+  is the allele combination, not the single mutation.
+- Rules win the case cell (presence logreg 0.968 vs fine-tuned head 0.912).
+- Boltz-2: 18/18 ipTM ≥0.91; D178Y-carrying alleles show negative Δ, but the
+  KPC-3 control is of the same magnitude — "direction-compatible, not
+  mutation-specific".
+- Scorer routes measure different things: masked-marginal scores rank
+  monotonically on DMS gold standards; ProSST is near-random on DMS (0.461) yet
+  discriminative on the clinical allele panel — reported side by side.
+
+### 4.5 Clinical-facing workflow and design outlook
+**Novel-allele triage demo** (`results/novel_allele_triage/`): 11 bla alleles
+outside the rule library / training set, ranked within-family; all RED alerts
+land on known resistance determinants (CTX-M-178/255, the same G239S in two
+backgrounds, percentile 0.98; KPC-31 anchor 0.92; KPC-33 0.89); indel alleles
+carry underestimation flags; explicitly not a prospective validation.
+
+**ESM3 generative design (G5: adopted as outlook section):** 96 generated → 13
+passed gates; **S181T** survives independent recheck — 12/12 score
+recomputation agreement (1e-5), top-0.5% on the 6B scan (28/5,567; T is the
+best of 19 substitutions at S181), ESMFold2+ProSST +0.7642 (panel p97.4, above
+KPC-31), no S181 substitution recorded in the literature (no counter-evidence).
+Proposed as the sole wet-lab candidate (candidate, not validated).
+
+### 4.6 Representation-level boundary (SAE, negative cross-check)
+Four SAE configurations on 342 natural alleles all fail the sparsity gate
+(L0 exceeds threshold 5–17×); significant latents encode family/clade signal;
+KPC beneficial discrimination yields one marginal hit (q=0.018, not
+replicated). Functional signal lives in the zero-shot conditional likelihood,
+not in post-hoc representation probes.
+
+## 5. Discussion
+
+The boundary of pLM increment is now data-defined: supervised forms add nothing
+on this task (presence features are near-sufficient statistics for the
+phenotype), while zero-shot functional ranking is a real, protein-dependent
+increment. The falsification of "bigger = more universal" — 6B amplifying the
+ESMC edge on bacterial enzymes while degrading on human proteins — explains
+apparently contradictory zero-shot scoring reports across the literature.
+Practical guidance: for AMR-enzyme variant screening, use ESMC-6B; for human
+targets, fall back to ESM2-650M.
+
+## 6. Limitations
+
+No prospective window exists (BV-BRC 2024+ empty); time split is a retrospective
+boundary simulation. ESMC homologs may occur in pretraining corpora (G3a read as
+upper bound). CAZ-AVI case cell n=49, excluded from the fine-tuning main table
+by design. ProSST G3b CI uses B=1000 (B=10,000 elsewhere). Boltz-2 affinity
+heads are OOD for covalent/hydrolysable ligands. SAE result is a hard negative
+at 342 training sequences. Novel-allele triage is a workflow demonstration, not
+prospective validation. S181T is a computational candidate without wet-lab data.
+
+## 7. Conclusion
+
+Pre-registered gates and leakage-proof splits deliver a complete answer: the
+defensible pLM increment for β-lactamase resistance early warning is zero-shot
+functional ranking of novel variants, not supervised fine-tuning (0/39 across
+five tiers). Mechanistically, pLM embeddings carry rich family-level and thin
+single-site functional information; variant effects must be read through
+zero-shot conditional likelihood, protein-dependently. A clinical workflow —
+rules for known alleles, zero-shot ranking for novel ones, combination-aware
+annotation, structure-supported interpretation — is demonstrated end to end,
+and generative design (S181T) points from explanation to design.
+
+## Appendix: decision gates
+G0' weights/license PASS (biohub MIT; ESM3-open license snapshotted) · G1 data
+card 17 PASS / 5 CASE_ONLY · G2 embedding increment FAILED (0/17) · G3a zero-shot
+calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan PASS (0.758) ·
+G4 fine-tuning economics **0/39 five tiers** (final 2026-10-24) · G5 generative
+design adopted as outlook (S181T sole wet-lab candidate, user decision) · SAE
+negative (reported as such) · case report complete.
