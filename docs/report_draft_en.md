@@ -19,14 +19,14 @@ cells — capability scales, harm scales. **(2) Zero-shot functional ranking is
 the defensible pLM increment, and it is protein-dependent:** ESMC-6B
 significantly outperforms ESM2-650M on four TEM-1 DMS assays (ΔSpearman
 +0.020~+0.056, CI lower bounds > 0) and scores 0.758 on the KPC-2 full scan;
-across 11 DMS assays the advantage grows with scale on bacterial/AMR enzymes
+across 12 DMS assays the advantage grows with scale on bacterial/AMR enzymes
 (MTH3 +0.234, APH +0.110 vs ESM2) but reverses on human proteins (HRAS degrades
 monotonically 0.500→0.364→0.276) — "bigger = more universal" is falsified.
 **(3) Mechanistic interpretation is a real deliverable:** the case effect is
 combination-background dependent (isolated D178Y is scored non-beneficial by
 every scorer, while KPC-31 = D178Y+H272Y tops the ProSST panel at +0.205);
 multitask heads systematically over-predict the "CAZ-AVI-R ∧ meropenem-S"
-trade-off (17.7% predicted vs 0/46 observed); sparse autoencoders on 342
+trade-off (17.96%±3.4pp predicted vs 0/46 observed); sparse autoencoders on 342
 alleles learn family-level, not functional, features. **(4) Clinical-facing
 workflow demonstrated:** zero-shot triage of rule-library-outside bla alleles
 places RED alerts on known resistance determinants (CTX-M-178/255, the same
@@ -88,7 +88,7 @@ embeddings flip 0/17 → G2 failed; the main line moved to Study B.
 |---|---|
 | TEM-1 assays (ΔSpearman, 6B−ESM2) | +0.020/+0.020/+0.056/+0.026, all CI_lo > 0 (G3a 8/8) |
 | KPC-2 full-scan AUROC (37 beneficial) | 6B **0.758** > 600M 0.734 > ESM2 0.706 > ProSST 0.461 |
-| Cross-protein (11 assays) | AMR enzymes: 6B dominant (MTH3 +0.234 vs ESM2); human: reversal (HRAS 0.500→0.364→0.276) |
+| Cross-protein (12 assays) | AMR enzymes: 6B dominant (MTH3 +0.234 vs ESM2); human: reversal (HRAS 0.500→0.364→0.276) |
 | Verdict | capability = model prior × protein family; "bigger = universal" **falsified**; on VIM-2 (the only non-TEM β-lactamase) 6B merely ties ESM2 |
 
 ### 4.3 Fine-tuning economics — five tiers, 0/39 flips (G4 final)
@@ -98,7 +98,7 @@ embeddings flip 0/17 → G2 failed; the main line moved to Study B.
 | LoRA-600M | 0/5 | 3/5 significantly worse |
 | fullFT-300M | 0/5 | all 5 significantly worse |
 | **fullFT-600M** | **0/5** | **all 5 significantly worse (Δ −0.016~−0.078) — the largest model degrades most consistently** |
-| multitask ordinal | 0/19 | 11/19 significantly worse |
+| multitask ordinal | 0/19 | 13/19 significantly worse (31/39 across all tiers, best-baseline口径) |
 | **Total** | **0/39** | paired bootstrap B=10,000; presence re-fit on each ft test population |
 
 RQ5: the multitask head predicts the CAZ-AVI-R ∧ meropenem-S pattern in 17.7±2.4%
@@ -155,7 +155,7 @@ targets, fall back to ESM2-650M.
 No prospective window exists (BV-BRC 2024+ empty); time split is a retrospective
 boundary simulation. ESMC homologs may occur in pretraining corpora (G3a read as
 upper bound). CAZ-AVI case cell n=49, excluded from the fine-tuning main table
-by design. ProSST G3b CI uses B=1000 (B=10,000 elsewhere). Boltz-2 affinity
+by design. ProSST G3b CI unified at B=10,000 (0.461 [0.369, 0.551]); presence logreg is well calibrated (mean ECE 0.039). Boltz-2 affinity
 heads are OOD for covalent/hydrolysable ligands. SAE result is a hard negative
 at 342 training sequences. Novel-allele triage is a workflow demonstration, not
 prospective validation. S181T is a computational candidate without wet-lab data.
