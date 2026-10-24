@@ -28,7 +28,15 @@
 
 ## tier3_fullft300m (ft02)
 
-（缺数据）
+| 格 | ft AUROC | presence | Δ | CI_lo | CI_hi | 判定 |
+|---|---|---|---|---|---|---|
+| Escherichia coli aztreonam | 0.9404 | 0.9741 | -0.0337 | -0.0638 | -0.0094 | 显著劣于基线 |
+| Escherichia coli ceftazidime | 0.9461 | 0.9737 | -0.0276 | -0.0460 | -0.0113 | 显著劣于基线 |
+| Klebsiella pneumoniae ertapenem | 0.9589 | 0.9891 | -0.0302 | -0.0477 | -0.0152 | 显著劣于基线 |
+| Klebsiella pneumoniae meropenem | 0.9639 | 0.9839 | -0.0200 | -0.0329 | -0.0080 | 显著劣于基线 |
+| Klebsiella pneumoniae piperacillin/tazobactam | 0.8810 | 0.9523 | -0.0713 | -0.0985 | -0.0455 | 显著劣于基线 |
+
+**tier3_fullft300m (ft02)：0/5 翻盘**
 
 ## tier4_fullft600m
 
@@ -69,5 +77,5 @@
 **tier5_multitask (ft03)：0/19 翻盘**
 
 
-# 五档合计：0/34 翻盘
+# 五档合计：0/39 翻盘
 
