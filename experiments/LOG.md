@@ -1,3 +1,16 @@
+## 2026-10-24 · LOFO 家族归因：家族折 = TEM/SHV→CTX-M 纯家族交换；增量 = 跨家族零样本迁移（win4070）
+
+- **构造发现**：family 折 train 纯 TEM/SHV（94.7%/5.0%）、test 100% CTX-M，
+  KPC/OXA/NDM 被折构造排除——比预想的更极端的外推场景。
+- **归因矩阵**（Δ_full − Δ_LOFO）：pip-tazo ← CTX 56%+TEM 25%；ertapenem ←
+  TEM 126%（超可加，剔除转负）+CTX 52%；ceftazidime-xgb ← CTX 98%。每格
+  明确 Top-2，非分散承载；份额非可加、CTX 含结构性成分（如实标注）。
+- **读法升级**：嵌入增量 = ESMC 把 TEM/SHV 上习得的耐药关联**零样本迁移到
+  从未见过的 CTX-M 家族**——与零样本变异排序（G3）、新等位分诊同属一个
+  故事：pLM 的增量在"没见过"上。
+- 产出：results/embed_baseline/family_lofo_*（md/csv/matrix）+ 三套 npz。
+- **产出机器署名**：win4070。
+
 ## 2026-10-24 · 家族折 bla 消融（机制因果验证）：增量 100% 由 bla 等位嵌入承载——机制成立（win4070）
 
 - **问题**：家族折翻盘（pip-tazo +0.81 / ertapenem +0.48 / ampicillin +0.08）的
