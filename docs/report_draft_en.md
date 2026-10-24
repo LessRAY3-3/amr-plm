@@ -143,6 +143,11 @@ three winning cells, post-hoc analysis.
 | multitask ordinal | 0/19 | 13/19 significantly worse (31/39 across all tiers, best-baseline口径) |
 | **Total** | **0/39** | paired bootstrap B=10,000; presence re-fit on each ft test population |
 
+TOST equivalence testing (bounds ΔAUROC=±0.01, conservative 95% CI decision):
+**0/39 cells achieve a credible gain ≥+0.01, 17 are significantly inferior, 1
+equivalent, 21 undetermined** (all undetermined point estimates ≤+0.002) —
+"0/39 flips" upgrades to a formal equivalence/inferiority statement.
+
 RQ5: the multitask head predicts the CAZ-AVI-R ∧ meropenem-S pattern in 17.7±2.4%
 of exclusion-allele-carrying genomes vs **0/46 observed** (1 genome in 4,957,
 0.020%, library-wide) — a clinically dangerous false coupling.
