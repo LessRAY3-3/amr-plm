@@ -133,11 +133,14 @@ structure**: the family fold spans the dose-response segment of the principle
 (presence from anti-random to 0.78, Δ from +0.81 to −0.31), while the time
 fold is the zero-dose control corner (presence saturated at median 0.98, Δ
 pinned at zero) — the pooled correlation is diluted by the two regimes
-(ρ=−0.22), and the per-split views are the full exposure of the principle. **Scale effect (6B on family fold):** 6B allele embeddings (d=2560) raise the median Δ from 0.005 to
-**0.168** (logreg median turns positive, −0.077→+0.194); 4/24 cells flip
-(strongest: ceftazidime logreg −0.31→+0.19), pip-tazo logreg stays +0.81 —
-larger models amplify the extrapolation increment, with the usual per-cell
-heterogeneity. Post-hoc mechanism analysis (descriptive, n=8):
+(ρ=−0.22), and the per-split views are the full exposure of the principle. **Scale effect (6B, both extrapolation folds):** on the family fold, 6B
+allele embeddings (d=2560) raise the median Δ from 0.005 to **0.168** (logreg
+median turns positive, −0.077→+0.194; 4/24 flips, strongest ceftazidime
+logreg −0.31→+0.19, pip-tazo holds +0.81); on the time fold the amplification
+**does not replicate** (median 0.0003→0.0043) — 6B merely pulls catastrophic
+cells back to par (Ec imipenem −0.80→0.00). This is consistent with the
+two-regime principle: **model scale amplifies the increment only where
+presence fails; in the saturated regime, scale does nothing**. Post-hoc mechanism analysis (descriptive, n=8):
 **presence strength determines the sign of Δ (ρ=−0.96)** — cephalosporin
 resistance is presence-type signal (which gene), whereas pip-tazo/ertapenem
 resistance is allele/variant-level (inhibitor resistance depends on specific
