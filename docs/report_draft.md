@@ -2,7 +2,7 @@
 
 > 三线合订：研究 A 菌株级诚实基准 · 研究 B 变异功能级零样本/微调 · 临床案例
 > （KPC × CAZ-AVI）。阶段 10 打包底稿；tier4（G4 第五档）在 m3max 收尾中，
-> 标注 ⏳ 的数值以五档终版总表为准刷新。所有数字可溯源至
+> 所有数字可溯源至
 > `experiments/LOG.md`、`experiments/g4_tiers_summary.md`、
 > `docs/case_report_numbers.md`。
 
@@ -14,8 +14,9 @@
 
 1. **监督增量不存在**。菌株级 presence 规则（基因检出 → 耐药）在 17 个
    主表药格 AUROC 0.96–0.98；冻结 ESMC 嵌入未超越规则基线（G2 门 0/17 未过）；
-   三档微调（LoRA-600M、fullFT-300M、多任务序数头）共 29 格严格 paired-bootstrap
-   翻盘 **0/29**，fullFT 档五格全部显著劣于基线；第五档 fullFT-600M 收尾中 ⏳。
+   微调经济学**五档全绿收官：严格翻盘 0/39**（tier1 frozen-600M+head 0/5、
+   tier2 LoRA-600M 0/5、tier3 fullFT-300M 0/5、**tier4 fullFT-600M 0/5 且五格
+   全部显著劣于基线——能力越强、伤得越重**、tier5 多任务 0/19）。
 2. **零样本功能排序是 pLM 的真实增量**。ESMC-6B 在 4 个 TEM-1 DMS assay 上
    对 ESM2-650M 显著反超（ΔSpearman +0.020~+0.056，CI 下界全正）；KPC-2
    全扫描有益突变排序 AUROC 0.758（ESM2 0.706、ProSST-2048 0.461）。
@@ -56,7 +57,7 @@ gene_inventory）+ logreg/rf/xgb；冻结 ESMC-600M 等位嵌入 + 同协议头�
 **研究 B（变异功能级）**：零样本四打分器面板（ESM2-650M / ESMC-600M / 6B 的
 masked-marginal ΔLLR + ProSST-2048 结构 token ΔLLR）；微调五档经济学
 （tier1 frozen-600M+head / tier2 LoRA-600M / tier3 fullFT-300M / tier4
-fullFT-600M ⏳ / tier5 多任务序数头），全部 allelic exclusion ON。
+fullFT-600M / tier5 多任务序数头），全部 allelic exclusion ON。
 
 **结构线**：Boltz-2（caz_avi / mero 两配体设置，相对 Δ + ipTM，OOD 声明）；
 ESMFold2 + ProSST 面板。
@@ -77,15 +78,16 @@ presence logreg 17 格 AUROC 0.96–0.98（random split）；冻结 ESMC-600M �
 | KPC-2 全扫描 AUROC（37 beneficial） | 6B **0.758** > 600M 0.734 > ESM2 0.706 > ProSST 0.461 |
 | ProSST 面板（233 等位） | KPC-31（D178Y+H272Y）**+0.205 最高档**；KPC-3（仅 H272Y）−0.069 |
 
-### 4.3 研究 B 微调：0/29 翻盘 + trade-off 高估（G4）
+### 4.3 研究 B 微调：0/39 翻盘 + trade-off 高估（G4 终判）
 
 | 档 | 翻盘 | 备注 |
 |---|---|---|
-| tier1 frozen-600M+head | 见五档终版 ⏳ | 对照档 |
+| tier1 frozen-600M+head | **0/5** | 对照档：冻结主干也无一格为正 |
 | tier2 LoRA-600M | **0/5** | 3/5 显著劣于基线 |
-| tier3 fullFT-300M | **0/5** | 5/5 显著劣于基线 |
-| tier4 fullFT-600M | ⏳ 收尾中 | m3max MPS + torch.compile |
+| tier3 fullFT-300M | **0/5** | 5/5 全部显著劣于基线 |
+| tier4 fullFT-600M | **0/5** | **5/5 全部显著劣于基线（Δ −0.016~−0.078，CI 全负）——模型最大、训练最狠的一档劣化最一致** |
 | tier5 多任务序数头 | **0/19** | 11/19 显著劣于基线 |
+| **五档合计** | **0/39** | grouped paired bootstrap B=10,000；presence 基线在 ft 测试人群重拟合 |
 
 RQ5：携带排除等位基因组中预测 CAZ-AVI R ∧ meropenem S 达 **17.7±2.4%**，
 同折实测 **0/46**；全库 4,957 携带者中该模式仅 1 株（0.020%）。多任务头把
@@ -110,7 +112,7 @@ Boltz-2 "方向相容、特异性不足"（KPC-3 对照同量级 Δ）。
 不强行调和。
 
 **对"AI 辅助耐药预警"的启示**：当前数据生态下，规则特征 + 零样本功能排序
-的混合决策链比端到端微调更诚实、更稳；微调经济学的五档曲线（0/29 ⏳五档）
+的混合决策链比端到端微调更诚实、更稳；微调经济学的五档曲线（0/39 全五档）
 为此提供了少见的完整成本证据。
 
 **表示层的边界（阶段 8 SAE）**：在 342 个天然等位上训练的稀疏自编码器
@@ -153,5 +155,5 @@ AMR-pLM 以预注册决策门和四级泄漏防护切分，给出了一个罕见
 | G2 嵌入增量 | **未过**（0/17）——主线切研究 B |
 | G3a 零样本可用性 | PASS（8/8） |
 | G3b KPC-2 全扫描 | PASS（6B 0.758） |
-| G4 微调经济学 | 三档 **0/29**；tier4 ⏳ |
+| G4 微调经济学 | **五档 0/39**（2026-10-24 收官） |
 | 案例报告 | 成稿（`docs/case_report_kpc_cazavi.md`） |
