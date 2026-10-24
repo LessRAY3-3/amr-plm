@@ -60,6 +60,10 @@ FAMILIES = {
         "pattern": "results/ft_tier4/*/s*/preds_random.csv",
         "focus_cell_only": True,  # fullFT-600M on m3max (G4 tier 4)
     },
+    "ft03_clonal": {
+        "pattern": "results/ft03_clonal/preds_*.csv",
+        "focus_cell_only": False,  # single multitask process, all cells in one file
+    },
 }
 
 

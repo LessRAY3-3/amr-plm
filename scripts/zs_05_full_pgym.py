@@ -411,7 +411,8 @@ def main() -> None:
         if name in ("convert", "score"):
             sp.add_argument("--assays", default="", help="comma list; default=from file")
         if name == "score":
-            sp.add_argument("--model", required=True, choices=["esmc-600m", "esm2-650m"])
+            sp.add_argument("--model", required=True,
+                            choices=["esmc-600m", "esm2-650m", "esmc-6b"])
             sp.add_argument("--device", default="cuda")
             sp.add_argument("--limit", type=int, default=0, help="smoke: first N mutants")
             sp.add_argument("--force", action="store_true")
