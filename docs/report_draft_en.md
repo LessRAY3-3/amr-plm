@@ -140,7 +140,19 @@ logreg −0.31→+0.19, pip-tazo holds +0.81); on the time fold the amplificatio
 **does not replicate** (median 0.0003→0.0043) — 6B merely pulls catastrophic
 cells back to par (Ec imipenem −0.80→0.00). This is consistent with the
 two-regime principle: **model scale amplifies the increment only where
-presence fails; in the saturated regime, scale does nothing**. Post-hoc mechanism analysis (descriptive, n=8):
+presence fails; in the saturated regime, scale does nothing**. **Family-fold construction (clarified by LOFO reconnaissance):** the fold
+is an extreme family swap — train is pure TEM/SHV (94.7%/5.0%), test is
+**100% CTX-M**; KPC/OXA/NDM are excluded by construction. The increment
+therefore has a stronger reading: **ESMC zero-shot transfers resistance
+associations learned on TEM/SHV to a never-seen family (CTX-M)** — genomes
+carrying unseen-family alleles still land at meaningful rank positions.
+**LOFO family attribution** (clear Top-2 per cell, not dispersed): pip-tazo
+← CTX 56% + TEM 25% (partially matching the class-A inhibitor-resistance
+biology; the SHV leg is untestable at 5% train coverage); ertapenem ← TEM
+126% (super-additive: removing TEM flips Δ negative) + CTX 52% (the KPC leg
+is not testable in this fold); ceftazidime-xgb ← CTX 98%. Shares are
+non-additive and CTX carries a structural component (test features vanish
+without CTX), noted as caveats. Post-hoc mechanism analysis (descriptive, n=8):
 **presence strength determines the sign of Δ (ρ=−0.96)** — cephalosporin
 resistance is presence-type signal (which gene), whereas pip-tazo/ertapenem
 resistance is allele/variant-level (inhibitor resistance depends on specific
