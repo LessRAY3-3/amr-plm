@@ -1,3 +1,14 @@
+## 2026-10-24 · ft03 clonal s42 检查点救援成功：杀进程丢失的内存态结果从 best-valid 检查点无损恢复
+
+- 事故：双机种子拆分时 m3 侧在 s42 完成后未被杀、滑入 s43 与 4070 重复；止损杀
+  进程时 s42 终评只在内存（ft03 全部 seed 跑完才落盘）→ 丢失。
+- 救援：scripts/ft_03_eval_ckpt.py（importlib 复用 ft03 本体零逻辑复制，strict=True 加载
+  models/ft03/seed42/checkpoint.pt，378 tensors 一次通过无版本漂移）→
+  results/ft03_clonal/preds_genome_clonal_ckpt42.csv（10428 行，sha256 ce118d17…，
+  19 格 AUROC 0.757-0.993 全有限，列格式与原生逐字段一致可直接并表）。
+- 决策：s42 以 ckpt42 版为准（不重跑）；m3 重跑进程已杀，GPU 让给 6B 全库扫描。
+- 教训入档：落盘语义不明的多 seed 单进程不可跨机拆分；止损先保护"内存里的成品"。
+
 ## 2026-10-24 · 家族折成色修正（重要诚实降级）：赢格 = 谱系追踪占优，等位功能排序未坐实
 
 - 触发：CTX-M 深挖的收尾检验（ST 去混杂 + 双镜头收敛）。
