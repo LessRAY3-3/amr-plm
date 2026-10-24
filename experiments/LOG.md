@@ -1,3 +1,58 @@
+## 2026-10-24 · 家族折 bla 消融（机制因果验证）：增量 100% 由 bla 等位嵌入承载——机制成立（win4070）
+
+- **问题**：家族折翻盘（pip-tazo +0.81 / ertapenem +0.48 / ampicillin +0.08）的
+  增量是否因果来自 bla 等位变异级信号？
+- **方法**：`scripts/embed_02_bla_ablation_pool.py`（仿 embed_02 不改本体，复用
+  pool_genome_features + 17b protein_allele_rows）重建 no-bla / bla-only 两套
+  npz；家族清单 = 17b 等位宇宙侦察出的全部 33 个 β-内酰胺酶 token
+  （TEM/SHV/CTX/KPC/OXA/CMY/NDM/IMP/VIM/DHA/LAP/FOX/GES/…）；21 号
+  `--splits family --models logreg,rf --features <消融 npz>` 3-seed 同口径，
+  Ec 8 可评估格；`embed_02_bla_ablation_matrix.py` 出判定矩阵。
+- **结构事实**：全量嵌入按 17b 契约本就只池化 bla protein-allele（43,255 行
+  100% BETA-LACTAM，355 唯一等位）→ bla-only 与全量 npz **逐字节相同**
+  （sha256 83d7d9c2…，构造性恒等）；no-bla 保留 0/355 等位 → 特征全零。
+- **Headline**：no-bla 下全部赢格嵌入侧 exc=AUROC−0.5 恰坍缩 0.000
+  （pip-tazo logreg +0.459→0、ertapenem +0.253→0、ampicillin −0.371→0）；
+  bla-only Δ 与全量逐位相同（保留率 100% ≥60% 门槛）。Δ_no-bla 表面非零
+  （=0.5−presence 的死特征机械地板，presence<0.5 格为正）如实记录，判定用
+  exc 校准量。QC：三套特征 genome=22,601 / has_bla=18,015 一致；presence
+  侧重跑 max|Δ|=0.0e+00（闸线 ±1e-3）双过；frozen split 验签过。
+- **结论：机制成立**——但注明本消融证明的是"嵌入特征内不存在 bla 之外的
+  增量来源"（全量无非 bla 池化成分可剔），非"全基因组池化剔 bla 后剩多少"。
+- 产出：results/embeddings/genome_features_esmc600m_{no_bla,bla_only}.npz
+  （+sha256 sidecar）、results/embed_baseline/{paired_delta_vs_presence_family_
+  {no_bla,bla_only}.csv, family_bla_ablation_matrix.csv,
+  family_bla_ablation.md}；脚本 embed_02_bla_ablation_{pool,matrix}.py。
+  已同步 m4air 本仓。未 git commit/push。
+- **产出机器署名**：win4070（CPU，miniforge amr env）。
+
+## 2026-10-24 · pooled_kmer 无损重建基线解锁：variant_string 套参照重建 bla 真实突变蛋白——k-mer 不超 presence，rf 持平微降、logreg 明显降（win4070）
+
+- **问题**：gene_sequences.fa 缺失导致 16 号 pooled_kmer blocked；能否不重下 assemblies
+  解锁，并回答"k-mer 是否 > presence"？
+- **方法**：`scripts/27_kmer_recon_baseline.py`——bla_variant_labels.csv 的
+  variant_string（sequential 坐标）套到 allele_seqs.fa 参照序列重建突变蛋白
+  （跳过 del_*/ins* indel token）；17b allele_id + audit_v3 gene_inventory
+  feature_eligible bla_protein 组 genome→allele（与 presence feature_records 同款）；
+  HashingVectorizer char_wb ngram 3-5、2^18 位、等位 k-mer 频率均值池化 + n_alleles 列；
+  random split（frozen audit_v3，labels_sha 38a5a4f6…验签）、17 G1 PASS 格 ×
+  logreg/rf × seeds 42/43/44 × grouped bootstrap B=10,000（16 号 evaluate_cell 原样复用）。
+- **重建统计**：204 条 variant 标签 → 170 纯重建成功（与 BLDB fa 逐位一致 170/170）、
+  7 条含 indel 改用 fa 真值、27 条 OXA（参照 OXA-837 不在库）回退 allele 自身 fa、
+  0 无序列；另 150 条无标签等位直接用 fa。有效序列覆盖 354/354 等位、唯一序列 342。
+  纯重建率 170/204=83.3%（<90% 主因：OXA-837 参照缺失 + indel token 无法在
+  跳过 indel 后逐位复原）——但经 fa 回退后特征侧无缺失，评估不受影响。
+  QC 3 条抽查（CTX-M-1/10/101 vs CTX-M-9）变异串↔序列 diff 集合一致全过。
+- **Headline（17 格 3-seed mean）**：presence AUROC 中位 logreg 0.980 / rf 0.974；
+  k-mer 重建版中位 logreg 0.941（Δ中位 −0.037，17/17 格 <0）、rf 0.970（Δ中位
+  −0.002，6/17 格微正 ≤+0.021）；AUPRC Δ中位 logreg −0.104 / rf −0.003。
+  **结论：k-mer 不超 presence**——与预期一致（信号本质同为基因检出）；rf 近似持平，
+  logreg 因哈希碰撞+池化抹平基因身份而系统性下降。
+- 产出：results/kmer_baseline/{metrics_kmer_recon_random.csv,
+  kmer_recon_vs_presence_random.csv, recon_stats.json, reconstructed_allele_seqs.fa}
+  （已同步 m4air 本仓）；脚本 scripts/27_kmer_recon_baseline.py。未 git commit/push。
+- **产出机器署名**：win4070（CPU，miniforge amr env）。
+
 ## 2026-10-24 · 跨切分统一检验（形式化）：两区制结构——family 折覆盖"失效谱"，time 折处于"无失效饱和区"
 
 - 产物：results/embed_baseline/cross_split_unified.csv（21 格合并表：split/species/
