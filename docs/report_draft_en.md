@@ -25,9 +25,12 @@ cells — capability scales, harm scales. **(2) Zero-shot functional ranking is
 the defensible pLM increment, and it is protein-dependent:** ESMC-6B
 significantly outperforms ESM2-650M on four TEM-1 DMS assays (ΔSpearman
 +0.020~+0.056, CI lower bounds > 0) and scores 0.758 on the KPC-2 full scan;
-across 12 DMS assays the advantage grows with scale on bacterial/AMR enzymes
-(MTH3 +0.234, APH +0.110 vs ESM2) but reverses on human proteins (HRAS degrades
-monotonically 0.500→0.364→0.276) — "bigger = more universal" is falsified.
+a subset scan (12 assays) shows the advantage growing with scale on
+bacterial/AMR enzymes (MTH3 +0.234, APH +0.110 vs ESM2) but reversing on human
+proteins (HRAS degrades 0.500→0.364→0.276); the full-library scan (189
+ProteinGym assays) shows ESMC-600M and ESM2-650M are library-wide **tied**
+(median Δ +0.006, IQR −0.04~+0.04, range −0.49~+0.45) — per-assay selection
+is mandatory and no universal winner exists.
 **(3) Mechanistic interpretation is a real deliverable:** the case effect is
 combination-background dependent (isolated D178Y is scored non-beneficial by
 every scorer, while KPC-31 = D178Y+H272Y tops the ProSST panel at +0.205);
@@ -102,7 +105,8 @@ nothing in-distribution.
 |---|---|
 | TEM-1 assays (ΔSpearman, 6B−ESM2) | +0.020/+0.020/+0.056/+0.026, all CI_lo > 0 (G3a 8/8) |
 | KPC-2 full-scan AUROC (37 beneficial) | 6B **0.758** > 600M 0.734 > ESM2 0.706 > ProSST 0.461 |
-| Cross-protein (12 assays) | AMR enzymes: 6B dominant (MTH3 +0.234 vs ESM2); human: reversal (HRAS 0.500→0.364→0.276) |
+| Cross-protein subset (12 assays, incl. 6B) | AMR enzymes: 6B dominant; human: reversal (HRAS 0.500→0.364→0.276) — "bigger=universal" falsified |
+| Full-library scan (189 assays, 600M vs ESM2) | **Tie**: median Δ +0.006, win rate 53–58%, range −0.49~+0.45 |
 | Verdict | capability = model prior × protein family; "bigger = universal" **falsified**; on VIM-2 (the only non-TEM β-lactamase) 6B merely ties ESM2 |
 
 ### 4.3 Fine-tuning economics — five tiers, 0/39 flips (G4 final)
@@ -158,9 +162,12 @@ not in post-hoc representation probes.
 The boundary of pLM increment is now data-defined: supervised forms add nothing
 on this task (presence features are near-sufficient statistics for the
 phenotype), while zero-shot functional ranking is a real, protein-dependent
-increment. The falsification of "bigger = more universal" — 6B amplifying the
-ESMC edge on bacterial enzymes while degrading on human proteins — explains
-apparently contradictory zero-shot scoring reports across the literature.
+increment. The falsification of "bigger = more universal" (6B amplifying the ESMC edge on
+bacterial enzymes while degrading on human proteins, subset-level) together with
+the library-wide tie between ESMC-600M and ESM2-650M (median Δ ≈ 0 across 189
+assays, per-assay range ≈ 0.5) explains apparently contradictory zero-shot
+scoring reports across the literature: heterogeneity is the norm, ties are the
+baseline, and model choice must be made per protein.
 Practical guidance: for AMR-enzyme variant screening, use ESMC-6B; for human
 targets, fall back to ESM2-650M.
 
