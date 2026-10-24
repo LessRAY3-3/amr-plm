@@ -1,3 +1,20 @@
+## 2026-10-24 · G2 家族折补测：嵌入 10/24 格显著翻盘——pLM 监督增量精确出现在外推区（win4070）
+
+- **问题**：presence 基线在 family 折崩塌（logreg 中位 0.42、Ec ampicillin
+  0.048，unseen 基因全零）；ESMC 嵌入对未见序列仍非零，理论上在外推区可救场。
+- **方法**：21 号脚本 --splits family（原样支持，零适配）；22 格 × 3 模型；
+  presence 侧与 m3 独立重跑逐格一致（logreg diff≈1e-16）。
+- **Headline**：**10/24 格 ΔCI_lo>0 翻盘**（rf 侧 Δ 中位 +0.131，嵌入中位
+  0.616 vs presence 0.486）；救回崩塌最狠的格：pip-tazo 0.145→0.959
+  （Δ+0.81 [0.64,0.97]）、ertapenem 0.271→0.753（Δ+0.48）、ampicillin 三模型
+  全正；代价：ceftazidime 等 presence 可工作的头孢类格嵌入显著更差（−0.31，
+  logreg Δ 中位 −0.077）。Kp 家族折全格不可评估（类别不足）。
+- **判定**：条件性阳性——**pLM 监督增量在外推区出现、分布内不出现**；
+  G2 预注册切分（random+clonal）结论不变（0/17），本结果为限定性新证据，
+  与零样本新等位分诊（RED 全中决定簇）互证同一临床场景。
+- 产出：results/embed_baseline/paired_delta_vs_presence_family.csv(.json/.sha256)。
+- **产出机器署名**：win4070。
+
 ## 2026-10-24 · C 线收官：6B 跨蛋白扫描——蛋白依赖不变，"更大=更通用"被证伪（m3max）
 
 - 8 assay × esmc-6b masked-marginal（m3 MPS bf16，15 分钟）：**细菌/AMR 酶家族
