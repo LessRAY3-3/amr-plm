@@ -144,8 +144,15 @@ def test_write_csv_atomic_and_sha256(tmp_path, s23):
 
 
 # ---------------------------------------------------------------------------
-# token cache round-trip
+# token cache round-trip / schema / miss branches
 # ---------------------------------------------------------------------------
+
+
+@pytest.fixture()
+def cache_dir(tmp_path, monkeypatch, s23):
+    d = tmp_path / "3di_cache"
+    monkeypatch.setattr(s23, "CACHE_DIR", d)
+    return d
 
 
 def test_token_cache_roundtrip(tmp_path, monkeypatch, s23):
@@ -162,6 +169,76 @@ def test_token_cache_roundtrip(tmp_path, monkeypatch, s23):
     # corrupt cache -> treated as miss
     s23.cache_path("KPC-2").write_text("{broken")
     assert s23.load_cached_tokens("KPC-2") is None
+
+
+def test_cache_miss_quantizer_name_mismatch(cache_dir, s23):
+    """Cache written by a different quantizer must be a miss, not silently reused."""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    path = s23.cache_path("KPC-2")
+    payload = {
+        "variant": "KPC-2",
+        "pdb": "KPC-2.pdb",
+        "quantizer": "other_quantizer_v1",
+        "n_tokens": 4,
+        "seq_len": 4,
+        "sequence": "ACDE",
+        "tokens": [11, 22, 33, 44],
+    }
+    path.write_text(json.dumps(payload))
+    assert s23.load_cached_tokens("KPC-2") is None
+    # pre-quantizer caches (no "quantizer" key) are equally unusable
+    del payload["quantizer"]
+    path.write_text(json.dumps(payload))
+    assert s23.load_cached_tokens("KPC-2") is None
+
+
+def test_cache_miss_zero_byte_file(cache_dir, s23):
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    s23.cache_path("KPC-2").write_text("")
+    assert s23.load_cached_tokens("KPC-2") is None
+
+
+def test_cache_miss_empty_tokens_list(cache_dir, s23):
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "variant": "KPC-2",
+        "pdb": "KPC-2.pdb",
+        "quantizer": s23.QUANTIZER_NAME,
+        "n_tokens": 0,
+        "seq_len": 4,
+        "sequence": "ACDE",
+        "tokens": [],
+    }
+    s23.cache_path("KPC-2").write_text(json.dumps(payload))
+    assert s23.load_cached_tokens("KPC-2") is None
+
+
+def test_cache_miss_tokens_not_list(cache_dir, s23):
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    for bad in ("0,1", 123, {"0": 1}):
+        payload = {
+            "variant": "KPC-2",
+            "pdb": "KPC-2.pdb",
+            "quantizer": s23.QUANTIZER_NAME,
+            "n_tokens": 1,
+            "seq_len": 1,
+            "sequence": "A",
+            "tokens": bad,
+        }
+        s23.cache_path("KPC-2").write_text(json.dumps(payload))
+        assert s23.load_cached_tokens("KPC-2") is None, bad
+
+
+def test_save_tokens_returns_payload(tmp_path, cache_dir, s23):
+    pdb = tmp_path / "KPC-2.pdb"
+    pdb.write_text("ATOM\n")
+    tokens = [11, 22, 33, 44]
+    payload = s23.save_tokens("KPC-2", pdb, "ACDE", tokens)
+    assert payload["tokens"] == tokens
+    assert payload["n_tokens"] == len(tokens) == 4
+    assert payload["seq_len"] == 4
+    assert payload["quantizer"] == s23.QUANTIZER_NAME
+    assert json.loads(s23.cache_path("KPC-2").read_text()) == payload
 
 
 # ---------------------------------------------------------------------------
@@ -183,10 +260,18 @@ def test_readiness_shape(tmp_path, s23):
         assert isinstance(report["score_ready"], bool)
 
 
-def test_foldseek_probe_optional(s23):
-    """foldseek may or may not exist; the probe must not raise either way."""
-    path = s23.shutil.which("foldseek")
-    assert path is None or Path(path).exists()
+def test_foldseek_probe_optional(tmp_path, monkeypatch, s23):
+    """foldseek may or may not exist; the readiness probe must not raise either way."""
+    monkeypatch.setattr(s23.shutil, "which", lambda name: None)
+    report = s23.readiness(tmp_path)
+    assert report["foldseek"] == "absent"
+
+    fake = tmp_path / "bin" / "foldseek"
+    fake.parent.mkdir(parents=True)
+    fake.write_text("#!/bin/sh\n")
+    monkeypatch.setattr(s23.shutil, "which", lambda name: str(fake))
+    report = s23.readiness(tmp_path)
+    assert report["foldseek"] == str(fake)
 
 
 # ---------------------------------------------------------------------------
@@ -210,16 +295,15 @@ def test_quantizer_smoke_wt_pdb():
     assert all(isinstance(t, int) and 0 <= t < 2048 for t in tokens)
 
 
-def test_json_payload_schema_keys(s23):
+def test_json_payload_schema_keys(tmp_path, cache_dir, s23):
     # guard the documented cache schema against accidental renames
-    payload = {
-        "variant": "X", "pdb": "x.pdb", "quantizer": s23.QUANTIZER_NAME,
-        "n_tokens": 1, "seq_len": 1, "sequence": "A", "tokens": [0],
-    }
+    pdb = tmp_path / "X.pdb"
+    pdb.write_text("ATOM\n")
+    payload = s23.save_tokens("X", pdb, "A", [0])
     assert set(payload) == {
         "variant", "pdb", "quantizer", "n_tokens", "seq_len", "sequence", "tokens"
     }
-    assert json.loads(json.dumps(payload))["tokens"] == [0]
+    assert json.loads(s23.cache_path("X").read_text()) == payload
 
 
 # ---------------------------------------------------------------------------

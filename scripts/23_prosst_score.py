@@ -612,6 +612,8 @@ def load_cached_tokens(variant: str) -> dict | None:
         return None
     if not isinstance(data.get("tokens"), list) or not data["tokens"]:
         return None
+    if data.get("quantizer") != QUANTIZER_NAME:
+        return None
     return data
 
 

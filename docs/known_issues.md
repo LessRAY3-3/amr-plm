@@ -63,3 +63,6 @@
 - `16_kmer_baseline.py` 的 AUPRC 在无正类时返回 NaN（docstring 声明）；
   sklearn 返回 0.0——对表时注意。
 - AP/AUPRC 无单类防御约定与 sklearn 不同（见 16 的 docstring）。
+- `scripts/21_boltz_kpc_case.py` 的 `affinity_median` 列实为单次预测值
+  （boltz-2 单 invocation 只输出单个 affinity_pred_value，非多样本中位数）；
+  结果已发布不改 schema，列语义以 `experiments/LOG.md` 对应条目为准。
