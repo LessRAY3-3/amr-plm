@@ -34,7 +34,9 @@ MIC 分档真值的预备通路，本文件同时提供纯函数 ``coral_categor
 * 评估：**仍出每格 (species, drug) AUROC** 到 ``results/ft03/metrics_*``
   供与阶段 4 基线并表；per-fold 长表预测 CSV 供 grouped bootstrap。
 * 模式：默认全量微调（``--full-finetune`` 显式开关）；``--frozen-head-only``
-  冻结主干只训 17 头的对照。checkpoint 落 ``models/ft03/``（gitignored）。
+  冻结主干只训 17 头的对照；``--compile`` 为实验性 torch.compile 提速开关，
+  与 ``--frozen-head-only`` 互斥，compile 失败自动回退 eager 并记
+  provenance。checkpoint 落 ``models/ft03/``（gitignored）。
   阈值 0.5 仅诊断，非临床操作点；不单独证 G2/G4。
 """
 from __future__ import annotations
@@ -767,6 +769,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="freeze the backbone, train the 17 heads only")
     p.add_argument("--no-save-backbone", action="store_true",
                    help="full mode: save head weights only (disk-constrained runs)")
+    p.add_argument("--compile", action="store_true",
+                   help="实验性：torch.compile 包装训练网络；与 "
+                        "--frozen-head-only 互斥，compile 失败自动回退 eager")
     p.add_argument("--seeds", default=",".join(map(str, DEFAULT_SEEDS)))
     p.add_argument("--batch-size", type=int, default=4, help="genomes per micro-batch")
     p.add_argument("--grad-accum", type=int, default=4, help="micro-batches per step")
@@ -797,6 +802,11 @@ def build_parser() -> argparse.ArgumentParser:
 def resolve_mode(args) -> str:
     if args.full_finetune and args.frozen_head_only:
         raise SystemExit("--full-finetune and --frozen-head-only are mutually exclusive")
+    if args.compile and args.frozen_head_only:
+        raise SystemExit(
+            "--compile and --frozen-head-only are mutually exclusive "
+            "(compile only validates the fullFT path)"
+        )
     if args.frozen_head_only:
         return MODE_FROZEN
     return MODE_FULL
@@ -911,6 +921,8 @@ def main(argv=None) -> int:
     metric_rows: list[dict] = []
     joint_rows: list[dict] = []
     dry_done = False
+    compile_applied = False  # torch.compile took effect on >=1 net (full mode + --compile)
+    eager_fallback = False  # a torch.compile attempt raised; ran eager from then on
 
     for seed in seeds:
         tr_pos, va_pos = group_train_valid_split(
@@ -932,6 +944,17 @@ def main(argv=None) -> int:
             enable_gradient_checkpointing(base)
         heads = build_heads(int(base.config.hidden_size), n_tasks)
         net = build_net(base, heads).to(device)
+
+        if mode == MODE_FULL and args.compile:
+            torch_mod, _ = _load_torch()
+            try:
+                net = torch_mod.compile(net)
+                compile_applied = True
+                print("[compile] torch.compile(net) applied", flush=True)
+            except Exception as exc:
+                eager_fallback = True
+                print(f"[warn] torch.compile failed, falling back to eager: {exc}",
+                      flush=True)
 
         # ---- dry-run: first batch materialized, then stop before forward ----
         if args.dry_run:
@@ -1079,6 +1102,9 @@ def main(argv=None) -> int:
                   "n_pass_tasks": sum(1 for t in tasks if t in pass_set),
                   "tasks": [list(t) for t in tasks],
                   "full_finetune_flag": bool(args.full_finetune),
+                  "compile": bool(args.compile),
+                  "compile_applied": compile_applied,
+                  "eager_fallback": eager_fallback,
                   "lr": args.lr, "allele_stats": allele_stats,
                   "exclusion": excl_stats,
                   "exclude_eval": bool(args.exclude_eval and excluded),
