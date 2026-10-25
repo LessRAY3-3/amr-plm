@@ -29,7 +29,10 @@ a subset scan (12 assays) shows dramatic splits (MTH3 +0.234 vs HRAS −0.136),
 but the full-library scan including ESMC-6B (189 assays) shows **all three
 models are library-wide tied**: 6B vs ESM2 median −0.001 (49% win rate), 6B
 vs 600M +0.010 with human-group reversal (−0.020, 32%), 600M vs ESM2 +0.006 —
-every subset-level pattern is a sampling artifact of the full-library tie; the full-library scan (189
+every subset-level pattern is a sampling artifact of the full-library tie
+(all three models tied: 6B vs ESM2 median −0.001, 6B vs 600M +0.010 with a
+human-group reversal, 600M vs ESM2 +0.006, 189 assays, validated against the
+official ProteinGym leaderboard 189/189); the full-library scan (189
 ProteinGym assays) shows ESMC-600M and ESM2-650M are **near-tied with a
 slightly positive median** (Δ +0.006, TOST equivalence not established,
 IQR −0.04~+0.04, range −0.49~+0.45) — per-assay selection is mandatory and
@@ -212,7 +215,7 @@ TOST equivalence testing (bounds ΔAUROC=±0.01, conservative 95% CI decision):
 equivalent, 21 undetermined** (all undetermined point estimates ≤+0.002) —
 "0/39 flips" upgrades to a formal equivalence/inferiority statement.
 
-RQ5: the multitask head predicts the CAZ-AVI-R ∧ meropenem-S pattern in 17.7±2.4%
+RQ5: the multitask head predicts the CAZ-AVI-R ∧ meropenem-S pattern in 17.96%±3.4pp
 of exclusion-allele-carrying genomes vs **0/46 observed** (1 genome in 4,957,
 0.020%, library-wide) — a clinically dangerous false coupling.
 
@@ -294,3 +297,40 @@ calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan PASS (0.758) �
 G4 fine-tuning economics **0/39 five tiers** (final 2026-10-24) · G5 generative
 design adopted as outlook (S181T sole wet-lab candidate, user decision) · SAE
 negative (reported as such) · case report complete.
+
+---
+
+## Data and code availability
+
+- Code: github.com/LessRAY3-3/amr-plm (MIT; to be made public upon acceptance).
+- Processed data, frozen splits (with contract checksums), license snapshots
+  and the experiment log are in the repository. Raw files are not committed;
+  their sha256 manifest (`data/raw/sha256sums.txt`) and the reproduction
+  pipeline (`docs/reproduce.md`) allow full regeneration from public sources
+  (BV-BRC, AMRFinderPlus, ProteinGym v1.3, BLDB).
+- All headline numbers are traceable to sha256-manifested CSVs under
+  `results/` and to machine-signed entries in `experiments/LOG.md`.
+
+## Figures
+
+| # | File | Content |
+|---|---|---|
+| 1 | fig_g4_forest.png | Five-tier fine-tuning economics: 39 paired ΔAUROC with 95% CI, zero flips, 17 significantly inferior (TOST) |
+| 2 | fig_crossprotein.png | 12-assay subset scan: ESM2-650M / ESMC-600M / ESMC-6B Spearman |
+| 3 | fig_g3b_scorers.png | KPC-2 full-scan scorer comparison (AUROC + CI, four scorers) |
+| 4 | fig_kpc2_scan_d178y.png | D178Y in the KPC-2 full-scan distributions (6B + ProSST panels) |
+| 5 | fig_extrapolation_dumbbell.png | Family-fold winning cells: presence vs 600M vs 6B, with the presence-strength mechanism panel |
+| 6 | fig_allele_embedding_space.png | Allele embedding geometry: family clustering and the CTX-M gap |
+| 7 | fig_s181t.png | S181T across three independent verification axes |
+| 8 | fig_imipenem_era.png | The imipenem era-switch case (KPC-era train vs NDM-era test) |
+| 9 | fig_rq5_tradeoff.png | RQ5: predicted vs observed trade-off rates |
+
+## Author information
+
+[To be completed at submission: corresponding author, ORCID, affiliations.]
+
+## References
+
+[To be completed: ESMC/Cambrian, ESM2, ESM3, ProSST, Boltz-2, ESMFold,
+ProteinGym, AMRFinderPlus, BV-BRC, CLSI/EUCAST, Hobson 2022, Han 2024,
+Alsenani 2022, and the audit sources cited in docs/literature_audit.md.]
