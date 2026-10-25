@@ -238,7 +238,47 @@ def test_save_tokens_returns_payload(tmp_path, cache_dir, s23):
     assert payload["n_tokens"] == len(tokens) == 4
     assert payload["seq_len"] == 4
     assert payload["quantizer"] == s23.QUANTIZER_NAME
+    assert payload["pdb_sha256"] == s23.sha256_file(pdb)
     assert json.loads(s23.cache_path("KPC-2").read_text()) == payload
+
+
+def test_cache_miss_after_refold_pdb_sha256_mismatch(tmp_path, cache_dir, s23):
+    """Re-folding changes the PDB -> old tokens must not be silently reused."""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    pdb = tmp_path / "KPC-2.pdb"
+    pdb.write_text("ATOM\n")
+    s23.save_tokens("KPC-2", pdb, "ACDE", [11, 22, 33, 44])
+    assert s23.load_cached_tokens("KPC-2", pdb) is not None
+    pdb.write_text("ATOM\nREMARK refolded\n")
+    assert s23.load_cached_tokens("KPC-2", pdb) is None
+    assert s23.load_cached_tokens("KPC-2") is None
+    # pre-fingerprint cache (no pdb_sha256 key) is unusable too
+    payload = json.loads(s23.cache_path("KPC-2").read_text())
+    del payload["pdb_sha256"]
+    s23.cache_path("KPC-2").write_text(json.dumps(payload))
+    assert s23.load_cached_tokens("KPC-2", pdb) is None
+
+
+def test_ensure_structure_tokens_force_requantizes(tmp_path, cache_dir, s23):
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    pdb = tmp_path / "KPC-2.pdb"
+    pdb.write_text("ATOM\n")
+    s23.save_tokens("KPC-2", pdb, "ACDE", [11, 22, 33, 44])
+
+    class FakeQuantizer:
+        calls = 0
+
+        def quantize(self, path):
+            FakeQuantizer.calls += 1
+            return "ACDE", [9, 9, 9, 9]
+
+    quantizer = FakeQuantizer()
+    payload = s23.ensure_structure_tokens(quantizer, "KPC-2", pdb)
+    assert payload["tokens"] == [11, 22, 33, 44] and FakeQuantizer.calls == 0
+    payload = s23.ensure_structure_tokens(quantizer, "KPC-2", pdb, force=True)
+    assert FakeQuantizer.calls == 1
+    assert payload["tokens"] == [9, 9, 9, 9]
+    assert s23.load_cached_tokens("KPC-2", pdb)["tokens"] == [9, 9, 9, 9]
 
 
 # ---------------------------------------------------------------------------
@@ -301,8 +341,10 @@ def test_json_payload_schema_keys(tmp_path, cache_dir, s23):
     pdb.write_text("ATOM\n")
     payload = s23.save_tokens("X", pdb, "A", [0])
     assert set(payload) == {
-        "variant", "pdb", "quantizer", "n_tokens", "seq_len", "sequence", "tokens"
+        "variant", "pdb", "pdb_sha256", "quantizer", "n_tokens", "seq_len",
+        "sequence", "tokens",
     }
+    assert payload["pdb_sha256"] == s23.sha256_file(pdb)
     assert json.loads(s23.cache_path("X").read_text()) == payload
 
 
@@ -334,7 +376,7 @@ def test_run_panel_plumbing(tmp_path, monkeypatch, s23):
     monkeypatch.setattr(s23, "OUT_DIR", tmp_path / "out")
     monkeypatch.setattr(s23, "_quantizer_or_none", lambda: None)
 
-    def fake_tokens(quantizer, variant, pdb_path):
+    def fake_tokens(quantizer, variant, pdb_path, force=False):
         seq = ref if variant != "KPC-2__D178Y" else mut
         return {"sequence": seq, "tokens": [7] * len(seq)}
 
