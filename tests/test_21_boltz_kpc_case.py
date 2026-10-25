@@ -287,7 +287,9 @@ def test_write_summary(tmp_path):
     _fake_predictions(tmp_path, "KPC-31__mero", affinity=1.5, iptms=[0.5, 0.6, 0.7])
     # KPC-12 has no outputs -> reported as failure, not a summary row
 
-    report = bk.write_summary(tmp_path, samples=3)
+    # samples=5 is the --samples config; n_samples must report the 3 confidence
+    # files actually on disk (a samples=3 fixture could not tell the two apart)
+    report = bk.write_summary(tmp_path, samples=5)
     assert report["n_ok"] == 2
     assert list(report["failures"]) == ["KPC-12__mero"]
     assert report["wt_affinity_by_set"]["mero"] == 2.5
@@ -306,6 +308,23 @@ def test_write_summary(tmp_path):
         "KPC-2__mero_model_0.cif",
         "KPC-31__mero_model_0.cif",
     ]
+
+
+def test_write_summary_iptm_median_even_sample_count(tmp_path):
+    jobs = [
+        {"job_id": "KPC-2__mero", "allele": "KPC-2", "ligand_set": "mero",
+         "ligands": ["meropenem"], "binder": "meropenem", "yaml": "x",
+         "role": "wt_reference"},
+    ]
+    (tmp_path / "inputs").mkdir()
+    (tmp_path / "inputs" / "index.json").write_text(json.dumps(jobs), encoding="utf-8")
+    _fake_predictions(tmp_path, "KPC-2__mero", affinity=3.0, iptms=[0.4, 0.6, 0.8, 1.0])
+    report = bk.write_summary(tmp_path, samples=5)
+    assert report["n_ok"] == 1
+    rows = list(csv.DictReader((tmp_path / "summary.csv").open(encoding="utf-8")))
+    # even sample count: the median averages the two middle values (0.6, 0.8)
+    assert rows[0]["iptm_median"] == "0.7"
+    assert rows[0]["n_samples"] == "4"
 
 
 def test_ligand_registry_provenance_is_explicit():

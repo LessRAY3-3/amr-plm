@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import math
 from pathlib import Path
 
 import pytest
@@ -223,7 +224,7 @@ def test_emb_unavailable_marks_na():
     frame = m29.triage_genomes(_calls_df([("g1", "blaTEM-1", "x")]),
                                model="embedding", **kw)
     row = frame.iloc[0]
-    assert row.emb_score != row.emb_score  # NaN -> written as N/A
+    assert math.isnan(row.emb_score)  # NaN -> written as N/A
     assert "emb_unavailable" in row["flags"].split(";")
     assert row.triage_grade == "N/A"
     assert "ungradable" in row["flags"].split(";")
@@ -243,7 +244,7 @@ def test_grade_from_pctile_thresholds(pctile, grade):
 def test_empirical_pctile_strictly_less():
     assert m29.empirical_pctile(1.5, [0.0, 1.0, 2.0]) == pytest.approx(2 / 3)
     assert m29.empirical_pctile(0.0, [0.0, 0.0]) == 0.0
-    assert m29.empirical_pctile(1.0, []) != m29.empirical_pctile(1.0, [])
+    assert math.isnan(m29.empirical_pctile(1.0, []))  # empty baseline -> NaN
 
 
 # ------------------------------------------- LOO baselines / ref-identity filter

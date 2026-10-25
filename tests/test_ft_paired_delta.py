@@ -63,11 +63,76 @@ def test_slug_to_cell_known_and_unknown():
         m24.slug_to_cell("nonsense-slug")
 
 
-def test_families_pattern_is_relative_repo_glob():
-    for cfg in m24.FAMILIES.values():
-        assert not cfg["pattern"].startswith("/")
-        assert (REPO / cfg["pattern"].split("/")[0]).exists() or \
-            cfg["pattern"].startswith("results")
+# Known on-disk product shapes from win4070 / m3max runs (results/ is gitignored,
+# so the layout is mocked below and the real tree is only cross-checked when the
+# artifacts happen to be present on the machine).
+FAMILY_SAMPLE_PATHS = {
+    "ft03": [
+        "results/ft03/s42/preds_random.csv",
+        "results/ft03/s43/preds_random.csv",
+        "results/ft03/s44/preds_random.csv",
+    ],
+    "ft01": [
+        "results/ft01/klebsiella-pneumoniae-meropenem/s42/preds_random.csv",
+        "results/ft01/escherichia-coli-aztreonam/s44/preds_random.csv",
+    ],
+    "ft02": [
+        "results/ft02/klebsiella-pneumoniae-meropenem/s42/preds_random.csv",
+    ],
+    "ft_tier1": [
+        "results/ft_tier1/klebsiella-pneumoniae-meropenem/s42/preds_random.csv",
+    ],
+    "ft_tier4": [
+        "results/ft_tier4/klebsiella-pneumoniae-meropenem/s43/preds_random.csv",
+    ],
+    "ft03_clonal": [
+        "results/ft03_clonal/preds_genome_clonal_s43.csv",
+        "results/ft03_clonal/preds_genome_clonal_ckpt42.csv",
+    ],
+}
+
+FAMILY_DECOY_PATHS = {
+    "ft03": [
+        "results/ft03/preds_random.csv",  # flat file, missing the s* seed dir
+        "results/ft03/s42/preds_genome_clonal_s42.csv",  # clonal name in ft03 tree
+    ],
+    "ft01": [
+        "results/ft01/s42/preds_random.csv",  # missing the cell-slug level
+    ],
+    "ft02": [
+        "results/ft02/s42/preds_random.csv",
+    ],
+    "ft_tier1": [
+        "results/ft_tier1/s42/preds_random.csv",
+    ],
+    "ft_tier4": [
+        "results/ft_tier4/s42/preds_random.csv",
+    ],
+    "ft03_clonal": [
+        "results/ft03_clonal/preds_random.csv",  # clonal pattern demands the prefix
+        "results/ft03_clonal/s42/preds_genome_clonal_s42.csv",
+    ],
+}
+
+
+def test_families_pattern_is_relative_repo_glob(tmp_path):
+    """Each family pattern must be a repo-relative glob that really matches the
+    win4070/m3 product layout (and only that layout)."""
+    assert set(m24.FAMILIES) == set(FAMILY_SAMPLE_PATHS)
+    for family, cfg in m24.FAMILIES.items():
+        pattern = cfg["pattern"]
+        assert not pattern.startswith("/"), family
+        assert pattern.startswith("results/"), family
+        for rel in FAMILY_SAMPLE_PATHS[family] + FAMILY_DECOY_PATHS[family]:
+            f = tmp_path / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text("genome_id,y_true,y_prob\ng1,1,0.5\n", encoding="utf-8")
+        hits = sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.glob(pattern))
+        assert hits == sorted(FAMILY_SAMPLE_PATHS[family]), (family, hits)
+        # real artifacts, when checked out/generated locally, must match too
+        for hit in REPO.glob(pattern):
+            assert hit.is_relative_to(REPO / "results"), (family, hit)
+            assert hit.name.startswith("preds_") and hit.suffix == ".csv", (family, hit)
 
 
 # ------------------------------------------------ per-genome preds dump

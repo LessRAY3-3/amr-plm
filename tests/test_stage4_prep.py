@@ -252,6 +252,25 @@ def test_mic_to_sir_requires_versioned_breakpoints():
     assert m14.mic_to_sir(-1, "", "mg/L", sp, "cefotaxime", bp) is None  # invalid
 
 
+def test_mic_to_sir_breakpoint_edges_are_inclusive():
+    """Exact S_max folds to S and exact R_min folds to R."""
+    sp = "Klebsiella pneumoniae"
+    bp = {("Klebsiella pneumoniae", "meropenem"): (1.0, 4.0)}
+    assert m14.mic_to_sir(1.0, "=", "mg/L", sp, "meropenem", bp) == "S"  # == S_max
+    assert m14.mic_to_sir(4.0, "", "mg/L", sp, "meropenem", bp) == "R"   # == R_min
+    assert m14.mic_to_sir(2.0, "", "mg/L", sp, "meropenem", bp) == "I"
+    assert m14.mic_to_sir(1.0, "", "µg/mL", sp, "meropenem", bp) == "S"  # µ -> u alias
+
+
+def test_mic_to_sir_censored_reads_fold_only_when_wholly_inside():
+    sp = "Klebsiella pneumoniae"
+    bp = {("Klebsiella pneumoniae", "meropenem"): (1.0, 4.0)}
+    assert m14.mic_to_sir(1.0, "<=", "mg/L", sp, "meropenem", bp) == "S"   # top edge == S_max
+    assert m14.mic_to_sir(2.0, "<=", "mg/L", sp, "meropenem", bp) is None  # spans I/R
+    assert m14.mic_to_sir(4.0, ">=", "mg/L", sp, "meropenem", bp) == "R"   # bottom edge == R_min
+    assert m14.mic_to_sir(2.0, ">=", "mg/L", sp, "meropenem", bp) is None  # spans S/I
+
+
 def test_load_breakpoints_provenance_required(tmp_path):
     cfg = json.loads(json.dumps(BREAKPOINTS))
     assert m14.load_breakpoints(None) is None
