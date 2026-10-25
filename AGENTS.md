@@ -95,5 +95,8 @@
    `if not path.exists(): pytest.skip("artifact not in git; regenerate via <script>")`；
    小体积可重建产物（如 splits npz，~14MB，contract 带校验和）**优先直接入库**。
 7. **推送纪律**：任何机器 push 前跑本地双层门（m4 有 pre-push 钩子；m3/win4070
-   手动跑 ruff+pytest，钩子副本今晚补齐）；push 后 CI 是唯一远端 truth——CI 红
-   = 立即修，不积压（CI 看门狗 cron 会自动派修，ID 见 CronList）。
+   手动跑 ruff+pytest）；push 后 CI 是唯一远端 truth——CI 红 = 立即修，不积压。
+   无人值守长队列用 done-marker 断点续传（ft_queue*.sh / ft_worker2.sh），
+   m3 配 m3_autopilot.sh（FAIL 留证不自动重跑 + ALL DONE 自动终收推送）；
+   教训：触发器/看守的退出条件必须可验证（进程消失+产物存在），不猜文件名；
+   多 seed 单进程"结束才落盘"的脚本不可跨机种子拆分（用检查点评估或逐 seed 单进程）。
