@@ -13,6 +13,11 @@ mkdir -p "$STATE"
 exec >> logs/autopilot.log 2>&1
 echo "[autopilot-v2] $(date '+%F %T') started (pid $$)"
 
+# driver log 扫描指针：FAIL 判定只看本轮（autopilot 启动后）新增的行。
+# 全历史 grep 会让任意一次历史 FAIL 永久误触发（修 2026-10 终审）。
+DRIVER_POS=$(wc -l < "$DRIVER_LOG" 2>/dev/null || echo 0)
+DRIVER_POS=${DRIVER_POS// /}
+
 while true; do
   # ---- 0. caffeinate 保险 ----
   if ! pgrep -f "caffeinate -dims" >/dev/null 2>&1; then
@@ -21,11 +26,22 @@ while true; do
   fi
 
   # ---- 1. FAIL：留证，绝不自动重跑 ----
-  if [ ! -f "$STATE/FAIL_FLAG" ] \
-     && { [ -f logs/ft_worker2_FAIL ] \
-          || grep -q "\[worker2\] FAIL" "$DRIVER_LOG" 2>/dev/null; }; then
+  # 判定优先看 worker2 的 FAIL 旗标文件；无旗标时只扫本轮 driver log 尾部
+  # 新增行（不 grep 全历史，避免一次历史 FAIL 永久误触发）。
+  cur_lines=$(wc -l < "$DRIVER_LOG" 2>/dev/null || echo 0)
+  cur_lines=${cur_lines// /}
+  fail_line=""
+  if [ -f logs/ft_worker2_FAIL ]; then
+    fail_line="(flag logs/ft_worker2_FAIL present)"
+  elif [ "$cur_lines" -gt "$DRIVER_POS" ]; then
+    fail_line=$(tail -n "+$((DRIVER_POS + 1))" "$DRIVER_LOG" 2>/dev/null \
+                | grep "\[worker2\] FAIL" | tail -1)
+  fi
+  DRIVER_POS=$cur_lines
+  if [ ! -f "$STATE/FAIL_FLAG" ] && [ -n "$fail_line" ]; then
     {
       echo "date: $(date '+%F %T')"
+      echo "$fail_line"
       grep "\[worker2\] FAIL" "$DRIVER_LOG" 2>/dev/null | tail -1
       echo "--- newest task log tail ---"
       ls -t logs/ft_queue_ftt4_*.log 2>/dev/null | head -1 | xargs tail -40 2>/dev/null
@@ -33,16 +49,20 @@ while true; do
     echo "[autopilot-v2] $(date '+%F %T') FAIL detected -> $STATE/FAIL_FLAG (no auto-restart)"
   fi
 
-  # ---- 2. ALL DONE：自动终收（一次）----
+  # ---- 2. ALL DONE：自动终收（两段式，幂等）----
   if [ -f "$STATE/HARVEST_DONE" ]; then
     echo "[autopilot-v2] $(date '+%F %T') harvest done earlier; exiting"
     exit 0
   fi
   if grep -q "\[worker2\] ALL DONE" "$DRIVER_LOG" 2>/dev/null; then
+    # 两段式终收：HARVEST_ATTEMPTED 先记尝试（commit 成功但 push 失败时
+    # 下一轮重试）；只有 git push 成功才写 HARVEST_DONE。LOG prepend 幂等：
+    # 同标题条目已存在则跳过，重试不会重复 prepend / 重复 commit。
+    echo "$(date '+%F %T') harvest attempt" >> "$STATE/HARVEST_ATTEMPTED"
     echo "[autopilot-v2] $(date '+%F %T') ALL DONE detected; harvesting"
     if "$PY" scripts/24_ft_paired_delta.py --family ft_tier1 \
-       && "$PY" scripts/24_ft_paired_delta.py --family ft_tier4; then
-      "$PY" - <<'EOF'
+       && "$PY" scripts/24_ft_paired_delta.py --family ft_tier4 \
+       && "$PY" - <<'EOF'
 import pandas as pd
 from pathlib import Path
 
@@ -91,8 +111,9 @@ lines += ["", f"# 五档合计：{total_wins}/{total_cells} 翻盘", ""]
 (REPO / "experiments/g4_tiers_summary.md").write_text("\n".join(lines) + "\n")
 
 today = pd.Timestamp.now()
+TITLE = "G4 五档收官（m3max 自动驾驶终收，双工队列）"
 entry = (
-    f"## {today:%Y-%m-%d} · G4 五档收官（m3max 自动驾驶终收，双工队列）\n\n"
+    f"## {today:%Y-%m-%d} · {TITLE}\n\n"
     "- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。\n"
     f"- **Headline**：五档合计严格翻盘 **{total_wins}/{total_cells}** 格\n"
     "  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。\n"
@@ -102,15 +123,32 @@ entry = (
     "- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。\n"
 )
 log = REPO / "experiments/LOG.md"
-log.write_text(entry + "\n" + log.read_text())
-print("[harvest] summary + LOG updated")
+log_text = log.read_text()
+if TITLE in log_text:
+    print("[harvest] LOG entry already present (same title); prepend skipped")
+else:
+    log.write_text(entry + "\n" + log_text)
+    print("[harvest] summary + LOG updated")
 EOF
+    then
+      commit_ok=1
       git add experiments/g4_tiers_summary.md experiments/LOG.md
-      git commit -m "docs: G4 five-tier FINAL table (m3max dual-worker autopilot harvest)" \
-        && git push && touch "$STATE/HARVEST_DONE" \
-        && echo "[autopilot-v2] $(date '+%F %T') harvest pushed; done"
+      if git diff --cached --quiet; then
+        echo "[autopilot-v2] $(date '+%F %T') harvest: nothing new to commit (retrying push only)"
+      elif ! git commit -m "docs: G4 five-tier FINAL table (m3max dual-worker autopilot harvest)"; then
+        commit_ok=0
+        echo "[autopilot-v2] $(date '+%F %T') harvest commit failed; will retry next round"
+      fi
+      if [ "$commit_ok" -eq 1 ]; then
+        if git push; then
+          touch "$STATE/HARVEST_DONE"
+          echo "[autopilot-v2] $(date '+%F %T') harvest pushed; done"
+        else
+          echo "[autopilot-v2] $(date '+%F %T') harvest push failed; will retry next round (LOG prepend idempotent)"
+        fi
+      fi
     else
-      echo "[autopilot-v2] $(date '+%F %T') paired-delta failed; will retry next round"
+      echo "[autopilot-v2] $(date '+%F %T') paired-delta/summary failed; will retry next round"
     fi
   fi
 

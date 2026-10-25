@@ -29,7 +29,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path(os.environ.get("AMR_PLM_ROOT", Path.home() / "amr-plm"))
+REPO = Path(os.environ.get("AMR_PLM_ROOT", Path(__file__).resolve().parents[1]))
 FASTA = REPO / "data" / "processed" / "allele_seqs.fa"
 SCRIPT22 = REPO / "scripts" / "22_structures_kpc_panel.py"
 SCRIPT23 = REPO / "scripts" / "23_prosst_score.py"

@@ -240,8 +240,12 @@ def load_allele_index(
             n_missing += 1
             continue
         if allele in excluded:
-            if allele not in seen_excluded.setdefault(genome, set()):
-                n_excluded += 1
+            # 先 add 后判：seen_excluded 必须真正记录命中等位，重复
+            # (genome, allele) 行不重复计 n_pairs_excluded（终审修复）
+            if allele in seen_excluded.setdefault(genome, set()):
+                continue
+            seen_excluded[genome].add(allele)
+            n_excluded += 1
             continue
         if allele in seen.setdefault(genome, set()):
             continue
@@ -896,7 +900,9 @@ def main(argv=None) -> int:
 
             # ---- dry-run: first batch materialized, then stop before forward ----
             if args.dry_run:
-                ids, mask, counts = encode_batch(tok, samples_tr, args, device)
+                ids, mask, counts = encode_batch(
+                    tok, samples_tr[:args.batch_size], args, device
+                )
                 n_trainable = sum(p.numel() for p in net.parameters() if p.requires_grad)
                 print(f"[dry-run] first batch: ids={tuple(ids.shape)} "
                       f"mask={tuple(mask.shape)} counts={counts} "

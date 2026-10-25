@@ -53,7 +53,7 @@ if TYPE_CHECKING:
 _TORCH: dict = {}
 
 AA20 = list("ACDEFGHIKLMNPQRSTVWY")
-REPO = Path(os.environ.get("AMR_PLM_ROOT", Path.home() / "amr-plm"))
+REPO = Path(os.environ.get("AMR_PLM_ROOT", Path(__file__).resolve().parents[1]))
 ESM_REPO = Path.home() / "esm"
 FASTA = REPO / "data" / "processed" / "allele_seqs.fa"
 G3B_6B_SCAN = REPO / "results" / "g3b_kpc2" / "esmc-6b__kpc2_full_scan.csv"

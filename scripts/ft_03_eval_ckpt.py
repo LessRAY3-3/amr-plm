@@ -16,8 +16,11 @@ aggregate_ft_preds`` 按 {species, drug, genome_id, y_true, y_prob} +
 
 进程内验证：行数 == 各任务观测掩码计数之和（与 ft03 日志 test=2146 口径
 一致）；抽 3 格把 y_true 与 labels CSV 的 S/R 逐行核对；写出后打印 sha256。
+checkpoint meta 与当前运行逐项比对（model / seed / exclusion sha256 /
+eval_allele_scope / exclude_eval），任一不符或缺字段即 fail-closed 终止。
 checkpoint 与当前代码键不兼容（版本漂移）时打印 missing/unexpected 摘要并
-做最小适配（仅 heads 漂移时保留 backbone 权重照常加载），不改 ft03 本体。
+做最小适配（heads-only payload 用预训练 backbone + 载入 heads；仅 heads
+漂移时保留 backbone 权重照常加载），不改 ft03 本体。
 
 用法（m3, conda amr）:
     nohup python scripts/ft_03_eval_ckpt.py \
@@ -114,6 +117,55 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def check_meta_consistency(meta: dict, args, excl_stats: dict,
+                           eval_scope: str, excluded) -> None:
+    """Fail-closed per-item consistency between this run and checkpoint meta.
+
+    逐项比对 model / seed / exclusion sha256 / eval_allele_scope / exclude_eval；
+    任一不符或 meta 缺字段即 SystemExit（无法验证 = 不通过，不静默降级）。
+    seed 与 ``--ckpt`` 路径的 ``seed<N>`` 目录名交叉核对（目录名可解析时）。
+    """
+    required = ("model", "seed", "exclusion", "exclude_eval", "eval_allele_scope")
+    missing = [k for k in required if k not in meta]
+    if missing:
+        raise SystemExit(f"checkpoint meta missing keys {missing} — "
+                         f"cannot verify consistency (fail-closed)")
+    mism: list[str] = []
+    if str(meta["model"]) != str(args.model):
+        mism.append(f"model: now={args.model} ckpt={meta['model']}")
+    try:
+        seed_val = int(meta["seed"])
+    except (TypeError, ValueError):
+        raise SystemExit(f"checkpoint meta seed is not an int: {meta['seed']!r}")
+    parent = Path(args.ckpt).parent.name
+    if parent.startswith("seed") and parent[4:].isdigit() \
+            and int(parent[4:]) != seed_val:
+        mism.append(f"seed: ckpt path {parent}/ vs meta={seed_val}")
+    meta_excl = meta["exclusion"] or {}
+    now_excl = excl_stats or {}
+    if bool(meta_excl.get("enabled")) != bool(now_excl.get("enabled")):
+        mism.append(f"exclusion: now enabled={bool(now_excl.get('enabled'))} "
+                    f"ckpt enabled={bool(meta_excl.get('enabled'))}")
+    elif now_excl.get("enabled"):
+        if meta_excl.get("sha256") != now_excl.get("sha256"):
+            mism.append(f"exclusion sha256: now={now_excl.get('sha256')} "
+                        f"ckpt={meta_excl.get('sha256')}")
+    if str(meta["eval_allele_scope"]) != str(eval_scope):
+        mism.append(f"eval_allele_scope: now={eval_scope} "
+                    f"ckpt={meta['eval_allele_scope']}")
+    now_exclude_eval = bool(args.exclude_eval and excluded)
+    if bool(meta["exclude_eval"]) != now_exclude_eval:
+        mism.append(f"exclude_eval: now={now_exclude_eval} "
+                    f"ckpt={bool(meta['exclude_eval'])}")
+    if mism:
+        raise SystemExit("checkpoint meta drift vs current run (fail-closed):\n  "
+                         + "\n  ".join(mism))
+    print(f"[meta] consistency OK: model={meta['model']} seed={seed_val} "
+          f"exclude_eval={bool(meta['exclude_eval'])} "
+          f"eval_allele_scope={meta['eval_allele_scope']} "
+          f"exclusion_sha={(now_excl.get('sha256') or 'n/a')[:12]}", flush=True)
+
+
 def load_net_state(ft03, ckpt_payload: dict, model_name: str, device,
                    n_tasks: int, local_files_only: bool):
     """Rebuild ft03 net and load the checkpoint; minimal key-drift adaptation."""
@@ -150,14 +202,32 @@ def load_net_state(ft03, ckpt_payload: dict, model_name: str, device,
         print(f"  unexpected ({len(unexpected)}): {unexpected[:8]}"
               f"{' ...' if len(unexpected) > 8 else ''}", flush=True)
         print(f"  original error: {err}", flush=True)
-        # minimal script-side adaptation: every backbone tensor must still
-        # exist in the rebuilt net; then load backbone + heads non-strict and
-        # report residual head drift. Any backbone rename/shape change is fatal.
+        # minimal script-side adaptation: every backbone tensor present in the
+        # payload must still exist in the rebuilt net; then load backbone state
+        # when there is any and adapt heads non-strictly, reporting residual
+        # head drift. Heads-only payloads (no backbone. keys) keep the freshly
+        # loaded pretrained backbone — the documented ft03 frozen /
+        # --no-save-backbone semantics. Any backbone rename/shape change is
+        # fatal.
         bb_state = {k: v for k, v in state.items() if k.startswith("backbone.")}
-        hd_state = {k: v for k, v in state.items() if k.startswith("heads.")}
         bb_bad = [k for k in bb_state if k not in own_keys]
-        if bb_state and not bb_bad:
-            net.load_state_dict(bb_state, strict=False)
+        if not bb_bad:
+            if bb_state:
+                net.load_state_dict(bb_state, strict=False)
+            # heads key space: full-net payloads prefix with "heads."; heads-only
+            # payloads are already net.heads' own state_dict keys ("0.0.weight"…)
+            hd_state = {
+                (k[len("heads."):] if k.startswith("heads.") else k): v
+                for k, v in state.items()
+                if not k.startswith("backbone.")
+            }
+            own_heads = {k[len("heads."):] for k in own_keys if k.startswith("heads.")}
+            if not own_heads & set(hd_state):
+                raise SystemExit(
+                    "[ckpt] no head tensor survived key adaptation "
+                    f"(payload head keys: {sorted(hd_state)[:8]}); "
+                    "refusing to predict with randomly initialised heads"
+                )
             incompatible = net.heads.load_state_dict(hd_state, strict=False)
             print(f"[ckpt] adapted: backbone tensors loaded "
                   f"({len(bb_state)}); heads missing="
@@ -254,6 +324,7 @@ def main(argv=None) -> int:
     else:
         allele_index_te = allele_index_tr
         eval_scope = "stripped" if excluded else "n/a"
+    check_meta_consistency(meta, args, excl_stats, eval_scope, excluded)
     carriers = (
         ft03.exclusion_carrier_genomes(args.variants, args.allele_fasta, excluded)
         if excluded else set()

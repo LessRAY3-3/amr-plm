@@ -43,7 +43,33 @@ job_cmd() {  # name -> command array via echo (bash indirection kept simple)
 run_one() {
   local name="$1"
   [ -f "$MARKDIR/$name.done" ] && return 0
-  local cmd; cmd="$(job_cmd "$name")"
+  local cmd slug
+  slug="${name#ftt4_}"; slug="${slug%_s*}"
+  # (a) job_cmd 失败（slug 不在 case 表）或空命令绝不能进 eval：空命令会跑
+  # `python` 秒退 rc=0，产假 done marker 且不重跑（2026-10 终审修复）。
+  if ! cmd="$(job_cmd "$name")" || [ -z "$cmd" ]; then
+    echo "[worker2] FAIL $name — job_cmd produced no command (slug=$slug); queue stopped" | tee -a "$DRIVER_LOG"
+    touch "$LOGDIR/ft_worker2_FAIL"
+    exit 1
+  fi
+  # (c) eval 字符串拼接安全说明 + 基础防护（输入已知安全）：
+  # cmd 全部来自 job_cmd 的固定 case 表——脚本路径字面量 + 表内 species/drug
+  # 字面量 + 数字 seed（for seed in 42 43 44）；name/slug 源自 FT01_CELLS
+  # 常量表与 slugify，无外部输入。防护属纵深防御而非信任边界：cmd 必须命中
+  # 白名单脚本前缀且不含 shell 元字符才允许 eval。
+  case "$cmd" in
+    scripts/ft_02_fullft_esmc300m.py\ *) ;;
+    *)
+      echo "[worker2] FAIL $name — cmd not on whitelist prefix; queue stopped" | tee -a "$DRIVER_LOG"
+      touch "$LOGDIR/ft_worker2_FAIL"
+      exit 1;;
+  esac
+  _meta_re='[$`;&|<>()]'
+  if [[ "$cmd" =~ $_meta_re ]]; then
+    echo "[worker2] FAIL $name — metacharacters in cmd; queue stopped" | tee -a "$DRIVER_LOG"
+    touch "$LOGDIR/ft_worker2_FAIL"
+    exit 1
+  fi
   echo "[worker2] START $name $(date '+%F %T')" | tee -a "$DRIVER_LOG"
   eval "$PY" $cmd > "$LOGDIR/ft_queue_$name.log" 2>&1
   local rc=$?
@@ -69,6 +95,9 @@ done
 echo "[worker2] $(date '+%F %T') pending=${#PENDING[@]} max_workers=$MAX_WORKERS" | tee -a "$DRIVER_LOG"
 
 for name in "${PENDING[@]}"; do
+  # (b) 每次拉新任务前查 FAIL 旗标：旧逻辑只在等并发槽时查，FAIL 后低并发
+  # （jobs < MAX_WORKERS）会继续拉新任务（2026-10 终审修复）。
+  [ -f "$LOGDIR/ft_worker2_FAIL" ] && { wait; exit 1; }
   while [ "$(jobs -rp | wc -l)" -ge "$MAX_WORKERS" ]; do
     wait -n || true
     [ -f "$LOGDIR/ft_worker2_FAIL" ] && { wait; exit 1; }
@@ -78,7 +107,7 @@ done
 wait
 
 if [ ! -f "$LOGDIR/ft_worker2_FAIL" ]; then
-  "$PY" - <<'EOF'
+  "$PY" - <<'EOF' || exit 1
 import glob
 from pathlib import Path
 import pandas as pd

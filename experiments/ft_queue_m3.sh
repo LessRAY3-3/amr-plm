@@ -48,13 +48,17 @@ run_job() {
   "$PY" "$@" >"$LOGDIR/ft_queue_$name.log" 2>&1
   rc=$?
   t1=$(date +%s)
-  echo "[queue] END $name rc=$rc wall=$((t1 - t0))s $(date "+%Y-%m-%dT%H:%M:%S%z")" | tee -a "$DRIVER_LOG"
   if [[ $rc -ne 0 ]]; then
+    echo "[queue] END $name rc=$rc wall=$((t1 - t0))s $(date "+%Y-%m-%dT%H:%M:%S%z")" | tee -a "$DRIVER_LOG"
     echo "[queue] FAIL $name — queue stopped; rerun this script to resume" \
       | tee -a "$DRIVER_LOG"
     exit "$rc"
   fi
+  # done marker 先于 END 日志行：marker 是断点续传的唯一依据。先打 END 再
+  # touch 的话，两行之间崩溃会让续跑把已完成任务整个重跑（GPU 小时级损失）；
+  # 反向窗口（touch 后、END 前崩溃）只丢一行日志，任务不重跑。
   touch "$MARKDIR/$name.done"
+  echo "[queue] END $name rc=$rc wall=$((t1 - t0))s $(date "+%Y-%m-%dT%H:%M:%S%z")" | tee -a "$DRIVER_LOG"
 }
 
 # ---- Phase A: tier 1 frozen-600M+head 5 cells x 3 seeds (G4 tier 1) ----
@@ -89,7 +93,8 @@ for cell in "${FT01_CELLS[@]}"; do
 done
 
 # ---- Merge per-seed / per-cell outputs into per-fold tables ----
-"$PY" - <<'EOF'
+# merge 失败不得打 ALL DONE（ALL DONE 是 autopilot/人肉终收的触发条件）
+"$PY" - <<'EOF' || exit 1
 import glob
 from pathlib import Path
 
