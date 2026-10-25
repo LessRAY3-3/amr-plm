@@ -25,9 +25,11 @@ cells — capability scales, harm scales. **(2) Zero-shot functional ranking is
 the defensible pLM increment, and it is protein-dependent:** ESMC-6B
 significantly outperforms ESM2-650M on four TEM-1 DMS assays (ΔSpearman
 +0.020~+0.056, CI lower bounds > 0) and scores 0.758 on the KPC-2 full scan;
-a subset scan (12 assays) shows the advantage growing with scale on
-bacterial/AMR enzymes (MTH3 +0.234, APH +0.110 vs ESM2) but reversing on human
-proteins (HRAS degrades 0.500→0.364→0.276); the full-library scan (189
+a subset scan (12 assays) shows dramatic splits (MTH3 +0.234 vs HRAS −0.136),
+but the full-library scan including ESMC-6B (189 assays) shows **all three
+models are library-wide tied**: 6B vs ESM2 median −0.001 (49% win rate), 6B
+vs 600M +0.010 with human-group reversal (−0.020, 32%), 600M vs ESM2 +0.006 —
+every subset-level pattern is a sampling artifact of the full-library tie; the full-library scan (189
 ProteinGym assays) shows ESMC-600M and ESM2-650M are **near-tied with a
 slightly positive median** (Δ +0.006, TOST equivalence not established,
 IQR −0.04~+0.04, range −0.49~+0.45) — per-assay selection is mandatory and
@@ -259,8 +261,9 @@ the library-wide tie between ESMC-600M and ESM2-650M (median Δ ≈ 0 across 189
 assays, per-assay range ≈ 0.5) explains apparently contradictory zero-shot
 scoring reports across the literature: heterogeneity is the norm, ties are the
 baseline, and model choice must be made per protein.
-Practical guidance: for AMR-enzyme variant screening, use ESMC-6B; for human
-targets, fall back to ESM2-650M.
+The earlier subset-derived guidance (6B for enzymes, ESM2 for human targets)
+is therefore retracted: model choice must be made per assay, and no
+scale-based prescription survives the full library.
 
 ## 6. Limitations
 
