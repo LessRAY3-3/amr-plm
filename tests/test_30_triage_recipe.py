@@ -151,12 +151,13 @@ def test_no_alleles_genome_is_na_flagged():
 
 def test_dllr_lookup_score_and_family_pctile():
     kw = _base_kwargs(None)
-    # TEM-2 alert = 2.0 vs TEM baseline {0, 2} -> pctile 0.5 -> ORANGE
+    # TEM-2 alert = 2.0 vs TEM LOO baseline {0} (query excluded) -> pctile 1.0
+    # -> RED (the old self-included baseline {0, 2} gave a lenient 0.5).
     calls = _calls_df([("g1", "blaTEM-2", "x")])
     frame = m29.triage_genomes(calls, model="dllr", **kw)
     row = frame.iloc[0]
     assert row.dllr_score == pytest.approx(2.0)
-    assert row.triage_grade == "ORANGE"
+    assert row.triage_grade == "RED"
     assert "dllr_oov" not in row["flags"].split(";")
 
 
@@ -180,12 +181,17 @@ def test_indel_flag_propagates():
 
 def test_low_ref_identity_flag_propagates():
     kw = _base_kwargs(None)
-    kw["dllr_df"] = _dllr_df([("TEM-1", "TEM", -50.0, 0, 0.38)])
+    # companion member keeps the LOO baseline non-empty (self never counts).
+    kw["dllr_df"] = _dllr_df([
+        ("TEM-1", "TEM", -50.0, 0, 0.38),
+        ("TEM-2", "TEM", 0.0, 0, 1.0),
+    ])
     frame = m29.triage_genomes(_calls_df([("g1", "blaTEM-1", "x")]),
                                model="dllr", **kw)
     row = frame.iloc[0]
     assert "low_ref_identity" in row["flags"].split(";")
     assert row.dllr_score == pytest.approx(50.0)
+    assert row.triage_grade == "RED"  # alert 50 vs LOO baseline {0} -> pctile 1.0
 
 
 def test_emb_lookup_distance_to_medoid():
@@ -204,10 +210,11 @@ def test_emb_medoid_fallback_for_oov_allele():
     calls = _calls_df([("g1", "blaTEM-9999", "novel")])
     frame = m29.triage_genomes(calls, model="embedding", **kw)
     row = frame.iloc[0]
-    assert row.emb_score == 0.0  # medoid proxy placeholder
+    assert row.emb_score == 0.0  # zero-fill when nothing is scorable
     assert "emb_medoid_fallback" in row["flags"].split(";")
-    # placeholder never inflates the grade: pctile 0 -> GREEN
-    assert row.triage_grade == "GREEN"
+    # no medoid-proxy cell: the genome is ungradable, never a free GREEN
+    assert row.triage_grade == "N/A"
+    assert "ungradable" in row["flags"].split(";")
 
 
 def test_emb_unavailable_marks_na():
@@ -239,24 +246,92 @@ def test_empirical_pctile_strictly_less():
     assert m29.empirical_pctile(1.0, []) != m29.empirical_pctile(1.0, [])
 
 
+# ------------------------------------------- LOO baselines / ref-identity filter
+
+
+def test_loo_baseline_excludes_query_self():
+    """A self-scored library allele must not sit in its own baseline:
+    a 2-member family leaves a denominator of 1 (methods.md §3/§4 LOO)."""
+    dllr = _dllr_df([("TEM-1", "TEM", 0.0, 0), ("TEM-2", "TEM", -2.0, 0)])
+    baselines = m29.dllr_family_baselines(dllr)
+    assert m29.dllr_baseline_for(baselines, "TEM", "TEM-2") == [0.0]
+    assert len(m29.dllr_baseline_for(baselines, "TEM", "TEM-1")) == 1
+    emb = m29.EmbStore(["TEM-1", "TEM-2"],
+                       np.array([[1.0, 0.0], [0.9, 0.1]], dtype=float))
+    assert emb.baseline_for("TEM", "TEM-2") == [0.0]
+    assert len(emb.baseline_for("TEM", "TEM-1")) == 1
+    # behavioral: self-inclusion gave pctile 0.5 (ORANGE); LOO gives 1.0 (RED)
+    kw = {"vocab": {"blaTEM-2"}, "dllr_df": dllr, "emb": emb}
+    frame = m29.triage_genomes(_calls_df([("g1", "blaTEM-2", "x")]),
+                               model="dllr", **kw)
+    assert frame.iloc[0].triage_grade == "RED"
+
+
+def test_baseline_excludes_low_ref_identity_members():
+    """methods.md §6.6: ref_identity < 0.90 members stay out of the baseline
+    (flag only), so cross-subfamily remote rows cannot pollute the percentile."""
+    dllr = _dllr_df([
+        ("TEM-1", "TEM", 0.0, 0, 1.0),
+        ("TEM-2", "TEM", -2.0, 0, 0.85),  # cross-subfamily remote
+        ("TEM-3", "TEM", -4.0, 0, 1.0),
+    ])
+    baselines = m29.dllr_family_baselines(dllr)
+    assert m29.dllr_baseline_for(baselines, "TEM", "TEM-3") == [0.0]
+    kw = {"vocab": {"blaTEM-1", "blaTEM-2", "blaTEM-3"},
+          "dllr_df": dllr, "emb": _emb_store()}
+    frame = m29.triage_genomes(
+        _calls_df([("g3", "blaTEM-3", "x"), ("g2", "blaTEM-2", "y")]),
+        model="dllr", **kw)
+    g3 = frame[frame.genome_id == "g3"].iloc[0]
+    g2 = frame[frame.genome_id == "g2"].iloc[0]
+    # TEM-3 alert 4.0 vs {0.0} -> pctile 1.0 -> RED (ORANGE 0.5 if the
+    # 0.85 member had stayed in the baseline)
+    assert g3.triage_grade == "RED"
+    # the low-id member is still scored when queried, but flagged
+    assert "low_ref_identity" in g2["flags"].split(";")
+    assert g2.dllr_score == pytest.approx(2.0)
+
+
+def test_all_fallback_genome_is_ungradable_not_green():
+    """Medoid-fallback cells never become GREEN: an all-fallback genome is
+    N/A/ungradable (methods.md §4: no score -> not gradable)."""
+    kw = _base_kwargs(None)
+    calls = _calls_df([
+        ("g1", "blaTEM-9999", "novel"), ("g1", "blaKPC-9999", "novel"),
+    ])
+    frame = m29.triage_genomes(calls, model="best", **kw)
+    row = frame.iloc[0]
+    assert row.triage_grade == "N/A"
+    flags = set(row["flags"].split(";"))
+    assert {"emb_medoid_fallback", "dllr_oov", "ungradable"} <= flags
+
+
 def test_best_is_worst_of_cells():
     kw = _base_kwargs(None)
-    # TEM-1: dllr alert 0 (GREEN cell); give it an embedding far from medoid
-    # by scoring a genome that carries TEM-2 (dllr ORANGE) — best must not
-    # soften it.
+    # TEM-2: dllr alert 2.0 vs LOO baseline {0} (RED cell) and an embedding
+    # away from the medoid — best must not soften the worst cell.
     calls = _calls_df([("g1", "blaTEM-2", "x")])
     frame = m29.triage_genomes(calls, model="best", **kw)
     assert frame.iloc[0].triage_grade in ("ORANGE", "RED")
 
 
 def test_best_keeps_presence_oov_from_blanket_red():
-    """Presence is flag-only in best: a novel allele with calm dllr/emb
-    cells stays GREEN (methods.md demo behavior, KPC-203 analogue)."""
-    kw = _base_kwargs(None)
-    # FOO-7: family FOO has no dllr/emb baseline -> dllr abstains; emb
-    # falls back via... FOO not in npz either -> no emb cell. Use TEM-9999:
-    # dllr OOV (abstain), emb medoid fallback (GREEN placeholder).
-    calls = _calls_df([("g1", "blaTEM-9999", "novel")])
+    """Presence is flag-only in best: an inventory-OOV allele with calm
+    dllr/emb cells stays GREEN (methods.md demo behavior, KPC-203 analogue)."""
+    kw = {
+        "vocab": {"blaTEM-1", "blaTEM-2"},  # blaTEM-3 absent -> oov, no blanket RED
+        "dllr_df": _dllr_df([
+            ("TEM-1", "TEM", 0.0, 0),
+            ("TEM-2", "TEM", 0.0, 0),
+            ("TEM-3", "TEM", 0.0, 0),
+        ]),
+        # TEM-3 is the family medoid -> calm emb cell despite the oov flag.
+        "emb": m29.EmbStore(
+            ["TEM-1", "TEM-2", "TEM-3"],
+            np.array([[0.8, 0.6], [0.8, -0.6], [1.0, 0.0]], dtype=float),
+        ),
+    }
+    calls = _calls_df([("g1", "blaTEM-3", "novel-to-inventory")])
     frame = m29.triage_genomes(calls, model="best", **kw)
     row = frame.iloc[0]
     assert "oov" in row["flags"].split(";")
@@ -272,7 +347,7 @@ def test_output_columns_and_sort_order():
     ])
     frame = m29.triage_genomes(calls, model="best", **kw)
     assert list(frame.columns) == m29.OUT_COLUMNS
-    # severity order: ORANGE (dllr cell) before GREEN before N/A (ungradable)
+    # severity order: RED (worst-of cells) before GREEN before N/A (ungradable)
     assert frame.genome_id.tolist() == ["g_red", "g_green", "g_oov"]
 
 

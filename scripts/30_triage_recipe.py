@@ -17,8 +17,8 @@ a numpy npz, so the tool runs in environments without torch):
                    the family reference caliber (WT / nearest-neighbour
                    fallback) is already baked in by fusion_01.
     (c) embedding: results/embeddings/esmc600m_allele.npz lookup; an allele
-                   without a cached embedding falls back to the family
-                   medoid embedding (alert 0.0 placeholder) and is flagged
+                   without a cached embedding contributes no embedding cell
+                   (a medoid placeholder would fake a GREEN) and is flagged
                    ``emb_medoid_fallback``.
     (d) best     : all three score columns come out; the genome grade is
                    the worst allele x family grade (per-cell best,
@@ -35,9 +35,13 @@ lookup tables at runtime):
                (medoid = max mean cosine similarity to family members,
                lexicographic tie-break, same spirit as fusion_01);
   family percentile = empirical CDF of the alert within the in-library
-               family baseline (all dllr-table rows / all npz members of
-               that family);
-  pctile >= 0.75 -> RED, >= 0.50 -> ORANGE, else GREEN.
+               family baseline, leave-one-out and ref-filtered: the query
+               allele is never in its own baseline (methods.md §3/§4 LOO
+               caliber), and dllr baseline members with
+               ref_identity < REF_IDENTITY_MIN stay out (methods.md §6.6:
+               the 8 cross-subfamily remote members);
+  pctile >= 0.75 -> RED, >= 0.50 -> ORANGE, else GREEN; empty baseline
+               -> N/A cell (ungradable), never a free GREEN.
 
 Genome aggregation: dllr_score / emb_score = max alert over carried alleles
 (zero-filled to 0.0 when nothing is scorable, fusion_02 convention);
@@ -175,6 +179,29 @@ def load_dllr_table(path: Path) -> pd.DataFrame:
     return df
 
 
+def dllr_family_baselines(dllr_df: pd.DataFrame) -> dict[str, list[tuple[str, float, float]]]:
+    """gene_family -> [(allele, alert, ref_identity)] triples for LOO baselines."""
+    out: dict[str, list[tuple[str, float, float]]] = {}
+    for r in dllr_df.itertuples(index=False):
+        out.setdefault(str(r.gene_family), []).append(
+            (str(r.allele), -float(r.dllr), float(r.ref_identity)))
+    return out
+
+
+def dllr_baseline_for(
+    baselines: dict[str, list[tuple[str, float, float]]],
+    fam: str,
+    query: str,
+) -> list[float]:
+    """LOO, ref-filtered family alert baseline (methods.md §3/§4/§6.6).
+
+    Excludes the query allele itself and every member scored against a
+    cross-subfamily reference (ref_identity < REF_IDENTITY_MIN).
+    """
+    return [alert for allele, alert, ref_ident in baselines.get(fam, [])
+            if allele != query and ref_ident >= REF_IDENTITY_MIN]
+
+
 def cosine_distance(a: np.ndarray, b: np.ndarray) -> float:
     na, nb = float(np.linalg.norm(a)), float(np.linalg.norm(b))
     if na == 0.0 or nb == 0.0:
@@ -183,7 +210,7 @@ def cosine_distance(a: np.ndarray, b: np.ndarray) -> float:
 
 
 class EmbStore:
-    """Family medoid + per-family distance baseline over an allele npz."""
+    """Family medoid + per-family LOO distance baseline over an allele npz."""
 
     def __init__(self, ids: list[str], matrix: np.ndarray):
         self.by_id = {str(a): matrix[i] for i, a in enumerate(ids)}
@@ -192,7 +219,7 @@ class EmbStore:
             members.setdefault(family_of(allele), []).append(allele)
         self.medoid_id: dict[str, str] = {}
         self.medoid_vec: dict[str, np.ndarray] = {}
-        self.baseline: dict[str, list[float]] = {}
+        self.baseline: dict[str, list[tuple[str, float]]] = {}
         for fam, group in members.items():
             mean_sim = {
                 a: (sum(1.0 - cosine_distance(self.by_id[a], self.by_id[b])
@@ -203,7 +230,7 @@ class EmbStore:
             med = sorted(a for a in group if abs(mean_sim[a] - top) < 1e-12)[0]
             self.medoid_id[fam] = med
             self.medoid_vec[fam] = self.by_id[med]
-            self.baseline[fam] = [cosine_distance(self.by_id[a], self.by_id[med])
+            self.baseline[fam] = [(a, cosine_distance(self.by_id[a], self.by_id[med]))
                                   for a in group]
 
     @classmethod
@@ -217,6 +244,10 @@ class EmbStore:
 
     def has(self, allele: str) -> bool:
         return allele in self.by_id
+
+    def baseline_for(self, fam: str, query: str) -> list[float]:
+        """LOO family distance baseline: the query is never in its own baseline."""
+        return [dist for allele, dist in self.baseline.get(fam, []) if allele != query]
 
 
 def empirical_pctile(query: float, baseline: list[float]) -> float:
@@ -263,9 +294,7 @@ def triage_genomes(
                         float(r.ref_identity))
         for r in dllr_df.itertuples(index=False)
     }
-    dllr_baseline: dict[str, list[float]] = {}
-    for r in dllr_df.itertuples(index=False):
-        dllr_baseline.setdefault(str(r.gene_family), []).append(-float(r.dllr))
+    dllr_baseline = dllr_family_baselines(dllr_df)
 
     out_rows = []
     for genome in genome_ids:
@@ -290,7 +319,7 @@ def triage_genomes(
                 fam, dllr, n_indel, ref_ident = dllr_map[allele]
                 dllr_alerts.append(-dllr)
                 dllr_cells.append(grade_from_pctile(
-                    empirical_pctile(-dllr, dllr_baseline.get(fam, []))))
+                    empirical_pctile(-dllr, dllr_baseline_for(dllr_baseline, fam, allele))))
                 if n_indel > 0:
                     flags.add("indel_unscored")
                 if ref_ident < REF_IDENTITY_MIN:
@@ -301,14 +330,13 @@ def triage_genomes(
                 fam = family_of(allele)
                 if emb.has(allele):
                     alert = cosine_distance(emb.by_id[allele], emb.medoid_vec[fam])
+                    emb_alerts.append(alert)
+                    emb_cells.append(grade_from_pctile(
+                        empirical_pctile(alert, emb.baseline_for(fam, allele))))
                 elif fam in emb.medoid_vec:
+                    # medoid proxy would fake a GREEN cell: skip the cell and
+                    # flag only (methods.md §4: no score -> ungradable, not calm)
                     flags.add("emb_medoid_fallback")
-                    alert = 0.0  # medoid proxy: placeholder, never inflates alert
-                else:
-                    continue
-                emb_alerts.append(alert)
-                emb_cells.append(grade_from_pctile(
-                    empirical_pctile(alert, emb.baseline.get(fam, []))))
 
         presence_score = n_oov / len(syms) if syms else 0.0
         dllr_score = (max(dllr_alerts) + 0.0) if dllr_alerts else 0.0
@@ -329,6 +357,7 @@ def triage_genomes(
                 grade = worst_grade(cells)
             else:
                 grade = "N/A"
+            if grade == "N/A":
                 flags.add("ungradable")
 
         out_rows.append({
