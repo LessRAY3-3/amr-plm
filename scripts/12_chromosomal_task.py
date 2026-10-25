@@ -3,7 +3,8 @@
 Merges three point-mutation reference sources for E. coli / K. pneumoniae into
 data/processed/chromosomal_mutation_catalog.csv, verifies that AMRFinderPlus
 actually calls these mutations (-O mode), and estimates the mutation-phenotype
-pairing yield against data/processed/bvbrc_ast_raw.csv.
+pairing yield against data/processed/bvbrc_ast_raw.csv (confirmed_laboratory
+AST rows only, matching the scripts/03_bvbrc_pull.py stats).
 
 Sources (one row per source x taxon x mutation x drug):
   1. AMRFinderPlus DB (local conda env): AMRProt-mutation.tsv (protein) +
@@ -39,6 +40,8 @@ import tempfile
 import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
+
+from amr_contract import classify_source
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TAXON_LABEL = {"Escherichia": "Escherichia coli", "Klebsiella_pneumoniae": "Klebsiella pneumoniae"}
@@ -560,10 +563,24 @@ def expand_class(token: str, ast_drugs: set[str]) -> list[str]:
 
 
 def load_ast(path: Path) -> dict:
-    """species -> {genomes: set, drug_genomes: {drug_key: set}, rows: int}"""
+    """species -> {genomes: set, drug_genomes: {drug_key: set}, rows: int}
+
+    Only ``confirmed_laboratory`` AST rows count (``amr_contract.classify_source``,
+    the same filter ``scripts/03_bvbrc_pull.py`` ``cmd_build`` applies to its
+    stats); predicted/unverified rows would inflate the pairing upper bound.
+    """
     out: dict = {}
     with path.open(newline="", encoding="utf-8") as fh:
-        for rec in csv.DictReader(fh):
+        reader = csv.DictReader(fh)
+        fields = set(reader.fieldnames or [])
+        if not fields & {"evidence", "method", "laboratory_typing_method",
+                         "computational_method"}:
+            raise ValueError(
+                f"{path}: no source-classification columns; cannot filter AST rows"
+            )
+        for rec in reader:
+            if classify_source(rec) != "confirmed_laboratory":
+                continue
             sp = rec["species"]
             if sp not in TAXON_LABEL.values():
                 continue
@@ -751,7 +768,10 @@ def write_report(
         "",
         "## 5. 突变–表型配对量级估算",
         "",
-        "口径：catalog 药名归一后与 `bvbrc_ast_raw.csv` 实测药名匹配；"
+        "口径：catalog 药名归一后与 `bvbrc_ast_raw.csv` 实测药名匹配，"
+        "仅计 `classify_source()==confirmed_laboratory` 的 AST 行（与 "
+        "`scripts/03_bvbrc_pull.py` 统计口径一致，2026-10-26 起；旧口径含 "
+        "predicted/unverified 行）；"
         "Tier A = 药名精确匹配，Tier B = Tier A + 药物类（QUINOLONE/CARBAPENEM/"
         "CEPHALOSPORIN/BETA-LACTAM 等）展开到该物种实测药。"
         "上界 = Σ_drug 基因组数 × 该药匹配到的突变数（假设全部基因组全携带）；"

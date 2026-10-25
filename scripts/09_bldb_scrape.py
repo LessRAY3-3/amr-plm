@@ -44,12 +44,21 @@ REPORT_DEFAULT = REPO_ROOT / "data" / "processed" / "bldb_scrape_report.md"
 
 AMBLER_CLASSES = {"A", "B1", "B2", "B3", "C", "D"}
 
-# Class-page enzyme row (13 columns), 0-based:
+# Class-page enzyme columns are resolved by <th> header name (fixed 0-based
+# indices silently misread cells when BLDB reorders columns); names below are
+# the header text normalised to [a-z0-9] only:
 # Ambler class | Protein name | Alternative names | Subfamily | GenPeptID |
 # GenBankID | PubMedID (DOI) | Sequence | #PDB structures | Mutants |
 # Phenotype | Functional information | Natural/Acquired
-COL_NAME, COL_SEQ, COL_PDB, COL_MUTANTS = 1, 7, 8, 9
-COL_PHENOTYPE, COL_FUNCTIONAL = 10, 11
+CLASS_COLUMNS = {
+    "amblerclass": "ambler_class",
+    "proteinname": "name",
+    "sequence": "fasta_url",
+    "numberofpdbstructures": "pdb_url",
+    "mutants": "mutants_url",
+    "phenotype": "phenotype",
+    "functionalinformation": "functional_info",
+}
 
 CSV_COLUMNS = [
     "family",
@@ -154,8 +163,26 @@ def split_row_cells(row_html: str) -> list[str]:
     return re.findall(r"<td[^>]*>(.*?)</td>", row_html, re.S | re.I)
 
 
+def norm_header(name: str) -> str:
+    """Header cell -> lookup key: lowercase, keep [a-z0-9] only (BLDB uses <br> in names)."""
+    return re.sub(r"[^a-z0-9]+", "", name.lower())
+
+
 def parse_class_page(page_html: str, families: list[str]) -> dict[str, list[dict]]:
-    """Enzyme rows per family, using the <a name="FAMILY"> section anchors."""
+    """Enzyme rows per family, using the <a name="FAMILY"> section anchors.
+
+    Column positions come from the page <th> header row via CLASS_COLUMNS;
+    a page whose headers no longer carry the expected names raises instead
+    of silently reading the wrong cells.
+    """
+    headers = [norm_header(cell_text(h)) for h in
+               re.findall(r"<th[^>]*>(.*?)</th>", page_html, re.S | re.I)]
+    col: dict[str, int] = {}
+    for name, field in CLASS_COLUMNS.items():
+        if name not in headers:
+            raise ValueError(f"class page missing expected column: {name!r} (headers {headers})")
+        col[field] = headers.index(name)
+    max_col = max(col.values())
     anchors = [(m.start(), m.group(1)) for m in re.finditer(r'<a name="([^"]+)"></a>', page_html)]
     wanted = set(families)
     out: dict[str, list[dict]] = {fam: [] for fam in families}
@@ -165,18 +192,20 @@ def parse_class_page(page_html: str, families: list[str]) -> dict[str, list[dict
         end = anchors[i + 1][0] if i + 1 < len(anchors) else len(page_html)
         for chunk in re.split(r"<tr[^>]*>", page_html[pos:end]):
             cells = split_row_cells(chunk)
-            if len(cells) < 13 or cell_text(cells[0]) not in AMBLER_CLASSES:
+            if len(cells) <= max_col:
+                continue
+            if cell_text(cells[col["ambler_class"]]) not in AMBLER_CLASSES:
                 continue
             out[family].append(
                 {
-                    "ambler_class": cell_text(cells[0]),
-                    "name": cell_text(cells[COL_NAME]),
-                    "fasta_url": first_href(cells[COL_SEQ]),
-                    "pdb_url": first_href(cells[COL_PDB]),
-                    "mutants_url": first_href(cells[COL_MUTANTS]),
-                    "n_mutants": cell_text(cells[COL_MUTANTS]),
-                    "phenotype": cell_text(cells[COL_PHENOTYPE]),
-                    "functional_info": cell_text(cells[COL_FUNCTIONAL]),
+                    "ambler_class": cell_text(cells[col["ambler_class"]]),
+                    "name": cell_text(cells[col["name"]]),
+                    "fasta_url": first_href(cells[col["fasta_url"]]),
+                    "pdb_url": first_href(cells[col["pdb_url"]]),
+                    "mutants_url": first_href(cells[col["mutants_url"]]),
+                    "n_mutants": cell_text(cells[col["mutants_url"]]),
+                    "phenotype": cell_text(cells[col["phenotype"]]),
+                    "functional_info": cell_text(cells[col["functional_info"]]),
                 }
             )
     return out

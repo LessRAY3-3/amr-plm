@@ -30,6 +30,7 @@
 | `processed/bvbrc_ast_raw.csv` | 同上（AST 明细 join `genome` core 元数据） | 2026-10-10 | API v1.9.3 / 快照 2026-10-10 | `scripts/03_bvbrc_pull.py` | `e2dc82f8af95276383ef010fad72de4cf71d8f30f511d13a32ad0fa77eb15835` |
 | `processed/chromosomal_mutation_catalog.csv` | AMRFinderPlus DB（conda `amr` 本地）+ NCBI NDARO FTP `ReferenceGeneCatalog.txt` + ResFinder `pointfinder_db`（bitbucket 克隆） | 2026-10-10 | AMRFinderPlus DB 2026-08-07.1（软件 4.2.7）/ NDARO 2026-08-07.1 / pointfinder_db 4.1.1@44ce624 | `scripts/12_chromosomal_task.py` | `02e57038ab64db55f708f5df5a0b3c0c6344e3f392b768a98f2a43e8dbbf100f` |
 | `processed/kpc2_directed_evolution.csv` | Dabos et al. Nat Ecol Evol 2026（doi:10.1038/s41559-025-02804-6，PMID 40739338）Supplementary Information 的 Supp. Table 2（位图，见下注）+ Source Data xlsx（`media.springernature.com` 直连）+ KPC-2 CDS（NCBI KF724506 / AHH27801） | 2026-10-10 | `41559_2025_2804_MOESM1_ESM.pdf` / `41559_2025_2804_MOESM4_ESM.xlsx` | `scripts/10_kpc2_directed_evolution.py` | `4f6b9661bea404816a5040a2164f83139ae5269407dd2b79d328b2d75cd40b88` |
+| `processed/kpc2_directed_evolution.csv` | 同上；Fig. 5B 重复条目按 (pos,wt,mut) 取 min(round) 后重生成（`beneficial_first_round` 8 行变化，见下注） | 2026-10-26 | 同 2026-10-10 来源版本 | `scripts/10_kpc2_directed_evolution.py` | `2c6835bbc0ff8818ee6787abd1d84ddc2fb5e87dae500d6b47da8bc26891ff04` |
 | `processed/ctxm14_dms.csv` | Judge et al. Commun Biol 2023（doi:10.1038/s42003-023-04422-z，PMID 36635385，PMC9837174）Supplementary Data 1（原始计数）+ Supplementary Data 2（fitness）；`static-content.springer.com` 直连（PMC `bin/` 下载跳转页有 JS 保护） | 2026-10-10 | `42003_2023_4422_MOESM4/5_ESM.xlsx` | `scripts/11_ctxm14_dms.py` | `640d277ea9c322c4275957a17c102794beb74a993e1ceaedd19c02cb68073154` |
 | `processed/clinical_variant_panel.csv` | 四源合并：NCBI Pathogen Detection Reference Gene Catalog（FTP `Data/latest/ReferenceGeneCatalog.txt`，db 2026-08-07.1）295 个 blaKPC 等位基因 × RefSeq 蛋白 diff + `processed/bldb_mutations.csv` + Hobson 2022 AAC Table 1（doi:10.1128/aac.00447-22，PMC9487638）+ Karaiskos 2025 正文（PMC12108312，该文无变异表） | 2026-10-10 | catalog db 2026-08-07.1；Hobson/Karaiskos 为全文抓取快照（缓存 `raw/clinical/`） | `scripts/13_clinical_variant_panel.py` | `3f4c8747bf62e801d0888227952a79f72c29a8b79648d3d4abdb618fd460ed30` |
 | `processed/amrfinder_variants.csv` | 本仓库 `scripts/04_download_assemblies.py` + `scripts/05_amrfinder_call.py`（NCBI AMRFinderPlus 核酸级 calling，物种特异点突变模型）；组装序列源 = BV-BRC Data API `genome_sequence/`（公开、无鉴权、逐 contig md5 校验） | 2026-10-10 | AMRFinderPlus 4.2.7 / DB 2026-08-07.1；BV-BRC API 快照 2026-10-10；22,866 基因组（Ec 12,912 / Kp 9,954） | `scripts/04_download_assemblies.py` + `scripts/05_amrfinder_call.py` | `9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce` |
@@ -54,9 +55,17 @@
 > 明细 388,106 行（远低于 500 万行截断线）。行数 + sha256 以
 > `raw/sha256sums.txt` 为 manifest；时间字段 = genome.`collection_year` /
 > `collection_date` + 记录级 `date_inserted`。
+>
+> **schema 漂移留档（2026-10-26）**：入库版 `processed/bvbrc_ast_raw.csv` 为
+> **20 列** schema（无 `computational_method`/`source_status`）；当前
+> `scripts/03_bvbrc_pull.py` 的 `RAW_FIELDS` 为 **22 列**（多
+> `computational_method`/`source_status`）。重跑 03 前需决策是否再生成入库
+> （22 列产物与入库文件不一致，sha256 将变）。`amr_contract.classify_source`
+> 对两种 schema 都可分类（20 列版靠 `evidence`/`method` 文本判别
+> predicted/unverified，与 V4 audit 口径同源）。
 
 
-> 染色体点突变任务族（第二任务族，G1.5 证据）：catalog 一行 = 源×物种×突变×药物，源版本见 `source_version` 列；NDARO 原始文件缓存于 `raw/ndaro/ReferenceGeneCatalog_2026-08-07.1.txt`（sha256 已入 `raw/sha256sums.txt`）；`pointfinder_db` 为 `~/pointfinder_db` 深克隆（不入库，4.1.1@44ce624）。同批产物 `processed/chromosomal_mutation_report.md`（三源统计 + AMRFinderPlus 可检测性 7/7 PASS + 突变-表型配对量级）。复现：`conda activate amr && python scripts/12_chromosomal_task.py`。
+> 染色体点突变任务族（第二任务族，G1.5 证据）：catalog 一行 = 源×物种×突变×药物，源版本见 `source_version` 列；NDARO 原始文件缓存于 `raw/ndaro/ReferenceGeneCatalog_2026-08-07.1.txt`（sha256 已入 `raw/sha256sums.txt`）；`pointfinder_db` 为 `~/pointfinder_db` 深克隆（不入库，4.1.1@44ce624）。同批产物 `processed/chromosomal_mutation_report.md`（三源统计 + AMRFinderPlus 可检测性 7/7 PASS + 突变-表型配对量级）。复现：`conda activate amr && python scripts/12_chromosomal_task.py`。pairing 估计的旧口径含预测行，2026-10-26 起修正为 `confirmed_laboratory` 口径（`amr_contract.classify_source`，与 `03_bvbrc_pull.py` 统计一致），历史门判不受影响（G1.5 GO 判定见 `experiments/LOG.md` 2026-10-10 条目，仍为当时口径）。
 
 > **KPC-2 定向进化集**（2026-10-10，m4air）：`kpc2_directed_evolution.csv`
 > 76 行 = 61 个有数据的 (轨迹×轮次) 格 × 每格新发氨基酸替换（无新替换的 9 格
@@ -72,6 +81,9 @@
 > 需要 `c599t`（GCG→GTG），系排印错误；② S196Y/S197Y 双写法；
 > ③ S1 第 3 轮 CAZ MIC：Supp. Table 2=2048 vs Source Data=1024（两列并存）。
 > Source Data 无 Tm 表；动力学限于 Fig.4 cat. eff. 与 Ext. Data Fig.6。
+> （2026-10-26）Fig. 5B 重复条目（P93L、E167G）原为后写覆盖，改为按
+> (pos,wt,mut) 取 min(round) 后重生成：`beneficial_first_round` 共 8 行变化
+> （P94L/P93L 六行 2→1*，E168G/E167G 两行 3→2），其余列不变。
 >
 > **CTX-M-14 活性位点 DMS**（2026-10-10，m4air）：`ctxm14_dms.csv`
 > 1020 行 = 17 个活性位点 × 20 aa（含 WT）× 3 条件（ampicillin/cefotaxime/

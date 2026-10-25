@@ -14,8 +14,9 @@ Per genome (nucleotide mode, organism-specific mutation models):
 Resumable: raw per-genome reports land in <out-dir>/amrfinder/<genome_id>.tsv
 (atomic tmp -> rename); genomes with a report are skipped on re-run, failures
 are appended to logs/amrfinder_failed.txt and retried next run. Concurrent
-`call` passes coordinate via <genome_id>.claim files (O_CREAT|O_EXCL, stale
-after 30 min), so a second process never runs a genome another one owns.
+`call` passes coordinate via <genome_id>.claim files (O_CREAT|O_EXCL, content
+= "<pid> <created_ts>", stale after 30 min), so a second process never runs a
+genome another one owns.
 Each amrfinder run gets a 15-min timeout; on expiry the whole child process
 group (amrfinder + tblastn/blastn grandchildren) is SIGKILLed, the genome is
 recorded as failed (no retry), and the pass continues.
@@ -78,6 +79,7 @@ FIELDS = [
 MAX_ATTEMPTS = 2
 AMRFINDER_TIMEOUT_S = 900  # 15 min; normal genome takes 15-240 s, hang -> kill + failed
 CLAIM_STALE_S = 1800  # > AMRFINDER_TIMEOUT_S + margin; older claim = crashed owner
+CLAIM_ATTEMPTS = 5  # bounded O_EXCL re-tries when stealing a stale claim
 _lock = threading.Lock()
 
 
@@ -136,22 +138,49 @@ def jobs_list(out_dir: Path) -> list[tuple[str, str, Path]]:
     return todo
 
 
+def _claim_stale(owner: str, age_s: float) -> bool:
+    """Stale when the recorded owner timestamp (fallback: mtime age) is too old."""
+    parts = owner.split()
+    if len(parts) == 2:
+        try:
+            age_s = time.time() - float(parts[1])
+        except ValueError:
+            pass
+    return age_s > CLAIM_STALE_S
+
+
 def _claim(claim: Path) -> bool:
-    """Cross-process claim so two concurrent `call` passes never run the same genome."""
-    for _ in range(2):
+    """Cross-process claim so two concurrent `call` passes never run the same genome.
+
+    The claim file records "<pid> <created_ts>". Acquisition is always the
+    atomic os.open(O_CREAT|O_EXCL); the stale-steal path re-checks the owner
+    payload it inspected before unlinking, then re-acquires via O_EXCL inside
+    a bounded retry loop (never an unlink+create pair that could delete a
+    competitor's fresh claim).
+    """
+    payload = "%d %.6f" % (os.getpid(), time.time())
+    for _ in range(CLAIM_ATTEMPTS):
         try:
             fd = os.open(claim, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            os.close(fd)
-            return True
         except FileExistsError:
             try:
+                owner = claim.read_text().strip()
                 age = time.time() - claim.stat().st_mtime
             except OSError:
                 continue  # vanished between open and stat -> retry immediately
-            if age > CLAIM_STALE_S:
-                claim.unlink(missing_ok=True)  # owner crashed; steal and retry
-                continue
-            return False
+            if not _claim_stale(owner, age):
+                return False  # live owner elsewhere
+            try:
+                if claim.read_text().strip() != owner:
+                    continue  # replaced by a fresh claim since inspection
+                claim.unlink()
+            except OSError:
+                pass
+            continue  # re-acquire atomically via O_EXCL
+        else:
+            with os.fdopen(fd, "w") as fh:
+                fh.write(payload + "\n")
+            return True
     return False
 
 

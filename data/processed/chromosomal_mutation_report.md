@@ -4,7 +4,7 @@
 - AMRFinderPlus 软件：4.2.7；DB 版本：2026-08-07.1
 - NDARO ReferenceGeneCatalog：2026-08-07.1，sha256 `fa41ade01712841e639c91163243bace1c34755b927e69e0c8678540268a7fd4`
 - pointfinder_db：4.1.1+44ce624（`/Users/leisirui/pointfinder_db`）
-- AST 输入：`data/processed/bvbrc_ast_raw.csv`（388,106 行，22,866 基因组）
+- AST 输入：`data/processed/bvbrc_ast_raw.csv`（356,908 行，21,149 基因组）
 
 ## 1. Catalog 行数（分源 / 分物种）
 
@@ -73,12 +73,12 @@
 
 ## 5. 突变–表型配对量级估算
 
-口径：catalog 药名归一后与 `bvbrc_ast_raw.csv` 实测药名匹配；Tier A = 药名精确匹配，Tier B = Tier A + 药物类（QUINOLONE/CARBAPENEM/CEPHALOSPORIN/BETA-LACTAM 等）展开到该物种实测药。上界 = Σ_drug 基因组数 × 该药匹配到的突变数（假设全部基因组全携带）；期望值 = 上界 × 携带率 p（p=0.05/0.2/0.5 三档）。
+口径：catalog 药名归一后与 `bvbrc_ast_raw.csv` 实测药名匹配，仅计 `classify_source()==confirmed_laboratory` 的 AST 行（与 `scripts/03_bvbrc_pull.py` 统计口径一致，2026-10-26 起；旧口径含 predicted/unverified 行）；Tier A = 药名精确匹配，Tier B = Tier A + 药物类（QUINOLONE/CARBAPENEM/CEPHALOSPORIN/BETA-LACTAM 等）展开到该物种实测药。上界 = Σ_drug 基因组数 × 该药匹配到的突变数（假设全部基因组全携带）；期望值 = 上界 × 携带率 p（p=0.05/0.2/0.5 三档）。
 
 | taxon | genomes | AST drugs | matched (mut,drug) A | matched B | upper A pairs | upper B pairs | expected p=0.05/0.2/0.5 |
 |---|---|---|---|---|---|---|---|
-| Escherichia coli | 12,912 | 99 | 424 | 1457 | 1,719,821 | 3,790,298 | 189,515 / 758,060 / 1,895,149 |
-| Klebsiella pneumoniae | 9,954 | 91 | 147 | 1652 | 416,207 | 3,244,831 | 162,242 / 648,966 / 1,622,416 |
+| Escherichia coli | 12,686 | 98 | 424 | 1457 | 1,689,368 | 3,722,273 | 186,114 / 744,455 / 1,861,136 |
+| Klebsiella pneumoniae | 8,463 | 84 | 145 | 1564 | 365,921 | 2,582,365 | 129,118 / 516,473 / 1,291,182 |
 
 分药配对上界（Tier B，每物种 Top 15）：
 
@@ -86,44 +86,44 @@
 
 | drug | genomes w/ AST | mutations exact (A) | mutations incl. class (B) | upper B pairs |
 |---|---|---|---|---|
-| gentamicin | 11,448 | 0 | 3 | 34,344 |
-| ciprofloxacin | 11,143 | 47 | 87 | 969,441 |
-| ceftazidime | 10,468 | 11 | 26 | 272,168 |
-| cefotaxime | 9,943 | 11 | 26 | 258,518 |
-| meropenem | 9,614 | 0 | 13 | 124,982 |
-| piperacillin/tazobactam | 9,501 | 3 | 3 | 28,503 |
-| ampicillin | 7,590 | 33 | 33 | 250,470 |
-| tigecycline | 7,463 | 6 | 6 | 44,778 |
-| cefuroxime | 7,377 | 0 | 15 | 110,655 |
-| cefepime | 6,170 | 0 | 15 | 92,550 |
-| amoxicillin/clavulanic/acid | 5,028 | 14 | 14 | 70,392 |
-| imipenem | 4,901 | 0 | 13 | 63,713 |
-| tobramycin | 4,477 | 2 | 2 | 8,954 |
-| ceftriaxone | 4,090 | 0 | 15 | 61,350 |
-| aztreonam | 4,044 | 3 | 3 | 12,132 |
+| gentamicin | 11,224 | 0 | 3 | 33,672 |
+| ciprofloxacin | 10,953 | 47 | 87 | 952,911 |
+| ceftazidime | 10,420 | 11 | 26 | 270,920 |
+| cefotaxime | 9,899 | 11 | 26 | 257,374 |
+| piperacillin/tazobactam | 9,491 | 3 | 3 | 28,473 |
+| meropenem | 9,433 | 0 | 13 | 122,629 |
+| ampicillin | 7,431 | 33 | 33 | 245,223 |
+| cefuroxime | 7,373 | 0 | 15 | 110,595 |
+| tigecycline | 7,353 | 6 | 6 | 44,118 |
+| cefepime | 6,027 | 0 | 15 | 90,405 |
+| amoxicillin/clavulanic/acid | 4,954 | 14 | 14 | 69,356 |
+| imipenem | 4,783 | 0 | 13 | 62,179 |
+| tobramycin | 4,364 | 2 | 2 | 8,728 |
+| ceftriaxone | 3,930 | 0 | 15 | 58,950 |
+| aztreonam | 3,906 | 3 | 3 | 11,718 |
 
 **Klebsiella pneumoniae**
 
 | drug | genomes w/ AST | mutations exact (A) | mutations incl. class (B) | upper B pairs |
 |---|---|---|---|---|
-| meropenem | 8,640 | 0 | 37 | 319,680 |
-| ciprofloxacin | 7,323 | 11 | 34 | 248,982 |
-| ceftazidime | 6,050 | 0 | 43 | 260,150 |
-| cefepime | 5,544 | 0 | 43 | 238,392 |
-| imipenem | 5,290 | 0 | 37 | 195,730 |
-| aztreonam | 5,144 | 1 | 1 | 5,144 |
-| cefoxitin | 4,803 | 0 | 43 | 206,529 |
-| levofloxacin | 4,613 | 0 | 32 | 147,616 |
-| ceftriaxone | 4,212 | 0 | 43 | 181,116 |
-| cefotaxime | 3,781 | 0 | 43 | 162,583 |
-| cefuroxime | 3,767 | 0 | 43 | 161,981 |
-| tetracycline | 3,630 | 1 | 1 | 3,630 |
-| ertapenem | 3,526 | 0 | 37 | 130,462 |
-| tigecycline | 3,261 | 39 | 39 | 127,179 |
-| cefazolin | 3,228 | 0 | 43 | 138,804 |
+| meropenem | 7,192 | 0 | 37 | 266,104 |
+| ciprofloxacin | 5,922 | 11 | 34 | 201,348 |
+| ceftazidime | 5,419 | 0 | 43 | 233,017 |
+| cefepime | 4,172 | 0 | 43 | 179,396 |
+| imipenem | 3,917 | 0 | 37 | 144,929 |
+| aztreonam | 3,832 | 1 | 1 | 3,832 |
+| ceftriaxone | 3,633 | 0 | 43 | 156,219 |
+| cefoxitin | 3,449 | 0 | 43 | 148,307 |
+| levofloxacin | 3,274 | 0 | 32 | 104,768 |
+| cefuroxime | 3,257 | 0 | 43 | 140,051 |
+| cefotaxime | 3,199 | 0 | 43 | 137,557 |
+| colistin | 2,770 | 60 | 60 | 166,200 |
+| tigecycline | 2,748 | 39 | 39 | 107,172 |
+| cefazolin | 2,666 | 0 | 43 | 114,638 |
+| tetracycline | 2,337 | 1 | 1 | 2,337 |
 
 ## 6. G1.5 结论
 
 - 可检测性测试：7/7 PASS
-- 配对上界（Tier B, 全携带假设）：7,035,129；p=0.2 期望：1,407,026
+- 配对上界（Tier B, 全携带假设）：6,304,638；p=0.2 期望：1,260,928
 - **建议：进（GO）**（判据：可检测性测试全 PASS 且 p=0.2 期望配对 ≥ 10,000）

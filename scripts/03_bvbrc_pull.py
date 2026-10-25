@@ -349,15 +349,26 @@ def pull_part(st: dict, state: dict) -> None:
     path = ROOT / st["path"]
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    if st.get("done") and path.exists() and path.stat().st_size >= st.get("bytes", 0):
+    if st.get("done") and path.exists() and path.stat().st_size == st.get("bytes", 0):
         log("%s already done (%d rows)" % (st["path"].split("/")[-1], st["rows"]))
         return
-    # resume: rewind the part file to the last checkpointed byte offset
+    # resume: reconcile the part file with the checkpointed byte offset
     if path.exists():
         size = path.stat().st_size
-        if size != st.get("bytes", 0):
+        checkpoint = st.get("bytes", 0)
+        if size > checkpoint:
+            # uncheckpointed tail (crash mid-write): shrink to the checkpoint
             with open(path, "r+b") as fh:
-                fh.truncate(st.get("bytes", 0))
+                fh.truncate(checkpoint)
+        elif size < checkpoint:
+            # file shorter than the checkpoint: truncating up would pad NUL
+            # bytes into the middle of the CSV, so drop the part and re-pull
+            log(
+                "%s shorter than checkpoint (%d < %d); deleting part to restart"
+                % (st["path"].split("/")[-1], size, checkpoint)
+            )
+            path.unlink()
+            st.update(offset=0, bytes=0, rows=0, done=False)
     else:
         st.update(offset=0, bytes=0, rows=0)
 

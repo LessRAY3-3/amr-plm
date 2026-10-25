@@ -6,11 +6,13 @@ re-downloading assemblies. This script rebuilds each allele's true mutant
 protein in silico: apply bla_variant_labels.csv ``variant_string``
 (sequential coordinates, e.g. ``T3K;R5S;...``) onto the reference allele
 sequence from allele_seqs.fa. Non-substitution tokens (``del_*`` / ``ins*``)
-are skipped and counted; alleles whose reconstruction fails or falls out of
-bounds fall back to the reference sequence, then to the allele's own
-BLDB/AMRProt sequence when the reference is missing. Alleles without variant
-labels use allele_seqs.fa directly. Non-bla calls have no sequence source and
-are excluded from k-mer pooling (presence baseline still covers them).
+are skipped and counted; alleles whose reconstruction fails or disagrees
+with the allele's own BLDB/AMRProt sequence use that ``allele_seqs.fa``
+ground truth first and only then fall back to the reference sequence (a
+mutant allele is never folded onto the reference while its own sequence is
+available). Alleles without variant labels use allele_seqs.fa directly.
+Non-bla calls have no sequence source and are excluded from k-mer pooling
+(presence baseline still covers them).
 
 Genome->allele composition reuses script 16 / audit_v3 gene_inventory
 feature_eligible bla_protein rows (identical to presence feature_records);
@@ -111,17 +113,22 @@ def apply_variant_string(ref: str, variant_string: str) -> tuple[str | None, str
     return "".join(seq), None, n_indel
 
 
+RECON_FA_DIFFERS_MAX = 0.05  # recon-vs-fa disagreement rate above which labels are untrustworthy
+
+
 def rebuild_allele_sequences(
     variant_labels: pd.DataFrame,
     allele_seqs: dict[str, str],
 ) -> tuple[dict[str, str], dict[str, str], dict]:
     """allele_id -> (sequence, status). Statuses:
-    recon_ok          variant_string applied cleanly (no indels involved)
+    recon_ok          variant_string applied cleanly (no indels involved) and
+                      used as the sequence
     recon_indel_skipped  substitutions applied but indels skipped; sequence
-                         differs in content from the true allele — falls back
-                         to allele_seqs.fa ground truth when available
-    fallback_ref      reconstruction failed -> reference sequence
-    fallback_allele   no usable reconstruction and no reference -> allele fa
+                         differs in content from the true allele -> allele_seqs.fa ground truth when available
+    recon_differs_fa  reconstruction disagrees with allele_seqs.fa ground
+                      truth (non-indel) -> fa wins
+    fallback_ref      reconstruction failed and no fa ground truth -> reference sequence (last resort)
+    fallback_allele   reconstruction failed / no reference -> allele_seqs.fa ground truth
     no_sequence       neither reconstruction nor any sequence source
     """
     seqs: dict[str, str] = {}
@@ -157,33 +164,34 @@ def rebuild_allele_sequences(
             continue
         recon, err, n_indel = apply_variant_string(ref_seq, rec["variant_string"])
         if err is not None:
-            seqs[allele] = ref_seq
-            status[allele] = "fallback_ref"
-            stats["n_fallback_ref"] += 1
+            # fallback order: allele_seqs.fa ground truth -> reference sequence
+            if allele_fa is not None:
+                seqs[allele] = allele_fa
+                status[allele] = "fallback_allele"
+                stats["n_fallback_allele"] += 1
+            else:
+                seqs[allele] = ref_seq
+                status[allele] = "fallback_ref"
+                stats["n_fallback_ref"] += 1
             stats["recon_errors"].append({"allele": allele, "error": err,
                                           "reference": ref_allele})
             continue
-        assert recon is not None
-        if allele_fa is not None:
-            if recon == allele_fa:
-                stats["n_recon_matches_fa"] += 1
-            else:
-                stats["n_recon_differs_fa"] += 1
-        if n_indel > 0:
-            # Substitutions alone cannot recover indel alleles; prefer the
-            # observed BLDB/AMRProt sequence when present, else the
-            # substitution-only reconstruction (still better than nothing).
+        if recon is None:
+            raise ValueError(f"apply_variant_string returned no sequence for {allele}")
+        if allele_fa is not None and recon != allele_fa:
+            # ground truth wins whenever the reconstruction disagrees with it
+            stats["n_recon_differs_fa"] += 1
+            seqs[allele] = allele_fa
+            status[allele] = "recon_indel_skipped" if n_indel > 0 else "recon_differs_fa"
+        else:
             if allele_fa is not None:
-                seqs[allele] = allele_fa
-                status[allele] = "recon_indel_skipped"
-            else:
-                seqs[allele] = recon
-                status[allele] = "recon_indel_skipped"
+                stats["n_recon_matches_fa"] += 1
+            seqs[allele] = recon
+            status[allele] = "recon_indel_skipped" if n_indel > 0 else "recon_ok"
+        if n_indel > 0:
             stats["n_recon_indel_skipped"] += 1
-            continue
-        seqs[allele] = recon
-        status[allele] = "recon_ok"
-        stats["n_recon_ok"] += 1
+        elif status[allele] == "recon_ok":
+            stats["n_recon_ok"] += 1
     labeled = set(status)
     for allele, seq in allele_seqs.items():
         if allele not in labeled:
@@ -193,6 +201,20 @@ def rebuild_allele_sequences(
     stats["n_alleles_with_sequence"] = len(seqs)
     stats["n_alleles_total"] = len(seqs) + stats["n_no_sequence"]
     stats["n_unique_sequences"] = len(set(seqs.values()))
+    # recon vs allele_seqs.fa agreement gate: fa already won every disagreement,
+    # but a high disagreement rate means the variant labels/reference are wrong
+    compared = stats["n_recon_matches_fa"] + stats["n_recon_differs_fa"]
+    stats["n_recon_compared_fa"] = compared
+    stats["recon_differs_fa_rate"] = (
+        stats["n_recon_differs_fa"] / compared if compared else 0.0
+    )
+    if stats["n_recon_differs_fa"] and stats["recon_differs_fa_rate"] > RECON_FA_DIFFERS_MAX:
+        raise ValueError(
+            f"reconstruction disagrees with allele_seqs.fa on "
+            f"{stats['n_recon_differs_fa']}/{compared} alleles "
+            f"({stats['recon_differs_fa_rate']:.1%} > {RECON_FA_DIFFERS_MAX:.0%}); "
+            "fa is preferred per allele, but the variant labels/reference are untrustworthy"
+        )
     return seqs, status, stats
 
 
@@ -248,23 +270,30 @@ def qc_spot_checks(
 
 # ---------------------------------------------------------------- features
 
-def genome_composition(inventory: pd.DataFrame, allele_id_fn) -> dict[str, list[str]]:
-    """genome_id -> [allele_id] for feature_eligible bla_protein rows.
+def genome_composition(inventory: pd.DataFrame, allele_id_fn) -> tuple[dict[str, list[str]], dict]:
+    """genome_id -> [allele_id] for feature_eligible bla_protein rows, plus row QC.
 
     Identical row filter to script 16 presence feature_records (call_kind /
     feature_eligible), restricted to bla_protein so only rebuilt sequences
-    enter the pool.
+    enter the pool. Rows whose gene_symbol yields no allele_id are counted in
+    the returned info dict (they used to be dropped silently).
     """
     inv = inventory
     inv = inv[inv["call_kind"].astype(str).eq("bla_protein")]
     inv = inv[inv["feature_eligible"].astype(str).str.lower().eq("true")]
     comp: dict[str, list[str]] = {}
+    n_allele_id_none = 0
     for genome, symbol in zip(inv["genome_id"], inv["gene_symbol"]):
         allele = allele_id_fn(symbol)
         if allele is None:
+            n_allele_id_none += 1
             continue
         comp.setdefault(str(genome), []).append(str(allele))
-    return comp
+    info = {
+        "n_feature_eligible_bla_rows": int(len(inv)),
+        "n_allele_id_none_rows": n_allele_id_none,
+    }
+    return comp, info
 
 
 def pooled_hash_features(
@@ -392,8 +421,13 @@ def run_eval(
             raise ValueError(f"label genome missing from pooled matrix: {exc}") from exc
         X_tr = matrix[rows_tr]
         X_te = matrix[rows_te]
-        assert X_tr.shape[1] == matrix.shape[1], (X_tr.shape, matrix.shape)
-        assert X_tr.shape[0] == len(tr) and X_te.shape[0] == len(te)
+        if X_tr.shape[1] != matrix.shape[1]:
+            raise ValueError(f"cell feature width mismatch: {X_tr.shape} vs {matrix.shape}")
+        if X_tr.shape[0] != len(tr) or X_te.shape[0] != len(te):
+            raise ValueError(
+                f"cell row mismatch: X_tr rows {X_tr.shape[0]} != n_train {len(tr)} "
+                f"or X_te rows {X_te.shape[0]} != n_test {len(te)}"
+            )
         if X_tr.shape[1] == 0:
             raise ValueError("no training features in this cell")
         for row in s16.evaluate_cell(
@@ -471,7 +505,8 @@ def main(argv=None) -> int:
         raise ValueError(f"QC spot check failed: {checks}")
     write_recon_fasta(recon_seqs, recon_status, args.out_recon_fa)
 
-    comp = genome_composition(inventory, s17b.allele_id)
+    comp, comp_info = genome_composition(inventory, s17b.allele_id)
+    stats.update(comp_info)
     genome_ids_all = sorted(comp)
     matrix, feat_info = pooled_hash_features(
         genome_ids_all, comp, recon_seqs, n_features=args.n_features,
@@ -500,7 +535,11 @@ def main(argv=None) -> int:
         genome_ids_all = genome_ids_all + extra_zeros
         feat_info["n_genomes_zero_bla"] += len(extra_zeros)
         stats["feature_info"] = feat_info
-    assert set(all_label_genomes) <= set(genome_ids_all)
+    still_missing = set(all_label_genomes) - set(genome_ids_all)
+    if still_missing:
+        raise ValueError(
+            f"label genomes still missing from pooled matrix: {sorted(still_missing)[:5]}"
+        )
 
     metrics = run_eval(
         s16, labels, args.splits_dir, label_sha, cells,
@@ -531,7 +570,9 @@ def main(argv=None) -> int:
     for key in ("n_variant_labeled", "n_recon_ok", "n_recon_indel_skipped",
                 "n_fallback_ref", "n_fallback_allele", "n_unlabeled_direct_fa",
                 "n_no_sequence", "n_alleles_with_sequence", "n_unique_sequences",
-                "n_recon_matches_fa", "n_recon_differs_fa", "reconstruction_rate"):
+                "n_recon_matches_fa", "n_recon_differs_fa", "n_recon_compared_fa",
+                "recon_differs_fa_rate", "n_feature_eligible_bla_rows",
+                "n_allele_id_none_rows", "reconstruction_rate"):
         print(f"  {key}: {stats[key]}")
     print(f"  qc_spot_checks: {checks}")
     print("=== features ===")

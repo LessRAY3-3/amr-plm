@@ -143,6 +143,20 @@ FIG5B = [
     ("P32S", 74, "4"), ("V8I", 29, "4"), ("A24V", 64, "4"),
 ]
 
+# Exact validate() messages caused by the D4 R2 paper typo (printed c600t;
+# the CDS needs c599t for A201V). Only these strings are tolerated -- any
+# other D4 R2 problem is a fresh transcription error and fails the run.
+KNOWN_PAPER_TYPOS = {
+    "D4 R2: ref base mismatch c600t (CDS has g)",
+    "D4 R2: nt-derived nonsyn [] != paper aa [('A', 201, 'V')]",
+}
+
+
+def _round_order(rnd: str) -> tuple[int, str]:
+    """Sort key for Fig. 5B round labels; "1*" is round 1 (asterisk = footnote)."""
+    return (int(str(rnd).rstrip("*").strip() or 0), str(rnd))
+
+
 NT_RE = re.compile(r"([acgt])(\d+)([acgt])")
 AA_RE = re.compile(r"([A-Z])(\d+)([A-Z])")
 
@@ -266,8 +280,8 @@ def main() -> int:
     cds = load_cds(RAW / CDS_NAME)
 
     problems = validate(cds)
-    known = [p for p in problems if p.startswith("D4 R2")]
-    unexpected = [p for p in problems if not p.startswith("D4 R2")]
+    known = [p for p in problems if p in KNOWN_PAPER_TYPOS]
+    unexpected = [p for p in problems if p not in KNOWN_PAPER_TYPOS]
     if unexpected:
         print("VALIDATION PROBLEMS:", file=sys.stderr)
         for p in unexpected:
@@ -316,12 +330,18 @@ def main() -> int:
                 return v
         return {}
 
-    # Fig. 5B beneficial substitutions (precursor numbering) -> Grantham/round
+    # Fig. 5B beneficial substitutions (precursor numbering) -> Grantham/round.
+    # Duplicate (pos, wt, mut) keys (P93L, E167G) keep the earliest round
+    # instead of last-entry-wins.
     fig5b: dict[tuple[int, str, str], tuple[str, int]] = {}
     for sub, g, rnd in FIG5B:
         m = AA_RE.fullmatch(sub)
-        assert m, sub
-        fig5b[(int(m.group(2)), m.group(1), m.group(3))] = (rnd, g)
+        if m is None:
+            raise ValueError(f"bad FIG5B substitution token: {sub!r}")
+        key = (int(m.group(2)), m.group(1), m.group(3))
+        prev = fig5b.get(key)
+        if prev is None or _round_order(rnd) < _round_order(prev[0]):
+            fig5b[key] = (rnd, g)
 
     fields = [
         "mutation", "trajectory", "step", "trajectory_group", "founded_round",

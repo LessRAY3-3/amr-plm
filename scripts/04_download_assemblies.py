@@ -167,6 +167,54 @@ def valid_existing(path: Path) -> bool:
         return False
 
 
+def load_manifest(manifest_path: Path) -> dict[str, dict]:
+    """genome_id -> latest manifest row (the manifest is an append-only log)."""
+    rows: dict[str, dict] = {}
+    if not manifest_path.exists():
+        return rows
+    with open(manifest_path, newline="") as fh:
+        for row in csv.DictReader(fh):
+            gid = (row.get("genome_id") or "").strip()
+            if gid:
+                rows[gid] = row
+    return rows
+
+
+def verify_existing(path: Path, row: dict | None) -> tuple[bool, str]:
+    """Resume check for a file already on disk; returns (keep, reason).
+
+    sha256 is recomputed and compared with the manifest row when the row
+    records one; a row without sha256 falls back to its md5 (older manifests)
+    or the recorded byte size, then to the cheap FASTA structure check.
+    Any mismatch means the file is re-downloaded, never trusted.
+    """
+    if not path.exists():
+        return False, "absent"
+    if not valid_existing(path):
+        return False, "invalid FASTA"
+    try:
+        size = path.stat().st_size
+        body = path.read_bytes()
+    except OSError as exc:
+        return False, "unreadable: %s" % exc
+    if not row:
+        return True, "no manifest row (structural check only)"
+    sha = (row.get("sha256") or "").strip()
+    if sha:
+        if hashlib.sha256(body).hexdigest() != sha:
+            return False, "sha256 mismatch vs manifest"
+        return True, "sha256 ok"
+    md5 = (row.get("md5") or "").strip()
+    if md5:
+        if hashlib.md5(body).hexdigest() != md5:
+            return False, "md5 mismatch vs manifest"
+        return True, "md5 ok"
+    nbytes = (row.get("bytes") or "").strip()
+    if nbytes.isdigit() and int(nbytes) != size:
+        return False, "size mismatch vs manifest (%s != %d)" % (nbytes, size)
+    return True, "size ok (manifest has no digest)"
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--workers", type=int, default=8)
@@ -189,20 +237,27 @@ def main() -> int:
             todo = todo[: args.limit]
     log("target genomes: %d (workers=%d, out=%s)" % (len(todo), args.workers, out_dir))
 
-    # resume: skip genomes already on disk
+    # resume: keep a genome only when its file verifies against the manifest
+    manifest_path = out_dir / MANIFEST_NAME
+    manifest_rows = load_manifest(manifest_path)
     pending: list[tuple[str, str]] = []
     skipped = 0
     for gid, sp in todo:
-        if valid_existing(out_dir / (gid + ".fna")):
+        ok, why = verify_existing(out_dir / (gid + ".fna"), manifest_rows.get(gid))
+        if ok:
             skipped += 1
         else:
+            if why != "absent":
+                log("re-download %s: %s" % (gid, why))
             pending.append((gid, sp))
-    log("resume: %d already on disk, %d to download" % (skipped, len(pending)))
+    log("resume: %d verified on disk, %d to download" % (skipped, len(pending)))
     if not pending:
         (out_dir / ".download_done").write_text(time.strftime("%Y-%m-%dT%H:%M:%S"))
         return 0
 
-    manifest_path = out_dir / MANIFEST_NAME
+    # work in progress: drop any stale done-marker so a failed run cannot
+    # leave .download_done behind
+    (out_dir / ".download_done").unlink(missing_ok=True)
     manifest_lock = threading.Lock()
     if not manifest_path.exists():
         with open(manifest_path, "w", newline="") as fh:
@@ -243,7 +298,10 @@ def main() -> int:
             for gid, sp, err in failed_ids:
                 fh.write("%s\t%s\t%s\t%s\n" % (time.strftime("%Y-%m-%dT%H:%M:%S"), gid, sp, err))
 
-    (out_dir / ".download_done").write_text(time.strftime("%Y-%m-%dT%H:%M:%S"))
+    if failed_ids:
+        log("NOT writing .download_done (%d failures this run)" % len(failed_ids))
+    else:
+        (out_dir / ".download_done").write_text(time.strftime("%Y-%m-%dT%H:%M:%S"))
     log(
         "DONE: ok=%d failed=%d skipped=%d elapsed=%.1f min -> %s"
         % (n_ok, n_failed, skipped, (time.time() - start) / 60, out_dir)
