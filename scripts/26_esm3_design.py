@@ -285,6 +285,16 @@ class Esmc600JointScorer:
     def joint_dllr(
         self, wt: str, seq: str, muts: list[tuple[int, str, str]]
     ) -> float:
+        """Multi-mutant ΔLLR under a double-forward (mut background + WT background) convention.
+
+        Each site contributes logp(mut_aa) read from the *mutant* background and
+        logp(wt_aa) read from the *WT* background, with that site masked in both
+        forwards; the per-site differences are summed. This double-forward
+        (mut background + WT background) convention is NOT directly comparable
+        to a single-forward masked-marginal ΔLLR (which scores both residues
+        against one common background): cross-method numbers live on different
+        scales and must not be differenced or ranked together.
+        """
         total = 0.0
         for pos, wt_aa, mut_aa in muts:
             lp_mut = self._logp(seq, pos)

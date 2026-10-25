@@ -131,10 +131,40 @@ def test_sae_forward_numpy_shapes_and_relu():
     assert f.shape == (7, 11)
     assert x_hat.shape == (7, 5)
     assert (f >= 0).all()
-    # manual check on row 0
-    pre = X[0] @ W_enc + b_enc
-    np.testing.assert_allclose(f[0], np.maximum(pre, 0), rtol=1e-6)
-    np.testing.assert_allclose(x_hat[0], f[0] @ W_dec + b_dec, rtol=1e-6)
+    # hand computation for every row (element-wise products, no matmul reuse)
+    saw_nonzero_hand_row = False
+    for i in range(7):
+        pre_i = [
+            sum(float(X[i, k]) * float(W_enc[k, j]) for k in range(5)) + float(b_enc[j])
+            for j in range(11)
+        ]
+        f_i = [max(v, 0.0) for v in pre_i]
+        x_i = [
+            sum(f_i[k] * float(W_dec[k, j]) for k in range(11)) + float(b_dec[j])
+            for j in range(5)
+        ]
+        saw_nonzero_hand_row |= any(v > 0.0 for v in f_i)
+        np.testing.assert_allclose(f[i], f_i, rtol=1e-4, atol=1e-5)
+        np.testing.assert_allclose(x_hat[i], x_i, rtol=1e-4, atol=1e-5)
+    assert saw_nonzero_hand_row  # at least one hand row has non-zero activations
+
+
+def test_sae_forward_hand_computed_nonzero_row():
+    # literal hand arithmetic (2 -> 2 -> 5 dims), no rng involved
+    W_enc = np.array([[1.0, -2.0], [0.5, 3.0]], dtype=np.float32)
+    b_enc = np.array([0.25, -0.5], dtype=np.float32)
+    W_dec = np.array([[2.0, 0.0], [-1.0, 1.0]], dtype=np.float32)
+    b_dec = np.array([0.1, -0.1], dtype=np.float32)
+    X = np.array([[1.0, 2.0], [-1.0, 0.5]], dtype=np.float32)
+    f, x_hat = sae.sae_forward_np(W_enc, b_enc, W_dec, b_dec, X)
+    # row 0: pre = [1+1+0.25, -2+6-0.5] = [2.25, 3.5]; f = [2.25, 3.5]
+    #        x' = [4.5-3.5+0.1, 0+3.5-0.1] = [1.1, 3.4]
+    np.testing.assert_allclose(f[0], [2.25, 3.5], rtol=1e-6)
+    np.testing.assert_allclose(x_hat[0], [1.1, 3.4], rtol=1e-6)
+    # row 1: pre = [-1+0.25+0.25, 2+1.5-0.5] = [-0.5, 3.0]; ReLU clips -> [0, 3.0]
+    #        x' = [0-3+0.1, 0+3-0.1] = [-2.9, 2.9]
+    np.testing.assert_allclose(f[1], [0.0, 3.0], rtol=1e-6)
+    np.testing.assert_allclose(x_hat[1], [-2.9, 2.9], rtol=1e-6)
 
 
 def test_sae_zero_latents_decode_to_bias():
@@ -182,6 +212,16 @@ def test_bh_fdr_uniform_p_stays_uniform():
     np.testing.assert_allclose(q, p)
 
 
+def test_bh_fdr_tied_p_values_share_q():
+    # hand-worked BH with ties: sorted p*n/rank = [0.05, 0.025, 1/30, 0.625, 0.5]
+    # monotone-from-the-back minima -> [0.025, 0.025, 1/30, 0.5, 0.5]
+    p = np.array([0.01, 0.01, 0.02, 0.5, 0.5])
+    q = sae.bh_fdr(p)
+    np.testing.assert_allclose(q, [0.025, 0.025, 1 / 30, 0.5, 0.5], rtol=1e-12)
+    assert q[0] == q[1] and q[3] == q[4]  # tied p-values map to identical q
+    assert np.all(np.diff(q) >= -1e-15)  # q stays monotone in sorted p order
+
+
 def test_bh_fdr_rejects_bad_input():
     with pytest.raises(ValueError):
         sae.bh_fdr(np.array([0.5, 1.5]))
@@ -205,10 +245,16 @@ def test_spearman_matches_scipy():
     X[:, 2] = -np.arange(80)
     y = rng.normal(size=80)
     rho, p = sae.spearman_columns(X, y)
+    n = X.shape[0]
     for j in range(4):
         ref = stats.spearmanr(X[:, j], y)
         assert math.isclose(float(rho[j]), float(ref.statistic), rel_tol=1e-9), j
-        # p is a large-n normal approximation; scipy uses the t-distribution
+        # p is a large-n normal approximation (scipy uses the t-distribution):
+        # cross-check against an independent erfc(|t|/sqrt(2)) computation
+        r = min(max(float(rho[j]), -1.0), 1.0)
+        t = r * math.sqrt((n - 2) / max(1.0 - r * r, 1e-12))
+        p_ref = math.erfc(abs(t) / math.sqrt(2.0))
+        assert math.isclose(float(p[j]), p_ref, rel_tol=1e-9), j
         assert 0 <= p[j] <= 1
 
 
@@ -303,3 +349,41 @@ def test_collect_tem1_and_kpc2(tmp_path):
     assert kids == ["D179Y", "M1A"]
     assert klab.tolist() == [1, 0]
     assert kmut["D179Y"] == (179, "D", "Y")
+
+
+def test_collect_tem1_rejects_foreign_prefix(tmp_path):
+    tem_dir = tmp_path / "tem"
+    tem_dir.mkdir()
+    (tem_dir / "esmc-6b__BLAT_ECOLX_Deng_2012.csv").write_text(
+        "model,assay,mutant,dms_score,dllr,wt_len\n"
+        "esmc-6b,BLAT_ECOLX_Deng_2012,M1A,-1.0,-2.0,286\n"
+    )
+    with pytest.raises(sae.ScoreSourceError) as exc:
+        sae.collect_tem1_rows(tem_dir)
+    assert "esmc-6b__BLAT_ECOLX_Deng_2012.csv" in str(exc.value)
+    assert "provenance" in str(exc.value)
+
+
+# ------------------------------------------------------------- train gate
+
+
+def test_sae_gate_thresholds_pinned_and_boundary_meta():
+    assert sae.COS_GATE == 0.95
+    assert sae.L0_GATE == 200.0
+    for cosine, l0, want in [
+        (0.95, 200.0, True),       # both edges inclusive
+        (0.95, 199.9, True),
+        (0.9501, 200.0, True),
+        (1.0, 0.0, True),
+        (0.95, 200.01, False),     # L0 just over the gate
+        (0.949999, 200.0, False),  # cosine just under the gate
+        (0.99, 2000.0, False),     # one side alone never passes
+        (0.5, 1.0, False),
+    ]:
+        meta = sae.sae_gate(cosine, l0)
+        assert meta == {
+            "cosine_min": 0.95,
+            "l0_max": 200.0,
+            "passed": want,
+            "note": "recorded only; sub-threshold results are reported as negative",
+        }, (cosine, l0)

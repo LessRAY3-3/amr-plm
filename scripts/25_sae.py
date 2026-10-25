@@ -8,7 +8,8 @@ Subcommands (each with its own --help):
            input sha256 and layer only embeds missing ids.
   train    npz -> classic SAE (encoder Linear d->dict + ReLU, untied decoder
            Linear dict->d, L1 on mean |activation|) -> results/sae weights npz +
-           meta.json (final cosine / L0 / loss + full hyperparameter provenance).
+           meta.json (final cosine / L0 + last-batch train loss/mse/l1 — the last
+           minibatch's values, not epoch means — + full hyperparameter provenance).
            Quality gate (cos>=0.95, L0<=200) is recorded, never raised.
   analyze  latent activations -> three annotation families (TEM-1 DMS four-assay
            Spearman, KPC-2 full-scan label MWU, Omega-loop 163-182 hypergeometric
@@ -362,8 +363,18 @@ def omega_flags(positions: np.ndarray, start: int, end: int) -> np.ndarray:
     return (pos >= start) & (pos <= end)
 
 
+class ScoreSourceError(ValueError):
+    """A score table was only found under a foreign model prefix (provenance)."""
+
+
 def collect_tem1_rows(tem1_dir: Path) -> tuple[list[str], dict[str, tuple[int, str, str]], dict[str, list[tuple[str, float]]]]:
-    """Unique TEM-1 mutants + per-assay (mutant, dms_score) rows from CSVs."""
+    """Unique TEM-1 mutants + per-assay (mutant, dms_score) rows from CSVs.
+
+    Score sources are pinned to the esmc-600m export prefix. A ``*__<assay>.csv``
+    carrying any other model prefix is a provenance error: it raises
+    ScoreSourceError with the offending filenames (so the run log records which
+    sources were seen), never a silent fallback to another model's scores.
+    """
     mutants: dict[str, tuple[int, str, str]] = {}
     by_assay: dict[str, list[tuple[str, float]]] = {}
     for assay in TEM1_ASSAYS:
@@ -372,7 +383,15 @@ def collect_tem1_rows(tem1_dir: Path) -> tuple[list[str], dict[str, tuple[int, s
             alt = sorted(Path(tem1_dir).glob(f"*__{assay}.csv"))
             if not alt:
                 continue
-            path = alt[0]
+            pinned = [p for p in alt if p.name.startswith("esmc-600m__")]
+            if pinned:
+                path = pinned[0]
+            else:
+                raise ScoreSourceError(
+                    f"TEM-1 score provenance error: expected esmc-600m__{assay}.csv "
+                    f"in {tem1_dir}, found only {[p.name for p in alt]} "
+                    "(non esmc-600m prefix)"
+                )
         rows: list[tuple[str, float]] = []
         with path.open() as fh:
             for row in csv.DictReader(fh):
@@ -409,6 +428,18 @@ def sae_forward_np(W_enc: np.ndarray, b_enc: np.ndarray, W_dec: np.ndarray, b_de
     f = np.maximum(X @ np.asarray(W_enc, dtype=np.float32) + np.asarray(b_enc, dtype=np.float32), 0.0)
     x_hat = f @ np.asarray(W_dec, dtype=np.float32) + np.asarray(b_dec, dtype=np.float32)
     return f, x_hat
+
+
+def sae_gate(cosine: float, l0: float) -> dict:
+    """meta['gate'] record of the train-time quality gate: cos >= COS_GATE and
+    L0 <= L0_GATE (both edges inclusive). Recorded only, never raised —
+    sub-threshold results are reported as negative."""
+    return {
+        "cosine_min": COS_GATE,
+        "l0_max": L0_GATE,
+        "passed": bool(cosine >= COS_GATE and l0 <= L0_GATE),
+        "note": "recorded only; sub-threshold results are reported as negative",
+    }
 
 
 def save_json(path: Path, payload: dict) -> None:
@@ -685,7 +716,8 @@ def cmd_train(args) -> int:
             n_eval += xb.shape[0]
     cosine = cos_sum / max(n_eval, 1)
     l0 = l0_sum / max(n_eval, 1)
-    gate_pass = bool(cosine >= COS_GATE and l0 <= L0_GATE)
+    gate = sae_gate(cosine, l0)
+    gate_pass = gate["passed"]
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -717,9 +749,14 @@ def cmd_train(args) -> int:
         "device": device,
         "weights": str(weights_path),
         "weights_sha256": sha256_file(weights_path),
-        "final": {**last, "cosine": cosine, "l0": l0},
-        "gate": {"cosine_min": COS_GATE, "l0_max": L0_GATE, "passed": gate_pass,
-                 "note": "recorded only; sub-threshold results are reported as negative"},
+        "final": {
+            # loss/mse/l1 are the LAST training minibatch's values (not epoch
+            # means): keep them under an unambiguous name for downstream readers.
+            "cosine": cosine, "l0": l0,
+            "last_batch_loss": last["loss"], "last_batch_mse": last["mse"],
+            "last_batch_l1": last["l1"],
+        },
+        "gate": gate,
     }
     save_json(out_dir / "meta.json", meta)
     status = "PASS" if gate_pass else "NOT MET (recorded, not an error)"
@@ -826,6 +863,8 @@ def cmd_analyze(args) -> int:
     if not args.skip_annotations and Path(args.tem1_dir).is_dir():
         try:
             _, tem1_mutants, tem1_by_assay = collect_tem1_rows(Path(args.tem1_dir))
+        except ScoreSourceError:
+            raise  # foreign-prefix score source: fail closed, never annotate from it
         except ValueError as exc:
             print(f"[25_sae] TEM-1 collect failed ({exc}); family skipped", flush=True)
             tem1_mutants, tem1_by_assay = {}, {}

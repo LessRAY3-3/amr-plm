@@ -30,6 +30,7 @@ from __future__ import annotations
 import importlib.util
 import sys
 from collections import Counter
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import matplotlib
@@ -224,6 +225,14 @@ def main() -> int:
         vocab_ge_cell = set().union(*(records_g.get(g, set()) for g in tr_genomes_c))
         sub = ok[(ok.species.eq(species)) & (ok.drug.eq(drug))]
         tr_lab, te_lab = labels.iloc[tr], labels.iloc[te]
+        s_tr = tr_lab.loc[tr_lab.sir.eq("S"), "genome_id"]
+        s_te = te_lab.loc[te_lab.sir.eq("S"), "genome_id"]
+        r_te = te_lab.loc[te_lab.sir.eq("R"), "genome_id"]
+        r_alleles: Counter = Counter()
+        for g in r_te:
+            r_alleles.update(records_a.get(g, set()))
+        top_allele, top_count = r_alleles.most_common(1)[0] if r_alleles else ("", 0)
+        s_singles = [next(iter(records_a[g])) for g in s_te if len(records_a.get(g, set())) == 1]
         row = {
             "split": "time", "species": species, "drug": drug,
             "n_train_cell": len(tr), "n_test": len(te),
@@ -238,6 +247,12 @@ def main() -> int:
             "n_vocab_gene_cell": len(vocab_ge_cell),
             "tvd_allele_R": tvd(allele_freq(tr_lab.loc[tr_lab.sir.eq("R"), "genome_id"], records_a),
                                 allele_freq(te_lab.loc[te_lab.sir.eq("R"), "genome_id"], records_a)),
+            "train_S_zero_allele_frac": (
+                sum(1 for g in s_tr if not records_a.get(g)) / len(s_tr)) if len(s_tr) else np.nan,
+            "n_test_S_single_allele": len(s_singles),
+            "test_S_single_allele": Counter(s_singles).most_common(1)[0][0] if s_singles else "",
+            "test_r_top_allele": top_allele,
+            "test_r_top_count": int(top_count),
         }
         for tag, vocab, records in [
             ("al_g", vocab_al_global, records_a), ("ge_g", vocab_ge_global, records_g),
@@ -279,8 +294,8 @@ def main() -> int:
     for col in ("allele_oov_frac", "gene_oov_frac"):
         kpv = gtab.loc[kp_mask_g, col].dropna()
         ecv = gtab.loc[~kp_mask_g, col].dropna()
-        u_greater, p_greater = mannwhitneyu(kpv, ecv, alternative="greater", method="exact")
-        u_less, p_less = mannwhitneyu(kpv, ecv, alternative="less", method="exact")
+        u_greater, p_greater = mannwhitneyu(kpv, ecv, alternative="greater", method="auto")
+        u_less, p_less = mannwhitneyu(kpv, ecv, alternative="less", method="auto")
         sp_stats[col] = {
             "kp_mean": float(kpv.mean()), "ec_mean": float(ecv.mean()),
             "kp_any": float((kpv > 0).mean()), "ec_any": float((ecv > 0).mean()),
@@ -313,8 +328,8 @@ def main() -> int:
                   "frac_any_oov_al_g", "frac_any_oov_ge_g"):
         f = tab.loc[flip, xname].to_numpy()
         nf = tab.loc[~flip, xname].to_numpy()
-        _, p_greater = mannwhitneyu(f, nf, alternative="greater", method="exact")
-        _, p_two = mannwhitneyu(f, nf, alternative="two-sided", method="exact")
+        _, p_greater = mannwhitneyu(f, nf, alternative="greater", method="auto")
+        _, p_two = mannwhitneyu(f, nf, alternative="two-sided", method="auto")
         mw[xname] = {"flip_mean": float(f.mean()), "nonflip_mean": float(nf.mean()),
                      "n_flip": int(flip.sum()), "n_nonflip": int((~flip).sum()),
                      "p_greater": float(p_greater), "p_two": float(p_two)}
@@ -487,7 +502,7 @@ def main() -> int:
         f"{corr['mean_genome_oov_frac_ge_g']['all'][0]:.3f}，p "
         f"{fmt_p(corr['mean_genome_oov_frac_ge_g']['all'][1])}。cell 词表变体与 any-OOV 变体同为不显著"
         f"（三模型平均 Δ 变体 ρ={corr_mean3[0]:.3f}，p {fmt_p(corr_mean3[1])}）。",
-        f"2. **翻盘格 vs 非翻盘格 OOV（Mann-Whitney, exact）**：等位强度 "
+        f"2. **翻盘格 vs 非翻盘格 OOV（Mann-Whitney, auto）**：等位强度 "
         f"{mw['mean_genome_oov_frac_al_g']['flip_mean']:.3f}（n={mw['mean_genome_oov_frac_al_g']['n_flip']}）"
         f" vs {mw['mean_genome_oov_frac_al_g']['nonflip_mean']:.3f}"
         f"（n={mw['mean_genome_oov_frac_al_g']['n_nonflip']}），单侧 p "
@@ -510,22 +525,24 @@ def main() -> int:
         "",
         "## 6. 可进报告讨论的结论（中文，post-hoc）",
         "",
-        CONCLUSION.format(
+        conclusion_text(
+            tab,
             kp_al_any=sp_stats["allele_oov_frac"]["kp_any"],
             ec_al_any=sp_stats["allele_oov_frac"]["ec_any"],
             kp_ge_any=sp_stats["gene_oov_frac"]["kp_any"],
             ec_ge_any=sp_stats["gene_oov_frac"]["ec_any"],
-            p_kp_less_al=fmt_p(sp_stats["allele_oov_frac"]["p_kp_less"]),
+            p_kp_less_al=sp_stats["allele_oov_frac"]["p_kp_less"],
             rho_oov=corr["mean_genome_oov_frac_al_g"]["all"][0],
-            p_oov=fmt_p(corr["mean_genome_oov_frac_al_g"]["all"][1]),
+            p_oov=corr["mean_genome_oov_frac_al_g"]["all"][1],
             flip_mean=mw["mean_genome_oov_frac_al_g"]["flip_mean"],
             nonflip_mean=mw["mean_genome_oov_frac_al_g"]["nonflip_mean"],
-            p_mw=fmt_p(mw["mean_genome_oov_frac_al_g"]["p_greater"]),
-            rho_pres=rho_pres, p_pres=fmt_p(p_pres),
-            rho_pres_kp=kp_pres[0], p_pres_kp=fmt_p(kp_pres[1]),
-            rho_tvd=rho_tvd, p_tvd=fmt_p(p_tvd),
+            p_mw=mw["mean_genome_oov_frac_al_g"]["p_greater"],
+            rho_pres=rho_pres, p_pres=p_pres,
+            rho_pres_kp=kp_pres[0], p_pres_kp=kp_pres[1],
+            rho_tvd=rho_tvd, p_tvd=p_tvd,
             imp_emb=imip["auroc_embedding"] if imip else float("nan"),
             imp_pres=imip["auroc_presence"] if imip else float("nan"),
+            n_missing=imip["n_missing_embedding"] if imip else None,
         ),
         "",
     ]
@@ -545,29 +562,72 @@ def main() -> int:
     return 0
 
 
-CONCLUSION = """\
+def fmt2(v: float) -> str:
+    """Two-decimal half-up formatting (matches the hand-rounded report text)."""
+    return str(Decimal(repr(float(v))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+def family_oov_range() -> str:
+    """Cross-reference range of family-fold gene-OOV intensity from its analysis output."""
+    path = REPO / "results/embed_baseline/family_mechanism_cells.csv"
+    if not path.is_file():
+        return "N/A"
+    fam = pd.read_csv(path)
+    v = fam.mean_genome_oov_frac.to_numpy(dtype=float)
+    return f"{fmt2(v.min())}–{fmt2(v.max())}"
+
+
+def conclusion_text(
+    tab: pd.DataFrame, *,
+    kp_al_any: float, ec_al_any: float, kp_ge_any: float, ec_ge_any: float,
+    p_kp_less_al: float, rho_oov: float, p_oov: float,
+    flip_mean: float, nonflip_mean: float, p_mw: float,
+    rho_pres: float, p_pres: float, rho_pres_kp: float, p_pres_kp: float,
+    rho_tvd: float, p_tvd: float, imp_emb: float, imp_pres: float,
+    n_missing: int | None,
+) -> str:
+    """Post-hoc conclusion paragraph; every number is formatted from `tab`/stats."""
+    emb_dim = 1152  # ESMC-600M mean-pooled embedding dim
+    n_cells = len(tab)
+    x_al = tab.mean_genome_oov_frac_al_g.to_numpy(dtype=float)
+    med = float(np.median(x_al))
+    # 多数格 = 距中位数 ±0.01 的主体簇（低 OOV 制度下的格群）
+    bulk = x_al[(x_al >= med - 0.01) & (x_al <= med + 0.01)]
+    bulk_lo, bulk_hi = fmt2(bulk.min()), fmt2(bulk.max())
+    fam_rng = family_oov_range()
+    pres_med = f"{tab.auroc_presence_logreg.median():.2f}"
+    ok_rows = int(tab[["delta_logreg", "delta_rf", "delta_xgb"]].notna().sum().sum())
+    flip_rows = int(sum((tab[c] > 0).sum() for c in
+                        ("delta_ci_lo_logreg", "delta_ci_lo_rf", "delta_ci_lo_xgb")))
+    n_flip_cells = int(tab.flip_ci_lo_gt0.sum())
+    imp = tab[tab.species.eq("Escherichia coli") & tab.drug.eq("imipenem")].iloc[0]
+    weak = tab[tab.species.str.contains("Klebsiella")].loc[
+        lambda t: t.auroc_presence_logreg.idxmin()]
+    ndm_fam = str(imp.test_r_top_allele).split("-")[0]
+    miss_txt = "N/A" if n_missing is None else str(int(n_missing))
+    return f"""\
 （post-hoc 机制解释，非预注册检验）假说"2017 年后新等位在训练词表外（temporal OOV）→
 presence 失明、嵌入补位 → 翻盘；Kp 翻盘集中因 Kp 基因谱时间 churn 更大"在本数据中
 **不成立**，分三层证据：（i）方向相反——test 基因组的 temporal-OOV 在 Kp 显著低于 Ec
-（等位级 any-OOV {kp_al_any:.1%} vs {ec_al_any:.1%}，反方向 Mann-Whitney p {p_kp_less_al}；
+（等位级 any-OOV {kp_al_any:.1%} vs {ec_al_any:.1%}，反方向 Mann-Whitney p {fmt_p(p_kp_less_al)}；
 基因级 {kp_ge_any:.1%} vs {ec_ge_any:.1%}），Kp 染色体 bla 谱系标记（SHV/LEN/OKP）在
 2018–2022 几乎不产生新等位，"Kp churn 更大"的 premise 即被否定；（ii）格级无相关——
-13 个可评估格中 Δ(embedding−presence) 与等位 OOV 强度 Spearman ρ={rho_oov:.2f}（p {p_oov}），
-翻盘格（6/39 行 CI_lo>0，归并 4 格）与非翻盘格的 OOV 强度不可区分
-（{flip_mean:.3f} vs {nonflip_mean:.3f}，单侧 p {p_mw}）；（iii）time 折整体是低 OOV 制度
-（多数格等位 OOV 强度仅 0.03–0.04，远低于家族折的 0.17–0.32），presence 侧 13 格 AUROC
-中位 0.98，词表漂移根本不足以让 presence"失明"。数据支持的替代解释是**构成漂移而非词表
-漂移**：train-R 与 test-R 等位频谱的 TVD 与 Δ 呈负相关（ρ={rho_tvd:.2f}，p {p_tvd}，post-hoc
-n=13）——嵌入头部学的是 train 期等位构成，构成漂移越大越吃亏；presence 强度与 Δ 的负相关
-方向与家族折一致但弱得多（ρ={rho_pres:.2f}，p {p_pres}；Kp 内 ρ={rho_pres_kp:.2f}，
-p {p_pres_kp}）。极端例证即 Ec imipenem −0.80：train R 以 KPC 为主（24 个 R），test R 69/69
-全部为 NDM（NDM-5×59）的机制时代切换下，1152 维 × 24 阳性的嵌入头部过拟合 train 期构成
-（含 34% 零向量 S），把 3 个克隆性 CMY-2 的 S 基因组排到全部 R 之前（embedding AUROC
+{n_cells} 个可评估格中 Δ(embedding−presence) 与等位 OOV 强度 Spearman ρ={rho_oov:.2f}（p {fmt_p(p_oov)}），
+翻盘格（{flip_rows}/{ok_rows} 行 CI_lo>0，归并 {n_flip_cells} 格）与非翻盘格的 OOV 强度不可区分
+（{flip_mean:.3f} vs {nonflip_mean:.3f}，单侧 p {fmt_p(p_mw)}）；（iii）time 折整体是低 OOV 制度
+（多数格等位 OOV 强度仅 {bulk_lo}–{bulk_hi}，远低于家族折的 {fam_rng}），presence 侧 {n_cells} 格 AUROC
+中位 {pres_med}，词表漂移根本不足以让 presence"失明"。数据支持的替代解释是**构成漂移而非词表
+漂移**：train-R 与 test-R 等位频谱的 TVD 与 Δ 呈负相关（ρ={rho_tvd:.2f}，p {fmt_p(p_tvd)}，post-hoc
+n={n_cells}）——嵌入头部学的是 train 期等位构成，构成漂移越大越吃亏；presence 强度与 Δ 的负相关
+方向与家族折一致但弱得多（ρ={rho_pres:.2f}，p {fmt_p(p_pres)}；Kp 内 ρ={rho_pres_kp:.2f}，
+p {fmt_p(p_pres_kp)}）。极端例证即 Ec imipenem −{abs(imp.delta_logreg):.2f}：train R 以 KPC 为主（{int(imp.n_train_R)} 个 R），test R {int(imp.n_test_R)}/{int(imp.n_test_R)}
+全部为 {ndm_fam}（{imp.test_r_top_allele}×{int(imp.test_r_top_count)}）的机制时代切换下，{emb_dim} 维 × {int(imp.n_train_R)} 阳性的嵌入头部过拟合 train 期构成
+（含 {imp.train_S_zero_allele_frac:.0%} 零向量 S），把 {int(imp.n_test_S_single_allele)} 个克隆性 {imp.test_S_single_allele} 的 S 基因组排到全部 R 之前（embedding AUROC
 {imp_emb:.3f}），而 presence 靠词表内基因标记保持 {imp_pres:.3f}——与 OOV 无关（该格 OOV
-等位全部在 R 侧、嵌入缺失 0）。综上，time 折 6/39 翻盘（全 Kp）反映的是低 OOV 制度下
-Kp 药物格 presence 基线更早饱和（最弱格 ampicillin 0.859，test S 仅 2 株且均为无 bla 基因组）
+等位全部在 R 侧、嵌入缺失 {miss_txt}）。综上，time 折 {flip_rows}/{ok_rows} 翻盘（全 Kp）反映的是低 OOV 制度下
+Kp 药物格 presence 基线更早饱和（最弱格 {weak.drug} {weak.auroc_presence_logreg:.3f}，test S 仅 {int(weak.n_test_S)} 株且均为无 bla 基因组）
 加等位/机制构成漂移的联合作用，而非 temporal-OOV 机制；Kp 翻盘集中不能用"Kp 词表 churn
-更大"解释。口径警示：n=13（翻盘格仅 4），TVD/presence 相关均为事后提出且未做多重比较校正，
+更大"解释。口径警示：n={n_cells}（翻盘格仅 {n_flip_cells}），TVD/presence 相关均为事后提出且未做多重比较校正，
 全部 p 值只作描述性参考；建议报告标注 post-hoc 探索，并以预注册的机制漂移实验
 （如按等位家族分层的时间外推、era-matched 重采样）作为后续验证路径。"""
 

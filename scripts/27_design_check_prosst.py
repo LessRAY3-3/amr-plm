@@ -18,6 +18,11 @@ Phases (two interpreters on m3):
 Usage:
   python scripts/27_design_check_prosst.py --phase fold  --muts S181T,W164Y,D175K
   python scripts/27_design_check_prosst.py --phase score
+
+--muts is a comma-separated list of constructs; one construct may carry several
+substitutions joined with ';' and is folded as a single multi-mutant (e.g.
+"S181T;W164Y"). Two substitutions at the same position inside one construct are
+rejected as a position conflict.
 """
 from __future__ import annotations
 
@@ -65,15 +70,33 @@ def load_kpc2(path: Path = FASTA) -> str:
 
 
 def apply_mut(wt: str, token: str) -> tuple[str, int]:
-    m = MUT_RE.match(token)
-    if m is None:
-        raise SystemExit(f"bad mutation token {token!r}")
-    wt_aa, pos, mut_aa = m.group(1), int(m.group(2)), m.group(3)
-    if wt[pos - 1] != wt_aa:
-        raise SystemExit(f"WT has {wt[pos-1]!r} at {pos}, token claims {wt_aa!r}")
+    """Apply one construct token to WT; return (sequence, n_substitutions).
+
+    A token may join several substitutions with ';' (e.g. ``S181T;W164Y``), each
+    applied to the WT background. Two substitutions at the same position inside
+    one token are a conflict and are rejected; every substitution must match the
+    WT residue at its position.
+    """
+    subs = [t.strip() for t in token.split(";") if t.strip()]
+    if not subs:
+        raise SystemExit(f"empty mutation token {token!r}")
     chars = list(wt)
-    chars[pos - 1] = mut_aa
-    return "".join(chars), 1
+    seen: dict[int, str] = {}
+    for sub in subs:
+        m = MUT_RE.match(sub)
+        if m is None:
+            raise SystemExit(f"bad mutation token {sub!r} in {token!r}")
+        wt_aa, pos, mut_aa = m.group(1), int(m.group(2)), m.group(3)
+        if wt[pos - 1] != wt_aa:
+            raise SystemExit(f"WT has {wt[pos-1]!r} at {pos}, token claims {wt_aa!r}")
+        if pos in seen:
+            raise SystemExit(
+                f"position conflict in token {token!r}: position {pos} already "
+                f"mutated by {seen[pos]}"
+            )
+        seen[pos] = sub
+        chars[pos - 1] = mut_aa
+    return "".join(chars), len(subs)
 
 
 def _load_module(name: str, path: Path):
@@ -145,7 +168,11 @@ def phase_score() -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     p.add_argument("--phase", required=True, choices=["fold", "score"])
-    p.add_argument("--muts", default="S181T,W164Y,D175K")
+    p.add_argument(
+        "--muts", default="S181T,W164Y,D175K",
+        help='comma-separated constructs; ";" joins substitutions within one '
+             "multi-mutant construct (position conflicts rejected)",
+    )
     args = p.parse_args(argv)
     tokens = [t.strip() for t in args.muts.split(",") if t.strip()]
     if args.phase == "fold":

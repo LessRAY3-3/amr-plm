@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import matplotlib
@@ -96,15 +97,28 @@ def fmt_p(p: float) -> str:
     return "< 0.001" if p < 0.001 else f"= {p:.3f}"
 
 
+def fmt2(v: float) -> str:
+    """Two-decimal half-up formatting (matches the hand-rounded report text)."""
+    return str(Decimal(repr(float(v))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+def short_drug(name: str) -> str:
+    """Report-style short drug names used in the conclusion paragraph."""
+    return {"piperacillin/tazobactam": "pip-tazo"}.get(name, name)
+
+
+def cn_num(n: int) -> str:
+    """Chinese numeral for small counts, matching the report prose style."""
+    return "零一二三四五六七八九"[n] if 0 <= n <= 9 else str(n)
+
+
 def safe_spearman(x, y) -> tuple[float, float]:
     x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
-    if len(np.unique(x)) < 2:
-        return math_nan(), math_nan()
+    mask = np.isfinite(x) & np.isfinite(y)
+    x, y = x[mask], y[mask]
+    if len(np.unique(x)) < 2 or len(x) < 3:
+        return float("nan"), float("nan")
     return tuple(float(v) for v in spearmanr(x, y))
-
-
-def math_nan() -> float:
-    return float("nan")
 
 
 def main() -> int:
@@ -139,11 +153,14 @@ def main() -> int:
         stats = cell_oov_stats(te_genomes, vocab_global, records)
         stats_cell = cell_oov_stats(te_genomes, vocab_cell, records)
         sub = cells[cells.drug.eq(drug)]
+        r0 = sub.iloc[0]
         row = {
             "split": "family", "species": SPECIES, "drug": drug,
             "n_train_cell": len(tr), "n_vocab_global": len(vocab_global),
             "n_vocab_cell": len(vocab_cell),
             **stats,
+            "n_test_R": int(r0.n_test_R),
+            "n_test_S": int(r0.n_test_S),
             "frac_any_oov_cellvocab": stats_cell["frac_any_oov"],
             "frac_all_oov_cellvocab": stats_cell["frac_all_oov"],
             "mean_genome_oov_frac_cellvocab": stats_cell["mean_genome_oov_frac"],
@@ -177,12 +194,12 @@ def main() -> int:
 
     win = tab.loc[tab.group.eq("win"), "mean_genome_oov_frac"].to_numpy()
     loss = tab.loc[tab.group.eq("loss"), "mean_genome_oov_frac"].to_numpy()
-    u_stat, p_mw = mannwhitneyu(win, loss, alternative="greater", method="exact")
-    _, p_mw_two = mannwhitneyu(win, loss, alternative="two-sided", method="exact")
+    u_stat, p_mw = mannwhitneyu(win, loss, alternative="greater", method="auto")
+    _, p_mw_two = mannwhitneyu(win, loss, alternative="two-sided", method="auto")
 
     win_all = tab.loc[tab.group.eq("win"), "frac_all_oov"].to_numpy()
     loss_all = tab.loc[tab.group.eq("loss"), "frac_all_oov"].to_numpy()
-    _, p_mw_all = mannwhitneyu(win_all, loss_all, alternative="greater", method="exact")
+    _, p_mw_all = mannwhitneyu(win_all, loss_all, alternative="greater", method="auto")
 
     # ---- figure: two panels
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
@@ -238,7 +255,7 @@ def main() -> int:
         "- Δ 与 presence AUROC 取 embed-baseline CSV 的 **logreg** 行（与报告口径一致："
         "pip-tazo +0.81 / ertapenem +0.48 / ceftazidime −0.31）。",
         "- 统计：Spearman 秩相关（n=8 格）；赢格（Δ_logreg>0，n=3）vs 输格（Δ_logreg<0，n=5）"
-        "Mann-Whitney（exact）。",
+        "Mann-Whitney（auto，无 ties 小样本时为 exact）。",
         "",
         "## 各格 OOV 与 Δ（Ec，family 折，8 个可评估格）",
         "",
@@ -259,7 +276,7 @@ def main() -> int:
         f"1. **Δ vs mean_genome_oov_frac（Spearman，主检验）**：ρ = {rho_oov:.3f}，"
         f"p {fmt_p(p_oov)}（n=8）。稳健性：cell 级词表变体 ρ = {rho_cell:.3f}，p {fmt_p(p_cell)}；"
         f"三模型平均 Δ 变体 ρ = {rho_mean:.3f}，p {fmt_p(p_mean)}。",
-        f"2. **赢格 vs 输格 mean_genome_oov_frac（Mann-Whitney, exact）**：赢格 n={len(win)} "
+        f"2. **赢格 vs 输格 mean_genome_oov_frac（Mann-Whitney, auto）**：赢格 n={len(win)} "
         f"（均值 {win.mean():.3f}，范围 {win.min():.3f}–{win.max():.3f}），"
         f"输格 n={len(loss)}（均值 {loss.mean():.3f}，范围 {loss.min():.3f}–{loss.max():.3f}）；"
         f"U = {u_stat:.1f}，单侧 p {fmt_p(p_mw)}，双侧 p {fmt_p(p_mw_two)}。"
@@ -274,11 +291,7 @@ def main() -> int:
         "",
         "## 可进报告讨论的结论（中文，post-hoc）",
         "",
-        CONCLUSION.format(
-            rho_oov=rho_oov, p_oov=fmt_p(p_oov), p_mw=fmt_p(p_mw),
-            win_mean=win.mean(), loss_mean=loss.mean(),
-            rho_pres=rho_pres, p_pres=fmt_p(p_pres),
-        ),
+        conclusion_text(tab, rho_oov, p_oov, p_mw, rho_pres, p_pres),
         "",
     ]
     OUT_MD.write_text("\n".join(lines), encoding="utf-8")
@@ -295,26 +308,57 @@ def main() -> int:
     return 0
 
 
-CONCLUSION = """\
+def conclusion_text(tab: pd.DataFrame, rho_oov: float, p_oov: float, p_mw: float,
+                    rho_pres: float, p_pres: float) -> str:
+    """Post-hoc conclusion paragraph; every number is formatted from `tab`/stats."""
+    n_cells = len(tab)
+    n_win = int(tab.group.eq("win").sum())
+    x_oov = tab.mean_genome_oov_frac.to_numpy(dtype=float)
+    any_vals = tab.frac_any_oov.to_numpy(dtype=float)
+    any_disp = (f"{any_vals[0]:.3f}" if np.unique(any_vals).size == 1
+                else f"{any_vals.min():.3f}–{any_vals.max():.3f}")
+    win_tab = tab[tab.group.eq("win")]
+    loss_tab = tab[tab.group.eq("loss")]
+    win_names = "、".join(short_drug(d) for d in
+                         win_tab.sort_values("delta_logreg", ascending=False).drug)
+    loss_names = [short_drug(d) for d in loss_tab.drug]  # tab is drug-sorted
+    loss_txt = (loss_names[0] if len(loss_names) < 2
+                else loss_names[0] + "、\n" + "、".join(loss_names[1:]))
+    win_mean = win_tab.mean_genome_oov_frac.mean()
+    loss_mean = loss_tab.mean_genome_oov_frac.mean()
+    top2 = loss_tab.nlargest(2, "mean_genome_oov_frac").sort_values("drug")
+    loss_top = "/".join(short_drug(d) for d in top2.drug)
+    loss_top_vals = "/".join(fmt2(v) for v in top2.mean_genome_oov_frac)
+    win_min = win_tab.sort_values("mean_genome_oov_frac").iloc[0]
+    amp = tab[tab.drug.eq("ampicillin")].iloc[0]
+    win_pres = win_tab.sort_values("auroc_presence_logreg")
+    win_pres_pairs = "、".join(
+        f"{short_drug(r.drug)}≈{fmt2(r.auroc_presence_logreg)}" for _, r in win_pres.iterrows())
+    # cephalosporin presence 命中（AUROC>0.5）的格-模型对范围；无命中时退回全范围
+    cef_vals = tab.loc[tab.drug.str.startswith("cef"),
+                       [f"auroc_presence_{m}" for m in ("logreg", "rf", "xgb")]]
+    cef_vals = cef_vals.to_numpy(dtype=float).ravel()
+    cef_hits = cef_vals[cef_vals > 0.5] if (cef_vals > 0.5).any() else cef_vals
+    amp_emb = [float(amp[f"auroc_embedding_{m}"]) for m in ("logreg", "rf", "xgb")]
+    return f"""\
 （post-hoc 机制解释，非预注册检验）假说"赢格 = 测试集 OOV 基因比例高"在本数据中**不成立**，
-分两层证据：（i）假说原始指标"测试基因组携带 ≥1 个 OOV 基因的比例"在家族折下全部 8 格恒为
-1.000——家族外推切分使每个测试基因组都至少携带一个训练词表外基因，该指标无格间变异，结构上
+分两层证据：（i）假说原始指标"测试基因组携带 ≥1 个 OOV 基因的比例"在家族折下全部 {n_cells} 格恒为
+{any_disp}——家族外推切分使每个测试基因组都至少携带一个训练词表外基因，该指标无格间变异，结构上
 就无法区分赢/输格；（ii）换用有变异的 OOV 强度指标（逐基因组 OOV 基因占比的格内均值，
-格间范围 0.17–0.32）后，ΔAUROC 与 OOV 强度无相关（Spearman ρ={rho_oov:.2f}，p {p_oov}），
-赢格（pip-tazo、ertapenem、ampicillin）OOV 强度均值 {win_mean:.2f} 与输格（aztreonam、
-cefotaxime、ceftazidime、ceftriaxone、meropenem）{loss_mean:.2f} 差异不显著
-（Mann-Whitney 单侧 p {p_mw}）；且输格 cefotaxime/ceftazidime 的 OOV 强度（0.27/0.28）
-反而高于赢格 ertapenem（0.22），方向与假说相悖。数据支持的替代解释是二次分析的结果：
-presence AUROC 与 Δ 呈强负相关（ρ={rho_pres:.2f}，p {p_pres}，剔除 252R/1S 的退化格
-ampicillin 后方向不变）——**presence 基线越强，嵌入的相对优势越小乃至翻负**。三个赢格的
-presence AUROC 均 ≤0.5（ampicillin≈0.05、pip-tazo≈0.15、ertapenem≈0.27），即 presence
+格间范围 {fmt2(x_oov.min())}–{fmt2(x_oov.max())}）后，ΔAUROC 与 OOV 强度无相关（Spearman ρ={rho_oov:.2f}，p {fmt_p(p_oov)}），
+赢格（{win_names}）OOV 强度均值 {win_mean:.2f} 与输格（{loss_txt}）{loss_mean:.2f} 差异不显著
+（Mann-Whitney 单侧 p {fmt_p(p_mw)}）；且输格 {loss_top} 的 OOV 强度（{loss_top_vals}）
+反而高于赢格 {short_drug(win_min.drug)}（{fmt2(win_min.mean_genome_oov_frac)}），方向与假说相悖。数据支持的替代解释是二次分析的结果：
+presence AUROC 与 Δ 呈强负相关（ρ={rho_pres:.2f}，p {fmt_p(p_pres)}，剔除 {int(amp.n_test_R)}R/{int(amp.n_test_S)}S 的退化格
+ampicillin 后方向不变）——**presence 基线越强，嵌入的相对优势越小乃至翻负**。{cn_num(n_win)}个赢格的
+presence AUROC 均 ≤0.5（{win_pres_pairs}），即 presence
 one-hot 在这些药上本身就失效（碳青霉烯/酶抑制剂复合制剂的耐药机制更分散、单基因 presence
-信号弱），嵌入的"赢"主要是相对一个已失效的基线；而 cephalosporin 格 presence AUROC 0.54–0.78
+信号弱），嵌入的"赢"主要是相对一个已失效的基线；而 cephalosporin 格 presence AUROC {fmt2(cef_hits.min())}–{fmt2(cef_hits.max())}
 （TEM/SHV/CTX-M 等已知基因的 presence 命中率高），嵌入的分布式表征稀释了这种"某个已知基因
-在不在"的判别信号，Δ 转负。口径警示：ampicillin 格测试集 253 株中 252 株为 R，其 Δ>0 反映
-presence 基线在极端类别不平衡下的失效（AUROC≈0.05 反随机），嵌入绝对判别力也弱
-（AUROC 0.13–0.50），不宜作为"嵌入有效"的正面证据。综上，OOV 假说不获支持；
-"presence 基线强度决定 Δ 符号"是与全部 8 格数据一致的候选解释，但 n=8、赢格仅 3、
+在不在"的判别信号，Δ 转负。口径警示：ampicillin 格测试集 {int(amp.n_test)} 株中 {int(amp.n_test_R)} 株为 R，其 Δ>0 反映
+presence 基线在极端类别不平衡下的失效（AUROC≈{fmt2(amp.auroc_presence_logreg)} 反随机），嵌入绝对判别力也弱
+（AUROC {fmt2(min(amp_emb))}–{fmt2(max(amp_emb))}），不宜作为"嵌入有效"的正面证据。综上，OOV 假说不获支持；
+"presence 基线强度决定 Δ 符号"是与全部 {n_cells} 格数据一致的候选解释，但 n={n_cells}、赢格仅 {n_win}、
 假说为事后提出，全部 p 值只作描述性参考；建议报告中标注为 post-hoc 探索，并以预注册的
 机制实验（如按耐药机制分层、控制 presence 信号强度的重采样）作为后续验证路径。"""
 

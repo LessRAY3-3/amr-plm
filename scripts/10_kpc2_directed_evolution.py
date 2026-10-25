@@ -267,6 +267,12 @@ def validate(cds: str) -> list[str]:
                         f"{line} R{rnd}: no nt codon explains {wt}{pos}{mut} "
                         f"(candidates {sorted(nonsyn.items())})"
                     )
+                elif len(cands) > 1:
+                    problems.append(
+                        f"{line} R{rnd}: {wt}{pos}{mut} maps to multiple nt codons "
+                        f"{sorted(cands)} (nt effects {sorted(nonsyn.items())}); "
+                        "assign the codon manually instead of auto-picking"
+                    )
                 else:
                     used.add(cands[0])
     return problems
@@ -379,7 +385,13 @@ def main() -> int:
             for a in aa_list:
                 m = AA_RE.fullmatch(a)
                 wt, pos, mut = m.group(1), int(m.group(2)), m.group(3)
-                codon = next((k for k, (w, mt) in eff.items() if (w, mt) == (wt, mut)), None)
+                cands = [k for k, (w, mt) in eff.items() if (w, mt) == (wt, mut)]
+                if len(cands) > 1:
+                    raise SystemExit(
+                        f"{line} R{rnd}: {a} maps to multiple nt codons {sorted(cands)}; "
+                        "assign the codon manually instead of auto-picking"
+                    )
+                codon = cands[0] if cands else None
                 nt_change = by_codon.get(codon, "") if codon else ""
                 if codon is None:
                     if (line, rnd, a) == ("D4", 2, "A201V"):
