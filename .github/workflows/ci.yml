@@ -27,7 +27,7 @@ jobs:
           # here deterministically instead of skipping. Heavy runtime stack
           # (torch etc.) stays in environment.yml and is covered by the
           # pre-push two-layer gate on dev machines.
-          pip install ruff pytest numpy==2.5.3 pandas==3.0.6 scipy==1.18.1 scikit-learn==1.9.1
+          pip install ruff==0.17.0 pytest==9.1.1 numpy==2.5.3 pandas==3.0.6 scipy==1.18.1 scikit-learn==1.9.1 biopython==1.88
 
       - name: Lint (ruff)
         run: ruff check scripts experiments tests

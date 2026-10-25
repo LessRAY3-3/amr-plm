@@ -66,8 +66,9 @@
 
 ## 测试与 CI 契约（血的教训，2026-10-15 三次 CI 挂后立规）
 
-1. **CI 环境 ≠ 开发环境**：CI 只装 `ruff + pytest`（`.github/workflows/ci.yml`），
-   不装 numpy/pandas/torch/sklearn 等任何重依赖。本地 `.venv` 全绿**不代表** CI 绿。
+1. **CI 环境 ≠ 开发环境**：CI 只装轻量钉版依赖（`.github/workflows/ci.yml`：
+   ruff/pytest + numpy/pandas/scipy/scikit-learn/biopython 钉版，**无 torch**）。
+   本地 `.venv` 全绿**不代表** CI 绿。
 2. **CI 模拟是推送前强制步骤**：仓库根有 `.venv-ci`（Homebrew python3.12 构建；
    ruff+pytest+**与 CI 同钉版本**的轻量子集 numpy==2.5.3/pandas==3.0.6/scipy==1.18.1/
    scikit-learn==1.9.1，**不含 torch**——注意系统 python3 是 3.9，重建时必须用

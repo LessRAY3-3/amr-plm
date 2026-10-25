@@ -247,8 +247,17 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 - **去重与建簇参数**（AGENTS.md 数据工程规范 1，入数据卡）：
   **95% 一致性去近重复**（训练用）+ **40% 一致性建簇**（切分用），工具 = MMseqs2
   linclust（m3max / win4070 已装同版 18.8cc5c）。
-- **执行红线**：D179Y 等 **Ω-loop（Ambler 164–179）变异全程剔除出训练**
-  （proposal §2；Ω-loop/Ser70/SDN motif 等决定簇留给测试与案例研究）。
+- **执行红线**：D179Y 等 **Ω-loop 变异全程剔除出训练**（proposal §2；
+  Ω-loop/Ser70/SDN motif 等决定簇留给测试与案例研究）。
+  **实现口径（2026-10-25 终审澄清）**：排除表按 **sequential 坐标窗口
+  163–182**（`study_b_d179y_exclusion.csv`，reason 列
+  `omega_loop_sequential_163_182`）实现。该窗口是文献 Ω-loop
+  （Ambler 164–179）经 KPC +1 锚点（Ambler 179 ≡ 序列 178）换算后的
+  **保守超集**（多含序列 179–182 四个位置，方向 fail-closed：多剔不少剔，
+  D179Y 红线本体恒在窗内）。注意 sequential→Ambler 偏移**随家族不同**
+  （实证 TEM 为 +2、KPC 为 +1，见 `scripts/08_ambler_map.py` 锚点记录），
+  非 KPC 家族的窗内等位可能落在 Ambler Ω-loop 之外——该口径局限已在
+  报告局限节注明，不影响已产出的 fail-closed 结论。
 - **frozen splits 复现校验**：QSAR `gnn_01` 同款——切分**从同一输入重建第二遍**，
   与盘上文件逐项比对（npz 数组、csv、labels 文件 sha256），**任一不一致即非零
   退出 abort，不许静默继续**；校验失败同样记录进 `experiments/LOG.md`。

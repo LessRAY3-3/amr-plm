@@ -25,7 +25,8 @@ SCRIPT = REPO / "scripts" / "08_ambler_map.py"
 
 
 def _load_module():
-    pytest.importorskip("Bio")  # script imports Bio.Align at module level
+    pytest.importorskip("Bio")
+    pytest.importorskip("requests")  # script imports requests at module level
     spec = importlib.util.spec_from_file_location("ambler_map_08", SCRIPT)
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)

@@ -336,6 +336,21 @@ def cmd_stats(args) -> None:
     a.n_boot = int(getattr(args, "n_boot", 1000))
     a.seed = int(getattr(args, "seed", 20261015))
     zs03.cmd_stats(a)
+    # zs03 writes fixed-name summary.csv/deltas.csv; disambiguate per model so a
+    # second model's stats run does not clobber the first (2026-10-25 m3 6B
+    # overwrite incident).
+    for name in ("summary", "deltas"):
+        src = OUT_DIR / f"{name}.csv"
+        if not src.exists():
+            continue
+        try:
+            model = pd.read_csv(src)["model"].iloc[0]
+        except (KeyError, IndexError, pd.errors.EmptyDataError):
+            continue
+        if pd.notna(model):
+            dst = OUT_DIR / f"{name}_{model}.csv"
+            if not dst.exists():
+                src.rename(dst)
 
 
 def _group_of(assay: str) -> str:
