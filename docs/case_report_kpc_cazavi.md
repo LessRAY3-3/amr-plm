@@ -152,5 +152,6 @@ pLM 的增量在零样本功能排序（6B 对 DMS 金标准 0.758、对 ESM2 �
   bootstrap B=10,000（24 号脚本）；3-seed mean ± std。
 - G3a 指标为 Spearman ρ（非 AUROC）。
 - ProSST G3b 行 CI：B=1000 补算（其余三模型 B=10,000），正式版建议统一重跑。
-- RQ5 引用值 17.7±2.4%（LOG headline）；joint_summary 复算 18.0±2.4%，
+- RQ5 引用值 17.96%±3.4pp（终口径，s43/s44 ddof=1）；历史口径备忘：LOG 曾用
+  17.7±2.4%（fleet 旧口径）、joint_summary ddof=0 复算 18.0±2.4%，
   差 0.3pp，终版需统一。
