@@ -143,6 +143,11 @@ def main(argv: list[str] | None = None) -> int:
     inventory = pd.read_csv(args.inventory, dtype=str, keep_default_na=False)
     records = m16.feature_records(inventory)
     lookup, feat_prov = m20.load_feature_lookup(args.features)
+    cached_label_sha = feat_prov.get("labels_sha256")
+    if cached_label_sha != label_sha:
+        raise ValueError(
+            "stale feature cache: labels_sha256 "
+            f"{cached_label_sha!r} != current labels {label_sha!r}")
     seeds = tuple(int(s) for s in args.seeds.split(","))
     drugs = args.drugs.split(",") if args.drugs else sorted(labels.drug.unique())
 

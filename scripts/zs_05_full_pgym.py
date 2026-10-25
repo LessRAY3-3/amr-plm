@@ -10,7 +10,7 @@ Subcommands
   inventory  zip -> assay_list.txt (exclusions applied)
   convert    zip -> raw + normalized + sources_full.tsv; WT gate per assay
   score      masked-marginal for --model over passed assays; length gate per model
-  stats      zs_03 stats -> summary.csv + deltas.csv
+  stats      zs_03 stats -> summary_all.csv + deltas_all.csv (all models)
   headline   group deltas into enzyme/AMR vs human/other -> group_headline.csv
   all        inventory -> convert -> score both models -> stats -> headline
 """
@@ -336,21 +336,17 @@ def cmd_stats(args) -> None:
     a.n_boot = int(getattr(args, "n_boot", 1000))
     a.seed = int(getattr(args, "seed", 20261015))
     zs03.cmd_stats(a)
-    # zs03 writes fixed-name summary.csv/deltas.csv; disambiguate per model so a
-    # second model's stats run does not clobber the first (2026-10-25 m3 6B
-    # overwrite incident).
+    # zs03 writes fixed-name summary.csv/deltas.csv (+ sidecars). Fold each into
+    # a stable all-model name: per-model renaming mislabeled multi-model tables
+    # and orphaned the sha256 sidecars (2026-10-25 m3 6B overwrite incident).
     for name in ("summary", "deltas"):
         src = OUT_DIR / f"{name}.csv"
         if not src.exists():
             continue
-        try:
-            model = pd.read_csv(src)["model"].iloc[0]
-        except (KeyError, IndexError, pd.errors.EmptyDataError):
-            continue
-        if pd.notna(model):
-            dst = OUT_DIR / f"{name}_{model}.csv"
-            if not dst.exists():
-                src.rename(dst)
+        dst = OUT_DIR / f"{name}_all.csv"
+        src.replace(dst)
+        (OUT_DIR / f"{name}.sha256").unlink(missing_ok=True)
+        (OUT_DIR / f"{name}_all.sha256").write_text(f"{zs03_sha(dst)}  {dst.name}\n")
 
 
 def _group_of(assay: str) -> str:
@@ -363,7 +359,7 @@ def _group_of(assay: str) -> str:
 
 
 def cmd_headline(_args) -> None:
-    dpath = OUT_DIR / "deltas.csv"
+    dpath = OUT_DIR / "deltas_all.csv"
     if not dpath.exists():
         raise SystemExit(f"missing {dpath}; run stats first")
     ddf = pd.read_csv(dpath)

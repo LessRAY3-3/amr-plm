@@ -25,10 +25,10 @@ import pandas as pd
 from amr_contract import read_fasta, sha256_file, arrays_sha256
 
 REPO = Path(__file__).resolve().parents[1]
-DEFAULT_LABELS = REPO / "data/processed/audit_v2/labels_genome_drug.csv"
-DEFAULT_SPLITS_DIR = REPO / "data/processed/audit_v2/splits"
+DEFAULT_LABELS = REPO / "data/processed/audit_v3/labels_genome_drug.csv"
+DEFAULT_SPLITS_DIR = REPO / "data/processed/splits"
 DEFAULT_FASTA = REPO / "data" / "processed" / "gene_sequences.fa"
-DEFAULT_OUT = REPO / "results" / "kmer_baseline_metrics.csv"
+DEFAULT_OUT = REPO / "results" / "kmer_baseline" / "metrics.csv"
 
 ALL_SPLITS = ("random", "genome_clonal", "family", "time")
 MODEL_CHOICES = ("logreg", "rf", "xgb")
@@ -466,7 +466,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
     ap.add_argument("--splits-dir", type=Path, default=DEFAULT_SPLITS_DIR)
-    ap.add_argument("--inventory", type=Path, default=REPO / "data/processed/audit_v2/gene_inventory.csv")
+    ap.add_argument("--inventory", type=Path, default=REPO / "data/processed/audit_v3/gene_inventory.csv")
     ap.add_argument("--feature-mode", choices=("presence", "pooled_kmer"), default="presence")
     ap.add_argument("--fasta", type=Path)
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)

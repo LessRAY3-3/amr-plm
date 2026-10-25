@@ -220,7 +220,6 @@ def cmd_stats(args) -> None:
         sub = df[df["assay"] == assay]
         dms = sub.drop_duplicates("mutant").set_index("mutant")["dms_score"]
         y = dms.to_numpy()
-        n = len(y)
         for model in sorted(sub["model"].unique()):
             s = (
                 sub[sub["model"] == model]
@@ -229,12 +228,15 @@ def cmd_stats(args) -> None:
                 .reindex(dms.index)
                 .to_numpy()
             )
-            rho, _ = spearmanr(s, y)
+            # one finite mask for rho, n and the bootstrap CI (same subset)
             ok = np.isfinite(s) & np.isfinite(y)
+            s_ok, y_ok = s[ok], y[ok]
+            n = int(ok.sum())
+            rho, _ = spearmanr(s_ok, y_ok)
             boots = np.empty(n_boot)
             for i in range(n_boot):
-                idx = rng.integers(0, int(ok.sum()), int(ok.sum()))
-                boots[i] = spearmanr(s[ok][idx], y[ok][idx])[0]
+                idx = rng.integers(0, n, n)
+                boots[i] = spearmanr(s_ok[idx], y_ok[idx])[0]
             lo, hi = np.percentile(boots, [2.5, 97.5])
             rows.append(
                 {

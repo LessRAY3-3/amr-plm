@@ -62,6 +62,8 @@ def test_smoke_synthetic(capsys):
 
 
 def test_g3a_bootstrap_smoke():
+    pytest.importorskip("scipy")  # zs_02_g3_stats imports scipy.stats at load
+    pytest.importorskip("sklearn")  # zs_02_g3_stats imports sklearn.metrics at load
     zs02 = _load("zs_02_g3_stats")
     rng = np.random.default_rng(0)
     n = 200
@@ -89,6 +91,8 @@ def test_g3a_bootstrap_smoke():
 
 
 def test_g3b_auroc_smoke(tmp_path, monkeypatch):
+    pytest.importorskip("scipy")  # zs_02_g3_stats imports scipy.stats at load
+    pytest.importorskip("sklearn")  # zs_02_g3_stats imports sklearn.metrics at load
     zs02 = _load("zs_02_g3_stats")
     # fake repo layout
     data_kpc = tmp_path / "data" / "raw" / "kpc2"

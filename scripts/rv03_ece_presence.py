@@ -45,6 +45,25 @@ def load_repo_ece():
     return mod.ece
 
 
+MODEL_SUFFIXES = ("logreg", "rf", "xgb")
+
+
+def parse_dump_stem(stem: str) -> tuple[str, str, str, str]:
+    """'{family}_{species-slug}_{drug-slug}_{model}' -> family, species, drug, model.
+
+    Inverse of 24_ft_paired_delta.dump_cell_preds naming. Slugs never contain
+    underscores (slugify maps every non-alphanumeric run to '-'), so splitting
+    from the right on '_' isolates the model suffix (anchored on
+    logreg/rf/xgb), the drug slug and the species slug, leaving the family
+    (which may itself contain '_', e.g. ft03_clonal) intact.
+    """
+    parts = stem.rsplit("_", 3)
+    if len(parts) != 4 or parts[3] not in MODEL_SUFFIXES:
+        raise ValueError(f"unparseable preds-dump name: {stem!r}")
+    family, species, drug, model = parts
+    return family, species, drug, model
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--preds-dir", type=Path, default=PREDS_DIR)
@@ -67,12 +86,10 @@ def main() -> None:
         y = df["y_true"].to_numpy(dtype=int)
         if pd.isna(prob).any():
             raise SystemExit(f"{f.name}: NaN in s_presence")
-        stem = f.stem.removesuffix("_logreg")
-        parts = stem.split("_", 1)
-        species, drug = parts[0], parts[1] if len(parts) == 2 else ""
+        family, species, drug, model = parse_dump_stem(f.stem)
         rows.append(
             {
-                "table": stem,
+                "table": f"{family}_{species}_{drug}",
                 "species": species,
                 "drug": drug,
                 "n": int(len(y)),

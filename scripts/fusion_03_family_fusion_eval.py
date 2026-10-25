@@ -147,14 +147,16 @@ def cell_rows(m16, m20, labels, sp, contract, species, drug, records, lookup,
                 point, lo, hi = m16.paired_bootstrap_delta(
                     y_te, mean_score, mean_p, "auroc", n_boot=n_boot,
                     seed=m16.BOOT_SEED, groups=groups)
+            if len(per_seed) != len(seeds):
+                raise ValueError(
+                    f"per-seed AUROCs ({len(per_seed)}) != seeds {seeds}")
+            seed_cols = {f"auroc_seed{s}": v for s, v in zip(seeds, per_seed)}
             rows.append({
                 **summary,
                 "model": model,
                 "feature_set": fs_name,
                 "auroc": auroc,
-                "auroc_seed42": per_seed[0],
-                "auroc_seed43": per_seed[1],
-                "auroc_seed44": per_seed[2],
+                **seed_cols,
                 "auroc_presence": auroc_p,
                 "delta_auroc": float(point),
                 "delta_ci_lo": float(lo),

@@ -59,7 +59,8 @@ def test_aggregate_ft_preds_conflicting_labels_raise(tmp_path):
 def test_slug_to_cell_known_and_unknown():
     assert m24.slug_to_cell("klebsiella-pneumoniae-meropenem") == (
         "Klebsiella pneumoniae", "meropenem")
-    assert m24.slug_to_cell("nonsense-slug") is None
+    with pytest.raises(ValueError, match="unknown cell slug"):
+        m24.slug_to_cell("nonsense-slug")
 
 
 def test_families_pattern_is_relative_repo_glob():

@@ -39,30 +39,38 @@ MODEL_CHOICES = ("logreg", "rf", "xgb")
 DEFAULT_SEEDS = (42, 43, 44)
 N_BOOT = 10_000
 
+# "splits": None -> use the CLI --splits value (default DEFAULT_SPLITS); a tuple
+# pins the family and makes any other explicit --splits raise (see resolve_splits).
 FAMILIES = {
     "ft03": {
         "pattern": "results/ft03/s*/preds_random.csv",
         "focus_cell_only": False,  # multitask: all cells in one run
+        "splits": None,
     },
     "ft01": {
         "pattern": "results/ft01/*/s*/preds_random.csv",
         "focus_cell_only": True,  # one LoRA run per focus cell
+        "splits": None,
     },
     "ft02": {
         "pattern": "results/ft02/*/s*/preds_random.csv",
         "focus_cell_only": True,  # one fullFT run per focus cell
+        "splits": None,
     },
     "ft_tier1": {
         "pattern": "results/ft_tier1/*/s*/preds_random.csv",
         "focus_cell_only": True,  # frozen-600M+head control (G4 tier 1)
+        "splits": None,
     },
     "ft_tier4": {
         "pattern": "results/ft_tier4/*/s*/preds_random.csv",
         "focus_cell_only": True,  # fullFT-600M on m3max (G4 tier 4)
+        "splits": None,
     },
     "ft03_clonal": {
-        "pattern": "results/ft03_clonal/preds_*.csv",
+        "pattern": "results/ft03_clonal/preds_genome_clonal_*.csv",
         "focus_cell_only": False,  # single multitask process, all cells in one file
+        "splits": ("genome_clonal",),  # clonal preds only pair with the clonal split
     },
 }
 
@@ -74,8 +82,8 @@ def load_script(name: str, path: Path):
     return module
 
 
-def slug_to_cell(slug: str) -> tuple[str, str] | None:
-    """'klebsiella-pneumoniae-meropenem' -> (species, drug); None if unknown."""
+def slug_to_cell(slug: str) -> tuple[str, str]:
+    """'klebsiella-pneumoniae-meropenem' -> (species, drug); unknown slug raises."""
     known = {
         "klebsiella-pneumoniae-meropenem": ("Klebsiella pneumoniae", "meropenem"),
         "klebsiella-pneumoniae-piperacillin-tazobactam":
@@ -84,13 +92,16 @@ def slug_to_cell(slug: str) -> tuple[str, str] | None:
         "escherichia-coli-ceftazidime": ("Escherichia coli", "ceftazidime"),
         "klebsiella-pneumoniae-ertapenem": ("Klebsiella pneumoniae", "ertapenem"),
     }
-    return known.get(slug)
+    if slug not in known:
+        raise ValueError(f"unknown cell slug: {slug}")
+    return known[slug]
 
 
 def aggregate_ft_preds(files: list[Path]) -> pd.DataFrame:
     """Mean ft probability per (species, drug, genome_id) across seed files.
 
-    y_true must agree across seeds for every row; disagreements raise.
+    Every genome must appear once per seed file (n_seeds == len(files)) and
+    y_true must agree across seeds; violations raise.
     """
     frames = [pd.read_csv(f, dtype={"genome_id": str}) for f in files]
     base_cols = {"species", "drug", "genome_id", "y_true", "y_prob"}
@@ -105,6 +116,11 @@ def aggregate_ft_preds(files: list[Path]) -> pd.DataFrame:
     agg = (all_rows.groupby(["species", "drug", "genome_id"], as_index=False)
            .agg(y_true=("y_true", "first"), y_prob=("y_prob", "mean"),
                 n_seeds=("y_prob", "size")))
+    uneven = agg[agg.n_seeds != len(files)]
+    if not uneven.empty:
+        raise ValueError(
+            f"each genome needs one row per seed file ({len(files)}); "
+            f"violations: {uneven[['genome_id', 'n_seeds']].to_dict('records')[:5]}")
     return agg
 
 
@@ -207,10 +223,23 @@ def cell_rows(m16, labels, sp, contract, records, species, drug, ft_cell,
     return rows
 
 
+def resolve_splits(family: str, requested: tuple[str, ...] | None) -> tuple[str, ...]:
+    """Family-pinned splits override the CLI default; an explicit mismatch raises."""
+    pinned = FAMILIES[family].get("splits")
+    if pinned is not None:
+        if requested is not None and tuple(requested) != tuple(pinned):
+            raise ValueError(
+                f"family {family} is pinned to splits {tuple(pinned)}, "
+                f"got {tuple(requested)}")
+        return tuple(pinned)
+    return tuple(requested) if requested is not None else DEFAULT_SPLITS
+
+
 def run_family(family: str, args, m16, labels, label_sha, records, seeds,
-               models, n_boot, splits=("random",),
+               models, n_boot, splits: tuple[str, ...] | None = None,
                dump_dir: Path | None = None) -> pd.DataFrame:
     cfg = FAMILIES[family]
+    splits = resolve_splits(family, splits)
     files = sorted(REPO.glob(cfg["pattern"]))
     if not files:
         raise SystemExit(f"no ft preds for family {family}: {cfg['pattern']}")
@@ -220,7 +249,6 @@ def run_family(family: str, args, m16, labels, label_sha, records, seeds,
         for f in files:
             by_slug.setdefault(f.parent.parent.name, []).append(f)
         groups = [(slug_to_cell(slug), fs) for slug, fs in by_slug.items()]
-        groups = [(c, fs) for c, fs in groups if c is not None]
     else:
         groups = [(None, files)]
 
@@ -252,8 +280,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--inventory", type=Path, default=DEFAULT_INVENTORY)
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     ap.add_argument("--family", choices=sorted(FAMILIES), required=True)
-    ap.add_argument("--splits", default=",".join(DEFAULT_SPLITS),
-                    help="comma-separated frozen split names")
+    ap.add_argument("--splits", default=None,
+                    help="comma-separated frozen split names; default: the "
+                         "family's pinned splits if any, else "
+                         + ",".join(DEFAULT_SPLITS))
     ap.add_argument("--models", default=",".join(MODEL_CHOICES))
     ap.add_argument("--seeds", default=",".join(str(s) for s in DEFAULT_SEEDS))
     ap.add_argument("--n-boot", type=int, default=N_BOOT)
@@ -273,10 +303,11 @@ def main(argv: list[str] | None = None) -> int:
     inventory = pd.read_csv(args.inventory, dtype=str, keep_default_na=False)
     records = m16.feature_records(inventory)
     seeds = tuple(int(s) for s in args.seeds.split(","))
-    splits = tuple(args.splits.split(","))
+    requested_splits = tuple(args.splits.split(",")) if args.splits else None
+    splits = resolve_splits(args.family, requested_splits)  # fail fast on pin mismatch
 
     frame = run_family(args.family, args, m16, labels, label_sha, records,
-                       seeds, models, args.n_boot, splits=splits,
+                       seeds, models, args.n_boot, splits=requested_splits,
                        dump_dir=args.dump_preds)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     out_csv = args.out_dir / f"paired_delta_{args.family}_vs_presence.csv"

@@ -55,12 +55,17 @@ def main() -> None:
         rows = list(csv.DictReader(fh))
     deltas_all = np.array([float(r["delta"]) for r in rows])
     groups_all = np.array([r["group"] for r in rows])
-    assert len(rows) == 189, f"expected 189 assays, got {len(rows)}"
+    if len(rows) != 189:
+        raise RuntimeError(f"expected 189 assays, got {len(rows)}")
 
     out_rows = []
     for scope in SCOPES:
         d = deltas_all if scope == "all" else deltas_all[groups_all == scope]
         n = len(d)
+        if n == 0:
+            raise RuntimeError(f"scope {scope}: no assays")
+        if not np.isfinite(d).all():
+            raise RuntimeError(f"scope {scope}: non-finite delta values")
         med = float(np.median(d))
         lo90, hi90 = bootstrap_median_ci(d, (5.0, 95.0))
         lo95, hi95 = bootstrap_median_ci(d, (2.5, 97.5))

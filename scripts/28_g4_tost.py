@@ -25,6 +25,7 @@ Usage (repo root):
 from __future__ import annotations
 
 import csv
+import math
 import sys
 from collections import Counter
 from pathlib import Path
@@ -48,6 +49,8 @@ TIERS = {
 
 
 def tost_verdict(ci_lo: float, ci_hi: float, margin: float = DELTA_MARGIN) -> str:
+    if not (math.isfinite(ci_lo) and math.isfinite(ci_hi)):
+        raise ValueError(f"non-finite CI [{ci_lo}, {ci_hi}] cannot be classified")
     if ci_lo > -margin and ci_hi < margin:
         return "equivalent_to_zero"
     if ci_hi < -margin:
@@ -76,9 +79,9 @@ def main() -> None:
     tier_counts: dict[str, Counter] = {}
     for family, (tier, n_expected) in TIERS.items():
         per_cell = best_ok_rows(family)
-        assert len(per_cell) == n_expected, (
-            f"{family}: expected {n_expected} cells, got {len(per_cell)}"
-        )
+        if len(per_cell) != n_expected:
+            raise RuntimeError(
+                f"{family}: expected {n_expected} cells, got {len(per_cell)}")
         counts: Counter = Counter()
         for cell in sorted(per_cell):
             r = per_cell[cell]
@@ -100,7 +103,8 @@ def main() -> None:
     total = Counter()
     for counts in tier_counts.values():
         total.update(counts)
-    assert sum(total.values()) == 39, f"expected 39 cells, got {sum(total.values())}"
+    if sum(total.values()) != 39:
+        raise RuntimeError(f"expected 39 cells, got {sum(total.values())}")
 
     with OUT_CSV.open("w", newline="") as fh:
         writer = csv.DictWriter(
