@@ -13,8 +13,11 @@ variants under ceftazidime-avibactam pressure — a model only counts as
 useful if it predicts the resistance/susceptibility trade-off (e.g. D179Y:
 CAZ-AVI resistance with carbapenem re-sensitization) rather than a single
 label. The deliverable is a calibrated answer to "how far is zero-shot
-screening from clinical early warning?", not a leaderboard win. Deep detail:
-[docs/methodology.md](docs/methodology.md); full proposal:
+screening from clinical early warning?", not a leaderboard win. Report drafts: [docs/report_draft.md](docs/report_draft.md) (中文) /
+[docs/report_draft_en.md](docs/report_draft_en.md) (EN, submission-shaped); case
+study: [docs/case_report_kpc_cazavi.md](docs/case_report_kpc_cazavi.md);
+reproduction: [docs/reproduce.md](docs/reproduce.md); methodology:
+[docs/methodology.md](docs/methodology.md); proposal:
 [docs/proposal.md](docs/proposal.md); literature audit:
 [docs/literature_audit.md](docs/literature_audit.md).
 
@@ -52,9 +55,8 @@ M3 Max CPU/MPS heavy lifting, RTX 4070 GPU serial queue). Data per
 `data/README.md`; frozen splits are committed with contract checksums;
 all results carry sha256 manifests. Pipeline entry points: `scripts/`
 (numbered by stage, e.g. `16_kmer_baseline.py`, `21_g2_paired_delta.py`,
-`23_prosst_score.py`, `24_ft_paired_delta.py`). Experiment log:
-[experiments/LOG.md](experiments/LOG.md). ~200 tests + dual-layer
-pre-push gate + CI (ruff + `pytest -m "not slow"`).
+`23_prosst_score.py`, `24_ft_paired_delta.py`). Experiment log: [experiments/LOG.md](experiments/LOG.md). ~260 tests +
+dual-layer pre-push gate + CI (ruff + `pytest -m "not slow"`).
 
 ## Data
 
