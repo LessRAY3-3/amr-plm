@@ -11,6 +11,11 @@ Sequence sources, in priority order:
   2. optional --amrprot AMRProt.fa (AMRFinderPlus DB; win4070 bootstrap fills
      the m4-missing alleles by indexing headers on the allele name)
 
+Each resolved allele is tagged with the source that actually supplied its
+sequence: ``src=bldb:<file>`` only when the BLDB record is a valid
+single-sequence FASTA, ``src=amrprot`` whenever the AMRProt fallback was the
+one that resolved it (e.g. BLDB file present but noncanonical/empty).
+
 Unresolved alleles are written one-per-line to data/processed/missing_alleles.txt
 (empty file when everything resolved). Noncanonical residues (anything outside
 ACDEFGHIKLMNPQRSTVWY after stripping a trailing stop) count as missing rather
@@ -152,22 +157,34 @@ def resolve_sequences(
     alleles: list[str],
     bldb: dict[str, Path],
     amrprot: dict[str, str] | None = None,
-) -> tuple[dict[str, str], list[str]]:
-    """BLDB first, then AMRProt; return (resolved in input order, missing)."""
+) -> tuple[dict[str, str], list[str], dict[str, str]]:
+    """BLDB first, then AMRProt; return (resolved in input order, missing, sources).
+
+    ``sources`` records the source that actually supplied each sequence:
+    ``bldb:<file>`` only when the BLDB record yields a valid sequence, else
+    ``amrprot`` when the AMRProt fallback rescued it.
+    """
     resolved: dict[str, str] = {}
+    sources: dict[str, str] = {}
     missing: list[str] = []
     for allele in alleles:
         seq = None
+        src = None
         path = bldb.get(allele)
         if path is not None:
             seq = single_sequence(path)
+            if seq is not None:
+                src = f"bldb:{path.name}"
         if seq is None and amrprot:
             seq = amrprot.get(allele) or amrprot.get(BLA_PREFIX + allele)
+            if seq is not None:
+                src = "amrprot"
         if seq is None:
             missing.append(allele)
         else:
             resolved[allele] = seq
-    return resolved, missing
+            sources[allele] = src
+    return resolved, missing, sources
 
 
 def format_fasta(records: dict[str, str], sources: dict[str, str] | None = None) -> str:
@@ -190,13 +207,7 @@ def build(
     alleles = extract_allele_ids(variants)
     bldb = bldb_index(bldb_dir)
     amrprot = amrprot_index(amrprot_path) if amrprot_path else None
-    resolved, missing = resolve_sequences(alleles, bldb, amrprot)
-
-    sources = {}
-    for allele in alleles:
-        if allele in resolved:
-            path = bldb.get(allele)
-            sources[allele] = f"bldb:{path.name}" if path is not None else "amrprot"
+    resolved, missing, sources = resolve_sequences(alleles, bldb, amrprot)
 
     out_fa.parent.mkdir(parents=True, exist_ok=True)
     out_fa.write_text(format_fasta({a: resolved[a] for a in alleles if a in resolved}, sources))

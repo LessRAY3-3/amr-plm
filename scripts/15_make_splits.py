@@ -154,6 +154,8 @@ def validate_arrays(labels, arrays):
     n = len(labels)
     parts = []
     for key in ("train_idx", "test_idx", "excluded_idx"):
+        if key not in arrays:
+            raise ValueError(f"missing split array: {key}")
         arr = np.asarray(arrays[key])
         if arr.ndim != 1 or arr.dtype.kind not in "iu" or ((arr < 0) | (arr >= n)).any():
             raise ValueError(f"invalid indices: {key}")
@@ -167,6 +169,9 @@ def validate_arrays(labels, arrays):
         raise ValueError(f"empty split: train={len(tr)} test={len(te)}")
     if set(tr.genome_id) & set(te.genome_id):
         raise ValueError("genome leakage between train and test")
+    ex = labels.iloc[arrays["excluded_idx"]]
+    if (set(tr.genome_id) | set(te.genome_id)) & set(ex.genome_id):
+        raise ValueError("genome leakage between excluded and train/test")
     if tr.holdout_reason.ne("").any() or te.holdout_reason.ne("").any():
         raise ValueError("reserved clinical-case genome entered development split")
     if "group_ids" in arrays:

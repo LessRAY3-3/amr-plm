@@ -27,11 +27,17 @@ Outputs extra columns beyond the required schema: variant_type
 (sub/del/ins), numbering (Ambler vs KPC-2 precursor), region (Hobson
 structural region), genotype_context (full multi-mutation context),
 source_ref (PMID/DOI/DB version/URL).
+
+Downloaded raw files (catalog / Hobson HTML / Karaiskos XML / KPC protein
+FASTA) get their sha256 appended to data/raw/sha256sums.txt
+(scripts/12_chromosomal_task.py ensure_manifest format; new entries only,
+existing lines are never overwritten).
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
 import re
 import sys
 import urllib.request
@@ -88,6 +94,43 @@ def fetch_kpc_proteins(accessions: list[str], dest: Path) -> None:
             chunks.append(r.read().decode())
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text("".join(chunks))
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# line-oriented raw files get a line count in the manifest; binary ones "-"
+TEXT_MANIFEST_SUFFIXES = {".txt", ".fasta", ".fa", ".csv", ".tsv", ".json"}
+
+
+def manifest_lines(path: Path) -> int | str:
+    if path.suffix.lower() not in TEXT_MANIFEST_SUFFIXES:
+        return "-"
+    with path.open("rb") as fh:
+        return sum(1 for _ in fh)
+
+
+def ensure_manifest(manifest: Path, sha: str, n_lines: int | str, rel_path: str) -> bool:
+    """Append-only manifest (scripts/12_chromosomal_task.py format): add new
+    paths, never overwrite an existing entry."""
+    if manifest.exists() and rel_path in manifest.read_text(encoding="utf-8"):
+        return False
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    with manifest.open("a", encoding="utf-8") as fh:
+        fh.write(f"{sha}  {n_lines}  {rel_path}\n")
+    return True
+
+
+def record_raw(path: Path) -> bool:
+    """Append this raw file's sha256 to data/raw/sha256sums.txt (once)."""
+    rel = str(path.relative_to(REPO)) if path.is_relative_to(REPO) else str(path)
+    return ensure_manifest(REPO / "data" / "raw" / "sha256sums.txt",
+                           sha256_file(path), manifest_lines(path), rel)
 
 
 def read_fasta(path: Path) -> dict[str, str]:
@@ -191,6 +234,10 @@ def main() -> int:
     fetch(CATALOG_URL, RAW / "ReferenceGeneCatalog.txt")
     fetch(HOBSON_URL, RAW / "hobson2022_pmc9487638.html")
     fetch(KARAISKOS_URL, RAW / "karaiskos2025_PMC12108312.xml")
+    for name in ("ReferenceGeneCatalog.txt", "hobson2022_pmc9487638.html",
+                 "karaiskos2025_PMC12108312.xml"):
+        if record_raw(RAW / name):
+            print(f"manifest + data/raw/clinical/{name}")
 
     # ------------------------------------------------------------------ a)
     catalog = list(csv.DictReader(
@@ -200,6 +247,8 @@ def main() -> int:
         raise SystemExit(f"unexpectedly small KPC catalog: {len(kpc_rows)}")
     fetch_kpc_proteins([r["refseq_protein_accession"] for r in kpc_rows],
                        RAW / "kpc_alleles_proteins.fasta")
+    if record_raw(RAW / "kpc_alleles_proteins.fasta"):
+        print("manifest + data/raw/clinical/kpc_alleles_proteins.fasta")
     proteins = read_fasta(RAW / "kpc_alleles_proteins.fasta")
     ref_prot, _ = kpc2_reference()
     aligner = Align.PairwiseAligner(

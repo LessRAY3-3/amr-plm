@@ -41,7 +41,11 @@ Build rules: all mutations are reference coordinates; substitutions are
 applied simultaneously (order-independent on reference coords), deletions
 skip their span, insertions emit after their anchor residue. Any
 in-construct conflict (two different substitutions at one position,
-sub/ins inside a deleted span, ...) quarantines the whole construct.
+sub/ins inside a deleted span, ...) quarantines the whole construct, and so
+does any quarantined row of an NCBI construct (a partial mutation set would
+fold a missing-mutation fake protein). Construct names — and therefore PDB
+filenames — are ``_sanitize_name``-normalized on both name fields
+(``enzyme_variant`` and ``genotype_context``).
 
 Outputs (under --outdir):
   * variants.fasta   unique in-scope sequences (fold queue, post-dedup)
@@ -283,22 +287,28 @@ def construct_variants(panel: pd.DataFrame, ref: str) -> tuple[list[Variant], li
 
     # --- NCBI alleles: one construct per enzyme_variant ------------------
     ncbi = kpc[kpc["source"] == NCBI_SOURCE]
-    ncbi_names = set(ncbi["enzyme_variant"])
+    ncbi_names = {_sanitize_name(str(e)) for e in ncbi["enzyme_variant"]}
     for enzyme, group in ncbi.groupby("enzyme_variant", sort=True):
-        var = Variant(name=str(enzyme))
+        var = Variant(name=_sanitize_name(str(enzyme)) or "unnamed")
         raw_mut_rows = 0
+        failed_row = ""
         for _, row in group.iterrows():
             if _s(row["variant_type"]) != "reference":
                 raw_mut_rows += 1
             norm, badrow = normalize_row(row, ref)
             if badrow is not None:
                 quarantines.append(badrow)
+                failed_row = failed_row or str(badrow["reason"])
                 continue
             if norm is not None and norm.kind != "ref":
                 var.rows.append(norm)
-        if raw_mut_rows and not var.rows:
+        if failed_row or (raw_mut_rows and not var.rows):
+            # one quarantined row quarantines the construct whole: keeping the
+            # remaining rows would fold a missing-mutation fake protein
             var.status = "quarantined"
-            var.reason = "all_rows_quarantined"
+            var.reason = (
+                f"row_quarantined:{failed_row}" if failed_row else "all_rows_quarantined"
+            )
         constructs.append(var)
 
     # --- literature rows (Hobson / Karaiskos, Ambler) ---------------------
@@ -327,9 +337,9 @@ def construct_variants(panel: pd.DataFrame, ref: str) -> tuple[list[Variant], li
             continue
         if norm is None:
             continue
-        if enzyme in ncbi_names:
+        if _sanitize_name(enzyme) in ncbi_names:
             continue  # cross-check passed; NCBI rows already carry the allele
-        name = _sanitize_name(enzyme)
+        name = _sanitize_name(enzyme) or "unnamed"
         lit_names.add(name)
         target = next((v for v in constructs if v.name == name), None)
         if target is None:
@@ -339,7 +349,7 @@ def construct_variants(panel: pd.DataFrame, ref: str) -> tuple[list[Variant], li
 
     # --- BLDB rows: each row is an independent single mutant --------------
     for _, row in kpc[kpc["source"] == BLDB_SOURCE].iterrows():
-        enzyme = _s(row["enzyme_variant"])
+        enzyme = _sanitize_name(_s(row["enzyme_variant"])) or "unnamed"
         context = _sanitize_name(_s(row["genotype_context"])) or "unknown"
         name = f"{enzyme}__{context}"
         norm, badrow = normalize_row(row, ref)

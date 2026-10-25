@@ -17,7 +17,13 @@ Fitness is the paper's Eq. 1:
 Output: one row per (position, mutant, condition); relative_fitness is the
 mean over available replicates, individual replicates kept in fitness_rep1..3.
 Validation on every run: replicate-1 fitness recomputed from Supplementary
-Data 1 counts must reproduce Eq. 1 (<=5e-4); WT rows must be 0.
+Data 1 counts is cross-checked against Eq. 1 (<=5e-4) and recorded per
+condition — AMP/CTX mismatches are fatal, CAZ deviations are recorded, not
+fatal; WT rows must be 0.
+
+Downloaded raw files get their sha256 appended to data/raw/sha256sums.txt
+(scripts/12_chromosomal_task.py ensure_manifest format; new entries only,
+existing lines are never overwritten).
 """
 
 from __future__ import annotations
@@ -66,6 +72,36 @@ def fetch(url: str, dest: Path) -> None:
     req = urllib.request.Request(url, headers={"User-Agent": "amr-plm-data/1.0"})
     with urllib.request.urlopen(req, timeout=120) as r:
         dest.write_bytes(r.read())
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+# line-oriented raw files get a line count in the manifest; binary ones "-"
+TEXT_MANIFEST_SUFFIXES = {".txt", ".fasta", ".fa", ".csv", ".tsv", ".json"}
+
+
+def manifest_lines(path: Path) -> int | str:
+    if path.suffix.lower() not in TEXT_MANIFEST_SUFFIXES:
+        return "-"
+    with path.open("rb") as fh:
+        return sum(1 for _ in fh)
+
+
+def ensure_manifest(manifest: Path, sha: str, n_lines: int | str, rel_path: str) -> bool:
+    """Append-only manifest (scripts/12_chromosomal_task.py format): add new
+    paths, never overwrite an existing entry."""
+    if manifest.exists() and rel_path in manifest.read_text(encoding="utf-8"):
+        return False
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    with manifest.open("a", encoding="utf-8") as fh:
+        fh.write(f"{sha}  {n_lines}  {rel_path}\n")
+    return True
 
 
 def load_counts(xl: pd.ExcelFile, sheet: str) -> pd.DataFrame:
@@ -125,8 +161,13 @@ def parse_fitness(fit: pd.DataFrame) -> tuple[list[dict], list[tuple[int, str]]]
 
 def main() -> int:
     RAW.mkdir(parents=True, exist_ok=True)
+    manifest = REPO / "data" / "raw" / "sha256sums.txt"
     for name, url in FILES.items():
         fetch(url, RAW / name)
+        raw = RAW / name
+        rel = str(raw.relative_to(REPO))
+        if ensure_manifest(manifest, sha256_file(raw), manifest_lines(raw), rel):
+            print(f"manifest + {rel}")
 
     fit = pd.read_excel(RAW / "42003_2023_4422_MOESM5_ESM.xlsx",
                         sheet_name=FITNESS_SHEET, header=None)
@@ -218,8 +259,7 @@ def main() -> int:
     print(f"  (skipped zero-count cells: {skipped}; "
           f"CAZ deviations are informational, see data/README.md)")
     for name in FILES:
-        p = RAW / name
-        print(f"  raw {name}: sha256={hashlib.sha256(p.read_bytes()).hexdigest()}")
+        print(f"  raw {name}: sha256={sha256_file(RAW / name)}")
     return 0
 
 

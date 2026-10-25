@@ -20,7 +20,8 @@ for provenance but is NOT required for this chain.
 Outputs:
   results/prosst_kpc_panel/3di_cache/<variant>.json   quantizer tokens (cached;
       name kept from the stage-5 plan; contents are GVP tokens, see "quantizer"
-      field)
+      field; the payload pins the quantized PDB's sha256 — a re-folded PDB is
+      a cache miss, and --force re-quantizes unconditionally)
   results/prosst_kpc_panel/scores.csv                 variant, prosst_score,
       n_tokens, structure_source, status
   results/g3b_kpc2/prosst-2048__kpc2_full_scan.csv    KPC-2 full scan in the
@@ -602,7 +603,14 @@ def cache_path(variant: str) -> Path:
     return CACHE_DIR / f"{variant}.json"
 
 
-def load_cached_tokens(variant: str) -> dict | None:
+def load_cached_tokens(variant: str, pdb_path: Path | None = None) -> dict | None:
+    """Cached token payload, or None on any miss.
+
+    A cache entry is only valid for the exact PDB bytes it was quantized from:
+    the payload carries that file's sha256 and a mismatch (re-fold, re-run of
+    stage 5) is a miss, never a silent reuse. Pre-fingerprint caches are
+    equally unusable.
+    """
     path = cache_path(variant)
     if not path.exists() or path.stat().st_size == 0:
         return None
@@ -614,6 +622,17 @@ def load_cached_tokens(variant: str) -> dict | None:
         return None
     if data.get("quantizer") != QUANTIZER_NAME:
         return None
+    recorded = data.get("pdb_sha256")
+    if not recorded:
+        return None
+    pdb = Path(pdb_path) if pdb_path is not None else Path(str(data.get("pdb", "")))
+    if not pdb.is_file():
+        return None
+    try:
+        if sha256_file(pdb) != recorded:
+            return None
+    except OSError:
+        return None
     return data
 
 
@@ -622,6 +641,7 @@ def save_tokens(variant: str, pdb_path: Path, sequence: str, tokens: list[int]) 
     payload = {
         "variant": variant,
         "pdb": str(pdb_path),
+        "pdb_sha256": sha256_file(pdb_path),
         "quantizer": QUANTIZER_NAME,
         "n_tokens": len(tokens),
         "seq_len": len(sequence),
@@ -636,10 +656,13 @@ def save_tokens(variant: str, pdb_path: Path, sequence: str, tokens: list[int]) 
 
 
 def ensure_structure_tokens(
-    quantizer: "ProSSTQuantizer | None", variant: str, pdb_path: Path
+    quantizer: "ProSSTQuantizer | None", variant: str, pdb_path: Path, force: bool = False
 ) -> dict:
-    """Return cached token payload; quantize+cache on miss (breakpoint resume)."""
-    cached = load_cached_tokens(variant)
+    """Return cached token payload; quantize+cache on miss (breakpoint resume).
+
+    ``force`` skips the cache lookup entirely and re-quantizes ``pdb_path``.
+    """
+    cached = None if force else load_cached_tokens(variant, pdb_path)
     if cached is not None:
         return cached
     if quantizer is None:
@@ -737,7 +760,7 @@ def run_panel(
                 raise ValueError(
                     f"summary seq_len={row['seq_len']} != fasta {len(construct)}"
                 )
-            payload = ensure_structure_tokens(quantizer, variant, pdb_path)
+            payload = ensure_structure_tokens(quantizer, variant, pdb_path, force=force)
             tokens = [int(t) for t in payload["tokens"]]
             pdb_seq = payload.get("sequence", "")
             if pdb_seq and pdb_seq != construct:
@@ -821,7 +844,7 @@ def run_kpc2_scan(
         )
     pdb_path = structures / f"{WT_BASELINE_VARIANT}.pdb"
     quantizer = _quantizer_or_none()
-    payload = ensure_structure_tokens(quantizer, WT_BASELINE_VARIANT, pdb_path)
+    payload = ensure_structure_tokens(quantizer, WT_BASELINE_VARIANT, pdb_path, force=force)
     tokens = [int(t) for t in payload["tokens"]]
     if payload.get("sequence") and payload["sequence"] != wt:
         raise SystemExit("cached WT tokens were quantized from a different sequence")

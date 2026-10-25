@@ -11,6 +11,7 @@ repo data files exist. No torch / esm required.
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -283,6 +284,51 @@ def test_construct_variants_synthetic(s22):
     assert "cross_check_wt_assert_failed" in reasons
     assert "ambler_indel_anchor_unreliable" in reasons
     assert "wt_assert_failed" in reasons
+
+
+PANEL_COLUMNS = [
+    "gene", "enzyme_variant", "position", "wt_aa", "mut_aa",
+    "phenotype_evidence", "drug_context", "source", "confidence",
+    "variant_type", "numbering", "region", "genotype_context", "source_ref",
+]
+
+
+def _panel_from(rows):
+    panel = pd.DataFrame(rows)
+    for col in PANEL_COLUMNS:
+        if col not in panel.columns:
+            panel[col] = ""
+    return panel[PANEL_COLUMNS]
+
+
+def test_ncbi_partial_row_quarantine_blocks_fake_protein(s22):
+    """One quarantined NCBI row quarantines the construct whole (no partial protein)."""
+    rows = [
+        _row(enzyme_variant="KPC-N", position=3, wt_aa="D", mut_aa="Y"),
+        _row(enzyme_variant="KPC-N", position=9, wt_aa="K", mut_aa="R"),
+        _row(enzyme_variant="KPC-N", position=5, wt_aa="W", mut_aa="A"),  # WT assert fails
+    ]
+    variants, quarantines, _ = s22.construct_variants(_panel_from(rows), REF)
+    by_name = {v.name: v for v in variants}
+    bad = by_name["KPC-N"]
+    assert bad.status == "quarantined"
+    assert bad.sequence is None  # never folds a missing-mutation fake protein
+    assert bad.reason.startswith("row_quarantined:")
+    assert any(q["reason"] == "wt_assert_failed" for q in quarantines)
+
+
+def test_construct_names_are_filename_safe(s22):
+    """Both name fields pass _sanitize_name before becoming PDB filenames."""
+    rows = [
+        _row(enzyme_variant="KPC-N/B", position=3, wt_aa="D", mut_aa="Y"),
+        _row(enzyme_variant="KPC-2", position=7, wt_aa="G", mut_aa="S",
+             source="BLDB", numbering="Ambler", genotype_context="G175S (p.G175S)"),
+    ]
+    variants, _, _ = s22.construct_variants(_panel_from(rows), REF)
+    names = {v.name for v in variants}
+    assert "KPC-N_B" in names
+    assert "KPC-2__G175S_p_G175S" in names
+    assert all(re.fullmatch(r"[A-Za-z0-9_-]+", n) for n in names)
 
 
 # ---------------------------------------------------------------------------

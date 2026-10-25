@@ -119,6 +119,30 @@ def parse_symbol(symbol: str) -> tuple[str, int, str] | None:
     return m.group("gene"), int(m.group("pos")), m.group("ref")
 
 
+class ReferenceMismatchError(ValueError):
+    """Constructed mutant contradicts the reference residue claimed by its symbol."""
+
+
+CODON_TABLE: dict[str, str] = {}
+_bases, _aas, _i = "TCAG", "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG", 0
+for _a in _bases:
+    for _b in _bases:
+        for _c in _bases:
+            CODON_TABLE[_a + _b + _c] = _aas[_i]
+            _i += 1
+
+
+def translate_codon(codon: str) -> str:
+    """One-codon translation ('?' for anything outside the standard table)."""
+    return CODON_TABLE.get(codon.upper(), "?")
+
+
+def codon_slice(cds: str, pos: int) -> tuple[str, str]:
+    """1-based codon index -> (codon at pos, CDS with that codon swapped to CTG)."""
+    start = (pos - 1) * 3
+    return cds[start:start + 3], cds[:start] + "CTG" + cds[start + 3:]
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as fh:
@@ -357,10 +381,19 @@ def run_amrfinder(binary: Path, args: list[str], out_path: Path) -> list[dict]:
 def find_mutation(db_dir: Path, tax_group: str, symbol: str) -> dict | None:
     with (db_dir / "AMRProt-mutation.tsv").open(newline="", encoding="utf-8") as fh:
         reader = csv.reader(fh, delimiter="\t")
-        next(reader)
+        header = next(reader)
+        idx = {name.lstrip("#"): i for i, name in enumerate(header)}
+        cols = ("taxgroup", "accession_version", "mutation_position",
+                "standard_mutation_symbol")
+        try:
+            i_tax, i_acc, i_pos, i_sym = (idx[c] for c in cols)
+        except KeyError as exc:
+            raise ValueError(f"AMRProt-mutation.tsv missing column: {exc}") from exc
         for rec in reader:
-            if len(rec) >= 8 and rec[0] == tax_group and rec[3] == symbol:
-                return {"acc": rec[1], "pos": int(rec[2]), "symbol": rec[3]}
+            if len(rec) <= max(i_tax, i_acc, i_pos, i_sym):
+                continue
+            if rec[i_tax] == tax_group and rec[i_sym] == symbol:
+                return {"acc": rec[i_acc], "pos": int(rec[i_pos]), "symbol": rec[i_sym]}
     return None
 
 
@@ -462,7 +495,16 @@ def detectability_tests(binary: Path, db_dir: Path, skip_pointx: bool) -> list[d
         if dna_rows:
             locus, pos_s, symbol = dna_rows[0][0], int(dna_rows[0][1]), dna_rows[0][2]
             ref_seq = dna_fa[locus]
+            parsed_dna = parse_symbol(symbol)
+            if parsed_dna is None:
+                raise ReferenceMismatchError(f"unparseable DNA mutation symbol: {symbol!r}")
+            _gdna, sym_pos, sym_ref = parsed_dna
             base = ref_seq[pos_s - 1]
+            if sym_pos != pos_s or base.upper() != sym_ref:
+                raise ReferenceMismatchError(
+                    f"{symbol}: reference at {locus}:{pos_s} is {base!r}, "
+                    f"symbol claims {sym_ref}{sym_pos}"
+                )
             alt = "c" if base.islower() else "C"
             mut_seq = ref_seq[: pos_s - 1] + alt + ref_seq[pos_s:]
             fna = tdir / "16S.fna"
@@ -488,9 +530,19 @@ def detectability_tests(binary: Path, db_dir: Path, skip_pointx: bool) -> list[d
                 cds = "".join(
                     ln.strip() for ln in cds_txt.splitlines() if not ln.startswith(">")
                 ).upper()
-                _g3, pos3, ref3 = parse_symbol(mut["symbol"])
-                codon = cds[(pos3 - 1) * 3: pos3 * 3]
-                mut_cds = cds[: (pos3 - 1) * 3] + "CTG" + cds[pos3 * 3:]
+                parsed_cds = parse_symbol(mut["symbol"])
+                if parsed_cds is None:
+                    raise ReferenceMismatchError(
+                        f"unparseable mutation symbol: {mut['symbol']!r}"
+                    )
+                _g3, pos3, ref3 = parsed_cds
+                codon, mut_cds = codon_slice(cds, pos3)
+                ref_aa = translate_codon(codon)
+                if ref_aa != ref3:
+                    raise ReferenceMismatchError(
+                        f"{mut['symbol']}: codon {codon} at {pos3} translates to "
+                        f"{ref_aa}, symbol claims ref {ref3}"
+                    )
                 fna7 = tdir / "gyrA_cds.fna"
                 fna7.write_text(f">gyrA_cds_mut ref_codon_{codon}\n{mut_cds}\n")
                 rows = run_amrfinder(
@@ -502,6 +554,10 @@ def detectability_tests(binary: Path, db_dir: Path, skip_pointx: bool) -> list[d
                            f"{r.get('Element symbol')}/{r.get('Method')}" for r in rows
                        ) or "no rows",
                        bool(hit), "amrfinder -n gyrA_S83L.fna -O Escherichia")
+            except ReferenceMismatchError:
+                # ref-aa mismatch is a data-integrity failure: never degrade it
+                # into a SKIP row
+                raise
             except Exception as exc:  # network may be unavailable
                 record("cds_mut_plus_O", "gyrA_S83L via -n (POINTX)", f"skipped: {exc}",
                        "SKIP", "efetch NC_000913.3 gyrA")

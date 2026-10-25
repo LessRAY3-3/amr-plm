@@ -147,6 +147,19 @@ def test_build_prefers_bldb_then_amrprot(tmp_path):
     assert missing.read_text() == "FOX-5\n"
 
 
+def test_build_labels_actual_source_when_bldb_sequence_invalid(tmp_path):
+    """BLDB file present but noncanonical: AMRProt rescues -> from_amrprot."""
+    variants_path, bldb, amrprot = _fixture_inputs(tmp_path)
+    (bldb / "A-FOX-5-prot.fasta").write_text(">fox\nMXX\n")  # noncanonical -> unusable
+    amrprot.write_text(">ACC_1|blaCMY-2\nMKQSTKKPL\n>ACC_2|blaFOX-5\nMSTASK\n")
+    out_fa = tmp_path / "allele_seqs.fa"
+    stats = m17.build(variants_path, bldb, amrprot, out_fa, tmp_path / "missing.txt")
+    assert stats["built"] == 4
+    assert stats["from_bldb"] == 2          # TEM-1 + CTX-M-14 only
+    assert stats["from_amrprot"] == 2       # CMY-2 + the AMRProt-rescued FOX-5
+    assert read_fasta(out_fa)["FOX-5"] == "MSTASK"
+
+
 def test_build_without_amrprot_lists_all_gaps(tmp_path):
     variants_path, bldb, _ = _fixture_inputs(tmp_path)
     out_fa = tmp_path / "allele_seqs.fa"

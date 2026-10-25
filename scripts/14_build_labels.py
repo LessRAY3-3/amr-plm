@@ -183,6 +183,7 @@ def build_labels(variants, ast, breakpoint_config=None, drug_allowlist=G1_DRUGS)
         raise ValueError("calling genomes absent from AST cohort")
     # Use the entire AST cohort, including zero-hit genomes; never inner-join on hits.
     rows, groups = [], []
+    n_partial_groups = 0
     eligible = a[a.source_status.eq("confirmed_laboratory")]
     for (genome, drug), g in eligible.groupby(["genome_id", "drug"], sort=True):
         if drug_allowlist is not None and drug not in drug_allowlist:
@@ -191,6 +192,9 @@ def build_labels(variants, ast, breakpoint_config=None, drug_allowlist=G1_DRUGS)
         reason = "conflict" if conflict else "unresolved" if sir is None else (
             "intermediate" if sir == "I" else "accepted")
         standards = ";".join(sorted(set(g.testing_standard) - {""}))
+        n_resolved = int(g.resolved_label.ne("").sum())
+        if n_resolved < len(g):
+            n_partial_groups += 1
         groups.append({"genome_id": genome, "species": meta[genome]["species"],
                        "drug": drug, "reason": reason, "sir": sir or "",
                        "n_records": len(g), "testing_standards": standards})
@@ -199,7 +203,7 @@ def build_labels(variants, ast, breakpoint_config=None, drug_allowlist=G1_DRUGS)
         rows.append({"genome_id": genome, **meta[genome], "drug": drug, "sir": sir,
                      "families": family_map.get(genome, ""),
                      "holdout_reason": "",
-                     "n_records": len(g), "n_resolved": int(g.resolved_label.ne("").sum()),
+                     "n_records": len(g), "n_resolved": n_resolved,
                      "testing_standards": standards})
     labels = pd.DataFrame(rows, columns=LABEL_COLUMNS)
     audit = a[["raw_row_index", "genome_id", "drug", "source_status", "resolved_label", "reason"]]
@@ -212,6 +216,7 @@ def build_labels(variants, ast, breakpoint_config=None, drug_allowlist=G1_DRUGS)
              "holdout_policy": "none at genome level; study B D179Y/Ω-loop red line is "
                               "allelic (study_b_d179y_exclusion.csv)",
              "group_outcomes": pd.Series([g["reason"] for g in groups], dtype=str).value_counts().to_dict(),
+             "groups_n_resolved_lt_n_records": n_partial_groups,
              "calling": {"rows": len(inv), "genomes_with_hits": inv.genome_id.nunique(),
                          "zero_hit_genomes": len(set(meta) - set(inv.genome_id)),
                          "methods": inv.method.value_counts().to_dict(),

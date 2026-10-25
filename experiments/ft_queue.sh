@@ -7,6 +7,9 @@
 #   2) ft_01 LoRA-600M: 5 cells x 3 seeds, exclusion ON
 # Resume = rerun this script: every job with logs/ft_queue_done/<name>.done
 # is skipped; on the first failure the queue stops (fix, delete nothing, rerun).
+# Single-instance: flock -n lock under logs/ (a second driver exits at once).
+# Task logs append per attempt (banner line), so a rerun never destroys the
+# previous FAIL scene.
 #
 # Usage:  nohup bash experiments/ft_queue.sh > logs/ft_queue_driver.log 2>&1 &
 set -uo pipefail
@@ -22,6 +25,22 @@ LOGDIR="logs"
 MARKDIR="$LOGDIR/ft_queue_done"
 mkdir -p "$LOGDIR" "$MARKDIR"
 DRIVER_LOG="$LOGDIR/ft_queue_driver.log"
+
+# ---- single-instance lock (flock -n; atomic mkdir fallback without flock) ----
+LOCK="$LOGDIR/ft_queue.lock"
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$LOCK"
+  if ! flock -n 9; then
+    echo "[queue] LOCK held ($LOCK) — another driver is running; exit" | tee -a "$DRIVER_LOG"
+    exit 1
+  fi
+else
+  if ! mkdir "$LOCK.d" 2>/dev/null; then
+    echo "[queue] LOCK held ($LOCK.d) — another driver is running; exit" | tee -a "$DRIVER_LOG"
+    exit 1
+  fi
+  trap 'rmdir "$LOCK.d" 2>/dev/null' EXIT
+fi
 
 # ---- ft_03 panel cells (controlled scope; RQ3 flip tests + case anchors) ----
 # Kp meropenem / Kp pip-tazo: embedding LOST to presence under G2 (flip test
@@ -41,10 +60,13 @@ run_job() {
     echo "[queue] SKIP $name (done marker present)" | tee -a "$DRIVER_LOG"
     return 0
   fi
-  local t0 t1 rc
+  local t0 t1 rc job_log
   t0=$(date +%s)
   echo "[queue] START $name $(date -Is)" | tee -a "$DRIVER_LOG"
-  "$PY" "$@" >"$LOGDIR/ft_queue_$name.log" 2>&1
+  job_log="$LOGDIR/ft_queue_$name.log"
+  # append per attempt: the previous FAIL scene stays in the log
+  echo "==== attempt $(date -Is) pid=$$ : $* ====" >>"$job_log"
+  "$PY" "$@" >>"$job_log" 2>&1
   rc=$?
   t1=$(date +%s)
   if [[ $rc -ne 0 ]]; then

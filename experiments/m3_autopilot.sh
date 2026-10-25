@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # m3max 本地自动驾驶 v2：tier4 双工队列（ft_worker2.sh）无人值守守卫。
 # 职责：保 caffeinate / worker2 死亡按 marker 续跑 / FAIL 留证不自动重跑 /
-#       ALL DONE 自动终收（paired-delta → 五档总表 + LOG → git push）。
+#       ALL DONE 自动终收（paired-delta → 五档总表 + LOG → .venv-ci 双层门 → git push）。
 # 状态目录 logs/autopilot/；全程记 logs/autopilot.log。只应在 m3 上跑。
 set -u
 cd "$(dirname "$0")/.."
@@ -140,7 +140,23 @@ EOF
         echo "[autopilot-v2] $(date '+%F %T') harvest commit failed; will retry next round"
       fi
       if [ "$commit_ok" -eq 1 ]; then
-        if git push; then
+        # 自动 push 前 .venv-ci 双层门（ruff + pytest -m "not slow"）：
+        # 任一层红即跳过 push 并记日志（$STATE/push_gate.log），下一轮重试
+        # （不写 HARVEST_DONE）。
+        gate_ok=1
+        echo "==== push gate $(date '+%F %T') ====" >> "$STATE/push_gate.log"
+        if ! .venv-ci/bin/ruff check scripts experiments tests \
+             >> "$STATE/push_gate.log" 2>&1; then
+          gate_ok=0
+          echo "[autopilot-v2] $(date '+%F %T') push gate ruff FAILED -> push skipped (see $STATE/push_gate.log)"
+        elif ! .venv-ci/bin/pytest -q -m "not slow" \
+             >> "$STATE/push_gate.log" 2>&1; then
+          gate_ok=0
+          echo "[autopilot-v2] $(date '+%F %T') push gate pytest FAILED -> push skipped (see $STATE/push_gate.log)"
+        fi
+        if [ "$gate_ok" -eq 0 ]; then
+          echo "[autopilot-v2] $(date '+%F %T') harvest kept local; gate retry next round"
+        elif git push; then
           touch "$STATE/HARVEST_DONE"
           echo "[autopilot-v2] $(date '+%F %T') harvest pushed; done"
         else
