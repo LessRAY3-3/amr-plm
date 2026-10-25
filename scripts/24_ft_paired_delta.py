@@ -34,7 +34,7 @@ DEFAULT_LABELS = REPO / "data/processed/audit_v3/labels_genome_drug.csv"
 DEFAULT_SPLITS_DIR = REPO / "data/processed/splits"
 DEFAULT_INVENTORY = REPO / "data/processed/audit_v3/gene_inventory.csv"
 DEFAULT_OUT_DIR = REPO / "results" / "ft_paired_delta"
-ALL_SPLITS = ("random",)  # ft queue has only run the random outer fold so far
+DEFAULT_SPLITS = ("random",)  # most ft families ran the random outer fold
 MODEL_CHOICES = ("logreg", "rf", "xgb")
 DEFAULT_SEEDS = (42, 43, 44)
 N_BOOT = 10_000
@@ -208,7 +208,8 @@ def cell_rows(m16, labels, sp, contract, records, species, drug, ft_cell,
 
 
 def run_family(family: str, args, m16, labels, label_sha, records, seeds,
-               models, n_boot, dump_dir: Path | None = None) -> pd.DataFrame:
+               models, n_boot, splits=("random",),
+               dump_dir: Path | None = None) -> pd.DataFrame:
     cfg = FAMILIES[family]
     files = sorted(REPO.glob(cfg["pattern"]))
     if not files:
@@ -224,7 +225,7 @@ def run_family(family: str, args, m16, labels, label_sha, records, seeds,
         groups = [(None, files)]
 
     rows: list[dict] = []
-    for split in ALL_SPLITS:
+    for split in splits:
         sp, contract = m16.verified_split(
             args.splits_dir / (split + ".npz"), labels, label_sha)
         for focus, fs in groups:
@@ -251,6 +252,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--inventory", type=Path, default=DEFAULT_INVENTORY)
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     ap.add_argument("--family", choices=sorted(FAMILIES), required=True)
+    ap.add_argument("--splits", default=",".join(DEFAULT_SPLITS),
+                    help="comma-separated frozen split names")
     ap.add_argument("--models", default=",".join(MODEL_CHOICES))
     ap.add_argument("--seeds", default=",".join(str(s) for s in DEFAULT_SEEDS))
     ap.add_argument("--n-boot", type=int, default=N_BOOT)
@@ -270,9 +273,11 @@ def main(argv: list[str] | None = None) -> int:
     inventory = pd.read_csv(args.inventory, dtype=str, keep_default_na=False)
     records = m16.feature_records(inventory)
     seeds = tuple(int(s) for s in args.seeds.split(","))
+    splits = tuple(args.splits.split(","))
 
     frame = run_family(args.family, args, m16, labels, label_sha, records,
-                       seeds, models, args.n_boot, dump_dir=args.dump_preds)
+                       seeds, models, args.n_boot, splits=splits,
+                       dump_dir=args.dump_preds)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     out_csv = args.out_dir / f"paired_delta_{args.family}_vs_presence.csv"
     frame.to_csv(out_csv, index=False)
@@ -287,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
         "n_boot": args.n_boot,
         "seeds": args.seeds,
         "models": args.models,
-        "splits": ",".join(ALL_SPLITS),
+        "splits": ",".join(splits),
         "preds_pattern": FAMILIES[args.family]["pattern"],
         "dump_preds": str(args.dump_preds) if args.dump_preds else None,
     }
