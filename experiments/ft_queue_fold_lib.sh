@@ -21,7 +21,14 @@
 #   - first failure stops the queue; no done marker for a failed /
 #     empty-artifact job
 #   - merge is fail-closed over metrics_<fold>.csv / preds_<fold>.csv only:
-#     any empty glob aborts with non-zero exit and ALL DONE is withheld
+#     any empty glob aborts with non-zero exit and ALL DONE is withheld;
+#     a <=1-byte preds_<fold>.csv is legal no-predictions ONLY with evidence
+#     (sibling metrics_<fold>.csv readable, >=1 row, every status exactly
+#     NO_DATA): it is excluded from the concat (count + paths printed), and a
+#     root whose preds are all NO_DATA gets a header-only merged preds table
+#     (standard columns — never a 1-byte file); empty CSV / missing metrics /
+#     non-NO_DATA statuses / empty glob still abort non-zero. metrics merge
+#     stays strict (plain concat, no NO_DATA special case)
 #   - ALL DONE is printed only after every job and the merge verified; it is
 #     the autopilot/manual harvest trigger (never emitted on partial success)
 #   - task logs append per attempt (banner line) so a rerun never destroys the
@@ -85,7 +92,11 @@ Reliability semantics (same hardened contract as experiments/ft_queue.sh):
     failed / empty-artifact job never gets a done marker
   - merge reads only the per-job metrics_${FOLD}.csv / preds_${FOLD}.csv under
     results/<tier>_${FOLD}; any empty glob aborts with non-zero exit and
-    ALL DONE is withheld
+    ALL DONE is withheld; a <=1-byte preds_${FOLD}.csv is accepted only as
+    evidenced NO_DATA (sibling metrics rows all status=NO_DATA) — excluded
+    from the merge with count+paths printed, and an all-NO_DATA root gets a
+    header-only merged preds_${FOLD}.csv (standard columns, never 1 byte);
+    empty CSV / bad evidence still abort non-zero
   - ALL DONE appears only after every job AND the merge verified; it is the
     autopilot/manual harvest trigger
 
@@ -496,6 +507,15 @@ fq_run_job() {
 # preds_<fold>.csv under each results/<tier>_<fold> root. Fail-closed: any
 # empty glob aborts with non-zero exit and NO ALL DONE line (ALL DONE is the
 # autopilot/manual harvest trigger — never emit it on a partial merge).
+# preds exception (evidenced NO_DATA only): a <=1-byte preds_<fold>.csv is a
+# legal no-predictions artifact only when the sibling metrics_<fold>.csv is
+# readable with >=1 row and every status exactly NO_DATA (the Kp-not-evaluable
+# cell shape the real drivers emit: empty pred_rows -> 1-byte CSV). Such files
+# are excluded from the concat; their count and paths are printed; a root
+# whose preds are all NO_DATA gets a header-only merged table with the
+# standard prediction columns (never a 1-byte file). Empty CSV, missing/
+# empty metrics, non-NO_DATA statuses, or an empty glob still abort non-zero.
+# metrics merge stays strict: plain concat, no NO_DATA special case.
 fq_run_merge() {
   local spec root sub
   if [ "$DRY_RUN" = 1 ]; then
@@ -508,13 +528,28 @@ fq_run_merge() {
     done
     return 0
   fi
-  # Fail-closed: any empty glob aborts with non-zero exit and NO ALL DONE line.
-  "$PY" - "$FOLD" "$@" <<'EOF' || { echo "[queue] MERGE FAILED — empty glob or unreadable input; completion withheld" | tee -a "$DRIVER_LOG"; exit 1; }
+  # Fail-closed: any empty glob or bad NO_DATA evidence aborts non-zero with
+  # NO ALL DONE line.
+  "$PY" - "$FOLD" "$@" <<'EOF' || { echo "[queue] MERGE FAILED — empty glob, bad NO_DATA evidence, or unreadable input; completion withheld" | tee -a "$DRIVER_LOG"; exit 1; }
 import glob
 import sys
 from pathlib import Path
 
 import pandas as pd
+
+# Standard prediction columns (scripts/ft_01|ft_02|ft_03 pred_rows): used only
+# for the all-NO_DATA header-only merged table — never write a 1-byte preds.
+PRED_COLS = [
+    "outer_fold",
+    "seed",
+    "species",
+    "drug",
+    "genome_id",
+    "group_id",
+    "carries_excluded_allele",
+    "y_true",
+    "y_prob",
+]
 
 fold = sys.argv[1]
 errors = []
@@ -530,7 +565,50 @@ for spec in sys.argv[2:]:
         if not files:
             errors.append(f"empty glob: {pattern} -> {root}/{name}")
             continue
-        df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+        if name.startswith("preds_"):
+            # Evidenced-NO_DATA contract (see header comment): a <=1-byte preds
+            # file is legal only with sibling metrics rows all status=NO_DATA.
+            # Anything else stays a hard error — never silently dropped.
+            err_before = len(errors)
+            frames, nodata = [], []
+            for f in files:
+                if Path(f).stat().st_size > 1:
+                    frames.append(pd.read_csv(f))
+                    continue
+                mfile = Path(f).parent / f"metrics_{fold}.csv"
+                if not mfile.is_file():
+                    errors.append(f"1-byte preds {f}: missing metrics evidence {mfile}")
+                    continue
+                mdf = pd.read_csv(mfile)
+                if "status" not in mdf.columns:
+                    errors.append(f"1-byte preds {f}: {mfile} has no 'status' column")
+                    continue
+                if len(mdf) == 0:
+                    errors.append(f"1-byte preds {f}: {mfile} has 0 rows (no NO_DATA evidence)")
+                    continue
+                if not mdf["status"].eq("NO_DATA").all():
+                    other = sorted({str(s) for s in mdf["status"] if s != "NO_DATA"})
+                    errors.append(
+                        f"1-byte preds {f}: {mfile} statuses not all NO_DATA (others: {other})"
+                    )
+                    continue
+                nodata.append(f)
+            if len(errors) > err_before:
+                continue  # fail-closed: never write a partial preds merge
+            if nodata:
+                print(f"[merge] NO_DATA preds excluded from {root}/{name}: {len(nodata)} file(s)")
+                for p in nodata:
+                    print(f"[merge]   NO_DATA {p}")
+            if frames:
+                df = pd.concat(frames, ignore_index=True)
+            else:
+                # all preds under this root are evidenced NO_DATA: emit the
+                # standard header only (0 rows) instead of a 1-byte file
+                df = pd.DataFrame(columns=PRED_COLS)
+                print(f"[merge] all {len(nodata)} preds NO_DATA -> header-only empty table")
+        else:
+            # metrics merge stays strict: plain concat, no NO_DATA special case
+            df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
         out = Path(root) / name
         out.parent.mkdir(parents=True, exist_ok=True)
         df.to_csv(out, index=False)
@@ -538,7 +616,7 @@ for spec in sys.argv[2:]:
 if errors:
     for e in errors:
         print(f"[merge] ERROR {e}", file=sys.stderr)
-    print(f"[merge] FAILED: {len(errors)} empty glob(s)", file=sys.stderr)
+    print(f"[merge] FAILED: {len(errors)} empty glob(s)/bad NO_DATA evidence", file=sys.stderr)
     sys.exit(1)
 EOF
 }

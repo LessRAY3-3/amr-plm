@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -372,3 +373,147 @@ def test_dump_cell_preds_slug_and_columns(tmp_path):
     back = pd.read_csv(out, dtype={"genome_id": str})
     assert list(back.columns) == list(frame.columns)
     assert len(back) == 1
+
+
+# ------------------------------------------------ NO_DATA rescue (empty seeds)
+#
+# Real failure (P1 family backfill): a focus cell's three seed
+# preds_family.csv files are each 1 byte (an ft run with zero usable samples
+# writes an empty DataFrame), while the sibling metrics_family.csv carries one
+# explicit status=NO_DATA row. 24 must verify that evidence per seed and emit
+# status=NO_DATA model rows (delta/CI blank) instead of EmptyDataError — and
+# must fail closed on every weaker form of "evidence".
+
+
+def _run_labels():
+    return pd.DataFrame({
+        "species": ["Klebsiella pneumoniae"] * 4,
+        "drug": ["meropenem"] * 4,
+        "genome_id": ["g_tr0", "g_tr1", "g_te0", "g_te1"],
+        "sir": ["S", "R", "R", "S"],
+    })
+
+
+class _FakeM16:
+    """Minimal verified_split provider; the NO_DATA path never touches the rest."""
+
+    @staticmethod
+    def verified_split(path, labels, label_sha):
+        sp = {
+            "train_idx": np.array([0, 1]),
+            "test_idx": np.array([2, 3]),
+            "group_ids": np.array(["c1", "c1", "c2", "c2"]),
+            "split_name": "family",
+        }
+        contract = {"split": "family", "group_key": "cluster40"}
+        return sp, contract
+
+
+def _setup_focus_family(tmp_path, seeds=(42, 43, 44), metrics_status="NO_DATA",
+                        with_metrics=True):
+    """Fake results/ft01_family/<slug>/s*/ tree: 1-byte preds_family.csv each."""
+    slug = "klebsiella-pneumoniae-meropenem"
+    for s in seeds:
+        d = tmp_path / "results" / "ft01_family" / slug / f"s{s}"
+        d.mkdir(parents=True)
+        (d / "preds_family.csv").write_bytes(b"\n")  # empty ft-run product
+        if with_metrics:
+            pd.DataFrame([{
+                "outer_fold": "family", "seed": s,
+                "species": "Klebsiella pneumoniae", "drug": "meropenem",
+                "model": "esmc-600m", "mode": "lora",
+                "status": metrics_status,
+            }]).to_csv(d / "metrics_family.csv", index=False)
+    return tmp_path / "results" / "ft01_family" / slug
+
+
+def _run_family(monkeypatch, tmp_path, family="ft01_family",
+                models=("logreg", "rf", "xgb"), seeds=(42, 43, 44)):
+    monkeypatch.setattr(m24, "REPO", tmp_path)
+    args = SimpleNamespace(splits_dir=tmp_path / "splits")
+    return m24.run_family(
+        family, args, _FakeM16(), _run_labels(), "deadbeef", {},
+        seeds, models, 10)
+
+
+def test_preds_file_is_empty_threshold(tmp_path):
+    zero = tmp_path / "zero.csv"
+    zero.write_bytes(b"")
+    one = tmp_path / "one.csv"
+    one.write_bytes(b"\n")
+    header = tmp_path / "header.csv"
+    header.write_bytes(b"genome_id,y_true,y_prob\n")
+    assert m24.preds_file_is_empty(zero)
+    assert m24.preds_file_is_empty(one)
+    assert not m24.preds_file_is_empty(header)
+
+
+def test_verify_no_data_evidence_requires_matching_cell_row(tmp_path):
+    slug_dir = _setup_focus_family(tmp_path, seeds=(42,), with_metrics=False)
+    m = slug_dir / "s42" / "metrics_family.csv"
+    # NO_DATA for a *different* cell is not evidence for this one
+    pd.DataFrame([{"outer_fold": "family", "seed": 42,
+                   "species": "Escherichia coli", "drug": "aztreonam",
+                   "status": "NO_DATA"}]).to_csv(m, index=False)
+    with pytest.raises(ValueError, match="no metrics row"):
+        m24.verify_no_data_evidence(
+            [slug_dir / "s42" / "preds_family.csv"], "family",
+            "Klebsiella pneumoniae", "meropenem")
+
+
+def test_run_family_all_seeds_no_data_emits_model_rows(monkeypatch, tmp_path):
+    _setup_focus_family(tmp_path)
+    frame = _run_family(monkeypatch, tmp_path)
+    assert list(frame.family) == ["ft01_family"] * 3
+    assert frame.model.tolist() == ["logreg", "rf", "xgb"]
+    assert set(frame.status) == {"NO_DATA"}
+    assert (frame.split == "family").all()
+    assert (frame.species == "Klebsiella pneumoniae").all()
+    assert (frame.drug == "meropenem").all()
+    assert (frame.n_train == 2).all()      # frozen-split cell train rows
+    assert (frame.n_test_ft == 0).all()    # no ft pred rows were written
+    assert (frame.n_test_split == 2).all()
+    assert (frame.n_seeds == 3).all()
+    assert (frame.bootstrap_unit == "cluster40").all()
+    assert (frame.labels_sha256 == "deadbeef").all()
+    assert (frame.n_missing_from_split == 0).all()
+    # delta/CI deliberately blank so g4_tost_fold buckets not_evaluable
+    for col in ("auroc_ft", "auroc_presence", "delta_auroc",
+                "delta_ci_lo", "delta_ci_hi"):
+        assert col not in frame.columns
+
+
+def test_run_family_mixed_empty_and_scored_seeds_fail_closed(monkeypatch,
+                                                             tmp_path):
+    slug_dir = _setup_focus_family(tmp_path, seeds=(42, 43))
+    scored = slug_dir / "s44"
+    scored.mkdir()
+    pd.DataFrame([{"species": "Klebsiella pneumoniae", "drug": "meropenem",
+                   "genome_id": "g_te0", "y_true": 1, "y_prob": 0.5},
+                  ]).to_csv(scored / "preds_family.csv", index=False)
+    with pytest.raises(ValueError, match="mixed empty"):
+        _run_family(monkeypatch, tmp_path)
+
+
+@pytest.mark.parametrize("status", ["OK", "NO_ALLELES"])
+def test_run_family_no_data_evidence_wrong_status_fails(monkeypatch, tmp_path,
+                                                        status):
+    _setup_focus_family(tmp_path, metrics_status=status)
+    with pytest.raises(ValueError, match="not exactly NO_DATA"):
+        _run_family(monkeypatch, tmp_path)
+
+
+def test_run_family_no_data_evidence_metrics_missing_fails(monkeypatch,
+                                                           tmp_path):
+    _setup_focus_family(tmp_path, with_metrics=False)
+    with pytest.raises(ValueError, match="missing"):
+        _run_family(monkeypatch, tmp_path)
+
+
+def test_run_family_nonfocus_all_empty_fails_closed(monkeypatch, tmp_path):
+    for s in (42, 43, 44):
+        d = tmp_path / "results" / "ft03_family" / f"s{s}"
+        d.mkdir(parents=True)
+        (d / "preds_family.csv").write_bytes(b"\n")
+    with pytest.raises(ValueError, match="cannot be inferred"):
+        _run_family(monkeypatch, tmp_path, family="ft03_family")

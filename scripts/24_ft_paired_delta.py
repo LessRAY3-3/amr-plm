@@ -15,6 +15,17 @@ contract: the actual preds seed-file set of every cell/split must equal the
 requested ``--seeds`` exactly (identity, not count) — missing, duplicate or
 unexpected seeds fail closed, and each row records ``n_seeds``.
 
+NO_DATA rescue (P1 family/time backfill): a *focus* cell whose every seed
+``preds_<fold>.csv`` is empty (<=1 byte, what an ft run with zero usable
+samples writes) is not an aggregation error, but it is also never assumed:
+each seed's sibling ``metrics_<fold>.csv`` must prove that the cell's status
+is exactly ``NO_DATA`` (missing/ unreadable metrics, a missing cell row, or
+any other status fail closed). Only then the cell emits one
+``status=NO_DATA`` row per presence model with delta/CI left blank, so
+``g4_tost_fold`` keeps it in the full denominator as ``not_evaluable``.
+Mixed empty/non-empty seeds and non-focus (ft03 multitask) empty files fail
+closed — the cell universe cannot be guessed from empty preds.
+
 Usage (repo root):
     .venv/bin/python scripts/24_ft_paired_delta.py --family ft03
     .venv/bin/python scripts/24_ft_paired_delta.py --family ft01
@@ -224,6 +235,80 @@ def aggregate_ft_preds(files: list[Path]) -> pd.DataFrame:
     return agg
 
 
+EMPTY_PREDS_MAX_BYTES = 1  # 0/1-byte csv cannot hold a header; ft runs write "\n"
+
+
+def preds_file_is_empty(path: Path) -> bool:
+    """True for a preds csv too small to hold a header (empty ft-run product)."""
+    return Path(path).stat().st_size <= EMPTY_PREDS_MAX_BYTES
+
+
+def verify_no_data_evidence(files: list[Path], split: str, species: str,
+                            drug: str) -> None:
+    """Every empty seed preds must be backed by an exact metrics NO_DATA row.
+
+    For each preds file, the sibling ``metrics_<split>.csv`` in the same
+    directory must exist, be readable, and contain a row for exactly this
+    (species, drug) whose ``status`` is precisely ``NO_DATA``. A missing or
+    unreadable metrics file, a missing cell row, or any other status (OK,
+    NO_ALLELES, UNAVAILABLE_CLASS_COUNTS, ...) all raise — another status is
+    never reinterpreted as NO_DATA.
+    """
+    for f in files:
+        preds = Path(f)
+        metrics_path = preds.parent / f"metrics_{split}.csv"
+        if not metrics_path.is_file():
+            raise ValueError(
+                f"empty preds {preds} without NO_DATA evidence: "
+                f"missing {metrics_path}")
+        try:
+            m = pd.read_csv(metrics_path, dtype=str, keep_default_na=False)
+        except Exception as exc:
+            raise ValueError(
+                f"unreadable metrics evidence {metrics_path}: {exc}") from exc
+        missing = {"species", "drug", "status"} - set(m.columns)
+        if missing:
+            raise ValueError(
+                f"{metrics_path} missing columns {sorted(missing)}")
+        hit = m[(m.species == species) & (m.drug == drug)]
+        if hit.empty:
+            raise ValueError(
+                f"no metrics row for cell {species}/{drug} in {metrics_path}")
+        statuses = set(hit.status)
+        if statuses != {"NO_DATA"}:
+            raise ValueError(
+                f"{metrics_path}: cell {species}/{drug} status "
+                f"{sorted(statuses)} is not exactly NO_DATA")
+
+
+def cell_summary(sp, contract, species, drug, n_train, n_test_ft, n_test_split,
+                 seeds, label_sha) -> dict:
+    """Shared metadata block of one cell's model rows (any status)."""
+    return {
+        "split": str(sp.get("split_name", contract.get("split", ""))),
+        "species": species,
+        "drug": drug,
+        "n_train": int(n_train),
+        "n_test_ft": int(n_test_ft),
+        "n_test_split": int(n_test_split),
+        "n_seeds": int(len(seeds)),
+        "bootstrap_unit": str(contract.get("group_key", "")),
+        "labels_sha256": label_sha,
+    }
+
+
+def no_data_cell_rows(summary: dict, models) -> list[dict]:
+    """One status=NO_DATA row per presence model for an all-empty focus cell.
+
+    Emitted only after ``verify_no_data_evidence`` confirmed every seed's
+    metrics. Delta/CI columns are deliberately absent: ``g4_tost_fold``
+    treats any non-OK status as ``not_evaluable`` (blank numerics) while the
+    rows keep the cell in the full 39-cell denominator.
+    """
+    return [{**summary, "model": m, "n_missing_from_split": 0,
+             "status": "NO_DATA"} for m in models]
+
+
 def slugify(text: str) -> str:
     """'Klebsiella pneumoniae' -> 'klebsiella-pneumoniae'; same for drugs."""
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
@@ -252,17 +337,9 @@ def cell_rows(m16, labels, sp, contract, records, species, drug, ft_cell,
     test_frame["y_te"] = labels.iloc[te].sir.eq("R").to_numpy(dtype=int)
     test_frame["group"] = np.asarray(sp["group_ids"][te])
 
-    summary = {
-        "split": str(sp.get("split_name", contract.get("split", ""))),
-        "species": species,
-        "drug": drug,
-        "n_train": int(len(tr)),
-        "n_test_ft": int(len(ft_cell)),
-        "n_test_split": int(len(te)),
-        "n_seeds": int(len(seeds)),
-        "bootstrap_unit": str(contract.get("group_key", "")),
-        "labels_sha256": label_sha,
-    }
+    summary = cell_summary(
+        sp, contract, species, drug, n_train=len(tr), n_test_ft=len(ft_cell),
+        n_test_split=len(te), seeds=seeds, label_sha=label_sha)
     if len(set(y_tr)) < 2:
         return [{**summary, "model": m, "status": "UNAVAILABLE_TRAIN"}
                 for m in models]
@@ -341,6 +418,16 @@ def resolve_splits(family: str, requested: tuple[str, ...] | None) -> tuple[str,
 def run_family(family: str, args, m16, labels, label_sha, records, seeds,
                models, n_boot, splits: tuple[str, ...] | None = None,
                dump_dir: Path | None = None) -> pd.DataFrame:
+    """Aggregate per-seed ft preds per cell and emit paired-delta rows.
+
+    Per cell/split the seed-set identity check (``match_seed_files``) still
+    runs first — including cells later rescued as NO_DATA; the empty-preds
+    shortcut never bypasses the seed contract. A focus cell whose every seed
+    preds file is empty (<=1 byte) is rescued only with exact per-seed
+    ``metrics_<split>.csv`` NO_DATA evidence (``verify_no_data_evidence``);
+    mixed empty/non-empty seeds, other/missing metrics statuses, and
+    non-focus (ft03 multitask) empty files all fail closed.
+    """
     cfg = FAMILIES[family]
     splits = resolve_splits(family, splits)
     files = sorted(REPO.glob(cfg["pattern"]))
@@ -364,6 +451,32 @@ def run_family(family: str, args, m16, labels, label_sha, records, seeds,
             # seeds exactly (identity, not count) — missing seeds fail closed
             seed_files = match_seed_files(fs, seeds)
             fs = [seed_files[s] for s in seeds]
+            empty = [preds_file_is_empty(f) for f in fs]
+            if any(empty) and not all(empty):
+                raise ValueError(
+                    f"cell {focus}: mixed empty/non-empty ft seed preds for "
+                    f"split {split}: "
+                    + ", ".join(f"{s}={'empty' if e else 'scored'}"
+                                for s, e in sorted(zip(seeds, empty)))
+                    + "; refusing to mix NO_DATA evidence with scored seeds")
+            if all(empty):
+                if focus is None:
+                    raise ValueError(
+                        f"all ft preds for family {family} split {split} are "
+                        f"empty ({[str(f) for f in fs]}) and the cell universe "
+                        "cannot be inferred from empty files "
+                        "(focus_cell_only=False); refusing to guess cells")
+                species, drug = focus
+                verify_no_data_evidence(fs, split, species, drug)
+                cell_idx = np.flatnonzero(
+                    labels.species.eq(species) & labels.drug.eq(drug))
+                tr = sp["train_idx"][np.isin(sp["train_idx"], cell_idx)]
+                te = sp["test_idx"][np.isin(sp["test_idx"], cell_idx)]
+                rows.extend(no_data_cell_rows(cell_summary(
+                    sp, contract, species, drug, n_train=len(tr),
+                    n_test_ft=0, n_test_split=len(te), seeds=seeds,
+                    label_sha=label_sha), models))
+                continue
             agg = aggregate_ft_preds(fs)
             cells = ([focus] if focus is not None else
                      sorted({(r.species, r.drug) for r in agg.itertuples()}))

@@ -9,12 +9,16 @@ and record their argv as JSON so every job command can be pinned exactly.
 
 Covered: exact fold commands and per-fold out/ckpt trees (never the random
 trees), stale done markers (missing / 0-byte artifact), lying drivers (missing /
-empty artifact / non-zero rc), empty merge globs, --dry-run / DRY_RUN=1 with
-zero side effects, random-tree isolation across all four queues, lock
-mutual-exclusion / independence / stale-lock steal, and interpreter/conda
-resolution: dry-run never activates conda and never needs a training
-interpreter (fq_slug is pure shell), while real runs fail closed without
-conda/python and exit-0-with-stderr-errors is impossible.
+empty artifact / non-zero rc), empty merge globs, the evidenced-NO_DATA preds
+contract (<=1-byte preds_<fold>.csv accepted only when the sibling metrics
+rows are all status=NO_DATA: excluded from the concat with count+paths
+printed, all-NO_DATA roots emit a header-only standard-column preds table
+instead of a 1-byte file, and 1-byte preds with OK metrics still fail closed),
+--dry-run / DRY_RUN=1 with zero side effects, random-tree isolation across all
+four queues, lock mutual-exclusion / independence / stale-lock steal, and
+interpreter/conda resolution: dry-run never activates conda and never needs a
+training interpreter (fq_slug is pure shell), while real runs fail closed
+without conda/python and exit-0-with-stderr-errors is impossible.
 
 CI-light rule (AGENTS): stdlib only at module level; pandas — needed by the
 scripts' merge heredoc in the child interpreter — is gated per test with
@@ -117,10 +121,30 @@ if mode == "missing":
 cdir = Path(ckpt_s)
 cdir.mkdir(parents=True, exist_ok=True)
 (cdir / ("ckpt_%s.txt" % fold)).write_text("fake ckpt\n")
-if os.environ.get("FAKE_NO_PREDS") != "1":
-    (out / ("preds_%s.csv" % fold)).write_text("id,pred\n1,0.5\n")
-metrics = "" if mode == "empty" else "species,drug,auroc\nKp,mero,0.5\n"
-(out / ("metrics_%s.csv" % fold)).write_text(metrics)
+# NO_DATA modes mirror the real drivers: every cell unevaluable -> 1-byte
+# preds (empty DataFrame to_csv = "\n") + metrics rows status=NO_DATA.
+nodata = os.environ.get("FAKE_NO_DATA_ALL") == "1"
+slugs = os.environ.get("FAKE_NO_DATA_SLUGS", "")
+if slugs and any(s and s in out_s for s in slugs.split(",")):
+    nodata = True
+if nodata:
+    (out / ("preds_%s.csv" % fold)).write_text("\n")
+    (out / ("metrics_%s.csv" % fold)).write_text(
+        "outer_fold,seed,species,drug,model,mode,status\n"
+        "%s,%s,Klebsiella pneumoniae,meropenem,esmc-600m,lora,NO_DATA\n" % (fold, opt("--seeds"))
+    )
+elif os.environ.get("FAKE_EMPTY_PREDS") == "1":
+    # the production blocker: 1-byte preds but metrics claim OK — not NO_DATA
+    (out / ("preds_%s.csv" % fold)).write_text("\n")
+    (out / ("metrics_%s.csv" % fold)).write_text(
+        "outer_fold,seed,species,drug,model,mode,status\n"
+        "%s,%s,Klebsiella pneumoniae,meropenem,esmc-600m,lora,OK\n" % (fold, opt("--seeds"))
+    )
+else:
+    if os.environ.get("FAKE_NO_PREDS") != "1":
+        (out / ("preds_%s.csv" % fold)).write_text("id,pred\n1,0.5\n")
+    metrics = "" if mode == "empty" else "species,drug,auroc\nKp,mero,0.5\n"
+    (out / ("metrics_%s.csv" % fold)).write_text(metrics)
 '''
 
 
@@ -598,6 +622,88 @@ def test_merge_empty_glob_fail_closed(repo, queue):
     first_stem = "ft03" if kind == "win" else "ft_tier1"
     assert (repo / "results" / f"{first_stem}_{fold}" / f"metrics_{fold}.csv").exists()
     assert not (repo / "results" / f"{first_stem}_{fold}" / f"preds_{fold}.csv").exists()
+
+
+# ------------------------------------------------ merge evidenced NO_DATA
+
+# Standard prediction columns the real drivers emit (scripts/ft_01|ft_02|ft_03
+# pred_rows) — the all-NO_DATA header-only merged table must carry exactly these.
+PRED_HEADER = (
+    "outer_fold,seed,species,drug,genome_id,group_id,carries_excluded_allele,y_true,y_prob"
+)
+
+
+@pytest.mark.parametrize("queue", ["win_family", "m3_time"])
+def test_merge_all_nodata_preds_header_only_and_all_done(repo, queue):
+    """Production bug: every job Kp-not-evaluable -> 1-byte preds_<fold>.csv
+    crashed the merge (EmptyDataError) and blocked ALL DONE. With evidenced
+    NO_DATA the merge must succeed, print count+paths, and emit a header-only
+    standard-column preds table — never a 1-byte file."""
+    pytest.importorskip("pandas")
+    script, kind, fold = QUEUES[queue]
+    _, queue_name, markdir = queue_names(kind, fold)
+    expected = expected_jobs(kind, fold)
+    res = run_script(repo, script, queue_env(repo, FAKE_NO_DATA_ALL="1"))
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert res.stderr == ""
+    log = (repo / "logs" / f"{queue_name}_driver.log").read_text()
+    assert "[queue] ALL DONE" in log
+    assert len(list((repo / markdir).glob("*.done"))) == len(expected)
+    n_roots = 3 if kind == "win" else 2
+    assert res.stdout.count("[merge] NO_DATA preds excluded") == n_roots
+    for rel in merged_outputs(kind, fold):
+        path = repo / rel
+        assert path.exists() and path.stat().st_size > 0, rel
+        if rel.name == f"preds_{fold}.csv":
+            assert path.stat().st_size > 1, f"{rel} must not be the 1-byte empty frame"
+            assert path.read_text().splitlines() == [PRED_HEADER], rel
+        else:
+            assert "NO_DATA" in path.read_text(), rel  # metrics rows survive
+    # count + every legal-NO_DATA preds path was printed
+    nodata_lines = [ln for ln in res.stdout.splitlines() if ln.startswith("[merge]   NO_DATA ")]
+    assert len(nodata_lines) == len(expected)  # one preds file per job
+
+
+def test_merge_nodata_mixed_with_normal_preds(repo):
+    """NO_DATA cells mixed with normal preds: NO_DATA files contribute no rows
+    (count+paths printed), normal preds concat as usual, ALL DONE prints."""
+    pd = pytest.importorskip("pandas")
+    script, kind, fold = QUEUES["win_family"]  # ft03 (no slug) + ft01/ft02 slugs
+    _, queue_name, _markdir = queue_names(kind, fold)
+    slug = "klebsiella-pneumoniae-meropenem"
+    res = run_script(repo, script, queue_env(repo, FAKE_NO_DATA_SLUGS=slug))
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert res.stderr == ""
+    assert "[queue] ALL DONE" in (repo / "logs" / f"{queue_name}_driver.log").read_text()
+    assert res.stdout.count("[merge] NO_DATA preds excluded from results/ft01_family/") == 1
+    assert res.stdout.count("[merge] NO_DATA preds excluded from results/ft02_family/") == 1
+    assert "results/ft03_family" not in "".join(
+        ln for ln in res.stdout.splitlines() if ln.startswith("[merge] NO_DATA")
+    )
+    nodata_lines = [ln for ln in res.stdout.splitlines() if ln.startswith("[merge]   NO_DATA ")]
+    assert len(nodata_lines) == 6  # 3 seeds x (ft01 + ft02) for the one slug
+    assert all(slug in ln for ln in nodata_lines)
+    for stem, expect_rows in (("ft03", 3), ("ft01", 12), ("ft02", 12)):
+        preds = repo / "results" / f"{stem}_{fold}" / f"preds_{fold}.csv"
+        df = pd.read_csv(preds)
+        assert len(df) == expect_rows, stem  # NO_DATA files contribute no rows
+        assert list(df.columns) == ["id", "pred"], stem  # only normal preds concat
+
+
+@pytest.mark.parametrize("queue", ["win_family", "m3_time"])
+def test_merge_empty_preds_with_ok_metrics_fail_closed(repo, queue):
+    """1-byte preds + metrics status=OK is NOT NO_DATA evidence: the merge
+    must fail non-zero and withhold ALL DONE (the ft01/ft02_family blocker)."""
+    script, kind, fold = QUEUES[queue]
+    _, queue_name, markdir = queue_names(kind, fold)
+    res = run_script(repo, script, queue_env(repo, FAKE_EMPTY_PREDS="1"))
+    assert res.returncode != 0
+    assert "1-byte preds" in res.stderr and "not all NO_DATA" in res.stderr
+    log = (repo / "logs" / f"{queue_name}_driver.log").read_text()
+    assert "MERGE FAILED" in log
+    assert "[queue] ALL DONE" not in log
+    # training jobs themselves succeeded and hold markers — merge is the gate
+    assert list((repo / markdir).glob("*.done"))
 
 
 # ---------------------------------------------------------------- input guards
