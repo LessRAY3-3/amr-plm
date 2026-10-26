@@ -10,6 +10,36 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-27 · P1 family 与 SAE 已派发；SAE OOM 留证后改 CPU 优化运行（win4070 + m3）
+
+- **问题（P1 + SAE 派发）**：G4 family/time 补跑（runbook §5）与 SAE
+  pooled-BH 计数再生（runbook §6）能否在代码同步后安全启动？
+- **方法（派发）**：commit **`4a7a9f9`** 已推送（GitHub CI run
+  **40353116635** 绿），win4070/m3 均 fast-forward 至该提交；family 队列
+  dry-run 通过（rc0、stderr 空）后 nohup 启动——win4070
+  `bash experiments/ft_queue_family.sh` **2026-10-26 23:54 CST**（queue PID
+  5070，当时 ft03_s42 PID 5098，输出 `results/ft03_family` 等独立树）、m3
+  `ft_queue_m3_family.sh` **23:55 CST**（queue PID 27671，当时 tier1 Kp
+  meropenem s42）；两队列 inputs OK。PID 仅为本次启动时点记录、非长期保证。
+- **SAE 派发与调整**：首派 4 路默认 device 与 ft03 争 GPU → **四档 CUDA
+  OOM**，证据移 `logs/sae_pooledbh_oom_20261026/` 与
+  `results/sae_pooledbh_oom_20261026/`（G4 family 队列未受影响）；随后 CPU
+  单线程 4 路仅用 4/24 核，约 2.5 min 后主动优化停止，证据在
+  `logs/sae_pooledbh_cpu1_20261027/` 与
+  `results/sae_pooledbh_cpu1_partial_20261027/`。现行：4 路并发、
+  `--device cpu`、OMP/MKL/OPENBLAS 各 4 线程、`nice -n 10`（driver PID
+  6125、worker PID 6126–6129）；实测每路约 3.3–3.6 核、合计约 14 核，内存
+  仍约 16 GiB 可用，GPU 仅 ft03 使用；输出 `results/sae_pooledbh/<dict>`。
+- **运行中、未完成（验收待完成后再做）**：**time 折未启动、family 未
+  完成**——不得写实验结果或称四切分补齐；G4 family 需 24+28-fold 39 格
+  验收后才可更新口径。SAE `q_pooled` 与全局显著计数**未出**，不得写
+  pooled 计数；旧跨家族 min-q 口径仍为历史。
+- **headline 数字**：N/A（运行中，无新评测数字）。3-seed mean ± std = N/A；
+  paired bootstrap（B=10,000）95% CI = N/A。
+- **commit**：`4a7a9f9`（已推送；CI run 40353116635 绿）
+- **产出机器署名**：win4070（ft03 family 队列 + SAE CPU 4 路）+ m3（tier1
+  family 队列）。
+
 ## 2026-10-26 · P0a 收口：8-seed sidecar 按"有就用"取回，rebuild exit 0（10/10/9）（m4air + win4070）
 
 - **问题（P0a）**：8-seed 翻盘稳定性 producer 的 provenance sidecar 缺失导致

@@ -5,11 +5,15 @@
 > **派发分级三档**：今夜直接派 ／ 需前置（先写小代码或先确认口径）／
 > 不应盲派（依赖外部条件或权威来源，缺一即停）。
 >
-> **状态更新（2026-10-26 收口版）**：P0b（RQ5 三 seed）**已完成**，见 §3——
+> **状态更新（2026-10-27 派发记录）**：P0b（RQ5 三 seed）**已完成**，见 §3——
 > 18.16%±2.42pp 为 3-seed 主口径，**不是待重训项**；P0a（8-seed sidecar）
 > **已收口**（按"有就用"取回 sidecar、未重跑；rebuild exit 0，10/10/9，见 §2）；
-> P1（G4 family/time）**本地准备完成**、待代码同步后派发（完工为数日尺度）；
-> 远端连通性已恢复（`ssh win4070` / `ssh m3`，两机 HEAD=`3af8b31`）。
+> P1（G4 family）**已派发运行中**——commit **`4a7a9f9`** 已推送（GitHub CI
+> run **40353116635** 绿），两机 fast-forward 后 family dry-run 通过，
+> win4070 23:54 / m3 23:55 CST（2026-10-26）nohup 启动；**time 折未启动、
+> family 未完成**，完工仍为数日尺度，收齐验收前不得称四切分补齐（§5/§10）。
+> SAE pooled-BH **已派发**：首派默认 device 与 ft03 争 GPU 四档 CUDA OOM
+> （证据移档，G4 未受影响），现按 4 路并发 CPU 运行中、计数未出（§6）。
 > **G4 的 10-seed ±0.02 预注册口径不在本轮扩大范围**，本 runbook 只跑
 > family/time（四切分缺口）。
 
@@ -46,16 +50,16 @@ m4air（编排+小脚本+24/28 重算+文档）
   ├─ T0  rv02b_rq5_3seed.py（§3）────────── 已完成
   ├─ T0  写 g3b_wtlr_delta_ci.py（§4）───── 立即（跑在 m3max 或本机；判定待口径确认）
   ├─ T0  24 FAMILIES 扩展 + g4_tost_fold ── 已完成（§5.0 前置）
-  └─ T1  派 P1 队列后值守 merge/24/28
+  └─ T1  P1 family 队列已派（§5）后值守 merge/24/28
 win4070（GPU 单卡串行；CPU 重活只在空闲时）
   ├─ T0  P0a option2（如需，CPU ~24min，先于 GPU 队列）
-  ├─ T1  ft03 family×3seed → ft03 time×3seed      （~18–20h）
+  ├─ T1  ft03 family×3seed（已启动）→ ft03 time×3seed      （~18–20h）
   ├─ T2  ft01 family×15 → ft01 time×15            （~60–90h）
   ├─ T3  ft02 family×15 → ft02 time×15            （~45–75h）
-  └─ 空隙 CPU: SAE pooled-BH 重析（§6，nice 低优先）
+  └─ 空隙 CPU: SAE pooled-BH 重析（§6；已派，CPU 4 路 nice 低优先）
 m3max（MPS/CPU）
   ├─ T0  P0c WT-LR 计算（CPU 分钟级）
-  ├─ T1  tier1 family×15 → tier1 time×15          （~15–45h）
+  ├─ T1  tier1 family×15（已启动）→ tier1 time×15          （~15–45h）
   └─ T2  tier4 family×15 → tier4 time×15（双工）   （~30–90h）
 ```
 
@@ -65,19 +69,24 @@ m3max（MPS/CPU）
 done-marker 只在产物非空时落（照抄 `experiments/ft_queue.sh` 的锁/marker/merge
 契约——该脚本已加固，可直接当模板）。
 
-**派发前置（2026-10-26 更新，两条硬门）**：
+**派发前置（2026-10-26 立规两条硬门；2026-10-27 已满足并派发 family/SAE）**：
 
-1. **代码同步（仍待人工）**：P1 §5.0 本地准备已完成，但新队列/统计脚本目前
-   **只在本地未提交工作树**——两台远端 **HEAD 均为 `3af8b31`**，尚无这些脚本。
-   派发（G4 fold 队列、SAE pooled-BH）前必须先**由用户确认提交/推送**并让两机
-   `git pull`（或等价同步经审查的同一 tree），然后按 **代码同步 → 输入/解释器
-   预检 → dry-run → nohup** 顺序执行（详见 §5.0）。**输入齐全不等于可直接
-   启动；不能照命令在远端找尚未同步的文件。**
+1. **代码同步：已完成**——经用户确认后 commit **`4a7a9f9`** 已推送
+   （GitHub CI run **40353116635** 绿），win4070/m3 均 fast-forward 至该
+   提交；fold 队列、24/g4_tost_fold、`25_sae.py` pooled-BH 修复随该提交
+   同步。family 队列 `--dry-run` 通过（rc0、stderr 空）后才 nohup。
 2. **连通性预检：已解决（2026-10-26 复检）**——正确连接为 **`ssh win4070`**
    与 **`ssh m3`**，两机均已连通（机器角色名 **m3max** 可继续用作分工称呼，
    **SSH 命令一律用 `m3`**）。早前"win4070 SSH 超时 / m3max 主机名无法解析"
    为历史预检记录，已失效。**P0a sidecar 与 SAE 输入已确认可用**（P0a 已按
    "有就用"收口，见 §2；SAE/G4 输入在 win4070 与 m3 均齐全，见 §5/§6）。
+
+**派发记录（2026-10-26 深夜；PID 为本次启动时点记录、非长期保证）**：
+win4070 `bash experiments/ft_queue_family.sh` 于 **23:54 CST** 启动
+（queue PID 5070，当时 ft03_s42 PID 5098，输出 `results/ft03_family` 等
+独立树）；m3 `ft_queue_m3_family.sh` 于 **23:55 CST** 启动（queue PID
+27671，当时 tier1 Kp meropenem s42）。两队列 inputs OK；**time 折未启动、
+family 未完成**——不得写实验结果或称四切分补齐（逐折验收见 §5.4）。
 
 ---
 
@@ -222,17 +231,20 @@ python scripts/zs_02b_wtlr_delta_ci.py --n-boot 10000  # m3max 或 m4air
 
 ---
 
-## 5. P1 — G4 family/time 补全（多日队列；**本地准备已完成，待代码同步 + 远端预检后派发**）
-派发口径（2026-10-26 更新）：**§5.0 本地准备已完成**（24/g4_tost_fold/四套队列
-+ dry-run + 测试全绿）；**派发以"代码同步 → 输入/解释器预检 → dry-run → nohup"
-为硬前置**（脚本只在本地未提交工作树，远端没有，见 §1 派发前置）。派发后
-**先冒烟后放量；完工是数日尺度，需管理预期。** 预注册"四切分"缺口的
-关闭动作；**绝不覆盖 random 结果与 frozen splits**。收齐并逐折验收前，**不得称
-四切分完整验证**。**10-seed ±0.02 预注册口径不在本轮扩大**（先 family/time）。
+## 5. P1 — G4 family/time 补全（多日队列；**family 已派发运行中，time 未启动**）
+派发口径（2026-10-27 更新）：**family 队列已按"代码同步 → 输入/解释器预检 →
+dry-run → nohup"启动**（commit **`4a7a9f9`** 已推送、CI run **40353116635**
+绿、两机 fast-forward、dry-run 通过；win4070 23:54 / m3 23:55 CST，见 §1 派发
+记录与 §5.0）；**time 折未启动**（family ALL DONE 后再启；m3 MPS 同时只跑一个
+fold 队列）。**先冒烟后放量；完工是数日尺度，需管理预期。** 预注册"四切分"
+缺口的关闭动作；**绝不覆盖 random 结果与 frozen splits**。收齐并逐折验收前，
+**不得称四切分完整验证**。**10-seed ±0.02 预注册口径不在本轮扩大**（先
+family/time）。
 
-### 5.0 前置（**本地准备已完成**，2026-10-26；39 格验收保留）
+### 5.0 前置（**本地准备已完成并随 `4a7a9f9` 入库**，2026-10-26；39 格验收保留）
 
-已完成（全部在**本地未提交工作树**，详见 LOG 2026-10-26 工程准备条目）：
+已完成（原为本地未提交工作树，现随 commit **`4a7a9f9`** 推送入库；详见 LOG
+2026-10-26 工程准备条目）：
 
 1. `scripts/24_ft_paired_delta.py` FAMILIES 增 10 个 fold keys（pattern 用 fold
    文件名、splits 钉死防错配）：
@@ -256,29 +268,36 @@ python scripts/zs_02b_wtlr_delta_ci.py --n-boot 10000  # m3max 或 m4air
    **45 项**；完整门：ruff 通过、`.venv-ci` **433 passed / 7 skipped /
    1 deselected**、`.venv` **438 passed / 2 skipped / 1 deselected**。
 
-**远端启动顺序（必须按序，缺一不可）**：
+**远端启动顺序（必须按序，缺一不可）——2026-10-27 状态：①②③④均已完成
+（family）；time 折待 family ALL DONE + §5.4 验收后再走同序**：
 
-1. **代码同步（人工前置，仍未完成）**：上述脚本目前**只在本地未提交工作树**
-   ——两台远端 **HEAD 均为 `3af8b31`**，尚无这些文件。派发前须**由用户确认
-   提交/推送**，并让 win4070/m3（SSH 名）`git pull`（或等价同步经审查的同一
-   tree）。**输入齐全也不得直接启动；不得照命令在远端找尚未同步的文件。**
-2. **输入/解释器预检**：输入侧已确认——G4 所需 family/time splits、exclusion、
-   labels/inventory 等在 win4070 与 m3 均齐全（2026-10-26 复检）；仍需实测
-   两机 python 解释器路径后放行。
-3. **dry-run**：四套队列各先真实 `--dry-run`（rc0、stderr 空、零副作用）。
-4. **nohup 启动**（family 先行；family 折 ALL DONE 后再启 time 折）。
+1. **代码同步：已完成**——commit **`4a7a9f9`** 已推送（GitHub CI run
+   **40353116635** 绿），win4070/m3（SSH 名）fast-forward 至该提交；fold
+   队列、24/g4_tost_fold、`25_sae.py` 等随该提交同步。
+2. **输入/解释器预检：已过**——G4 所需 family/time splits、exclusion、
+   labels/inventory 等在 win4070 与 m3 均齐全（2026-10-26 复检）；启动前
+   队列 inputs OK。
+3. **dry-run：已过**——family 队列启动前真实 `--dry-run`（rc0、stderr 空）。
+4. **nohup 启动：family 已执行**——见下方派发记录；time 折**未启动**
+   （family 折 ALL DONE 后再启）。
 
-**远端启动命令（同步 + 预检 + dry-run 全过后才执行）**：
+**远端启动命令（同步 + 预检 + dry-run 全过后才执行；family 两条已于
+2026-10-26 深夜执行，time 两条待 family 收口后再用）**：
 
 ```bash
-# win4070：family 先行；ALL DONE 后换 ft_queue_time.sh 再启 time 折
+# win4070：family 先行【已执行 23:54 CST】；ALL DONE 后换 ft_queue_time.sh 再启 time 折
 ssh win4070 'cd ~/amr-plm && nohup bash experiments/ft_queue_family.sh \
   > logs/ft_queue_family_launch.log 2>&1 &'
 # m3（角色名 m3max）：ft_queue_m3_family.sh / ft_queue_m3_time.sh 同理；
 # MPS 同时只跑一个 fold 队列（family 与 time 不并行）
 ssh m3 'cd ~/amr-plm && nohup bash experiments/ft_queue_m3_family.sh \
-  > logs/ft_queue_m3_family_launch.log 2>&1 &'
+  > logs/ft_queue_m3_family_launch.log 2>&1 &'  # 【已执行 23:55 CST】
 ```
+
+**派发记录（2026-10-26 深夜；PID 为本次启动时点记录、非长期保证）**：
+win4070 queue PID 5070（当时 ft03_s42 PID 5098，输出 `results/ft03_family`
+等独立树）；m3 queue PID 27671（当时 tier1 Kp meropenem s42）。两队列
+inputs OK；**time 折未启动、family 未完成**。
 
 **39 格×折 fail-closed 验收保留**（§5.4）：每 fold 的 24 产物含全部 39 格
 （tier1-4 各 5 + ft03 19）× 3 presence 模型行、seed 集合 == `42,43,44`；
@@ -368,17 +387,27 @@ time 折排队尾。win4070 串行总量 ≈5–8 天、m3max ≈2–4 天——
 
 ---
 
-## 6. SAE pooled-BH 派生计数再生（win4070 CPU 空隙，~0.5–2 h/档）
-派发口径：低优先 CPU；**须先同步同一代码树**（`25_sae.py` 的 pooled-BH 修复
-也在本地未提交工作树，远端 HEAD=`3af8b31` 尚无）**再执行**——输入已确认可用
-**不等于可直接启动**。代码修复已在（`25_sae.py:363-380`），本机无
-annotations 产物，需在 win4070 产物上重跑 analyze：
+## 6. SAE pooled-BH 派生计数再生（win4070；**已派发，CPU 4 路运行中，计数未出**）
+
+**状态（2026-10-27）**：代码已随 commit **`4a7a9f9`** 同步（`25_sae.py`
+pooled-BH 修复在树）。**首派（默认 device）4 路与 ft03 争 GPU → 四档 CUDA
+OOM**，证据已移 `logs/sae_pooledbh_oom_20261026/` 与
+`results/sae_pooledbh_oom_20261026/`（G4 family 队列未受影响）；随后 CPU
+单线程 4 路仅用 4/24 核，运行约 2.5 min 后**主动优化停止**，证据在
+`logs/sae_pooledbh_cpu1_20261027/` 与
+`results/sae_pooledbh_cpu1_partial_20261027/`。**现行命令**：4 路并发、
+`--device cpu`（GPU 由 ft03 family 队列独占）、OMP/MKL/OPENBLAS 各 4 线程、
+`nice -n 10`（driver PID 6125、worker PID 6126–6129，为本次启动时点记录、
+非长期保证）；实测每路约 3.3–3.6 核、合计约 14 核，内存仍约 16 GiB 可用。
+输出 `results/sae_pooledbh/<dict>`；**尚未完成，不得写 pooled 计数**。
+现行命令模板（供对照/重跑参考）：
 ```bash
-# win4070；对 4 个字典各跑一次；--out-dir 走新目录防覆盖
+# win4070；4 路并发 CPU；--out-dir 走新目录防覆盖
+export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
 for d in dict4096 dict32768 dict1024_l1x5 dict1024_l1x15; do
   nice -n 10 ~/miniforge3/envs/amr/bin/python scripts/25_sae.py analyze \
     --sae-dir results/sae/$d --out-dir results/sae_pooledbh/$d \
-    > logs/sae_pooledbh_$d.log 2>&1 &
+    --device cpu > logs/sae_pooledbh_$d.log 2>&1 &
 done
 ```
 - **输入检查（2026-10-26 复检：win4070 上全部存在）**：`results/sae/dict4096/
@@ -386,10 +415,11 @@ done
   `results/embeddings/esmc600m_allele_L18.npz`、`data/processed/allele_seqs.fa`、
   `results/g3b_kpc2/esmc-6b__kpc2_eval_detail.csv`、
   `results/zero_shot_tem1_calibration/`。
-- **验收**：各档 exit 0；关联表含 `q_pooled` 列；stdout 的
+- **验收（待完成后再做）**：各档 exit 0；关联表含 `q_pooled` 列；stdout 的
   `latents_pooled_q<0.05=N` 为新的**全局显著计数**；与旧"跨家族 min-q
   （q=0.018 1 个边缘命中）"并排记录、旧口径降为历史。
-- 若产物不在 win4070：rsync 到 m3（角色名 m3max）跑（npz+权重 ≤2GB 级）。
+- 若产物不在 win4070：rsync 到 m3（角色名 m3max）跑（npz+权重 ≤2GB 级）——
+  本次未走此路径（win4070 产物在场）。
 
 ---
 
@@ -471,8 +501,8 @@ ruff+pytest）。
 | P0a sidecar 补回 | **已完成**（"有就用"取回 sidecar，未重跑；rebuild exit 0） | m4air+win4070 | 收口见 §2（24 cells，10/10/9） | 已完成 |
 | P0b RQ5 三 seed | **已完成**（s42 复算非重训） | m4air | 已出 18.16%±2.42pp | 已完成 |
 | P0c WT-LR+ΔCI | **需前置**（今夜派代码与计算，判定前确认 WT-LR 口径） | m3/m4air | 写 zs_02b + 跑 | 写 1–2 h，跑分钟级 |
-| P1 G4 family/time | **本地准备完成；待代码同步后派发**（远端连通/输入预检已过；dry-run 冒烟→family 折先行） | win4070+m3 | §5.0 已备（24/28+队列）；同步→预检→dry-run→nohup | 启动即；完工数日（§5.3） |
-| SAE pooled-BH | **待代码同步后派发**（输入已确认在 win4070；不得直接启动） | win4070 | 同步代码树后 4 档 analyze | 0.5–2 h |
+| P1 G4 family/time | **family 已派发运行中**（`4a7a9f9` 同步 + dry-run 通过后 2026-10-26 23:54/23:55 CST 启动；time 待 family ALL DONE） | win4070+m3 | family 队列值守；time 折验收后续派 | 完工数日（§5.3） |
+| SAE pooled-BH | **已派发**（首派 GPU 争用四档 OOM 留证后改 CPU 4 路，运行中） | win4070 | 盯完成；验收 `q_pooled`/全局计数 | 进行中（原估 0.5–2 h/档） |
 | 29 assay→group | **不应盲派** | — | 先恢复权威映射（§7），拿到才写 producer | 视映射获取 |
 | P2 95% 去重 | **不应盲派** | m3max | 等 MMseqs2+去重单元口径确认 | 新实验，另行排期 |
 | P2 G2 rules | **不应盲派** | win4070/m3max | 等 CARD/RGI 环境+drug-class 映射签核 | 外部实验，另行排期 |

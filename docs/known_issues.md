@@ -48,27 +48,35 @@
 
 ## 今晚补跑 / 外部待办（未关闭；方案见 `docs/rerun_plan_2026-10-26.md`）
 
-1. **P1：G4 family/time 五档补跑**（**本地准备完成；待代码同步后派发**；数日
-   完工）：**尚未跑**——24 号 10 个 fold keys、`experiments/g4_tost_fold.py`、
-   `ft_queue_fold_lib.sh` + 四套 fold 队列（family/time × win4070/m3）已在
-   **本地未提交工作树**备妥，四套队列 dry-run rc0、stderr 空、零副作用，
-   fold 队列专项 45 测试、完整门绿（ruff 过；`.venv-ci` 433 passed/7 skipped/
-   1 deselected；`.venv` 438 passed/2 skipped/1 deselected）；g4_tost_fold
-   QC = 39 cell×3 models，非 OK 不丢分母且不评 TOST。**远端连通与输入预检已过**
-   （正确连接 `ssh win4070` / `ssh m3`，两机 HEAD=`3af8b31`；G4 输入在两机
-   均齐全），但**派发前仍须用户确认提交/推送 + 两机 `git pull`**，再按
-   输入/解释器预检 → dry-run → nohup（family 先行；m3 MPS 只跑一个 fold
-   队列）。39 格×折 fail-closed 验收保留；**不得声称实验已跑或四切分已
-   补齐**。G4 10-seed±0.02 预注册口径不在本轮扩大（runbook 只跑 family/time）。
+1. **P1：G4 family/time 五档补跑**（**family 已派发运行中；time 未启动**；
+   数日完工）：24 号 10 个 fold keys、`experiments/g4_tost_fold.py`、
+   `ft_queue_fold_lib.sh` + 四套 fold 队列（family/time × win4070/m3）已随
+   commit **`4a7a9f9`** 入库推送（GitHub CI run **40353116635** 绿），两机
+   fast-forward 后 family 队列 dry-run 通过（rc0、stderr 空），按 nohup 启动：
+   win4070 `ft_queue_family.sh` **2026-10-26 23:54 CST**（queue PID 5070，
+   当时 ft03_s42 PID 5098，输出 `results/ft03_family` 等独立树）、m3
+   `ft_queue_m3_family.sh` **23:55 CST**（queue PID 27671，当时 tier1 Kp
+   meropenem s42）——PID 仅为本次启动时点记录、非长期保证。两队列 inputs OK；
+   g4_tost_fold QC = 39 cell×3 models，非 OK 不丢分母且不评 TOST。**time 折
+   未启动、family 未完成**；39 格×折 fail-closed 验收保留；**收齐并验收前
+   不得声称实验已完成或四切分已补齐**。G4 10-seed±0.02 预注册口径不在本轮
+   扩大（runbook 只跑 family/time）。
 2. **P0c：G3b WT-LR 基线 + 差值 CI**（需前置：代码今夜派、判定前需确认 WT-LR
    口径）：未执行前 G3b **不得称完整预注册 PASS**。
-3. **SAE pooled-BH 全局显著计数**：代码已修；annotations 产物**已确认在
-   win4070 齐全**（dict4096/dict32768/dict1024_l1x5/dict1024_l1x15、
+3. **SAE pooled-BH 全局显著计数**（**已派发，CPU 4 路运行中，计数未出**）：
+   代码已随 commit **`4a7a9f9`** 同步；annotations 产物在 win4070 齐全
+   （dict4096/dict32768/dict1024_l1x5/dict1024_l1x15、
    `esmc600m_allele_L18.npz`、zero_shot_tem1_calibration、esmc-6b detail，
-   2026-10-26 复检）；**计数待该机重跑 analyze 再生**（runbook §6）。但
-   `25_sae.py` 的 pooled-BH 修复同样在本地未提交工作树（远端 HEAD=`3af8b31`），
-   **须先同步同一代码树再跑——输入齐全不等于可直接启动**。旧跨家族 min-q
-   计数（q=0.018 1 个边缘命中）降为历史。
+   2026-10-26 复检）。首派 4 路默认 device 与 ft03 争 GPU → **四档 CUDA
+   OOM**，证据移 `logs/sae_pooledbh_oom_20261026/` 与
+   `results/sae_pooledbh_oom_20261026/`（G4 family 队列未受影响）；CPU 单线程
+   4 路仅用 4/24 核，约 2.5 min 后主动优化停止，证据在
+   `logs/sae_pooledbh_cpu1_20261027/` 与
+   `results/sae_pooledbh_cpu1_partial_20261027/`。现行：4 路并发、
+   `--device cpu`、OMP/MKL/OPENBLAS 各 4 线程、nice 10（driver PID 6125、
+   worker PID 6126–6129，时点记录、非长期保证），每路约 3.3–3.6 核、合计约
+   14 核，输出 `results/sae_pooledbh/<dict>`；**尚未完成，不得写 pooled
+   计数**。旧跨家族 min-q 计数（q=0.018 1 个边缘命中）降为历史。
 4. **29 summary_full producer 仍阻塞**（不应盲派）：`summary_full.csv` 的
    group 列分组词表/成员自相矛盾（9HIV1/9INFA 被标 `enzyme_microbe`，与
    `zs_05_full_pgym.py` VIRAL_ORG 规则冲突；产物词表与代码词表不同）——
