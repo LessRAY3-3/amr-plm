@@ -395,7 +395,9 @@ def _run_labels():
 
 
 class _FakeM16:
-    """Minimal verified_split provider; the NO_DATA path never touches the rest."""
+    """Minimal verified_split + scoring stub; enough for cell_rows' OK path."""
+
+    BOOT_SEED = 7
 
     @staticmethod
     def verified_split(path, labels, label_sha):
@@ -407,6 +409,22 @@ class _FakeM16:
         }
         contract = {"split": "family", "group_key": "cluster40"}
         return sp, contract
+
+    @staticmethod
+    def _seed_scores(model, X_tr, y_tr, X_te, seeds):
+        n = X_te.shape[0]
+        return [np.full(n, 0.4 + 0.2 * i) for i in range(len(seeds))]
+
+    @staticmethod
+    def metric_fn(name, y, score):
+        return 0.5
+
+    @staticmethod
+    def paired_bootstrap_delta(y_te, s_ft, s_p, metric, n_boot=10_000,
+                               seed=0, groups=None, info=None):
+        if info is not None:
+            info["n_boot_valid"] = n_boot
+        return 0.1, 0.0, 0.2
 
 
 def _setup_focus_family(tmp_path, seeds=(42, 43, 44), metrics_status="NO_DATA",
@@ -428,11 +446,16 @@ def _setup_focus_family(tmp_path, seeds=(42, 43, 44), metrics_status="NO_DATA",
 
 
 def _run_family(monkeypatch, tmp_path, family="ft01_family",
-                models=("logreg", "rf", "xgb"), seeds=(42, 43, 44)):
+                models=("logreg", "rf", "xgb"), seeds=(42, 43, 44),
+                labels=None, records=None):
     monkeypatch.setattr(m24, "REPO", tmp_path)
     args = SimpleNamespace(splits_dir=tmp_path / "splits")
+    if labels is None:
+        labels = _run_labels()
+    if records is None:
+        records = {}
     return m24.run_family(
-        family, args, _FakeM16(), _run_labels(), "deadbeef", {},
+        family, args, _FakeM16(), labels, "deadbeef", records,
         seeds, models, 10)
 
 
@@ -517,3 +540,130 @@ def test_run_family_nonfocus_all_empty_fails_closed(monkeypatch, tmp_path):
         (d / "preds_family.csv").write_bytes(b"\n")
     with pytest.raises(ValueError, match="cannot be inferred"):
         _run_family(monkeypatch, tmp_path, family="ft03_family")
+
+
+# --------------------- non-focus missing-cell retention (multitask metrics)
+#
+# Real ft03_family finding: merged metrics_family.csv carries 19 cells x 3
+# seeds (27 OK + 30 SINGLE_CLASS_TEST) but preds only the 13 evaluable cells.
+# The 6 single-class Kp cells must stay in the output as SINGLE_CLASS_TEST
+# (not_evaluable for g4_tost_fold) instead of silently shrinking 57->39 rows.
+
+PRESENT_CELL = ("Escherichia coli", "ampicillin")
+MISSING_CELL = ("Klebsiella pneumoniae", "aztreonam")
+
+
+def _multitask_labels():
+    return pd.DataFrame({
+        "species": [PRESENT_CELL[0]] * 4,
+        "drug": [PRESENT_CELL[1]] * 4,
+        "genome_id": ["g_tr0", "g_tr1", "g_te0", "g_te1"],
+        "sir": ["S", "R", "R", "S"],
+    })
+
+
+def _setup_multitask_family(tmp_path, missing_status="SINGLE_CLASS_TEST",
+                            seeds=(42, 43, 44), per_seed_missing=None):
+    """ft03_family tree: preds for one evaluable cell, metrics for two cells.
+
+    ``per_seed_missing`` optionally maps seed -> metrics status for the
+    missing cell (cross-seed disagreement tests); default: one shared status.
+    """
+    for s in seeds:
+        d = tmp_path / "results" / "ft03_family" / f"s{s}"
+        d.mkdir(parents=True)
+        pd.DataFrame([
+            {"outer_fold": "family", "seed": s, "species": PRESENT_CELL[0],
+             "drug": PRESENT_CELL[1], "genome_id": g, "group_id": g,
+             "y_true": y, "y_prob": p}
+            for g, y, p in (("g_te0", 1, 0.9), ("g_te1", 0, 0.2))
+        ]).to_csv(d / "preds_family.csv", index=False)
+        miss = (per_seed_missing[s] if per_seed_missing is not None
+                else missing_status)
+        pd.DataFrame([
+            {"outer_fold": "family", "seed": s, "species": PRESENT_CELL[0],
+             "drug": PRESENT_CELL[1], "model": "esmc-300m", "mode": "full",
+             "status": "OK"},
+            {"outer_fold": "family", "seed": s, "species": MISSING_CELL[0],
+             "drug": MISSING_CELL[1], "model": "esmc-300m", "mode": "full",
+             "status": miss},
+        ]).to_csv(d / "metrics_family.csv", index=False)
+
+
+def _run_multitask(monkeypatch, tmp_path):
+    pytest.importorskip("sklearn")  # DictVectorizer for the present cell
+    records = {g: {"blaKPC": 1.0}
+               for g in ("g_tr0", "g_tr1", "g_te0", "g_te1")}
+    return _run_family(monkeypatch, tmp_path, family="ft03_family",
+                       labels=_multitask_labels(), records=records)
+
+
+def test_run_family_nonfocus_missing_cell_retained_with_metrics_status(
+        monkeypatch, tmp_path):
+    _setup_multitask_family(tmp_path)
+    frame = _run_multitask(monkeypatch, tmp_path)
+    assert len(frame) == 6  # 1 present cell x 3 models + 1 missing x 3
+    present = frame[(frame.species == PRESENT_CELL[0])
+                    & (frame.drug == PRESENT_CELL[1])]
+    assert len(present) == 3
+    assert set(present.status) == {"OK"}
+    assert present.n_test_ft.tolist() == [2, 2, 2]
+    missing = frame[(frame.species == MISSING_CELL[0])
+                    & (frame.drug == MISSING_CELL[1])]
+    assert len(missing) == 3
+    assert missing.model.tolist() == ["logreg", "rf", "xgb"]
+    assert set(missing.status) == {"SINGLE_CLASS_TEST"}  # metrics status kept
+    assert (missing.n_test_ft == 0).all()
+    assert (missing.n_train == 0).all()   # fake labels hold only the present cell
+    assert (missing.n_test_split == 0).all()
+    assert (missing.n_seeds == 3).all()
+    assert (missing.split == "family").all()
+    assert (missing.bootstrap_unit == "cluster40").all()
+    assert (missing.labels_sha256 == "deadbeef").all()
+    assert (missing.n_missing_from_split == 0).all()
+    # delta/CI blank on the retained rows (NaN -> empty cells in the csv,
+    # which g4_tost_fold reads as non-OK without parsing numerics)
+    for col in ("auroc_ft", "auroc_presence", "delta_auroc",
+                "delta_ci_lo", "delta_ci_hi", "delta_ci_n_boot_valid"):
+        assert missing[col].isna().all(), col
+
+
+@pytest.mark.parametrize("status", ["OK", "FUTURE_NEW_STATUS"])
+def test_run_family_nonfocus_missing_cell_non_unevaluable_status_fails(
+        monkeypatch, tmp_path, status):
+    _setup_multitask_family(tmp_path, missing_status=status)
+    with pytest.raises(ValueError, match="not a known unevaluable status"):
+        _run_family(monkeypatch, tmp_path, family="ft03_family",
+                    labels=_multitask_labels(), records={})
+
+
+def test_run_family_nonfocus_missing_cell_cross_seed_disagreement_fails(
+        monkeypatch, tmp_path):
+    _setup_multitask_family(
+        tmp_path,
+        per_seed_missing={42: "SINGLE_CLASS_TEST", 43: "NO_DATA",
+                          44: "SINGLE_CLASS_TEST"})
+    with pytest.raises(ValueError, match="inconsistent metrics statuses"):
+        _run_family(monkeypatch, tmp_path, family="ft03_family",
+                    labels=_multitask_labels(), records={})
+
+
+def test_run_family_nonfocus_missing_cell_absent_row_fails(monkeypatch,
+                                                           tmp_path):
+    _setup_multitask_family(tmp_path, seeds=(42, 43))  # seed 44 never written
+    d = tmp_path / "results" / "ft03_family" / "s44"
+    d.mkdir(parents=True)
+    pd.DataFrame([
+        {"outer_fold": "family", "seed": 44, "species": PRESENT_CELL[0],
+         "drug": PRESENT_CELL[1], "genome_id": g, "group_id": g,
+         "y_true": y, "y_prob": p}
+        for g, y, p in (("g_te0", 1, 0.9), ("g_te1", 0, 0.2))
+    ]).to_csv(d / "preds_family.csv", index=False)
+    pd.DataFrame([  # present cell only; missing cell's row absent
+        {"outer_fold": "family", "seed": 44, "species": PRESENT_CELL[0],
+         "drug": PRESENT_CELL[1], "model": "esmc-300m", "mode": "full",
+         "status": "OK"},
+    ]).to_csv(d / "metrics_family.csv", index=False)
+    with pytest.raises(ValueError, match="missing metrics row"):
+        _run_family(monkeypatch, tmp_path, family="ft03_family",
+                    labels=_multitask_labels(), records={})

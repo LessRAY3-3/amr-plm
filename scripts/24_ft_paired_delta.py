@@ -26,6 +26,18 @@ any other status fail closed). Only then the cell emits one
 Mixed empty/non-empty seeds and non-focus (ft03 multitask) empty files fail
 closed — the cell universe cannot be guessed from empty preds.
 
+Multitask missing-cell retention: a non-focus (ft03 multitask) run's full
+cell universe comes from each seed's sibling ``metrics_<fold>.csv``, not from
+the preds (a cell whose eval population is single-class writes a metrics row
+but no pred rows). A cell with metrics rows but no aggregated pred rows is
+kept in the output with its metrics status verbatim when that status is a
+known unevaluable one (NO_DATA, SINGLE_CLASS_TEST, UNAVAILABLE_TRAIN,
+NO_ALLELES), metadata consistent with the NO_DATA path (``n_test_ft=0``) and
+delta/CI blank — so ``g4_tost_fold`` still counts it in the full denominator
+as ``not_evaluable``. Status OK on a pred-less cell, a missing metrics row,
+cross-seed status disagreement, or an unknown status all fail closed; the
+preds-derived cells themselves are processed exactly as before.
+
 Usage (repo root):
     .venv/bin/python scripts/24_ft_paired_delta.py --family ft03
     .venv/bin/python scripts/24_ft_paired_delta.py --family ft01
@@ -237,10 +249,41 @@ def aggregate_ft_preds(files: list[Path]) -> pd.DataFrame:
 
 EMPTY_PREDS_MAX_BYTES = 1  # 0/1-byte csv cannot hold a header; ft runs write "\n"
 
+# Metrics statuses that formally explain absent/unevaluable preds (ft scripts'
+# row_base statuses); anything else on a pred-less cell fails closed.
+UNEVALUABLE_STATUSES = frozenset({
+    "NO_DATA", "SINGLE_CLASS_TEST", "UNAVAILABLE_TRAIN", "NO_ALLELES",
+})
+
 
 def preds_file_is_empty(path: Path) -> bool:
     """True for a preds csv too small to hold a header (empty ft-run product)."""
     return Path(path).stat().st_size <= EMPTY_PREDS_MAX_BYTES
+
+
+def read_metrics_cell_statuses(path: Path) -> dict[tuple[str, str], str]:
+    """(species, drug) -> status of one seed's metrics csv.
+
+    Missing or unreadable files fail closed; duplicate rows for one cell are
+    tolerated only when their statuses agree.
+    """
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError(f"missing metrics file {path}")
+    try:
+        m = pd.read_csv(path, dtype=str, keep_default_na=False)
+    except Exception as exc:
+        raise ValueError(f"unreadable metrics {path}: {exc}") from exc
+    missing = {"species", "drug", "status"} - set(m.columns)
+    if missing:
+        raise ValueError(f"{path} missing columns {sorted(missing)}")
+    by_cell: dict[tuple[str, str], set[str]] = {}
+    for r in m.itertuples():
+        by_cell.setdefault((r.species, r.drug), set()).add(r.status)
+    conflict = {k: sorted(v) for k, v in by_cell.items() if len(v) != 1}
+    if conflict:
+        raise ValueError(f"{path}: conflicting statuses for cells {conflict}")
+    return {k: next(iter(v)) for k, v in by_cell.items()}
 
 
 def verify_no_data_evidence(files: list[Path], split: str, species: str,
@@ -257,28 +300,27 @@ def verify_no_data_evidence(files: list[Path], split: str, species: str,
     for f in files:
         preds = Path(f)
         metrics_path = preds.parent / f"metrics_{split}.csv"
-        if not metrics_path.is_file():
-            raise ValueError(
-                f"empty preds {preds} without NO_DATA evidence: "
-                f"missing {metrics_path}")
         try:
-            m = pd.read_csv(metrics_path, dtype=str, keep_default_na=False)
-        except Exception as exc:
+            statuses = read_metrics_cell_statuses(metrics_path)
+        except ValueError as exc:
             raise ValueError(
-                f"unreadable metrics evidence {metrics_path}: {exc}") from exc
-        missing = {"species", "drug", "status"} - set(m.columns)
-        if missing:
-            raise ValueError(
-                f"{metrics_path} missing columns {sorted(missing)}")
-        hit = m[(m.species == species) & (m.drug == drug)]
-        if hit.empty:
+                f"empty preds {preds} without NO_DATA evidence: {exc}") from exc
+        status = statuses.get((species, drug))
+        if status is None:
             raise ValueError(
                 f"no metrics row for cell {species}/{drug} in {metrics_path}")
-        statuses = set(hit.status)
-        if statuses != {"NO_DATA"}:
+        if status != "NO_DATA":
             raise ValueError(
                 f"{metrics_path}: cell {species}/{drug} status "
-                f"{sorted(statuses)} is not exactly NO_DATA")
+                f"[{status}] is not exactly NO_DATA")
+
+
+def cell_split_counts(labels, sp, species, drug) -> tuple[int, int]:
+    """Frozen-split (n_train, n_test) row counts of one cell."""
+    cell_idx = np.flatnonzero(labels.species.eq(species) & labels.drug.eq(drug))
+    tr = sp["train_idx"][np.isin(sp["train_idx"], cell_idx)]
+    te = sp["test_idx"][np.isin(sp["test_idx"], cell_idx)]
+    return len(tr), len(te)
 
 
 def cell_summary(sp, contract, species, drug, n_train, n_test_ft, n_test_split,
@@ -297,16 +339,63 @@ def cell_summary(sp, contract, species, drug, n_train, n_test_ft, n_test_split,
     }
 
 
-def no_data_cell_rows(summary: dict, models) -> list[dict]:
-    """One status=NO_DATA row per presence model for an all-empty focus cell.
+def unevaluable_cell_rows(summary: dict, models, status: str) -> list[dict]:
+    """One row per presence model for a cell kept unevaluable-but-reported.
 
-    Emitted only after ``verify_no_data_evidence`` confirmed every seed's
-    metrics. Delta/CI columns are deliberately absent: ``g4_tost_fold``
-    treats any non-OK status as ``not_evaluable`` (blank numerics) while the
-    rows keep the cell in the full 39-cell denominator.
+    The status is carried verbatim (metrics evidence, see
+    ``UNEVALUABLE_STATUSES``). Delta/CI values are deliberately left blank:
+    ``g4_tost_fold`` treats any non-OK status as ``not_evaluable`` (blank
+    numerics) while the rows keep the cell in the full 39-cell denominator.
     """
-    return [{**summary, "model": m, "n_missing_from_split": 0,
-             "status": "NO_DATA"} for m in models]
+    return [{**summary, "model": m, "n_missing_from_split": 0, "status": status}
+            for m in models]
+
+
+def unevaluable_missing_cell_rows(fs: list[Path], split: str, labels, sp,
+                                  contract, seeds, models, label_sha,
+                                  present_cells) -> list[dict]:
+    """Retain non-focus cells that have metrics rows but no aggregated preds.
+
+    The cell universe of a multitask run is defined by each seed's sibling
+    ``metrics_<split>.csv`` (preds only carry the evaluable cells). For every
+    metrics cell missing from ``present_cells`` (the aggregated preds), each
+    seed must carry that cell's metrics row with one identical status, and
+    that status must be a known unevaluable one — the cell is then emitted
+    with its metrics status verbatim (delta/CI blank). A missing row in any
+    seed, cross-seed status disagreement, or a status outside
+    ``UNEVALUABLE_STATUSES`` (including OK: preds lost? fail-closed) raises.
+    """
+    per_seed = [read_metrics_cell_statuses(
+        Path(f).parent / f"metrics_{split}.csv") for f in fs]
+    universe = sorted(set().union(*[set(m) for m in per_seed]))
+    present = set(present_cells)
+    rows: list[dict] = []
+    for species, drug in universe:
+        if (species, drug) in present:
+            continue
+        by_seed = {seed_from_path(f): m.get((species, drug))
+                   for f, m in zip(fs, per_seed)}
+        absent = sorted(s for s, st in by_seed.items() if st is None)
+        if absent:
+            raise ValueError(
+                f"cell {species}/{drug}: missing metrics row in seed(s) "
+                f"{absent} of split {split}")
+        if len(set(by_seed.values())) != 1:
+            raise ValueError(
+                f"cell {species}/{drug}: inconsistent metrics statuses across "
+                f"seeds {by_seed}")
+        status = next(iter(by_seed.values()))
+        if status not in UNEVALUABLE_STATUSES:
+            raise ValueError(
+                f"cell {species}/{drug}: metrics status {status!r} is not a "
+                f"known unevaluable status {sorted(UNEVALUABLE_STATUSES)} "
+                "while preds rows are missing; refusing to reclassify")
+        n_train, n_test_split = cell_split_counts(labels, sp, species, drug)
+        rows.extend(unevaluable_cell_rows(cell_summary(
+            sp, contract, species, drug, n_train=n_train, n_test_ft=0,
+            n_test_split=n_test_split, seeds=seeds, label_sha=label_sha),
+            models, status))
+    return rows
 
 
 def slugify(text: str) -> str:
@@ -426,7 +515,11 @@ def run_family(family: str, args, m16, labels, label_sha, records, seeds,
     preds file is empty (<=1 byte) is rescued only with exact per-seed
     ``metrics_<split>.csv`` NO_DATA evidence (``verify_no_data_evidence``);
     mixed empty/non-empty seeds, other/missing metrics statuses, and
-    non-focus (ft03 multitask) empty files all fail closed.
+    non-focus (ft03 multitask) empty files all fail closed. For a non-focus
+    run with non-empty preds, cells present in the per-seed metrics but
+    absent from the aggregated preds are retained with their metrics status
+    (``unevaluable_missing_cell_rows``) so the multitask cell universe stays
+    complete for g4_tost_fold; preds-derived cells are processed unchanged.
     """
     cfg = FAMILIES[family]
     splits = resolve_splits(family, splits)
@@ -468,18 +561,22 @@ def run_family(family: str, args, m16, labels, label_sha, records, seeds,
                         "(focus_cell_only=False); refusing to guess cells")
                 species, drug = focus
                 verify_no_data_evidence(fs, split, species, drug)
-                cell_idx = np.flatnonzero(
-                    labels.species.eq(species) & labels.drug.eq(drug))
-                tr = sp["train_idx"][np.isin(sp["train_idx"], cell_idx)]
-                te = sp["test_idx"][np.isin(sp["test_idx"], cell_idx)]
-                rows.extend(no_data_cell_rows(cell_summary(
-                    sp, contract, species, drug, n_train=len(tr),
-                    n_test_ft=0, n_test_split=len(te), seeds=seeds,
-                    label_sha=label_sha), models))
+                n_train, n_test_split = cell_split_counts(
+                    labels, sp, species, drug)
+                rows.extend(unevaluable_cell_rows(cell_summary(
+                    sp, contract, species, drug, n_train=n_train,
+                    n_test_ft=0, n_test_split=n_test_split, seeds=seeds,
+                    label_sha=label_sha), models, "NO_DATA"))
                 continue
             agg = aggregate_ft_preds(fs)
             cells = ([focus] if focus is not None else
                      sorted({(r.species, r.drug) for r in agg.itertuples()}))
+            if focus is None:
+                # multitask: metrics define the full cell universe; cells with
+                # metrics evidence but no pred rows stay in the denominator
+                rows.extend(unevaluable_missing_cell_rows(
+                    fs, split, labels, sp, contract, seeds, models, label_sha,
+                    cells))
             for species, drug in cells:
                 ft_cell = agg[(agg.species == species) & (agg.drug == drug)]
                 if ft_cell.empty:
