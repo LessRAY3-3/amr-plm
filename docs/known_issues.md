@@ -63,20 +63,24 @@
    扩大（runbook 只跑 family/time）。
 2. **P0c：G3b WT-LR 基线 + 差值 CI**（需前置：代码今夜派、判定前需确认 WT-LR
    口径）：未执行前 G3b **不得称完整预注册 PASS**。
-3. **SAE pooled-BH 全局显著计数**（**已派发，CPU 4 路运行中，计数未出**）：
-   代码已随 commit **`4a7a9f9`** 同步；annotations 产物在 win4070 齐全
-   （dict4096/dict32768/dict1024_l1x5/dict1024_l1x15、
-   `esmc600m_allele_L18.npz`、zero_shot_tem1_calibration、esmc-6b detail，
-   2026-10-26 复检）。首派 4 路默认 device 与 ft03 争 GPU → **四档 CUDA
-   OOM**，证据移 `logs/sae_pooledbh_oom_20261026/` 与
-   `results/sae_pooledbh_oom_20261026/`（G4 family 队列未受影响）；CPU 单线程
-   4 路仅用 4/24 核，约 2.5 min 后主动优化停止，证据在
-   `logs/sae_pooledbh_cpu1_20261027/` 与
-   `results/sae_pooledbh_cpu1_partial_20261027/`。现行：4 路并发、
-   `--device cpu`、OMP/MKL/OPENBLAS 各 4 线程、nice 10（driver PID 6125、
-   worker PID 6126–6129，时点记录、非长期保证），每路约 3.3–3.6 核、合计约
-   14 核，输出 `results/sae_pooledbh/<dict>`；**尚未完成，不得写 pooled
-   计数**。旧跨家族 min-q 计数（q=0.018 1 个边缘命中）降为历史。
+3. **SAE pooled-BH 全局显著计数**（**已迁 m3 缓存复用方案运行中，计数未出**）：
+   代码已随 commit **`4a7a9f9`** 同步。win4070 三轮留证停止（G4 ft03 全程
+   未受影响）：① 默认 device 4 路与 ft03 争 GPU 四档 CUDA OOM
+   （`logs/sae_pooledbh_oom_20261026/`、`results/sae_pooledbh_oom_20261026/`）；
+   ② CPU 单线程 4 路仅 4/24 核、约 2.5 min 优化停止
+   （`logs/sae_pooledbh_cpu1_20261027/`、`results/sae_pooledbh_cpu1_partial_20261027/`）；
+   ③ 4 路×4 线程约 30 min 各档仅 ~11–14%、主动停止去重
+   （`logs/sae_pooledbh_win_cpu4_partial_20261027/`、
+   `results/sae_pooledbh_win_cpu4_partial_20261027/`）。**现行（m3）**：四档
+   weights+embedding 已传 m3（约 511 MB），`esmc600m_allele_L18.npz` sha256
+   `cd96bb49…fb71d7b` 双机一致、其余输入 hash 一致、meta 均 layer18；利用
+   `mutant_emb_tem1_L18.npz` / `mutant_emb_kpc2_L18.npz` **字典无关可复用**，
+   先单跑 dict4096（PID 29160，12 线程）建共享缓存（约 1.5 min 到
+   384/4997），driver PID 29219 **fail-closed** 检查
+   `latent_annotations.csv`+两 cache 非空后复制到其余 3 档并以 4 线程/档
+   并发（PID 均为时点记录、非长期保证）；输出 m3 `results/sae_pooledbh/<dict>`；
+   **尚未完成，不得写 pooled 计数**。旧跨家族 min-q 计数（q=0.018 1 个
+   边缘命中）降为历史。
 4. **29 summary_full producer 仍阻塞**（不应盲派）：`summary_full.csv` 的
    group 列分组词表/成员自相矛盾（9HIV1/9INFA 被标 `enzyme_microbe`，与
    `zs_05_full_pgym.py` VIRAL_ORG 规则冲突；产物词表与代码词表不同）——

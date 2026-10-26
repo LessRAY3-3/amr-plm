@@ -10,6 +10,36 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-27 · SAE 迁 m3 缓存复用方案（win4070 4×4 留证停止；dict4096 建缓存 + fail-closed 接续运行中）（m3 + win4070）
+
+- **问题（SAE 派发续）**：win4070 CPU 四路吞吐不足（~30 min 各档仅
+  ~11–14%），能否迁移更快机器并去掉四档重复嵌入？
+- **迁移原因**：m3 已有 ESMC-600M 缓存、16 核 64 GB 且负载低；SAE 四档
+  weights+embedding 已传 m3（约 511 MB）；`esmc600m_allele_L18.npz` sha256
+  `cd96bb491dae1d35e1179201f2b1562afa761db439986b55ac758ec90fb71d7b`
+  双机一致，g3b detail / allele_seqs / TEM1 校准等其余输入 hash 亦一致；
+  四档 meta 均为 layer18。
+- **缓存复用优化**：`25_sae.py analyze` 的 `mutant_emb_tem1_L18.npz` 与
+  `mutant_emb_kpc2_L18.npz` **与字典无关、可跨档复用**——m3 先单跑
+  dict4096（PID 29160，`--device cpu`，12 线程）建共享缓存（首档约 1.5 min
+  已到 384/4997，明显快于 win），不再四档重复嵌入。
+- **fail-closed 接续**：driver PID 29219 等 dict4096 完成后**强制检查**
+  `latent_annotations.csv` + 两个 mutant cache 均存在非空，**缺任一 exit 1
+  不启动**；通过后把两个 cache 复制到其余 3 档 outdir，再以 4 线程/档并发
+  跑 dict32768 / dict1024_l1x5 / dict1024_l1x15。输出统一 m3
+  `results/sae_pooledbh/<dict>`。PID 为本次启动时点记录、非长期保证。
+- **win4070 侧留证停止**：4 路×4 线程约 30 min、各档仅 ~11–14%，主动停止
+  去重，证据在 `logs/sae_pooledbh_win_cpu4_partial_20261027/` 与
+  `results/sae_pooledbh_win_cpu4_partial_20261027/`；G4 ft03 不受影响。
+  此前 OOM / cpu1 两轮证据路径不变（见上一条目）。
+- **运行中、未完结**：无 `q_pooled` 最终计数，**不得写完成/pooled 计数**；
+  m3 G4 family 队列独立继续（tier1 已正常完成多 job），win4070 G4 亦继续。
+- **headline 数字**：N/A（运行中，无最终计数）。3-seed mean ± std = N/A；
+  paired bootstrap（B=10,000）95% CI = N/A。
+- **commit**：`4a7a9f9`（实验运行所依据的已推送代码树）
+- **产出机器署名**：m3（dict4096 建缓存 + 三档接续 + G4 tier1 队列）+
+  win4070（4×4 部分运行留证 + G4 ft03 队列）。
+
 ## 2026-10-27 · P1 family 与 SAE 已派发；SAE OOM 留证后改 CPU 优化运行（win4070 + m3）
 
 - **问题（P1 + SAE 派发）**：G4 family/time 补跑（runbook §5）与 SAE
