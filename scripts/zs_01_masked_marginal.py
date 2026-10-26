@@ -47,7 +47,10 @@ def _lazy_no_grad(fn):
 
     return wrapper
 
-REPO = Path(os.environ.get("AMR_PLM_ROOT", Path.home() / "amr-plm"))
+# Default REPO = repo root derived from this file; AMR_PLM_ROOT overrides it
+# (cwd-independent — the old Path.home()/"amr-plm" default broke any checkout
+# not sitting at ~/amr-plm).
+REPO = Path(os.environ.get("AMR_PLM_ROOT", Path(__file__).resolve().parents[1]))
 DATA_PROTEINGYM = REPO / "data" / "raw" / "proteingym"
 DATA_KPC = REPO / "data" / "raw" / "kpc2"
 OUT_TEM1 = REPO / "results" / "zero_shot_tem1_calibration"

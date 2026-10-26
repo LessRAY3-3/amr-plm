@@ -24,7 +24,9 @@ length-normalised k-mer profiles, plus an n_alleles column (script 16 parity).
 Evaluation: random split on frozen audit_v3 splits, 17 G1 PASS cells,
 logreg/rf x seeds 42/43/44, grouped bootstrap B=10,000 — same harness as
 script 16 (verified_split / evaluate_cell imported, not copied). Compared
-against results/kmer_baseline/metrics.csv presence rows. Diagnostic only;
+against results/kmer_baseline/metrics.csv presence rows on the full
+17 cells x models denominator: an inner join that drops any expected
+(species, drug, model) row fails closed. Diagnostic only;
 threshold 0.5 is not a clinical operating point.
 """
 from __future__ import annotations
@@ -440,7 +442,33 @@ def run_eval(
     return pd.DataFrame(rows)
 
 
-def compare_presence(kmer: pd.DataFrame, presence_csv: Path) -> pd.DataFrame:
+def expected_join_keys(cells, models=MODELS) -> set[tuple[str, str, str]]:
+    """Every (species, drug, model) the delta table must cover after the join."""
+    return {(sp, dr, m) for sp, dr in cells for m in models}
+
+
+def assert_complete_join(got_keys, expected_keys,
+                         label: str = "kmer_recon_vs_presence") -> None:
+    """Fail-closed inner-join denominator: no silently dropped comparison rows.
+
+    ``17 G1 PASS cells x models`` is the published denominator; an inner join
+    that quietly loses a cell/model (missing presence row, non-OK kmer row)
+    must abort instead of shrinking the comparison set.
+    """
+    got = {(str(sp), str(dr), str(m)) for sp, dr, m in got_keys}
+    expected = {(str(sp), str(dr), str(m)) for sp, dr, m in expected_keys}
+    missing = sorted(expected - got)
+    extra = sorted(got - expected)
+    if missing or extra:
+        raise ValueError(
+            f"{label}: inner-join denominator mismatch: got {len(got)} rows, "
+            f"expected {len(expected)}; missing={missing[:5]} unexpected={extra[:5]}"
+        )
+
+
+def compare_presence(kmer: pd.DataFrame, presence_csv: Path,
+                     cells) -> pd.DataFrame:
+    """kmer-recon vs presence metrics on the full expected cell x model grid."""
     pres = pd.read_csv(presence_csv)
     pres = pres[pres["split"].eq(SPLIT) & pres["model"].isin(MODELS)]
     keep = ["species", "drug", "model", "auroc_mean", "auprc_mean", "mcc_mean", "ece_mean"]
@@ -454,6 +482,10 @@ def compare_presence(kmer: pd.DataFrame, presence_csv: Path) -> pd.DataFrame:
         c: f"kmer_{c}" for c in ("auroc_mean", "auprc_mean", "mcc_mean", "ece_mean")
     })
     merged = k.merge(pres, on=["species", "drug", "model"], how="inner")
+    assert_complete_join(
+        zip(merged["species"], merged["drug"], merged["model"]),
+        expected_join_keys(cells),
+    )
     for metric in ("auroc", "auprc", "mcc", "ece"):
         merged[f"delta_{metric}"] = merged[f"kmer_{metric}_mean"] - merged[f"presence_{metric}_mean"]
     return merged.sort_values(["species", "drug", "model"]).reset_index(drop=True)
@@ -547,7 +579,7 @@ def main(argv=None) -> int:
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     metrics.to_csv(args.out, index=False)
-    delta = compare_presence(metrics, args.presence_metrics)
+    delta = compare_presence(metrics, args.presence_metrics, cells)
     delta.to_csv(args.out_delta, index=False)
 
     stats.update({

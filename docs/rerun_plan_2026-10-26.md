@@ -1,0 +1,492 @@
+# AMR-pLM 今晚补跑/补证 Runbook（2026-10-26 夜）
+
+> 来源：补跑规划 agent（agent-195）只读规划稿（同日夜），本文整理为可执行版；
+> 保留其精确命令、输入、hash、机器串行顺序、验收与耗时估计。
+> **派发分级三档**：今夜直接派 ／ 需前置（先写小代码或先确认口径）／
+> 不应盲派（依赖外部条件或权威来源，缺一即停）。
+>
+> **状态更新（2026-10-26 收口版）**：P0b（RQ5 三 seed）**已完成**，见 §3——
+> 18.16%±2.42pp 为 3-seed 主口径，**不是待重训项**；P0a（8-seed sidecar）
+> **已收口**（按"有就用"取回 sidecar、未重跑；rebuild exit 0，10/10/9，见 §2）；
+> P1（G4 family/time）**本地准备完成**、待代码同步后派发（完工为数日尺度）；
+> 远端连通性已恢复（`ssh win4070` / `ssh m3`，两机 HEAD=`3af8b31`）。
+> **G4 的 10-seed ±0.02 预注册口径不在本轮扩大范围**，本 runbook 只跑
+> family/time（四切分缺口）。
+
+## 0. 已核实的关键事实（决定方案形态）
+
+| # | 事实 | 证据 |
+|---|---|---|
+| 1 | P0a 缺的只是 **8-seed provenance sidecar**（`paired_delta_vs_presence_family_seed8.json`）；两个 metrics CSV 和 3-seed sidecar 都在 | `results/embed_baseline/` 目录清单；`experiments/rebuild_seed_stability.py:224-251` 恢复命令 |
+| 2 | P0b 的 s42 bug **只在 joint 表的行选择层**：s42 joint 表 3844 行（每个基因组在 Ec/Kp 两个头下各出一行，1922+1922），s43/s44 是正确的 1922 行（989+933）；`preds_random.csv` 三个 seed 均 8647 行无异常。s42 的 joint_summary 因此把 fleet 合计（1922/498）误标为两行 | `results/ft03/s42/joint_cazavi_meropenem_random.csv` 计数；`results/ft03/s42/joint_summary_random.csv`；现行 ft_03 已有物种过滤 `scripts/ft_03_multitask_ordinal.py:1071` |
+| 3 | **P0b 无需重训 s42**：把 s42 joint 表按 `row.species == 基因组真实物种`（来自 `data/processed/audit_v3/labels_genome_drug.csv`）过滤后，用 ft_03 现行汇总公式重算即得新口径；过滤后应复现 989/933 与 n_carriers 334 | 上述 + `scripts/rv02_rq5_final.py`（硬编码 s43/s44、断言 334） |
+| 4 | FT 排除表**已是默认开启**（`--exclude-alleles` 默认 `data/processed/study_b_d179y_exclusion.csv`，仅 `--no-exclusion` 关闭） | `ft_03_multitask_ordinal.py:155-176`、`ft_01:771`、`ft_02:732` |
+| 5 | **checkpoint 路径不含 fold**：`models/ft03/seed{seed}/checkpoint.pt`、`models/ft0X/<slug>` → family/time 补跑**必须显式 `--ckpt-dir`**，否则覆盖 random 折 checkpoint | 各脚本 `save_checkpoint` |
+| 6 | `24_ft_paired_delta.py` 的 FAMILIES glob **硬编码 `preds_random.csv`**；`28_g4_tost.py` 写死 `g4_tost_summary.csv` 且 QC 只数 OK 行 → family/time 需小改或新变体（已由 24 扩展 + `experiments/g4_tost_fold.py` 承接，见 §5.0） | 脚本本体 |
+| 7 | SAE 的 pooled family×latent BH **代码已修**（`25_sae.py:363-380, 984-1027`），只欠**在产物上重跑 analyze 再生计数**；产物 `results/sae/` 与 `esmc600m_allele_L18.npz` 只在 win4070 | Glob + 脚本 |
+| 8 | 29 的 `summary_full.csv` group 列**来源不可考且自相矛盾**：`A0A192B1T2_9HIV1_Haddox_2018`、`A0A2Z5U3Z0_9INFA_Doud_2016` 被标 `enzyme_microbe`，而 `zs_05_full_pgym.py:87-111` VIRAL_ORG 明确含 9HIV1/9INFA；zs_05 现行 `_group_of` 词表（`enzyme_amr/human_other`）又与产物词表（`enzyme_microbe/human_viral`）不同 | summary_full.csv、group_headline.csv、zs_05:352-358 |
+| 9 | G3b 金标可再生：`data/raw/kpc2/41559_2025_2804_MOESM4_ESM.xlsx` 在；raw 37 行 gold = `data/raw/kpc2/kpc2_directed_evolution.csv`（+ `kpc2_site_annotations.csv` + `kpc2_wt.fasta`，**仅存 win4070**，m4air 不能重算 hash，manifest 旧行保留为权威）；processed 轨迹表已改名 `data/processed/kpc2_directed_evolution_trajectory.csv`（76 行，mutation=论文 Ambler、position_precursor=sequential） | `data/raw/kpc2/`、`data/raw/sha256sums.txt` 注记行、processed 表头 |
+| 10 | 唯一硬实测耗时：ft03 每 seed **3.0–3.3 h**（win4070，`results/ft03/wrapup_job_walls.csv`）；tier4 m3max 双工吞吐 3.0 epoch/h（LOG 2026-10-20）。其余为区间估计 | 附依据于 §5.3 |
+
+**留给用户确认的三个口径问题**（不阻塞 P0a/P1 派发，阻塞 P0c 判定与 29）：
+
+1. **WT-LR 操作性定义**：全仓库只有"同源（家族内 WT-LR）"字样（`docs/proposal.md`
+   阶段 5 判据行），无任何实现或特征清单。§4 给出最小可辩护设计，需用户一行确认
+   （尤其"同源"特征口径）。
+2. **29 的权威 assay→group 来源**（见 §7，绝不猜分组）。
+3. 机器现状：win4070 上是否仍存 `results/embed_baseline/paired_delta_vs_presence_family_seed8.json`；`models/ft03/seed42/checkpoint.pt` 是否已被 clonal 救援覆盖（只影响 P0b 兜底路径，P0b 已按复算完成、不再依赖）。
+
+---
+
+## 1. 今晚总排序与三机串行队列
+
+```
+m4air（编排+小脚本+24/28 重算+文档）
+  ├─ T0  派 P0a（决策树见 §2）────────────── 立即
+  ├─ T0  rv02b_rq5_3seed.py（§3）────────── 已完成
+  ├─ T0  写 g3b_wtlr_delta_ci.py（§4）───── 立即（跑在 m3max 或本机；判定待口径确认）
+  ├─ T0  24 FAMILIES 扩展 + g4_tost_fold ── 已完成（§5.0 前置）
+  └─ T1  派 P1 队列后值守 merge/24/28
+win4070（GPU 单卡串行；CPU 重活只在空闲时）
+  ├─ T0  P0a option2（如需，CPU ~24min，先于 GPU 队列）
+  ├─ T1  ft03 family×3seed → ft03 time×3seed      （~18–20h）
+  ├─ T2  ft01 family×15 → ft01 time×15            （~60–90h）
+  ├─ T3  ft02 family×15 → ft02 time×15            （~45–75h）
+  └─ 空隙 CPU: SAE pooled-BH 重析（§6，nice 低优先）
+m3max（MPS/CPU）
+  ├─ T0  P0c WT-LR 计算（CPU 分钟级）
+  ├─ T1  tier1 family×15 → tier1 time×15          （~15–45h）
+  └─ T2  tier4 family×15 → tier4 time×15（双工）   （~30–90h）
+```
+
+**红线（贯穿）**：① 绝不写 `results/ft01|ft02|ft03|ft_tier1|ft_tier4/`（random 产物）
+与 `data/processed/splits/`、`data/processed/audit_v3/`；② 所有新产物走**新目录/
+新文件名**；③ P1 首任务先 `--dry-run` 冒烟再放全队列；④ 每条队列 fail-stop、
+done-marker 只在产物非空时落（照抄 `experiments/ft_queue.sh` 的锁/marker/merge
+契约——该脚本已加固，可直接当模板）。
+
+**派发前置（2026-10-26 更新，两条硬门）**：
+
+1. **代码同步（仍待人工）**：P1 §5.0 本地准备已完成，但新队列/统计脚本目前
+   **只在本地未提交工作树**——两台远端 **HEAD 均为 `3af8b31`**，尚无这些脚本。
+   派发（G4 fold 队列、SAE pooled-BH）前必须先**由用户确认提交/推送**并让两机
+   `git pull`（或等价同步经审查的同一 tree），然后按 **代码同步 → 输入/解释器
+   预检 → dry-run → nohup** 顺序执行（详见 §5.0）。**输入齐全不等于可直接
+   启动；不能照命令在远端找尚未同步的文件。**
+2. **连通性预检：已解决（2026-10-26 复检）**——正确连接为 **`ssh win4070`**
+   与 **`ssh m3`**，两机均已连通（机器角色名 **m3max** 可继续用作分工称呼，
+   **SSH 命令一律用 `m3`**）。早前"win4070 SSH 超时 / m3max 主机名无法解析"
+   为历史预检记录，已失效。**P0a sidecar 与 SAE 输入已确认可用**（P0a 已按
+   "有就用"收口，见 §2；SAE/G4 输入在 win4070 与 m3 均齐全，见 §5/§6）。
+
+---
+
+## 2. P0a — 8-seed sidecar 补回：**已完成**（按"有就用"取回 sidecar，未重跑）
+
+**收口（2026-10-26，m4air + win4070）**：win4070 上 sidecar
+`paired_delta_vs_presence_family_seed8.json` 存在，按 **"有就用"** 直接取回
+（**未重跑 21 号**）。远端/本机 seed8 CSV sha256 **完全一致**：
+`84db46e6cd041f83ec77bda425c92db54af1d8de027529a6d359448a99f65f8a`；
+输入 hash 全匹配——features `83d7d9c2…77735`、labels `38a5a4f6…ffa2e`、
+inventory `0b8a4f4b…dec3b`。sidecar 字段校验：seeds = 42–49、n_boot = 10,000。
+**验收**：`.venv/bin/python experiments/rebuild_seed_stability.py --out
+results/embed_baseline/seed_stability_rebuild.csv` **exit 0**；输出
+`results/embed_baseline/seed_stability_rebuild.csv` + 同名 `.json`，
+**24 cells**、**flips_run3=10 / flips_run8=10 / stable=9**，
+lost = **Ec ertapenem-rf**、gained = **Ec ceftazidime-rf**（与
+`results/embed_baseline/family_seed_stability.md` 一致）。B=10,000。
+**P0a 关闭**——"缺 sidecar / exit 2"是**修复前历史状态**，不再是当前状态。
+
+（以下输入检查与路径 1/2 决策树保留为**历史/兜底参考**：未来 sidecar 若再缺失，
+仍按"有就用、没有就跑 21 号重生成"执行；本节命令未改。）
+
+### 输入存在性检查（win4070）
+```bash
+ssh win4070 'cd ~/amr-plm && ls -l \
+  results/embed_baseline/paired_delta_vs_presence_family_seed8.csv \
+  results/embed_baseline/paired_delta_vs_presence_family_seed8.json \
+  results/embed_baseline/paired_delta_vs_presence_family.csv \
+  results/embed_baseline/paired_delta_vs_presence_family.json \
+  results/embeddings/genome_features_esmc600m.npz \
+  data/processed/audit_v3/labels_genome_drug.csv \
+  data/processed/audit_v3/gene_inventory.csv \
+  data/processed/splits/family.npz'
+ssh win4070 'cd ~/amr-plm && sha256sum results/embeddings/genome_features_esmc600m.npz \
+  data/processed/audit_v3/labels_genome_drug.csv data/processed/audit_v3/gene_inventory.csv'
+# m4air 侧对齐：
+shasum -a 256 results/embed_baseline/paired_delta_vs_presence_family_seed8.csv
+```
+期望 hash 前缀（`rebuild_seed_stability.py:243-246`）：features `83d7d9c2…77735`、
+labels `38a5a4f6…ffa2e`、inventory `0b8a4f4b…dec3b`。两侧 seed8 CSV 的 sha256
+必须一致。
+
+### 路径 1（首选）：找回 sidecar（分钟级）
+若 win4070 仍有 `paired_delta_vs_presence_family_seed8.json`：
+```bash
+scp win4070:~/amr-plm/results/embed_baseline/paired_delta_vs_presence_family_seed8.json \
+    results/embed_baseline/
+# 验 sidecar 字段：seeds=="42,43,44,45,46,47,48,49"、n_boot==10000、
+# labels_sha256 与 3-seed sidecar 相同、features_sha256==83d7d9c2…
+.venv/bin/python experiments/rebuild_seed_stability.py
+```
+
+### 路径 2：8-seed 全量重跑（win4070 CPU，~24 min）
+**写新路径，不覆盖既有 CSV**：
+```bash
+ssh win4070 'cd ~/amr-plm && ~/miniforge3/envs/amr/bin/python scripts/21_g2_paired_delta.py \
+  --splits family --models logreg,rf,xgb \
+  --seeds 42,43,44,45,46,47,48,49 \
+  --out results/embed_baseline/rerun_seed8/paired_delta_vs_presence_family_seed8.csv \
+  > logs/g2_seed8_rerun.log 2>&1'
+```
+21 号会自动写同名 `.json` sidecar（字段与 rebuild 校验兼容：`seeds` 为逗号串、
+`labels_sha256/n_boot/features_sha256` 齐全）。
+- **若重跑 CSV sha256 == m4air 权威 CSV**：把 `.json` 拷到
+  `results/embed_baseline/paired_delta_vs_presence_family_seed8.json`（新增文件，非覆盖）。
+- **若 hash 不同（跨机浮点噪声）**：不覆盖、不冒充——用 rebuild 的路径参数指向
+  重跑件验证：`.venv/bin/python experiments/rebuild_seed_stability.py
+  --metrics-8 results/embed_baseline/rerun_seed8/...csv --provenance-8 ...json`，
+  并在 LOG 记录双版本 hash。
+
+### fail-closed 验收（P0a）
+- `.venv/bin/python experiments/rebuild_seed_stability.py` **exit 0**（claim-check
+  默认开启即强制核对 `flips_run3=10 flips_run8=10 stable=9`，lost=ertapenem-rf /
+  gained=ceftazidime-rf 与 `results/embed_baseline/family_seed_stability.md` 一致）；
+  输出落 `tmp/rebuild_seed_stability/seed_stability_rebuild.{csv,json}`。
+- 任何缺件/seed 集合不符/labels_sha 不一致 → exit 2，**无产物写出**。
+- 日志：`logs/g2_seed8_rerun.log`（路径 2）；重建产物自带 provenance（输入四件 sha256）。
+
+---
+
+## 3. P0b — RQ5 三 seed：**已完成（复算 s42 joint 口径，未重训）**
+
+**结论（现行主口径）**：**Kp 18.16%±2.42pp**（s42-filtered/s43/s44 三 seed，
+ddof=1，n_carrier=334/折）；实测对照 Kp 0/46、Ec 0/19。
+逐 seed Kp 比例：s42-filtered **62/334 = 0.1856**、s43 **68/334 = 0.2036**、
+s44 **52/334 = 0.1557**。
+
+**实现与口径（`scripts/rv02b_rq5_3seed.py`）**：按 genome 实际物种
+（`data/processed/audit_v3/labels_genome_drug.csv`）过滤 joint 表双头行——
+s42 **3844→1922**（丢 1922 行错头行），s43/s44 不丢行；过滤后逐 seed
+Ec 989 / Kp 933、Kp n_carriers 334；s43/s44 与旧 `joint_summary_random.csv`
+**回归逐位一致**（证明口径无漂移）。s42 为**口径复算**（非重训）；旧
+`results/ft03/rq5_final.txt`（双 seed 17.96%±3.4pp）**原样保留为历史**。
+
+**产物（全在 `results/ft03/rq5_3seed/`）**：`joint_summary_s42_filtered.csv`、
+`rq5_3seed_summary.csv`、`rq5_final_3seed.txt`、`provenance_rq5_3seed.json`
+（三输入 sha256 + 过滤行数 + 公式/threshold/seed 断言）。
+
+**验收**：exit 0；断言 Ec=989/Kp=933、n_carriers=334、obs（Ec 0/19、Kp 0/46）、
+s43/s44 回归一致；任何断言失败 exit 非 0、无输出文件（原子写）。
+
+**兜底（未启用）**：若过滤后计数无法复现 989/933/334 才升级重训 s42
+（win4070 ~3.3 h，`--seeds 42`，命令同 §5.1 ft03）；本次复算成功，**无需重训**。
+
+---
+
+## 4. P0c — G3b WT-LR 同源基线 + paired/grouped bootstrap ΔCI（CPU，分钟级）
+需前置：**代码今夜派、判定前需用户确认 WT-LR 口径一行**（"同源（家族内 WT-LR）"全仓库
+无操作性定义；**绝不把 one-hot 位点指示当 WT-LR**——one-hot 两行与 WT-LR 行在
+输出中必须是三个独立 baseline 名）。
+
+### 设计（最小新脚本 `scripts/zs_02b_wtlr_delta_ci.py`）
+- **宇宙/金标**：`results/g3b_kpc2/*__kpc2_full_scan.csv` 的 5,567 单突变；
+  label = 定向进化有益集（raw gold `data/raw/kpc2/kpc2_directed_evolution.csv`，
+  由 `scripts/10_kpc2_directed_evolution.py` 从
+  `data/raw/kpc2/41559_2025_2804_MOESM4_ESM.xlsx` 再生；或以三份
+  `*__kpc2_eval_detail.csv` 的 `label` 列三方互验一致后取用——不一致即 abort）。
+- **WT-LR（建议口径，待确认）**：sklearn LogisticRegression（class_weight=balanced）
+  在 **WT 相对特征**上监督学习——BLOSUM62(wt→mut)、Grantham、Δcharge/
+  Δhydropathy/Δvolume + **家族内同源特征**（KPC 家族比对逐位 WT 频率/熵，家族
+  序列 = `data/processed/allele_seqs.fa` KPC 等位 + `data/processed/bldb_mutations.csv`
+  KPC 行；输入 sha256 入 provenance）。预测用 **OOF**（GroupKFold 按
+  `sequential_pos` 分组，禁位置记忆泄漏；seed 42/43/44 三次取均值）。
+- **统计单元 = sequential_pos（位点分组）**：paired grouped bootstrap
+  **B=10,000**，按位点有放回抽样（同一位点的全部替换同进同出），打分器与基线用
+  **同一组重采样**；单类重采样跳过并计数（沿用 `rv01_prosst_g3b_ci.py` 口径）。
+- **PASS 判据**：面板最优打分器（6B，AUROC 0.758）对**每一个**基线
+  （`onehot_omega_loop`、`onehot_known_decision`、`wt_lr_family_homology`）的
+  ΔAUROC 95% CI **下界 > 0** 才算 G3b 完整预注册 PASS；4 个打分器全部同表输出
+  （敏感性）。
+- **输出**：`results/g3b_kpc2/g3b_wtlr_delta_ci_B10000.csv` + `.sha256` +
+  provenance json；**不覆盖** `g3b_auroc_summary*.csv`。
+
+### 命令、验收、耗时
+```bash
+python scripts/10_kpc2_directed_evolution.py          # 仅当 gold CSV 缺失时（输入 xlsx 已在）
+python scripts/zs_02b_wtlr_delta_ci.py --n-boot 10000  # m3max 或 m4air
+```
+- **fail-closed 验收**：三份 detail label 一致、join 1:1、n=5567、
+  n_beneficial==gold 计数、OOF 每折两类齐、B=10000 与 seed 入档；exit 0 才引用。
+- 耗时：bootstrap（~293 组×10k）分钟级；家族比对构建分钟级。
+
+---
+
+## 5. P1 — G4 family/time 补全（多日队列；**本地准备已完成，待代码同步 + 远端预检后派发**）
+派发口径（2026-10-26 更新）：**§5.0 本地准备已完成**（24/g4_tost_fold/四套队列
++ dry-run + 测试全绿）；**派发以"代码同步 → 输入/解释器预检 → dry-run → nohup"
+为硬前置**（脚本只在本地未提交工作树，远端没有，见 §1 派发前置）。派发后
+**先冒烟后放量；完工是数日尺度，需管理预期。** 预注册"四切分"缺口的
+关闭动作；**绝不覆盖 random 结果与 frozen splits**。收齐并逐折验收前，**不得称
+四切分完整验证**。**10-seed ±0.02 预注册口径不在本轮扩大**（先 family/time）。
+
+### 5.0 前置（**本地准备已完成**，2026-10-26；39 格验收保留）
+
+已完成（全部在**本地未提交工作树**，详见 LOG 2026-10-26 工程准备条目）：
+
+1. `scripts/24_ft_paired_delta.py` FAMILIES 增 10 个 fold keys（pattern 用 fold
+   文件名、splits 钉死防错配）：
+   `ft01_family|ft01_time|ft02_family|ft02_time|ft_tier1_family|ft_tier1_time|ft_tier4_family|ft_tier4_time`
+   （`results/<tier>_<fold>/*/s*/preds_<fold>.csv`，pinned `("family",)`/`("time",)`）、
+   `ft03_family|ft03_time`（`results/ft03_<fold>/s*/preds_<fold>.csv`）。
+   24 旧 ft01/ft03 random 重算与既有权威 CSV **关键数值逐位一致**（回归护栏）。
+2. 新 `experiments/g4_tost_fold.py --fold family|time`：读 5 个
+   `paired_delta_<key>_vs_presence.csv`；**QC = 39 cell × 3 models 全部在场**，
+   非 OK 格**不丢分母**（带 status 入表）且**不评 TOST**；输出
+   `results/ft_paired_delta/g4_tost_summary_<fold>.csv` + sha256——**不触碰**
+   `g4_tost_summary.csv`（random 权威）。
+3. 新队列：`experiments/ft_queue_fold_lib.sh` 公共库 +
+   `ft_queue_family.sh` / `ft_queue_time.sh`（win4070）+
+   `ft_queue_m3_family.sh` / `ft_queue_m3_time.sh`（m3max）；锁/done-marker/
+   产物校验/fail-stop/fail-closed merge 语义沿用加固版 `ft_queue.sh` 模板，
+   按 fold 改 `--outer-fold`、out 树、`--ckpt-dir`、MARKDIR
+   （`logs/ft_queue_<fold>_done`）、merge glob（`metrics_<fold>.csv`/
+   `preds_<fold>.csv`）。
+4. **四套队列真实 dry-run 均 rc0、stderr 为空、零副作用**；fold 队列专项测试
+   **45 项**；完整门：ruff 通过、`.venv-ci` **433 passed / 7 skipped /
+   1 deselected**、`.venv` **438 passed / 2 skipped / 1 deselected**。
+
+**远端启动顺序（必须按序，缺一不可）**：
+
+1. **代码同步（人工前置，仍未完成）**：上述脚本目前**只在本地未提交工作树**
+   ——两台远端 **HEAD 均为 `3af8b31`**，尚无这些文件。派发前须**由用户确认
+   提交/推送**，并让 win4070/m3（SSH 名）`git pull`（或等价同步经审查的同一
+   tree）。**输入齐全也不得直接启动；不得照命令在远端找尚未同步的文件。**
+2. **输入/解释器预检**：输入侧已确认——G4 所需 family/time splits、exclusion、
+   labels/inventory 等在 win4070 与 m3 均齐全（2026-10-26 复检）；仍需实测
+   两机 python 解释器路径后放行。
+3. **dry-run**：四套队列各先真实 `--dry-run`（rc0、stderr 空、零副作用）。
+4. **nohup 启动**（family 先行；family 折 ALL DONE 后再启 time 折）。
+
+**远端启动命令（同步 + 预检 + dry-run 全过后才执行）**：
+
+```bash
+# win4070：family 先行；ALL DONE 后换 ft_queue_time.sh 再启 time 折
+ssh win4070 'cd ~/amr-plm && nohup bash experiments/ft_queue_family.sh \
+  > logs/ft_queue_family_launch.log 2>&1 &'
+# m3（角色名 m3max）：ft_queue_m3_family.sh / ft_queue_m3_time.sh 同理；
+# MPS 同时只跑一个 fold 队列（family 与 time 不并行）
+ssh m3 'cd ~/amr-plm && nohup bash experiments/ft_queue_m3_family.sh \
+  > logs/ft_queue_m3_family_launch.log 2>&1 &'
+```
+
+**39 格×折 fail-closed 验收保留**（§5.4）：每 fold 的 24 产物含全部 39 格
+（tier1-4 各 5 + ft03 19）× 3 presence 模型行、seed 集合 == `42,43,44`；
+`g4_tost_fold` 39 格在场才评 TOST。**收齐并验收前不得称四切分完整验证。**
+
+### 5.1 每档确切命令（模板；5 格 = `Kp meropenem / Kp piperacillin-tazobactam / Ec aztreonam / Ec ceftazidime / Kp ertapenem`，slug 同 `ft_queue.sh`）
+
+**ft03（tier5，19 格 = 17 G1 头 + 2 CASE_ONLY 头；每 seed 单进程，实测 3.0–3.3 h/seed）**
+```bash
+# win4070；--extra-drugs 保留 19 格结构；--ckpt-dir 必须显式！
+cd ~/amr-plm && ~/miniforge3/envs/amr/bin/python scripts/ft_03_multitask_ordinal.py \
+  --seeds 42 --outer-fold family \
+  --exclude-alleles data/processed/study_b_d179y_exclusion.csv \
+  --extra-drugs ceftazidime/avibactam \
+  --out-dir results/ft03_family/s42 --ckpt-dir models/ft03_family \
+  > logs/ft03_family_s42.log 2>&1
+# s43/s44 同；time 折：--outer-fold time --out-dir results/ft03_time/s4X --ckpt-dir models/ft03_time
+```
+
+**ft01 LoRA-600M（tier2，估 2–3 h/作业）**
+```bash
+~/miniforge3/envs/amr/bin/python scripts/ft_01_lora_esmc600m.py \
+  --seeds 42 --outer-fold family \
+  --species "Klebsiella pneumoniae" --drugs "meropenem" \
+  --exclude-alleles data/processed/study_b_d179y_exclusion.csv --confirm-lora-targets \
+  --out-dir results/ft01_family/klebsiella-pneumoniae-meropenem/s42 \
+  --ckpt-dir models/ft01_family > logs/ft01_family_klebsiella-pneumoniae-meropenem_s42.log 2>&1
+# 5 格 × seed 42/43/44；time 折换 --outer-fold time + results/ft01_time/ + models/ft01_time
+```
+
+**ft02 fullFT-300M（tier3，估 1.5–2.5 h/作业）**：同上换
+`scripts/ft_02_fullft_esmc300m.py --no-save-backbone`，out
+`results/ft02_<fold>/<slug>/s4X`、ckpt `models/ft02_<fold>`。
+
+**tier1 frozen-600M+head（m3max，估 0.5–1.5 h/作业）**
+```bash
+python scripts/ft_02_fullft_esmc300m.py --seeds 42 --outer-fold family \
+  --species "..." --drugs "..." \
+  --exclude-alleles data/processed/study_b_d179y_exclusion.csv \
+  --frozen-head-only --model esmc-600m --no-save-backbone \
+  --out-dir results/ft_tier1_family/<slug>/s42 --ckpt-dir models/ft_tier1_family
+```
+**tier4 fullFT-600M（m3max 双工，估 2–5 h/作业，`ft_worker2.sh` 并发=2 吞吐 1.4x）**：
+同上加 `--full-finetune --model esmc-600m --batch-size 16 --grad-accum 1 --compile`，
+out `results/ft_tier4_<fold>/`、ckpt `models/ft_tier4_<fold>`。
+
+### 5.2 输入存在性检查（两机各跑）
+```bash
+ls data/processed/splits/family.npz data/processed/splits/time.npz \
+   data/processed/study_b_d179y_exclusion.csv data/processed/allele_seqs.fa \
+   data/processed/amrfinder_variants.csv data/processed/audit_v3/g1_counts_with_clones.csv \
+   data/processed/audit_v3/labels_genome_drug.csv
+# 五档训练脚本 --dry-run 冒烟（分钟级）：
+python scripts/ft_03_multitask_ordinal.py --outer-fold family --dry-run ...
+python scripts/ft_01_lora_esmc600m.py --outer-fold family --dry-run ...
+# ft02/tier1/tier4 同理
+```
+注意：ft03 的 family 折 Kp 格大概率 `SINGLE_CLASS_TEST/UNAVAILABLE`（G2 family
+折 Kp 全格不可评估是已知格局）——属预期，status 入表即可，不算失败。
+
+### 5.3 耗时账（依据）
+| 队列 | 作业数 | 单作业 | 小计 | 依据 |
+|---|---|---|---|---|
+| ft03 family+time | 6 进程 | 3.0–3.3 h | **18–20 h** | wrapup_job_walls.csv 实测 |
+| ft01 两折 | 30 | 2–3 h | 60–90 h | 10-16→10-17 队列 15 作业 ≈1.5 天反推 |
+| ft02 两折 | 30 | 1.5–2.5 h | 45–75 h | 10-17→10-18 resume 反推 |
+| tier1 两折（m3） | 30 | 0.5–1.5 h | 15–45 h | frozen 主干只训头 |
+| tier4 两折（m3 双工） | 30 | 2–5 h | 30–90 h | 双工 3.0 epoch/h（LOG 10-20） |
+
+**建议削峰**：今夜先全速推 **family 折**（外推区，G2 翻盘所在，科学价值最高），
+time 折排队尾。win4070 串行总量 ≈5–8 天、m3max ≈2–4 天——"今晚派发"≠"今晚完工"。
+
+### 5.4 merge / 24 / 28 重算与验收（每折完成后，m4air）
+```bash
+# merge（队列脚本内建 fail-closed，空 glob 不出 ALL DONE）
+.venv/bin/python scripts/24_ft_paired_delta.py --family ft03_family   # 等 10 个 family key
+.venv/bin/python experiments/g4_tost_fold.py --fold family            # 再 time
+```
+**fail-closed 验收（39 格×折）**：
+- 每 fold 的 24 产物含 **全部 39 格**（tier1-4 各 5 + ft03 19）× 3 presence 模型行；
+  seed 集合 == `42,43,44`（24 已内建 identity 校验）；ft 基因组越界 frozen test 行
+  会显式 `FT_GENOMES_OUTSIDE_FROZEN_SPLIT` 而非静默丢弃。
+- 28-fold：39 格在场（缺格即 RuntimeError），TOST 判定只对 `status==OK` 格，
+  非 OK 带 status 入表；输出独立文件名，random 权威表零改动。
+- 对照断言：重跑一遍 random 折的 24 `--family ft01` 等 → 新输出与既有
+  `paired_delta_ft01_vs_presence.csv` 逐位一致后弃用（防 24 改动引入回归）。
+
+---
+
+## 6. SAE pooled-BH 派生计数再生（win4070 CPU 空隙，~0.5–2 h/档）
+派发口径：低优先 CPU；**须先同步同一代码树**（`25_sae.py` 的 pooled-BH 修复
+也在本地未提交工作树，远端 HEAD=`3af8b31` 尚无）**再执行**——输入已确认可用
+**不等于可直接启动**。代码修复已在（`25_sae.py:363-380`），本机无
+annotations 产物，需在 win4070 产物上重跑 analyze：
+```bash
+# win4070；对 4 个字典各跑一次；--out-dir 走新目录防覆盖
+for d in dict4096 dict32768 dict1024_l1x5 dict1024_l1x15; do
+  nice -n 10 ~/miniforge3/envs/amr/bin/python scripts/25_sae.py analyze \
+    --sae-dir results/sae/$d --out-dir results/sae_pooledbh/$d \
+    > logs/sae_pooledbh_$d.log 2>&1 &
+done
+```
+- **输入检查（2026-10-26 复检：win4070 上全部存在）**：`results/sae/dict4096/
+  dict32768/dict1024_l1x5/dict1024_l1x15/`（权重+meta）、
+  `results/embeddings/esmc600m_allele_L18.npz`、`data/processed/allele_seqs.fa`、
+  `results/g3b_kpc2/esmc-6b__kpc2_eval_detail.csv`、
+  `results/zero_shot_tem1_calibration/`。
+- **验收**：各档 exit 0；关联表含 `q_pooled` 列；stdout 的
+  `latents_pooled_q<0.05=N` 为新的**全局显著计数**；与旧"跨家族 min-q
+  （q=0.018 1 个边缘命中）"并排记录、旧口径降为历史。
+- 若产物不在 win4070：rsync 到 m3（角色名 m3max）跑（npz+权重 ≤2GB 级）。
+
+---
+
+## 7. 29 summary_full 权威 assay→group 来源恢复
+不应盲派——先恢复映射，后跑 29，绝不猜分组（不要今夜盲目派）。现状（§0 事实 8）：
+summary_full 的 group 列把 9HIV1/9INFA assay 归入 `enzyme_microbe`，与仓库自身
+VIRAL_ORG 规则直接矛盾；且产物词表与代码词表不同——**该列无 producer，不可信；
+分组词表/成员冲突未解前 29 不能称已修**。
+
+恢复顺序：
+1. 找 ProteinGym v1.3 substitutions zip（sha256 `3a837662…3b921`，在 win4070
+   `data/raw/`）内的官方 reference file（`ProteinGym_reference_file_substitutions.csv`，
+   含 per-assay taxon）——这是权威 assay→taxon 来源。
+2. 交叉核对：assay 名内嵌 UniProt organism mnemonic（HUMAN/NEIME/9HIV1…）→
+   UniProt taxonomy 批量解析；两源一致才落表。
+3. 映射落定后写唯一 producer `experiments/zs05_summary_full_producer.py`：从
+   `summary.csv` + `summary_6b_long/merged` 重算 delta、按**钉死的规则**
+   （enzyme_microbe=微生物/酵母酶；human_viral=后生动物+病毒）打 group，输出
+   **`summary_full_v2.csv`（新文件）** + provenance（映射来源+sha256）。
+4. `29_zs_library_tost.py` 需小改（`IN_CSV/OUT_CSV` 硬编码于 :26-27）加
+   `--in/--out`，跑出 `library_tie_tost_v2.csv`；新旧逐 assay 对照，**显式列出
+   移组 assay**（如 Haddox_2018、Doud_2016）及其对 `enzyme_microbe/human_viral`
+   分组 TOST 的影响。
+5. 若 1/2 都拿不到权威源 → **阻塞**，现有 29 输出标注"group provenance
+   unverified"，不得引用分组结论。
+
+---
+
+## 8. P2 — 95% 去重敏感性 / G2 rules 工具基线
+不应盲派（依赖外部条件）。
+
+### 8.1 95% 近重复去重敏感性
+- **依赖**：MMseqs2（m3max）。**红线**：只进新目录 `data/processed/dedup95/`、
+  `results/dedup95/`；frozen splits 与 audit_v3 一字不动。
+- 最小设计：`mmseqs easy-cluster`（`--min-seq-id 0.95`，linclust 模式）对
+  `data/processed/allele_seqs.fa`（355 等位）聚类 → 簇代表制重建训练视图 →
+  在新 splits（`data/processed/splits_dedup95/`，独立四件套+校验和）上重跑
+  21 号（random+clonal）与 ft03 1 档抽样，报 Δ 敏感性对照表。
+- **阻塞条件/待确认**：去重单元口径（等位级 for 研究 B vs 基因组行级 for 研究 A）
+  AGENTS.md 未细分——需用户一行确认，勿自定。缺 MMseqs2 即阻塞。
+- 产出口径：全部按"waiver 之上的补充敏感性"表述，不追溯改任何结论。
+
+### 8.2 G2 rules 工具基线（RGI / AMRFinderPlus）
+- **依赖**：CARD/RGI 生产环境（win4070 `~/localDB`）+ AMRFinderPlus+DB（m3max）；
+  属外部实验。
+- 最小设计：新 `scripts/29b_rules_baseline.py`（编号避开冲突）——RGI `main`
+  （strict/perfect）+ AMRFinderPlus 检出 → 按 **CARD ARO / AMRFinder drug-class
+  字段（权威映射，不手编）** 得 (species,drug) R/S 预测 → 21/24 同款 frozen
+  split + grouped paired bootstrap B=10,000 出 ΔCI（vs presence 最优头）。
+  输出 `results/rules_baseline/`（新树）。
+- **阻塞条件**：RGI/CARD DB 版本未钉、assemblies/ORF 输入缺、drug-class→主表药
+  映射未签核——任一不满足即停，不做近似替代。known_issues 的
+  `12` 号 main() 复跑可搭车同一台机器。
+
+---
+
+## 9. 完成后文档更新清单
+
+| 时机 | 文件 | 内容 |
+|---|---|---|
+| P0a 完成 | `experiments/LOG.md`（newest first） | 8-seed 证据链恢复：sidecar 找回或重跑 hash 对照、rebuild exit 0、10/10/9 复核；`docs/known_issues.md` 8-seed 项改为"sidecar 补齐、rebuild exit 0" |
+| P0b 完成 | 已完成 | LOG 2026-10-26 RQ5 三 seed 条目；README/报告/案例/卷宗/interview/methodology/proposal 附录/known_issues 已切 18.16%±2.42pp 主口径、17.96%±3.4pp 降历史 |
+| P0c 完成 | LOG.md、proposal 附录 B #1、methodology.md G3b 行、README | 依判定改写：ΔCI 齐全则 G3b 可称完整 PASS（带 WT-LR 定义引用）；否则补记仍缺项；baseline 三分命名入表 |
+| P1 各折收口 | LOG.md、proposal 附录 B #5、`experiments/g4_tiers_summary.md`（新增 family/time 分节或新表）、known_issues | 39 格×折判定 + TOST；"四切分完整验证"仅在两折收齐且 24/28 验收过之后改口径 |
+| SAE | LOG.md、known_issues、proposal 附录另记段 | pooled-BH 全局显著计数替换"待再生"；min-q 旧值留作历史 |
+| 29 | LOG.md、known_issues、report_draft* 分组段 | summary_full producer 补记、移组清单、29 v2 结论 |
+| P2 | LOG.md、known_issues | 启动即记设计与依赖判定；结果无论正负入 LOG |
+
+通用：所有新条目按 AGENTS.md LOG 契约（日期/问题/方法/3-seed mean±std 或 N/A/CI/
+commit `pending (base c30f860)`/机器署名）；push 前两层门（`.venv-ci` + `.venv`
+ruff+pytest）。
+
+---
+
+## 10. 派发分级汇总
+
+| 项 | 分级 | 机器 | 今夜动作 | 预计 |
+|---|---|---|---|---|
+| P0a sidecar 补回 | **已完成**（"有就用"取回 sidecar，未重跑；rebuild exit 0） | m4air+win4070 | 收口见 §2（24 cells，10/10/9） | 已完成 |
+| P0b RQ5 三 seed | **已完成**（s42 复算非重训） | m4air | 已出 18.16%±2.42pp | 已完成 |
+| P0c WT-LR+ΔCI | **需前置**（今夜派代码与计算，判定前确认 WT-LR 口径） | m3/m4air | 写 zs_02b + 跑 | 写 1–2 h，跑分钟级 |
+| P1 G4 family/time | **本地准备完成；待代码同步后派发**（远端连通/输入预检已过；dry-run 冒烟→family 折先行） | win4070+m3 | §5.0 已备（24/28+队列）；同步→预检→dry-run→nohup | 启动即；完工数日（§5.3） |
+| SAE pooled-BH | **待代码同步后派发**（输入已确认在 win4070；不得直接启动） | win4070 | 同步代码树后 4 档 analyze | 0.5–2 h |
+| 29 assay→group | **不应盲派** | — | 先恢复权威映射（§7），拿到才写 producer | 视映射获取 |
+| P2 95% 去重 | **不应盲派** | m3max | 等 MMseqs2+去重单元口径确认 | 新实验，另行排期 |
+| P2 G2 rules | **不应盲派** | win4070/m3max | 等 CARD/RGI 环境+drug-class 映射签核 | 外部实验，另行排期 |
+
+**剩余需人确认的三点**（见 §0 末）：WT-LR 特征口径一行确认；29 权威映射源的获取
+途径；win4070 上 seed8 sidecar 的存在性。
+
+---
+
+## 11. G5 S181T 后续研究引子（当前不执行）
+
+当前无湿实验条件：本项**不列入今晚/近期任务**，不冻结、不指派任何预注册或
+实验执行。仅留一个开放引子：**若未来有实验合作，可在同载体同宿主 WT 对照下
+评估 KPC-2 S181T 的相关药物表型（CAZ-AVI / ceftazidime / meropenem）**；
+届时的实验设计与判定标准由未来合作方共同制定，本文不预设。现状口径不变：
+S181T 仅 **`candidate, not validated`**；G5 探索（exploratory hypothesis
+generation）GO 不变，**validated/adopted 不升级**；多模型打分不能替代实验。

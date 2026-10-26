@@ -1,0 +1,2 @@
+Kp 0.1816±0.0242（s42-filtered/s43/s44 三 seed 口径，n_carrier=334/fold）；Ec 0/19；实测 Kp 0/46
+per-seed Kp prop：s42-filtered=0.1856（n_carrier=334，Ec989/Kp933）；s43=0.2036（n_carrier=334，Ec989/Kp933）；s44=0.1557（n_carrier=334，Ec989/Kp933）

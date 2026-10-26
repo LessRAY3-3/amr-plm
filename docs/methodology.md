@@ -4,6 +4,14 @@
 > （来源：`experiments/LOG.md` 2026-10-09/10 全部条目、`data/README.md` 数据卡、
 > `docs/proposal.md` v3、`docs/setup_*.md` 三机环境记录），未跑的一律标
 > **待定 / 阶段 X 填写**，不写任何未执行的结果。深细节入口，README 指向本文件。
+>
+> **2026-10-26 对齐补记**：以下内容已按 v4 口径与终版门判更新——切分实况
+> （random / genome_clonal / family / time，genome_clonal 正名为 MLST ST-clone
+> split）、时间边界 ≤2017|2018–2023、标签管线产物名（`audit_v3/labels_genome_drug.csv`）、
+> CAZ-AVI 严格口径（Ec 107 / Kp 260，CASE_ONLY）、折点口径（reported SIR 为主，
+> 占位折点未用于最终标签）与决策门终判。历史阶段叙述保留为时点记录，不再作为
+> 现行口径引用；偏差与 waiver 见 `experiments/LOG.md` 2026-10-26 总勘误条与
+> `docs/proposal.md` 执行偏差附录。
 
 ## Data
 
@@ -18,9 +26,9 @@
 |---|---|---|---|---|
 | 1 | BV-BRC AST（Data API，RQL） | API v1.9.3，快照 2026-10-10 | **已拉取** | `processed/bvbrc_ast_raw.csv` 388,106 行 + `bvbrc_ast_stats.csv` 22 行 |
 | 2 | BLDB（bldb.eu） | 站点自报 Last updated 2026-09-21 | **已抓取**（无导出接口，脚本抓取） | `processed/bldb_mutations.csv` 50 行 + 三家族 879 酶页缓存（FASTA 793 条） |
-| 3 | CARD + RGI | CARD 数据 **4.0.2** / RGI **6.0.8**（win4070） | **已安装加载** | `~/localDB`（card.json 38 MB）；规则基线待跑（阶段 4） |
+| 3 | CARD + RGI | CARD 数据 **4.0.2** / RGI **6.0.8**（win4070） | **已安装加载**；**规则基线未跑**（G2 as-executed 对照 = presence 头 + pooled_kmer，见偏差记录） | `~/localDB`（card.json 38 MB） |
 | 4 | AMRFinderPlus DB / NDARO / PointFinder | DB **2026-08-07.1**（软件 4.2.7）、NDARO 同日快照、pointfinder_db 4.1.1@44ce624 | **已下载解析** | `processed/chromosomal_mutation_catalog.csv` 1,567 行 + 报告 |
-| 5 | ProteinGym（TEM-1 两个 assay） | Firnberg 2014 多药浓度梯度、Stiffler 2015 | **待阶段 5 下载与校验**（未入 sha256 manifest） | 零样本校准主面板 |
+| 5 | ProteinGym（TEM-1 四 assay） | Deng 2012 / Firnberg 2014 / Jacquier 2013 / Stiffler 2015（v1.3 substitutions zip，sha256 `3a837662…3b921`） | **已下载并入校验**（2026-10-15 G3a；2026-10-20 扩面 8 集） | 零样本校准主面板 + `raw/proteingym*` manifest |
 | 6 | DMS 扩面 + 临床变异面板 | KPC-2 定向进化、CTX-M-14 DMS、NCBI refgene 面板 | **已入库**（2026-10-10） | 76 / 1,020 / 710 行三个 processed 表 |
 
 ### 1. BV-BRC AST（主监督表型，基因组级）
@@ -92,22 +100,34 @@
 
 ### 5. ProteinGym（零样本校准主面板）
 
-- 主面板 = **TEM-1 两个 assay**：Firnberg 2014（多药浓度梯度）、Stiffler 2015；
-  扩面候选：Judge 2024 双突变、2025 饱和图谱（proposal §3）。
-- G3 主判据 = TEM-1 **per-assay Spearman** 不低于 ESM2-650M 同题参考（执行时从
-  ProteinGym 榜单 CSV 取精确值）；全局均线 0.414/0.507 仅作位置报告。
-- **状态：待阶段 5 下载**——截至 2026-10-10 尚未入 `raw/sha256sums.txt`，下载后
-  补数据卡行（来源 URL / 版本 / sha256）。
+- 主面板 = **TEM-1 四个 assay**（as-executed）：Deng 2012、Firnberg 2014、
+  Jacquier 2013、Stiffler 2015（突变规模 989–4,996）；2026-10-20 另扩面
+  8 个非 TEM 单蛋白集（VIM-2/APH/AAC/DHFR/MTH3/TPMT/CYP2C9/HRAS），
+  与 TEM-1 四集合成 12 集子集（含 6B）。
+- G3 主判据 = TEM-1 **per-assay Spearman** 不低于 ESM2-650M 同题参考
+  （δ=0.02）；全局均线 0.414/0.507 仅作位置报告。
+- **状态：已下载并入校验**（2026-10-15 G3a / 2026-10-20 扩面）：v1.3
+  substitutions zip sha256 入 `raw/sha256sums.txt`；逐文件来源 URL/日期/sha256
+  见数据卡 `raw/proteingym_ext/sources_append.tsv` 段。
 
 ### 6. DMS 扩面与临床变异面板（2026-10-10 三件套，m4air）
 
-- **KPC-2 定向进化集**（`scripts/10_kpc2_directed_evolution.py` → 76 行）：
-  Dabos et al. *Nat Ecol Evol* 2026（doi:10.1038/s41559-025-02804-6，PMID 40739338）
+- **KPC-2 定向进化集**（`scripts/10_kpc2_directed_evolution.py` → 76 行轨迹表
+  **`data/processed/kpc2_directed_evolution_trajectory.csv`**，2026-10-26 由
+  数据链批改名、避免与 raw 金标撞名；raw 37 行有益金标 =
+  **`data/raw/kpc2/kpc2_directed_evolution.csv`**，路径不变）：
+  Dabos et al. *Nat Ecol Evol*（doi:10.1038/s41559-025-02804-6，PMID 40739338；
+  **年份口径**：仓库内 DOI 号段 `s41559-025-` 与素材文件名 `41559_2025_2804_*`
+  均指向 2025，历史文档另见 2026 写法系在线/卷期年混用——不强行定年，正式
+  年份以出版社元数据为准，引用时带上 DOI）
   SI `MOESM1` + Source Data `MOESM4` + KPC-2 CDS（KF724506）。Supp. Table 2 是**位图
   无文本层** → Vision OCR + 人工读图转录 18 线×4 轮 61 个有数据格，脚本每次运行拿
   CDS 重校验每格（参考碱基、密码子效应、与印刷 aa 列一致）。76 行 = 61 格×新发 aa
   替换（9 个无新替换格记 `none`）；18 条轨迹；**40 个不同 mutation 字符串**
-  （= 摘要 "40 different substitutions"；前体坐标去重 39）。论文内部问题按原样收录
+  （= 摘要 "40 different substitutions"；前体坐标去重 39）。**编号制（按表内
+  实际列）**：`mutation` 列 = **论文 Ambler**（如 D179Y）、`position` = Ambler
+  位点、`position_precursor` = **sequential**（如 178）——锚点 Ambler 179 ≡
+  sequential 178。论文内部问题按原样收录
   （D4 R2 印 `c600t` 应为 `c599t`、S196Y/S197Y 双写法、S1 第 3 轮 CAZ MIC 两源冲突
   2048 vs 1024 两列并存）。
 - **CTX-M-14 活性位点 DMS**（`scripts/11_ctxm14_dms.py` → 1,020 行）：
@@ -132,16 +152,18 @@
 落地口径在 `scripts/14_build_labels.py` 的 `G1_DRUGS` allowlist（11 药，脚本注释
 "nine shared + two K. pneumoniae additions"，proposal §5）：
 
-- **双物种共享 9 药**（S/I/R 标注口径两侧均 ≥300）：ampicillin、
+- **双物种共享 9 药**（pilot S/I/R 行级标注口径两侧均 ≥300）：ampicillin、
   piperacillin/tazobactam、cefotaxime、ceftazidime、ceftriaxone、aztreonam、
   meropenem、imipenem、ertapenem。
 - **K. pneumoniae 专属（追加）2 药**：**cefpodoxime**、**ceftazidime/avibactam**
-  ——E. coli 侧 S/I/R 标注 176 / 107（<300），K. pneumoniae 侧 723 / 760（≥300），
-  主表这两药先只跑 Kp 侧。
+  （pilot 行级口径 Ec 176/107、Kp 723/760）。**v4 confirmed-only 终判更正（现行
+  口径）**：ceftazidime/avibactam 严格 lab-only 基因组数 = **Ec 107 / Kp 260**，
+  均 <300 → **CASE_ONLY（设计内案例研究药，不进主表）**；pilot 的 "Kp 760" 是
+  行级/非 lab-only 旧口径，**已废止，任何场合不再引用为"达标"**。
 - **"10 药"的另一口径**：按 **AST 记录数**（≥300 基因组），cefpodoxime-Ec 有
   2,956 个基因组 → 共享侧可计 **10 药**（11 药去掉 ceftazidime/avibactam，
-  Ec 侧 CZA 仅 162 个 AST 基因组）。两个口径只差 cefpodoxime 一行，阶段 3 折点
-  补标后以变异级标注 ≥300 统一终判。
+  Ec 侧 CZA 仅 162 个 AST 基因组）。两个口径只差 cefpodoxime 一行——**终判以
+  v4 confirmed-only + 克隆 QC 的 `g1_counts_with_clones.csv` 为准**。
 - **≥300 标注门是分析期过滤器**，不写进 allowlist（脚本注释原文）。
 
 Pilot 实测 11 个目标药（BV-BRC，样本量 = ≥1 S/I/R 记录的基因组数 n 与
@@ -163,11 +185,13 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 
 - **方向性 sanity 已核对**：K. pneumoniae ampicillin 97.7% R = 固有耐药；
   E. coli meropenem 1.9% R。**已知缺口**：E. coli ceftriaxone/cefpodoxime 的
-  S/I/R 覆盖率低（大量行有 MIC 无表型，待折点补标）；CZA 的 E. coli n=107 偏小；
-  cefpodoxime-Ec 补标后若 ≥300 即并回双物种共享侧（届时口径统一为 10+1）。
-- **G1 门本身**（每药**变异级标注** ≥300 才进主表）尚未到判读时点——pilot 是样本量
-  摸底，变异级标注要等 AMRFinder 基因组 calling 跑完 join 后才存在 → **G1 终判：
-  阶段 3 填写**（未过线的药按 proposal 降级为案例研究）。
+  S/I/R 覆盖率低（大量行有 MIC 无表型；**占位折点未参与最终标签**，见标签管线
+  节的折点口径声明）；CZA 的 E. coli n=107 偏小。
+- **G1 门终判（v4，现行口径）**：confirmed-only 基因组计数 + 克隆 QC →
+  **17 PASS / 5 CASE_ONLY**（对账 `audit_v3/g1_counts_with_clones.csv`，
+  2 格带 CLONE_WARNING：Kp aztreonam、Kp imipenem）。上表 pilot 为样本量
+  摸底（行级 S/I/R 口径），**不作达标论证**；未过线的药按 proposal 降为
+  案例研究（CAZ-AVI 即此列）。
 
 ### G1.5 染色体任务族（第二任务族，已 GO）
 
@@ -196,57 +220,65 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
   药名多为药物类（QUINOLONE/CARBAPENEM…），与药敏级配对需类→药展开（报告 Tier B
   口径）；PointFinder 为药级注释可直接配。
 
-### 标签管线（基因组级 → 变异级）
+### 标签管线（基因组级 AST → genome × drug 标签；v4 现行口径）
 
-确定部分：BV-BRC 基因组级 AST 下载 → assembly 下载（`04_download_assemblies.py`）
-→ AMRFinderPlus（nucc）调用 bla 基因/点突变（`05_amrfinder_call.py`）→ 变异清单
-`data/processed/amrfinder_variants.csv` → 与基因组级 AST join → 变异级标签
-`data/processed/labels_gene_drug.csv`，实现见 **`scripts/14_build_labels.py`**
-（Stage 4 step 1）：
+> **v4 口径声明**：v3 的"基因组级 AST join 变异清单 → 变异级（gene_seq_id
+> pair 级）标签"升格线**已废止**（归因谬误，proposal §1）。现行产物 =
+> **`data/processed/audit_v3/labels_genome_drug.csv`**（63,687 行 genome × drug，
+> sha256 `38a5a4f6…a2e`），实现见 **`scripts/14_build_labels.py`**
+> （`--out-dir data/processed/audit_v3`）；旧名 `labels_gene_drug.csv`
+> **不存在、不得引用**。AMRFinder 变异长表（`amrfinder_variants.csv`）按基因组
+> 聚合为**检出/未检出联合特征**（`gene_inventory.csv`），不作表型标签。
 
-- **样本单元** = 一个（genome, allele）**基因-基因组对**（`gene_seq_id =
-  genome_id|allele`）；输出 = 每个 pair × 该基因组有 AST 记录的 G1 药一行；
-  多 bla 基因按"基因-基因组对"展开并保留集合特征。
-- **AST 聚合（基因组级 → pair 级）**：每条记录先取 `SIR_MAP` 标签
-  （resistant→R、susceptible→S、intermediate→I；**nonsusceptible→R、
-  SDD→I 为占位映射，待 methodology 签核**；空/`not defined`→无标签），SIR 为空
-  再走 MIC → 折点回退；组内聚合 **any-R → R，否则 any-I → I，否则 S**；组内
-  出现 >1 个不同标签 → `conflict_flag=True`（计数入运行日志）；无可解析标签的组
-  丢弃并计数。
-- **折点**：脚本内置 Enterobacterales **占位折点表**（CLSI-M100 风格数值，
-  两物种共用），**版本/采纳待 methodology 签核**，可用 `--breakpoints
-  {drug: [s_max, r_min]}` 覆盖；MIC 按报告原样比较（`<=`/`>` 删失号不重解释）。
+- **样本单元** = **genome × drug**（研究 A）；监督只用来源三级分类的
+  `confirmed_laboratory` 行（predicted / unverified 剔除并计数，audit_v3 留痕）。
+- **AST 聚合（记录 → genome × drug）**：每条记录取**报告 SIR 字符串**
+  （resistant→R、susceptible→S；空/`not defined`→无标签）；intermediate 与
+  冲突组按现行策略 **drop**（`intermediate_policy=drop`、`conflict_policy=drop`，
+  见 `audit_v3/data_audit.json`）；组内聚合 any-R 语义见 Splits 节。
+- **折点口径（明说，不虚构版本）**：最终标签**以 reported SIR 为主**，
+  `mic_policy=disabled`——**占位折点表未参与最终标签**；CLSI/EUCAST
+  **从未签核任何版本**，任何场合不得引用折点版本号。脚本内置的
+  Enterobacterales 占位折点表（CLSI-M100 风格数值）仅为 MIC 回退接口
+  （`--breakpoints` 覆盖位），本次未启用；未来若接入 MIC→S/I/R，须先将
+  **带版本的折点 JSON** 入数据卡再重跑 14 号。
 - **家族标注**：从 allele 名解析 CTX-M / TEM / SHV / KPC / OXA，解析不出 → OTHER。
-- **待定**：`amrfinder_variants.csv` 依赖基因组 calling 跑完（阶段 4 前）；正式
-  折点版本与冲突处理规则、各类别样本量统计表 → **阶段 3/4 填写**（入
-  `data/README.md` 数据卡）。
+- **样本量纪律**：行数 ≠ 独立样本量；一律同报 `n_genomes` 与克隆去重后 n
+  （proposal §5 双计数）；各类别样本量表入 `data/README.md` 数据卡。
 
 ## Splits
 
-四套切分全部冻结、版本化，每个主实验跑全套四切分（AGENTS.md 统计规矩）；
-生成与自校验实现见 **`scripts/15_make_splits.py`**（Stage 4 step 2，索引产出
-待阶段 4 首次生成）。
+四套切分全部冻结、版本化（`data/processed/splits/`，contract 校验和在
+`*.json`；npz/csv/json 四件套已入库），生成与自校验实现见
+**`scripts/15_make_splits.py`**。**as-executed 四切分（2026-10-26 正名）**：
 
-| 切分 | 定义（脚本实现口径） | 目的 |
+| 切分 | 定义（as-executed） | 目的 |
 |---|---|---|
-| random | pair 级 80/20：seeded shuffle（`RANDOM_SEED=42`），test = ceil(0.2×n) | 对照诊断，暴露文献随机切分虚高 |
-| mmseqs2_40 | pair 级整簇划分：`mmseqs2 easy-linclust --min-seq-id 0.4 --cov-mode 1 -c 0.8`（gene FASTA，header = `gene_seq_id`），**贪心最大簇优先**填满 20% test 桶，簇不跨 train/test | 诚实泛化：新同源家族 |
-| family | train = TEM + SHV，test = CTX-M，**其余家族整对排除** | 极限泛化（新家族） |
-| time | **`collection_year` ≤2023 train、2024–2026 test**，缺失/窗外年份排除出该切分 | 模拟真实耐药监测预警 |
+| random | 标签行 80/20 seeded shuffle（`RANDOM_SEED=42`），test = ceil(0.2×n) | 对照诊断，暴露文献随机切分虚高 |
+| genome_clonal | **MLST ST-clone split**：`clone_group` = 物种前缀 ST（如 `Ec_ST131`，`genome_clones.csv`），克隆组不跨 train/test | 诚实泛化：新克隆/新 ST |
+| family | train = TEM + SHV，test = CTX-M，**其余家族整对排除**（家族外推） | 极限泛化（新家族） |
+| time | **`collection_year` ≤2017 train、2018–2023 test**（已签署边界；缺失年份排除出该切分） | 回顾性边界模拟耐药监测预警 |
 
-- **切分单元**：**基因-基因组对**（`gene_seq_id`）——同一 pair 的所有药行落
-  同一侧（防跨药行泄漏）；索引输出 `{split}.npz`（train/test/excluded 行号 +
-  `labels_sha256` 完整性字段）+ `{split}.csv` 对照表。
-- **any-R 标签协调规则**：基因组×药标签 = 该基因组该药全部实测记录聚合——
-  **任一条 R 即判 R**（any-R；pilot 的 R% 即按此口径：≥1 R 基因组 / ≥1 S/I/R
-  基因组）；pair 级再按上节 any-R → any-I → S 聚合。MIC → S/I/R 的折点判定
-  （CLSI/EUCAST）、折点版本与冲突处理 → **待签核（阶段 3/4 填写）**并入数据卡。
+- **genome_clonal 正名与限制**：语义 = **MLST ST-clone split**，**不是 40%
+  identity 隔离**——预注册的 MMseqs2 40% 簇切分未以该形态执行（家族外推由
+  family 折 TEM/SHV→CTX-M 承担）；1,523 个无变异表行/未 MLST 的 **UNMAPPED
+  基因组按独立单例组**处理（contract 记 `unmapped_singletons`/`unmapped_policy`，
+  保守稀释克隆集中度）。冻结 artifact key（`genome_clonal.npz` 等）、数组与
+  校验和**不改**，只正名文档语义。
+- **切分单元**：标签行索引（`{split}.npz` train/test/excluded 行号 +
+  `labels_sha256` 完整性字段）+ `{split}.csv` 对照表；泄漏断言
+  train∩test genome = 0 且 group = 0（4/4 过）。
+- **any-R 标签协调规则**：基因组×药标签 = 该基因组该药全部 confirmed 实测记录
+  聚合——**任一条 R 即判 R**（any-R；pilot 的 R% 即按此口径：≥1 R 基因组 /
+  ≥1 S/I/R 基因组）。MIC → S/I/R 折点判定**未参与最终标签**（见标签管线节）。
 - **时间切分字段纪律**：只用采样时间（`collection_year`/`collection_date`）；
-  `genome_amr.date_inserted` 是入库时间，**不参与切分**，避免用"未来才入库"的记录
-  泄漏。
-- **去重与建簇参数**（AGENTS.md 数据工程规范 1，入数据卡）：
-  **95% 一致性去近重复**（训练用）+ **40% 一致性建簇**（切分用），工具 = MMseqs2
-  linclust（m3max / win4070 已装同版 18.8cc5c）。
+  `genome_amr.date_inserted` 是入库时间，**不参与切分**，避免用"未来才入库"的
+  记录泄漏。
+- **去重与建簇参数**（AGENTS.md 数据工程规范 1）：规范 = 95% 一致性去近重复
+  （训练用）+ 40% 一致性建簇（切分用），工具 MMseqs2 linclust（m3max /
+  win4070 已装同版 18.8cc5c）。**as-executed：95% 去重未执行（waiver，LOG
+  2026-10-26 总勘误条）**，40% 建簇亦未用作切分键；全部结果按"未做 95% 去重"
+  口径解读，补做属未来实验、不追溯改冻结产物。
 - **执行红线**：D179Y 等 **Ω-loop 变异全程剔除出训练**（proposal §2；
   Ω-loop/Ser70/SDN motif 等决定簇留给测试与案例研究）。
   **实现口径（2026-10-25 终审澄清）**：排除表按 **sequential 坐标窗口
@@ -261,7 +293,9 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 - **frozen splits 复现校验**：QSAR `gnn_01` 同款——切分**从同一输入重建第二遍**，
   与盘上文件逐项比对（npz 数组、csv、labels 文件 sha256），**任一不一致即非零
   退出 abort，不许静默继续**；校验失败同样记录进 `experiments/LOG.md`。
-- 索引版本号与首次生成记录 → **待阶段 4 填写**（随数据卡发布）。
+- 切分索引版本 = `data/processed/splits/*.json` contract（含 labels sha256、
+  `unmapped_policy` 等字段）；首次冻结记录见 LOG 2026-10-15「阶段 4 非 pLM
+  半区收官」与 3.6-d 重冻结条目。
 
 ## Models
 
@@ -269,15 +303,15 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 
 | 层 | 方法 | 角色 | 许可 / 状态（2026-10-10） |
 |---|---|---|---|
-| 传统基线 | 氨基酸 3-mer + LogReg/RF | 必须跑赢才有故事的下限 | 基线脚本已就位（`scripts/16_kmer_baseline.py`），待阶段 4 跑 |
-| 规则基线 | RGI 6.0.8 + CARD 4.0.2；AMRFinderPlus 4.2.7 + DB 2026-08-07.1 | 临床现状；只在已收录变异上强 | 均已装（win4070 / m3max），待同切分评测（阶段 4） |
-| 冻结嵌入 | ESMC-600M / ESM-2 650M 均值池化 + XGB/MLP | 主力工程方案 | 权重已下、smoke 通过；**biohub 三仓 = MIT（G0' 实测）**；ESM-2 许可快照待补 |
-| 零样本面板 | ESMC-600M ΔLLR、ESMC-6B 量化 ΔLLR、ESM-2 650M ΔLLR、ProSST-2048（结构 token 经 ESMFold2）；GEMME 富余期可选 | RQ2；不单点依赖 ESMC | ESMC/ESM-2 已下；**ProSST-2048（AI4Protein）公开**、加载 smoke 通过；GEMME 只查未装；面板评测待阶段 5 |
-| 微调五档 | frozen-600M+head / LoRA-600M / fullFT-300M / fullFT-600M / LoRA-6B（stretch） | RQ3 微调经济学曲线 | **G2 出来前不启动微调**（调度红线）；超参搜索空间待阶段 6 填写 |
-| 多任务 | 共享酶表示 + 每药一个序数回归头（MIC 分级） | RQ5 trade-off | 待阶段 6 |
-| 可解释性 | ReLU SAE on esmc-600m 嵌入（1152 维，扩 32×、词典 ~40,960）+ integrated gradients 兜底 | RQ4；期望按 +0.005 量级管理 | 待阶段 8 |
+| 传统基线 | 氨基酸 3-mer + LogReg/RF | 必须跑赢才有故事的下限 | **已跑**（pooled_kmer 重建版 `27_kmer_recon_baseline.py`：k-mer 不超 presence） |
+| 规则基线 | RGI 6.0.8 + CARD 4.0.2；AMRFinderPlus 4.2.7 + DB 2026-08-07.1 | 临床现状；只在已收录变异上强 | 已装（win4070 / m3max）；**同切分评测未跑**（G2 as-executed 偏差，见 LOG 2026-10-26） |
+| 冻结嵌入 | ESMC-600M / ESM-2 650M 均值池化 + XGB/MLP | 主力工程方案 | **已跑**（G2 0/17 未过；family/time 补测见 LOG 10-24）；**biohub 三仓 = MIT（G0' 实测）** |
+| 零样本面板 | ESMC-600M ΔLLR、ESMC-6B 量化 ΔLLR、ESM-2 650M ΔLLR、ProSST-2048（结构 token 经 ESMFold2）；GEMME 富余期可选 | RQ2；不单点依赖 ESMC | **已跑**（G3a 8/8 PASS；G3b 6B 0.758；ProSST 0.461 [0.369, 0.551]）；GEMME 只查未装 |
+| 微调五档 | frozen-600M+head / LoRA-600M / fullFT-300M / fullFT-600M / LoRA-6B（stretch） | RQ3 微调经济学曲线 | **已跑（LoRA-6B stretch 档未跑）**：五档 0/39（random 折 + ft03 genome_clonal 救援）；as-executed 3-seed + TOST ±0.01 |
+| 多任务 | 共享酶表示 + 每药一个序数回归头（ft03，S/R 二值） | RQ5 trade-off | **已跑**（ft03 0/19；RQ5 = **18.16%±2.42pp** 3-seed 主口径，历史双 seed 17.96%±3.4pp） |
+| 可解释性 | ReLU SAE on esmc-600m 嵌入（1152 维，扩 32×、词典 ~40,960）+ integrated gradients 兜底 | RQ4；期望按 +0.005 量级管理 | **已跑（阴性）**：四档 gate 全未过；integrated gradients 兜底未跑；显著计数口径待修复 |
 | 结构 | ESMFold2（WT 与关键变异、ProSST 结构 token）；Boltz-2 复合物相对亲和力 | 案例/机制证据线 | ESMFold2 **MIT（G0' 实测）**，4070 加载即 OOM → **移交 m3max（已跑通）**；Boltz-2 **MIT**（m3max MPS 实测 ~294 aa 端到端） |
-| 生成设计 | ESM3-1.4B（`esm3-sm-open-v1`） | 阶段 9 复敏变异设计 | **非商用许可，核实中**（匿名可下已探针；条款复核 + G5 把关，见 License notes） |
+| 生成设计 | ESM3-1.4B（`esm3-sm-open-v1`） | 阶段 9 复敏变异设计（探索性假设生成） | **G5 双轨**：探索 GO / 采纳 NO-GO；许可 = 非商用（快照 `licenses/ESM3-open.LICENSE`，衍生命名/标注限制，不作无限制商用断言），见 License notes |
 
 ### 已实测的冒烟事实（非评测结果，无 seed）
 
@@ -302,17 +336,22 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 npz 存**序列 id + 层均值池化 + sha256**；换模型/换层即换文件名，下游只读缓存。
 分片按家族切、落一片同步一片（阶段 4）。
 
-### 待定项
+### 超参与配置（as-executed 收口）
 
-超参搜索空间（3-mer / XGB / MLP / LoRA / fullFT）、零样本面板的温度与 ΔLLR 归一化、
-SAE 训练超参 → **阶段 4/5/6/8 填写**。
+超参搜索空间未做系统搜索：各线以固定配置单跑（配置与 provenance 见各脚本
+docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加性和分
+（面板口径）；SAE 四档固定配方（dict 4,096/32,768/1,024-L1×5/×15）。原"阶段
+4/5/6/8 填写"占位以此收口，不再保留待填标记。
 
 ## Statistics
 
 - **主结果一律 3-seed mean ± std**；**Δ 效应量 + paired bootstrap（B=10,000）
   95% CI**（[2.5, 97.5] 分位；测试单元配对重采样、索引对齐断言，不重训）。
 - **frozen splits 复现校验失败即 abort**，不许静默继续；失败记录进 LOG。
-- **每个主实验跑全套四切分**（random / 40% 簇 / 家族外推 / 时间）。
+- **每个主实验跑全套四切分**（random / genome_clonal / family / time）——
+  **as-executed deviation**：G4 五档只实跑 random（+ ft03 genome_clonal 救援），
+  family/time **尚未跑**（补跑方案 `docs/rerun_plan_2026-10-26.md`）；收齐并
+  验收前不得称四切分完整验证（LOG 2026-10-26）。
 - **指标口径**：二分类 AUROC / AUPRC / 临床阈值下 MCC；MIC 与 DMS 用 Spearman；
   预警排序用 top-k recall；选择预测（拒判）用 **risk-coverage 曲线**；校准用
   **ECE**（10 bin equal-width，区间 [0,1]，逐 bin 权重 n_b/n、项 |校准率−均概率|，
@@ -324,23 +363,31 @@ SAE 训练超参 → **阶段 4/5/6/8 填写**。
   并行分别署名）。
 - **阴性结果如实报告，不改口径、不挑 seed**（项目人设）。
 
-### 决策门状态（截至 2026-10-10）
+### 决策门状态（终判，2026-10-26 对齐；历史判读过程见 `experiments/LOG.md`）
 
-| 门 | 判据 | 状态 |
+| 门 | 判据（v4） | 终判 |
 |---|---|---|
 | G0' | MIT 权重许可确认 | **通过**（biohub 三仓公开 MIT，见下） |
-| G1 | 每药变异级标注 ≥300 | pilot 样本量证据已出（388k 行）；**变异级终判待阶段 3** |
-| G1.5 | 染色体突变数据量/质量达标 | **GO**（7/7 可检测 + p=0.2 期望 ≈1.41M ≥ 10,000） |
-| G2 | 冻结嵌入同源切分 AUROC ≥0.75 | 待阶段 4（出此前不启动微调） |
-| G3 | TEM-1 per-assay ρ 达 ESM2-650M 同题参考 | 待阶段 5 |
-| G4 | LoRA-600M 增益 ≥0.02 AUROC | 待阶段 6 |
-| G5 | ESM3 许可适配 + 资源允许 | 待阶段 9（许可核实中） |
+| G1 | confirmed-only ≥300 基因组 + R/S≥30 + 克隆 QC | **17 PASS / 5 CASE_ONLY**（CAZ-AVI：Ec 107 / Kp 260 → CASE_ONLY） |
+| G1.5 | 五数字证据（R/S、去克隆单位、top-3 ST、规则基线增量、organism 核验） | **GO**（可检测性 7/7 + 配对期望 ≈1.41M；五数字已出，克隆修正见 LOG 10-15） |
+| G2 | genome_clonal 上冻结嵌入 ΔAUROC vs 最强非 pLM 基线，CI_lo > 0 | **未过（0/17）**→ 主线切研究 B（as-executed 对照 = presence 头 + pooled_kmer；**规则工具未跑**，见偏差记录） |
+| G3a | 4 个 TEM-1 assay per-assay ρ ≥ ESM2-650M 参考 − 0.02 | **PASS（8/8）**（TEM-1 四 assay，ΔSpearman +0.020~+0.056） |
+| G3b | KPC-2 有益集 AUROC 显著高于 one-hot **与 WT-LR** 基线（ΔCI_lo > 0） | **未达完整预注册 PASS**：6B AUROC 0.758 高于 one-hot/随机（点估计），但 **WT-LR 基线与差值 CI 未执行**——只报点估计，不称完整 PASS |
+| G4 | 五档经济学；预注册 = 10-seed + TOST ±0.02 | **五档 0/39 翻盘**（as-executed：3-seed + TOST ±0.01；random 折 + ft03 genome_clonal 救援；family/time 尚未跑，见 `docs/rerun_plan_2026-10-26.md`，收齐验收前不称四切分完整验证） |
+| G5 | ESM3 许可适配 + 资源允许 → 是否采信生成设计线 | **双轨：GO for exploratory hypothesis generation**（生成线作为低成本探索工具正式保留，可入展望/后续候选生成）；**NO-GO for validated/adopted design**（S181T 仅 `candidate, not validated`；多模型打分不替代实验） |
 
-### 待定 / 阶段 X 填写
+### 执行产物与残留待办（替代旧"待定 / 阶段 X 填写"占位）
 
-主表 1（诚实基准矩阵）、主表 2（零样本面板）、主表 3（微调经济学）的全部数字 →
-**阶段 4/5/6 填写**；ECE 与 risk-coverage 实测曲线 → 阶段 4/5；SAE 富集检验 p 值 →
-阶段 8。本文件不预填任何未跑数字。
+- 主表数字均已产出：主表 1 = `results/kmer_baseline/` + `results/embed_baseline/`；
+  主表 2 = `results/zero_shot_tem1_calibration/`、`results/g3b_kpc2/`、
+  `results/zero_shot_full_pgym/`；主表 3 = `experiments/g4_tiers_summary.md` +
+  `results/ft_paired_delta/`。报告见 `docs/report_draft.md` / `report_draft_en.md`。
+- ECE 已实测（presence logreg mean ECE 0.039，`results/ft_paired_delta/`）；
+  risk-coverage 曲线未做（未入主表，记为未执行项）。
+- SAE 富集检验已跑但显著计数为跨家族 min-q 口径（**非全局 FDR**，见 LOG
+  2026-10-26 总勘误条）；pooled-BH 代码已修，全局计数待 win4070 产物再生
+  （`docs/rerun_plan_2026-10-26.md` §6）。
+- 本文件不预填任何未跑数字；历史"阶段 X 填写"占位已按上述现状收口。
 
 ## License notes
 
@@ -389,6 +436,6 @@ SAE 训练超参 → **阶段 4/5/6/8 填写**。
 | Boltz-2（`moritztng/boltz-2` 官方镜像） | **MIT**（proposal/literature_audit 核实） | 快照待补入 `licenses/`（阶段 7 前） |
 | ESM-2 650M（facebook） | 公开权重已下；许可条款快照未入档 | 阶段 4 前补快照 |
 | ProSST-2048（AI4Protein） | 公开权重已下；快照已入档但**模型卡未声明许可**（"More Information Needed"，上游代码仓待核验，见快照注记） | 已补快照（2026-10-15，m3 阶段 5）；上游许可核验后补录 |
-| ESM3 `esm3-sm-open-v1` | 非商用，**核实中** | 阶段 2/5 复核 LICENSE 原文 + 接受记录；G5 把关 |
+| ESM3 `esm3-sm-open-v1` | **非商用**（快照 `licenses/ESM3-open.LICENSE` 三代并存；衍生须 "ESM" 命名 + "Built with ESM" 标注；企业/商用需另行签约——**不作无限制商用断言**） | G5 双轨结论见决策门表；升级 validated 的实验前置见 LOG 2026-10-26 G5 条 |
 | CARD 4.0.2 数据 | 使用条款以 card.mcmaster.ca 官方页为准（学术使用为默认口径） | 阶段 4 前复核并入档 |
 | BLDB / BV-BRC / ProteinGym / NCBI 数据 | 各源官方使用条款 | 随阶段 3/5 数据卡登记；复核节奏同上 |

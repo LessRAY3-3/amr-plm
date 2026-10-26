@@ -52,8 +52,13 @@ contamination_note（G3a csv 原文）：ESM2 UniRef50 2021_04；ESMC 截止
 ## 2. G3b：KPC-2 全扫描四打分器 AUROC（v2 新表）
 
 n=5,567 单突变 / 37 beneficial（金标准同上；LOG 10-15：论文摘要称 40，
-Fig.5B 37 unique）。标签口径：beneficial = `kpc2_directed_evolution.csv`
-的 mutant 集合（与 `esmc-6b__kpc2_eval_detail.csv` 的 label 列同一定义）。
+Fig.5B 37 unique）。标签口径：beneficial = raw 金标
+`data/raw/kpc2/kpc2_directed_evolution.csv`（37 行，仅存 win4070；由
+`scripts/10_kpc2_directed_evolution.py` 从
+`data/raw/kpc2/41559_2025_2804_MOESM4_ESM.xlsx` 再生）的 mutant 集合
+（与 `esmc-6b__kpc2_eval_detail.csv` 的 label 列同一定义）；processed
+轨迹表已改名 `data/processed/kpc2_directed_evolution_trajectory.csv`
+（76 行，`mutation` = 论文 Ambler、`position_precursor` = sequential）。
 
 **Join**：prosst 逐行按 `mutant` 字符串（如 D178Y）与
 `esmc-6b__kpc2_eval_detail.csv` join，**5567/5567 全中，0 丢失**；无需
@@ -64,26 +69,25 @@ sequential_pos+wt_aa+mut_aa 组合键（已核对组合键字段 0 冲突）。
 | esm2-650m | masked_marginal_dllr | 0.7055 | [0.6118, 0.7930] | 5567 | 37 |
 | esmc-600m | masked_marginal_dllr | 0.7344 | [0.6439, 0.8163] | 5567 | 37 |
 | esmc-6b | masked_marginal_dllr | **0.7578** | [0.6690, 0.8374] | 5567 | 37 |
-| **prosst-2048** | masked_marginal_dllr | **0.4606** | **[0.3714, 0.5570]** | 5567 | 37 |
+| **prosst-2048** | masked_marginal_dllr | **0.4606** | **[0.3688, 0.5512]**（B=10,000，现行口径） | 5567 | 37 |
 
 共享基线（四模型行值相同，v2 中照抄）：onehot_omega_loop 0.6034、
 onehot_known_decision 0.6121、random_expectation 0.5。
 
-prosst-2048 行全精度（v2 原样）：
+prosst-2048 行全精度（**现行口径**，`results/g3b_kpc2/prosst_g3b_ci_B10000.csv`，
+B=10,000、seed=20261015、`zs_02_g3_stats.py::g3b_auroc` 同款全量索引 bootstrap）：
 
 ```
-prosst-2048,masked_marginal_dllr,0.4605786618444846,0.37143600224361967,0.5569501794224392,5567,37,37
-prosst-2048,onehot_omega_loop,0.6033991496016812,,,5567,37,37
-prosst-2048,onehot_known_decision,0.6121279507355457,,,5567,37,37
-prosst-2048,random_expectation,0.5,,,5567,37,37
+auroc,ci_lo,ci_hi
+0.4605786618444846,0.3687596375489695,0.5512025732524953
 ```
 
-**补算口径备忘**：prosst 行的 CI 为本卷宗补算——B=**1000**（任务指定）、
-seed=20261015、全量索引重采样 + 单类跳过 + nanpercentile（与
-`zs_02_g3_stats.py::g3b_auroc` 同方案）；原三行 CI 为该脚本默认 B=**10000**。
-B 不同导致 prosst CI 与原三行不完全同精度水平，正文引用时建议注明或统一
-重跑 B=10000。行键 `masked_marginal_dllr` 沿用原表"打分器 dllr 行"语义，
-ProSST 实为结构 token ΔLLR（非序列 masked-marginal），行名只为表格可并。
+**补算口径备忘**：v2 表 prosst 行 CI 曾为 B=**1000** 补算（[0.3714, 0.5570]），
+2026-10-26 起**废止**；四行 CI 统一 **B=10,000**（producer
+`scripts/rv01_prosst_g3b_ci.py`）。行键 `masked_marginal_dllr` 沿用原表
+"打分器 dllr 行"语义，ProSST 实为结构 token ΔLLR（非序列 masked-marginal），
+行名只为表格可并。另：预注册 G3b 判据还含 **WT-LR 基线与差值 CI**，均**未执行**，
+故 G3b **不称完整预注册 PASS**（只报点估计优势）。
 
 top-40 富集（位置报告）：esm2 1/40、600m 2/40、6b 3/40（原表）；
 **prosst 0/40（本卷宗补算，未入 v2 表——任务未要求该行）**。
@@ -102,24 +106,34 @@ LOG 10-17 原文："D178Y dllr=−0.767，排名 5215/5567（偏低侧）——P
 
 ## 3. 微调总判（G4 经济学）+ RQ5
 
-**三档 0/29**（tiers + LOG 10-17/10-18）：
+**五档 0/39**（tiers + LOG 2026-10-26 勘误合并口径）：
+- tier1 frozen-600M+head **0/5**
 - ft01（tier2 LoRA-600M）**0/5**
 - ft02（tier3 fullFT-300M 单任务）**0/5**
+- tier4 fullFT-600M **0/5**
 - ft03（tier5 多任务序数头）**0/19**
-- 累计 **0/29 严格翻盘**（判据：ΔCI_lo>0；presence 基线在 ft 测试人群
-  重拟合 + grouped paired bootstrap B=10,000）。tier1/tier4（m3 队列）未收。
+- 合计 **0/39 严格翻盘**（判据：ΔCI_lo>0；presence 基线在 ft 测试人群
+  重拟合 + grouped paired bootstrap B=10,000）。历史 "0/34"（漏计 tier3）与
+  "0/29"（tier1/4 未收时）均废止。as-executed：五档只跑 random 折（+ ft03
+  genome_clonal 救援 0/19），family/time **尚未跑**（补跑方案
+  `docs/rerun_plan_2026-10-26.md`，收齐并验收前不称四切分完整验证）；
+  TOST = 3-seed、±0.01（预注册 10-seed、±0.02）。
 
-**RQ5**（LOG 2026-10-16 条目 headline）：
+**RQ5（现行 3-seed 主口径）**：
 - ft03 预测 CAZ-AVI R ∧ meropenem S，携带排除等位基因组中：
-  **Kp 17.7±2.4%**（s43/s44 口径，n_carrier=334/fold），Ec 0%。
-- 实测表型：**Kp 0/46**，Ec 0/19。
-- 结论（LOG 原文）：多任务头**系统性高估**该 trade-off 模式。
-- s42 的 joint 行为 fleet 级旧口径（989+933 合计误标两行），弃用。
-- **复核备注（异常，如实报告）**：由 `results/ft03/s43|s44/joint_summary_random.csv`
-  复算 s43=68/334=20.36%、s44=52/334=15.57%，均值 **18.0±2.4%**（std0），
-  与 LOG 的 17.7±2.4% 差约 0.3 个百分点（std 一致）；`wrapup_rq5_per_seed.csv`
-  仅含 s42/s43 两行（无 s44），其 aggregate（s42+s43）为 18.81±2.19%。
-  正式引用建议以 LOG headline 或终表统一口径复核后落版。
+  **Kp 18.16%±2.42pp**（3-seed mean±std，s42-filtered/s43/s44、ddof=1，
+  n_carrier=334/fold；producer `scripts/rv02b_rq5_3seed.py` →
+  `results/ft03/rq5_3seed/rq5_final_3seed.txt`）。
+- 逐 seed Kp：**s42-filtered 62/334 = 0.1856**、**s43 68/334 = 0.2036**、
+  **s44 52/334 = 0.1557**（过滤后逐 seed Ec 989 / Kp 933）。
+- 实测表型：**Kp 0/46**，Ec 0/19（三 seed 同源断言）。
+- 结论：多任务头**系统性高估**该 trade-off 模式。
+- **口径说明**：s42 joint 表双头重复行按 genome 实际物种过滤
+  （3844→1922，丢错头 1922 行；s43/s44 不丢行），s42 为 **joint 口径复算、
+  非重训**；s43/s44 与旧 summary 回归逐位一致。历史口径：
+  17.96%±3.4pp（s43/s44 双 seed，`results/ft03/rq5_final.txt` **留档不覆盖**，
+  降为敏感性参考）、17.7±2.4%（fleet）、18.0±2.4%（ddof=0）均已废止；
+  `wrapup_rq5_per_seed.csv` 缺 s44 行（该表不作引用源）。
 
 ## 4. ProSST-2048 临床面板关键等位（panel scores.csv 原样）
 
@@ -190,11 +204,12 @@ CI_lo=0 贴线，严格判定**不算翻盘**（LOG 10-16、tiers）。
    `--dump-preds` 再生（57 文件；与现有 paired_delta 逐位一致）。
 2. `results/boltz2_kpc_case/summary.csv` 在本 checkout **缺**（仅 `msa/`）；
    §5 数字全部照抄 LOG 10-15，未从 csv 复核。
-3. `wrapup_rq5_per_seed.csv` 缺 s44 行；RQ5 的 17.7±2.4%（LOG）与
-   joint_summary 复算 18.0±2.4% 有 ~0.3pp 口径差（std 一致）——引用前建议
-   统一终口径。
+3. `wrapup_rq5_per_seed.csv` 缺 s44 行（该表不作引用源）；RQ5 终口径已统一为
+   **18.16%±2.42pp**（3-seed，`results/ft03/rq5_3seed/rq5_final_3seed.txt`），
+   双 seed 17.96%±3.4pp 留档为敏感性参考、旧 17.7±2.4% / 18.0±2.4% 废止
+   （详见 §3）。
 4. G3a 任务描述写"ΔAUROC"，实际口径为 **ΔSpearman**（已在 §1 更正）。
-5. v2 表 prosst 行 CI 用 B=1000（任务指定），原三模型行 B=10000——如需
-   完全同精度可对 prosst 行按 B=10000 重跑 `zs_02_g3_stats.py` 同款循环。
+5. v2 表 prosst 行 CI 的 B=1000 补算已废止；现行统一 **B=10,000**
+   （`scripts/rv01_prosst_g3b_ci.py`，见 §2）。
 6. prosst-2048 未加 top40_by_dllr_enrichment 行（任务未列该行；补算值
    0/40 见 §2）。

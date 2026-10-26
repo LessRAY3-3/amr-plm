@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Build data/processed/kpc2_directed_evolution.csv.
+"""Build data/processed/kpc2_directed_evolution_trajectory.csv (76-row trajectory table).
+
+Naming note (2026-10-26): this processed trajectory table is deliberately
+_distinct_ from the raw 37-row beneficial gold set at
+data/raw/kpc2/kpc2_directed_evolution.csv (stage-5 G3b labels, sequential
+precursor numbering). Both used to share one filename; the processed table
+now carries an explicit `..._trajectory` name.
 
 Source: Dabos L, Nedjari I, Couce A. "Cryptic phenotypic variation emerges
 rapidly during the adaptive evolution of a carbapenemase." Nat Ecol Evol
@@ -40,6 +46,21 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
 RAW = REPO / "data" / "raw" / "kpc2"
+# Processed trajectory table vs raw beneficial gold: same stem once collided.
+# The gold (37 unique Fig. 5B beneficial substitutions, sequential precursor
+# numbering) keeps its raw path; this producer writes the explicit trajectory
+# name only.
+TRAJECTORY_NAME = "kpc2_directed_evolution_trajectory.csv"
+RAW_GOLD_NAME = "kpc2_directed_evolution.csv"
+TRAJECTORY_COLUMNS = [
+    "mutation", "trajectory", "step", "trajectory_group", "founded_round",
+    "cell_type", "wt_aa", "mut_aa", "position", "position_precursor",
+    "nt_change", "all_nt_changes", "synonymous_nt_changes",
+    "cumulative_genotype", "genotype_label", "caz_mic", "caz_mic_fig3a",
+    "ctx_mic", "cox_mic", "imi_mic", "nsyn_cum", "syn_cum",
+    "stability_proxy", "growth_rate", "cat_eff", "delta_kcat", "delta_stab",
+    "beneficial_first_round", "grantham", "source",
+]
 
 SI_PDF_URL = (
     "https://media.springernature.com/original/springer-static/esm/"
@@ -278,6 +299,24 @@ def validate(cds: str) -> list[str]:
     return problems
 
 
+def fig5b_first_round_map() -> dict[tuple[int, str, str], tuple[str, int]]:
+    """Fig. 5B duplicate keys (P93L, E167G) keep the earliest round.
+
+    Keys are sequential precursor coordinates (pos, wt, mut) -- the Source
+    Data numbering, NOT the paper's Ambler-style positions used in TABLE2.
+    """
+    fig5b: dict[tuple[int, str, str], tuple[str, int]] = {}
+    for sub, g, rnd in FIG5B:
+        m = AA_RE.fullmatch(sub)
+        if m is None:
+            raise ValueError(f"bad FIG5B substitution token: {sub!r}")
+        key = (int(m.group(2)), m.group(1), m.group(3))
+        prev = fig5b.get(key)
+        if prev is None or _round_order(rnd) < _round_order(prev[0]):
+            fig5b[key] = (rnd, g)
+    return fig5b
+
+
 def main() -> int:
     RAW.mkdir(parents=True, exist_ok=True)
     fetch(SI_PDF_URL, RAW / "41559_2025_2804_MOESM1_ESM.pdf")
@@ -337,27 +376,9 @@ def main() -> int:
         return {}
 
     # Fig. 5B beneficial substitutions (precursor numbering) -> Grantham/round.
-    # Duplicate (pos, wt, mut) keys (P93L, E167G) keep the earliest round
-    # instead of last-entry-wins.
-    fig5b: dict[tuple[int, str, str], tuple[str, int]] = {}
-    for sub, g, rnd in FIG5B:
-        m = AA_RE.fullmatch(sub)
-        if m is None:
-            raise ValueError(f"bad FIG5B substitution token: {sub!r}")
-        key = (int(m.group(2)), m.group(1), m.group(3))
-        prev = fig5b.get(key)
-        if prev is None or _round_order(rnd) < _round_order(prev[0]):
-            fig5b[key] = (rnd, g)
+    fig5b = fig5b_first_round_map()
 
-    fields = [
-        "mutation", "trajectory", "step", "trajectory_group", "founded_round",
-        "cell_type", "wt_aa", "mut_aa", "position", "position_precursor",
-        "nt_change", "all_nt_changes", "synonymous_nt_changes",
-        "cumulative_genotype", "genotype_label", "caz_mic", "caz_mic_fig3a",
-        "ctx_mic", "cox_mic", "imi_mic", "nsyn_cum", "syn_cum",
-        "stability_proxy", "growth_rate", "cat_eff", "delta_kcat", "delta_stab",
-        "beneficial_first_round", "grantham", "source",
-    ]
+    fields = TRAJECTORY_COLUMNS
     rows: list[dict[str, object]] = []
     sub_strings: set[str] = set()
     sub_precursor: set[tuple[int, str, str]] = set()
@@ -447,7 +468,7 @@ def main() -> int:
                 sub_strings.add(f"{wt}{pos}{mut}")
                 sub_precursor.add((codon, wt, mut))
 
-    out = REPO / "data" / "processed" / "kpc2_directed_evolution.csv"
+    out = REPO / "data" / "processed" / TRAJECTORY_NAME
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)

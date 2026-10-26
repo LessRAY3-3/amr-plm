@@ -321,3 +321,29 @@ v3 的"MMseqs2 40% 簇切分"并入 protein_family 行；研究 A 不再以蛋�
 | G3 单门过粗（GPT 审计） | 单一 TEM-1 门无法覆盖 KPC-2 有益集 | 拆 G3a（4 assay，δ=0.02）/ G3b（有益集 vs one-hot/同源） |
 | 统计口径行级偏倚（对账） | 行数 ≠ 独立样本量；行级 bootstrap 克隆相关性失真 | 分组 bootstrap；n_rows/n_genomes 同报；BH-FDR；WT 断言；规范化 sha256 |
 | bla 行无氨基酸坐标（对账 D5） | 变异总表 bla 行只有等位名 | `08_ambler_map.py` 前置阶段 4（研究 B 侧） |
+
+---
+
+## 附录 B（2026-10-26 追加）：as-executed 执行偏差与 waiver 记录（不改写预注册历史）
+
+> 本附录只**追加**执行与预注册的偏差，正文预注册条目一律不改写；历史 LOG 条目
+> 保留时点记录。权威勘误汇总见 `experiments/LOG.md` 2026-10-26 总勘误条。
+
+| # | 预注册条目（正文位置） | as-executed | 影响与口径 |
+|---|---|---|---|
+| 1 | G3b：面板最优打分器显著高于 one-hot **与同源（家族内 WT-LR）**基线，分组 bootstrap **ΔCI 下界 > 0**（§6 阶段 5） | 只跑 one-hot（Ω-loop / known-decision）与随机基线；**WT-LR 基线未跑、差值 CI 未出** | **不得称完整预注册 PASS**；只报 6B AUROC 0.758（0.461 [0.369, 0.551] 为 ProSST 行，B=10,000）与点估计优势 |
+| 2 | G4：**10-seed 标定 + TOST 等价界 ±0.02**（§6 阶段 6 / 决策门总表） | **3-seed + TOST 等价界 ±0.01**（`scripts/28_g4_tost.py`）；五档 **0/39**（严格翻盘判据 ΔCI_lo>0） | 结论方向不变（无一格可信增益）；引用必须带 as-executed 口径；预注册 10-seed 不追溯补跑 |
+| 3 | G2：最强非 pLM 基线 = **3-mer / 规则工具取强**（RGI / AMRFinderPlus） | **规则工具线未跑**；对照 = presence-logreg/rf/xgb 头 + pooled_kmer 重建基线（`scripts/27_kmer_recon_baseline.py`） | G2 判定（genome_clonal ΔCI_lo>0 格数 0/17，未过）在此对照下成立；"vs 规则工具"字样不得引用 |
+| 4 | 数据工程规范 1：**95% 一致性去近重复**（训练用）+ 40% 建簇（切分用）（§3） | **95% 去重未执行**；40% 建簇未用作切分键（家族隔离由 family 折 TEM/SHV→CTX-M 承担） | **waiver**：全部结果按"未做 95% 去重"口径解读；补做属未来实验，不追溯改冻结 splits 与既有结论 |
+| 5 | 每个主实验跑**全套四切分**（§5 统计规矩） | G4 五档只实跑 **random** 折，另 ft03 **genome_clonal 救援折**（0/19 同判）；family / time 的五档微调**尚未跑**——补跑方案 `docs/rerun_plan_2026-10-26.md`（P1） | 收齐并验收前 G4 **不能称四切分完整验证**；先记 deviation/waiver，补跑收口后回写 |
+| 6 | genome_clonal = BV-BRC `mlst` 序列型，缺失 fallback mash（§5 切分矩阵） | 实际 = **MLST ST-clone split**（物种前缀 ST 克隆组）；mash fallback 未用上；**1,523 个 UNMAPPED 基因组按独立单例组**处理 | 正名不改 artifact key/数组/校验和；**不是 40% identity 隔离**；UNMAPPED 单例稀释克隆集中度，按保守方向解读 |
+| 7 | RQ5 多任务 trade-off 主结果（3-seed 口径） | **已补齐 3-seed 主口径 18.16%±2.42pp**（s42-filtered/s43/s44、ddof=1，n_carrier=334/折；s42 为 joint 口径复算、非重训，`scripts/rv02b_rq5_3seed.py`） | 双 seed 17.96%±3.4pp 降为历史敏感性（`results/ft03/rq5_final.txt` 留档）；实测对照 Kp 0/46 |
+| 8 | 阶段 9 生成设计 → G5 采信 | **G5 双轨（2026-10-26）**：**GO for exploratory hypothesis generation**——ESM3 生成线作为低成本探索工具正式保留（96 生成→13 过闸、S181T 唯一双打分器正向支撑探索用途），可入展望/后续候选生成；**NO-GO for validated/adopted design**——多模型打分不能替代实验，S181T 仅 `candidate, not validated` | 不得写"已验证/已采纳设计/临床可用"；升级 validated 须同载体同宿主 WT 对照、测序确认、CAZ-AVI/ceftazidime/meropenem MIC ≥3 次独立生物学重复 + 预注册判定阈值（均未做，不虚构结果）；许可按 `licenses/ESM3-open.LICENSE` 快照表述（非商用 + "ESM" 命名 + "Built with ESM" 标注；企业/商用另行签约，不作无限制商用断言） |
+| 9 | 附录/§3 数据资产行 "KPC-2 定向进化集（Nat Ecol Evol 2026…）" 的年份写法 | 仓库内证据（DOI 号段 `s41559-025-02804-6`、素材文件名 `41559_2025_2804_*`）指向 **2025**；正式卷期年以出版社元数据为准 | 正文历史行不改（预注册历史）；引用时带 DOI，年份不确定处不猜、不强行定年 |
+
+**另记（SAE/统计口径）**：SAE 显著 latent 计数为跨家族 min-q 口径（非 pooled
+family×latent BH 全局 FDR）；pooled-BH 代码已修，全局计数待 win4070 产物再生
+（`docs/rerun_plan_2026-10-26.md` §6），在此之前仅作探索性备注。
+**G2 rules / 95% 去重** 两项属外部实验（另行排期，见 runbook §8）；
+**G4 family/time** 已进入今晚补跑队列（runbook §5），收齐并验收前维持
+"非四切分完整验证"表述。

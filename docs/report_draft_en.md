@@ -20,7 +20,7 @@ where presence collapses on out-of-vocabulary genes (pip-tazo 0.145→0.959,
 (ceftazidime −0.31) — a conditional increment that appears precisely in the
 extrapolation regime, corroborating the novel-allele zero-shot story; and a complete five-tier
 fine-tuning economics curve ends at **0/39 strict flips**, with the largest
-model (fullFT-6B-tier) significantly *worse* than the rule baseline in all five
+model (fullFT-600M) significantly *worse* than the rule baseline in all five
 cells — capability scales, harm scales. **(2) Zero-shot functional ranking is
 the defensible pLM increment, and it is protein-dependent:** ESMC-6B
 significantly outperforms ESM2-650M on four TEM-1 DMS assays (ΔSpearman
@@ -41,15 +41,18 @@ no universal winner exists.
 combination-background dependent (isolated D178Y is scored non-beneficial by
 every scorer, while KPC-31 = D178Y+H272Y tops the ProSST panel at +0.205);
 multitask heads systematically over-predict the "CAZ-AVI-R ∧ meropenem-S"
-trade-off (17.96%±3.4pp predicted vs 0/46 observed); sparse autoencoders on 342
+trade-off (18.16%±2.42pp predicted, 3-seed mean±std, vs 0/46 observed); sparse autoencoders on 342
 alleles learn family-level, not functional, features. **(4) Clinical-facing
 workflow demonstrated:** zero-shot triage of rule-library-outside bla alleles
 places RED alerts on known resistance determinants (CTX-M-178/255, the same
 G239S in two genetic backgrounds, family percentile 0.98); and ESM3-generated
 candidate **S181T survives triple independent verification** (score
 recomputation to 1e-5, top-0.5% on the 6B full scan, ProSST p97.4, no
-counter-evidence in the literature), proposed as the sole wet-lab validation
-candidate. The honest decision chain for KPC variants is: presence rules for
+counter-evidence in the literature) — G5 dual verdict: the generative line is
+formally retained for **exploratory hypothesis generation**, while
+**validated/adopted design is NO-GO** (S181T stays the sole wet-lab candidate,
+`candidate, not validated`; multi-model scoring does not replace experiments).
+The honest decision chain for KPC variants is: presence rules for
 known alleles, zero-shot functional ranking for novel alleles (6B for AMR
 enzymes, ESM2-650M for human targets), allele-combination annotation, and
 structure evidence as interpretive support — not supervised fine-tuning.
@@ -60,7 +63,8 @@ AMR-ML literature over-reports on random splits; genome-level split leakage
 (replicated here at 91.9%), empty prospective windows (BV-BRC has zero public
 records for 2024+), and contaminated labels (11,074 predicted rows removed in
 this work) are systemic. AMR-pLM is an honest-benchmark project by design:
-frozen four-way splits (random / 40%-cluster / family / time ≤2017|2018–2023),
+frozen four-way splits (random / genome_clonal — an **MLST ST-clone split**,
+not 40%-identity isolation / family / time ≤2017|2018–2023),
 contract checks, grouped bootstrap, and negative results published as results.
 Clinical anchor: KPC β-lactamase under ceftazidime-avibactam (CAZ-AVI)
 pressure; Ambler D179Y ≡ sequential D178Y (offset empirically anchored).
@@ -215,9 +219,18 @@ TOST equivalence testing (bounds ΔAUROC=±0.01, conservative 95% CI decision):
 equivalent, 21 undetermined** (all undetermined point estimates ≤+0.002) —
 "0/39 flips" upgrades to a formal equivalence/inferiority statement.
 
-RQ5: the multitask head predicts the CAZ-AVI-R ∧ meropenem-S pattern in 17.96%±3.4pp
-of exclusion-allele-carrying genomes vs **0/46 observed** (1 genome in 4,957,
-0.020%, library-wide) — a clinically dangerous false coupling.
+RQ5: the multitask head predicts the CAZ-AVI-R ∧ meropenem-S pattern in 18.16%±2.42pp
+of exclusion-allele-carrying genomes (3-seed mean±std, s42-filtered/s43/s44,
+ddof=1, n_carrier=334/fold; per-seed 0.1856/0.2036/0.1557; s42 recovered by
+joint-caliber re-derivation with species filtering, not retraining) vs
+**0/46 observed** (1 genome in 4,957, 0.020%, library-wide) — a clinically
+dangerous false coupling. The earlier dual-seed figure 17.96%±3.4pp is retained
+in `results/ft03/rq5_final.txt` as a historical sensitivity caliber.
+G4 as-executed note: all five tiers were run on the random fold (plus an ft03
+genome_clonal rescue fold, same 0/19 verdict); family/time fine-tuning folds
+have **not yet been run** — a rerun plan is in `docs/rerun_plan_2026-10-26.md`,
+and no four-split-complete claim is made until those folds are collected and
+accepted. TOST used 3 seeds and ±0.01 bounds (pre-registered: 10 seeds, ±0.02).
 
 ### 4.4 Mechanistic interpretation — the KPC × CAZ-AVI case study
 - **Epistasis demonstrated:** isolated D178Y ranks low in every sequence scorer
@@ -239,12 +252,25 @@ land on known resistance determinants (CTX-M-178/255, the same G239S in two
 backgrounds, percentile 0.98; KPC-31 anchor 0.92; KPC-33 0.89); indel alleles
 carry underestimation flags; explicitly not a prospective validation.
 
-**ESM3 generative design (G5: adopted as outlook section):** 96 generated → 13
-passed gates; **S181T** survives independent recheck — 12/12 score
+**ESM3 generative design (G5 dual verdict: GO for exploratory hypothesis
+generation; NO-GO for validated/adopted design):**
+96 generated → 13 passed gates; **S181T** survives independent recheck — 12/12 score
 recomputation agreement (1e-5), top-0.5% on the 6B scan (28/5,567; T is the
 best of 19 substitutions at S181), ESMFold2+ProSST +0.7642 (panel p97.4, above
 KPC-31), no S181 substitution recorded in the literature (no counter-evidence).
-Proposed as the sole wet-lab candidate (candidate, not validated).
+**Exploratory GO:** the generative line is formally retained as a low-cost
+exploratory tool for outlook sections and future candidate generation
+(96→13 gate passage and the sole dual-scorer-positive S181T support this use).
+**Adopted-design NO-GO:** multi-model scoring does not replace experiments —
+S181T is a follow-up experimental hypothesis only, the sole wet-lab candidate
+(**candidate, not validated**), never to be reported as validated, adopted, or
+clinically usable. Upgrading to validated requires same-vector/same-host WT
+controls, construct sequencing confirmation, CAZ-AVI/ceftazidime/meropenem MIC
+with at least 3 independent biological replicates, and pre-registered decision
+thresholds (none done; no experimental results are fabricated). License is
+stated per the `licenses/ESM3-open.LICENSE` snapshot: non-commercial terms with
+"ESM" naming + "Built with ESM" attribution for derivatives; commercial use
+requires a separate agreement — no unrestricted-commercial claim is made.
 
 ### 4.6 Representation-level boundary (SAE, negative cross-check)
 Four SAE configurations on 342 natural alleles all fail the sparsity gate
@@ -293,10 +319,14 @@ and generative design (S181T) points from explanation to design.
 ## Appendix: decision gates
 G0' weights/license PASS (biohub MIT; ESM3-open license snapshotted) · G1 data
 card 17 PASS / 5 CASE_ONLY · G2 embedding increment FAILED (0/17) · G3a zero-shot
-calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan PASS (0.758) ·
-G4 fine-tuning economics **0/39 five tiers** (final 2026-10-24) · G5 generative
-design adopted as outlook (S181T sole wet-lab candidate, user decision) · SAE
-negative (reported as such) · case report complete.
+calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan: 6B 0.758,
+**not a full pre-registered PASS** (WT-LR baseline and difference CI not run;
+point-estimate reporting only) · G4 fine-tuning economics **0/39 five tiers**
+(final 2026-10-24; random fold + ft03 genome_clonal rescue; family/time not yet
+run — see docs/rerun_plan_2026-10-26.md) ·
+G5 generative design **dual verdict: GO for exploratory hypothesis generation;
+NO-GO for validated/adopted design** (S181T candidate, not validated;
+multi-model scoring does not replace experiments) · SAE negative (reported as such) · case report complete.
 
 ---
 

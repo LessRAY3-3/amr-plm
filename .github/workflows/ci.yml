@@ -22,12 +22,16 @@ jobs:
       - name: Install CI dependencies
         run: |
           python -m pip install --upgrade pip
-          # Lint/test tools + light test-deps subset (no torch), pinned to the
-          # fleet-wide dev versions so the importorskip-gated test files RUN
-          # here deterministically instead of skipping. Heavy runtime stack
-          # (torch etc.) stays in environment.yml and is covered by the
-          # pre-push two-layer gate on dev machines.
-          pip install ruff==0.17.0 pytest==9.1.1 numpy==2.5.3 pandas==3.0.6 scipy==1.18.1 scikit-learn==1.9.1 biopython==1.88
+          # Lint/test tools + light test-deps subset, pinned to the fleet-wide
+          # dev versions (matched in .venv-ci) so the importorskip-gated test
+          # files RUN here deterministically instead of skipping.
+          # biopython+requests are what tests/test_08_ambler_map.py importorskips
+          # before importlib-loading 08_ambler_map.py — both are needed or the
+          # whole module skips.
+          # NO torch: torch-gated tests still SKIP in CI. They only run in the
+          # local pre-push layer-2 (.venv) when torch is installed there; CI is
+          # not torch coverage.
+          pip install ruff==0.17.0 pytest==9.1.1 numpy==2.5.3 pandas==3.0.6 scipy==1.18.1 scikit-learn==1.9.1 biopython==1.88 requests==2.34.2
 
       - name: Lint (ruff)
         run: ruff check scripts experiments tests

@@ -1,20 +1,26 @@
 #!/usr/bin/env python3
-"""Freeze genome-level splits with immutable input/config fingerprints.
+"""Freeze genome-level splits with immutable input/config fingerprints (v4).
 
-random is diagnostic only. genome_clonal requires an externally verified
-(genome_id,cluster_id) CSV (column clone_group is also accepted). Genomes
-absent from that CSV keep a singleton group each (recorded as
-unmapped_singletons in the contract). family uses pure TEM/SHV versus pure
-CTX-M genomes; co-carriers are excluded. time is collection_year <= cutoff
-(--time-cutoff, default 2017, signed boundary) versus cutoff+1..2023; missing
-years stay excluded and an empty side fails. mmseqs2_40 is an OPTIONAL
-protein-homology diagnostic, not clone control; genomes connected through any
-protein cluster are assigned together.
+random is the only seeded split -- it is the only contract that records a
+`seed`; the deterministic splits carry `requested_seed` (run-config
+fingerprint for drift detection, never used to build the split). random is
+diagnostic only. genome_clonal is the MLST ST-clone split: it requires an
+externally verified (genome_id,cluster_id) CSV (column clone_group is also
+accepted), typically species-prefixed ST groups from scripts/18. It is NOT
+40% identity isolation (that optional protein-homology diagnostic is
+mmseqs2_40 below). Genomes absent from the clone CSV keep a singleton group
+each (recorded as unmapped_singletons in the contract). family uses pure
+TEM/SHV versus pure CTX-M genomes; co-carriers are excluded. time is
+collection_year <= cutoff (--time-cutoff, default 2017, signed boundary)
+versus cutoff+1..2023; missing years stay excluded and an empty side fails.
+mmseqs2_40 is an OPTIONAL protein-homology diagnostic, not clone control;
+genomes connected through any protein cluster are assigned together.
 
 Unavailable splits abort by default. --allow-unavailable records their reasons
 for a data-readiness audit; it does not certify a completed benchmark.
 Existing outputs are compared BEFORE any write. Changed data/config require a
-new versioned --out-dir. KPC case-reserved genomes never enter development splits.
+new versioned --out-dir. KPC case-reserved genomes never enter development
+splits.
 """
 from __future__ import annotations
 
@@ -32,7 +38,8 @@ import pandas as pd
 from amr_contract import sha256_file, arrays_sha256
 
 REPO = Path(__file__).resolve().parents[1]
-DEFAULT_DIR = REPO / "data/processed/audit_v2"
+DEFAULT_LABELS = REPO / "data/processed/audit_v3/labels_genome_drug.csv"
+DEFAULT_OUT_DIR = REPO / "data/processed/splits"
 ALL_SPLITS = ("random", "genome_clonal", "family", "time")
 PAIR_COLS = ["genome_id", "species", "families", "collection_year", "holdout_reason"]
 
@@ -182,6 +189,21 @@ def validate_arrays(labels, arrays):
             raise ValueError("group leakage between train and test")
 
 
+def _normalize_contract(contract: dict, split: str) -> dict:
+    """Canonical contract view for frozen-compare.
+
+    Pre-fix freezes recorded `seed` on every split although only random is
+    seeded; on deterministic splits that key is read as the run-config
+    fingerprint (`requested_seed`) so the real frozen artifacts stay
+    verifiable. Values must still match exactly: any --seed drift keeps
+    aborting a re-freeze as "frozen contract changed".
+    """
+    out = dict(contract)
+    if split != "random" and "seed" in out:
+        out["requested_seed"] = out.pop("seed")
+    return out
+
+
 def freeze(out_dir, name, arrays, index, contract):
     """An existing frozen split is read-only, including its provenance."""
     npz, csv, meta = (out_dir / (name + suffix) for suffix in (".npz", ".csv", ".json"))
@@ -189,7 +211,8 @@ def freeze(out_dir, name, arrays, index, contract):
     if any(exists):
         if not all(exists):
             raise ValueError(f"incomplete frozen split {name}; use a new output directory")
-        if json.loads(meta.read_text()) != contract:
+        saved = _normalize_contract(json.loads(meta.read_text()), name)
+        if saved != _normalize_contract(contract, name):
             raise ValueError(f"frozen contract changed for {name}; use a new output directory")
         with np.load(npz, allow_pickle=False) as saved:
             if set(saved.files) != set(arrays) or any(not np.array_equal(saved[k], v) for k, v in arrays.items()):
@@ -250,12 +273,20 @@ def make_split(name, labels, genomes, args):
     validate_arrays(labels, arrays)
     contract = {"schema_version": 2, "split": name, "sample_unit": "genome_id x drug",
                 "labels_sha256": str(arrays["labels_sha256"]), "inputs": input_hashes,
-                "seed": args.seed, "time_cutoff": args.time_cutoff,
+                "time_cutoff": args.time_cutoff,
                 "time_test_max": args.time_test_max, "test_fraction": 0.2,
                 "holdout_policy": "exclude all nonempty holdout_reason",
                 "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
                 "group_key": "cluster_id" if name in {"genome_clonal", "mmseqs2_40"} else "genome_id",
                 "purpose": "clone_generalization" if name == "genome_clonal" else "diagnostic"}
+    if name == "random":
+        # random is the only split the seed actually builds; only its contract
+        # records `seed`.
+        contract["seed"] = args.seed
+    else:
+        # Deterministic split: keep --seed only as a run-config fingerprint so
+        # any CLI drift still aborts a re-freeze; it never seeds this split.
+        contract["requested_seed"] = args.seed
     if name == "genome_clonal":
         contract["unmapped_singletons"] = n_unmapped
         contract["unmapped_policy"] = "genomes absent from clone groups form singleton groups"
@@ -263,10 +294,10 @@ def make_split(name, labels, genomes, args):
     return arrays, index, contract
 
 
-def main(argv=None):
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--labels", type=Path, default=DEFAULT_DIR / "labels_genome_drug.csv")
-    ap.add_argument("--out-dir", type=Path, default=DEFAULT_DIR / "splits")
+    ap.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
+    ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     ap.add_argument("--splits", default=",".join(ALL_SPLITS))
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--time-cutoff", type=int, default=2017)
@@ -275,7 +306,11 @@ def main(argv=None):
     ap.add_argument("--cluster-tsv", type=Path)
     ap.add_argument("--inventory", type=Path)
     ap.add_argument("--allow-unavailable", action="store_true")
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
     if args.time_cutoff >= args.time_test_max:
         raise ValueError("time cutoff must precede test window end")
     labels, genomes = load_labels(args.labels)

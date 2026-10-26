@@ -16,7 +16,13 @@ Resumable: raw per-genome reports land in <out-dir>/amrfinder/<genome_id>.tsv
 are appended to logs/amrfinder_failed.txt and retried next run. Concurrent
 `call` passes coordinate via <genome_id>.claim files (O_CREAT|O_EXCL, content
 = "<pid> <created_ts>", stale after 30 min), so a second process never runs a
-genome another one owns.
+genome another one owns. Ownership discipline:
+  - every owner writes to its own tmp (gid.tsv.tmp.<pid>.<token>), so two
+    owners can never interleave bytes into one scratch file;
+  - release and publish both compare the claim payload first: a process whose
+    claim was stolen as stale must not delete the winner's fresh claim and
+    must not os.replace() its own report over the winner's (its tmp is
+    discarded instead).
 Each amrfinder run gets a 15-min timeout; on expiry the whole child process
 group (amrfinder + tblastn/blastn grandchildren) is SIGKILLed, the genome is
 recorded as failed (no retry), and the pass continues.
@@ -149,14 +155,16 @@ def _claim_stale(owner: str, age_s: float) -> bool:
     return age_s > CLAIM_STALE_S
 
 
-def _claim(claim: Path) -> bool:
+def _claim(claim: Path) -> str | None:
     """Cross-process claim so two concurrent `call` passes never run the same genome.
 
     The claim file records "<pid> <created_ts>". Acquisition is always the
     atomic os.open(O_CREAT|O_EXCL); the stale-steal path re-checks the owner
     payload it inspected before unlinking, then re-acquires via O_EXCL inside
     a bounded retry loop (never an unlink+create pair that could delete a
-    competitor's fresh claim).
+    competitor's fresh claim). Returns our payload on success -- keep it: the
+    same string is what release/publish compare against, so a stale-steal
+    winner's claim can never be deleted or overwritten by the old owner.
     """
     payload = "%d %.6f" % (os.getpid(), time.time())
     for _ in range(CLAIM_ATTEMPTS):
@@ -169,7 +177,7 @@ def _claim(claim: Path) -> bool:
             except OSError:
                 continue  # vanished between open and stat -> retry immediately
             if not _claim_stale(owner, age):
-                return False  # live owner elsewhere
+                return None  # live owner elsewhere
             try:
                 if claim.read_text().strip() != owner:
                     continue  # replaced by a fresh claim since inspection
@@ -180,8 +188,49 @@ def _claim(claim: Path) -> bool:
         else:
             with os.fdopen(fd, "w") as fh:
                 fh.write(payload + "\n")
-            return True
-    return False
+            return payload
+    return None
+
+
+def _owns(claim: Path, payload: str) -> bool:
+    """True only while the claim file still records exactly our payload."""
+    try:
+        return claim.read_text().strip() == payload
+    except OSError:
+        return False
+
+
+def _release(claim: Path, payload: str) -> None:
+    """Drop the claim only when it is still ours.
+
+    After a stale steal the claim holds the winner's payload; unconditionally
+    unlinking here would delete the winner's claim and let a third process
+    re-run the genome concurrently.
+    """
+    try:
+        if claim.read_text().strip() == payload:
+            claim.unlink()
+    except OSError:
+        pass
+
+
+def _owner_tmp(reports: Path, gid: str) -> Path:
+    """Scratch path unique to this owner (pid + token): no shared tmp bytes."""
+    return reports / ("%s.tsv.tmp.%d.%s" % (gid, os.getpid(), os.urandom(4).hex()))
+
+
+def _publish(tmp: Path, final: Path, claim: Path, payload: str) -> bool:
+    """os.replace() the report only while the claim still holds our payload.
+
+    A stale steal means another owner may already have published (or be about
+    to publish) <gid>.tsv; replacing without this check would interleave TSVs
+    between owners. On lost ownership the tmp is discarded and False returned.
+    """
+    if not _owns(claim, payload):
+        tmp.unlink(missing_ok=True)
+        return False
+    tmp.replace(final)
+    return True
 
 
 def _killpg_quiet(proc: subprocess.Popen) -> None:
@@ -195,12 +244,13 @@ def _killpg_quiet(proc: subprocess.Popen) -> None:
 def run_one(amrfinder: str, gid: str, species: str, fna: Path, out_dir: Path, threads: int) -> tuple[str, str]:
     reports = out_dir / "amrfinder"
     final = reports / (gid + ".tsv")
-    tmp = reports / (gid + ".tsv.tmp")
     claim = reports / (gid + ".claim")
     if final.exists():
         return gid, "ok"
-    if not _claim(claim):
+    payload = _claim(claim)
+    if payload is None:
         return gid, "busy"
+    tmp = _owner_tmp(reports, gid)
     cmd = [
         amrfinder,
         "-n",
@@ -240,14 +290,19 @@ def run_one(amrfinder: str, gid: str, species: str, fna: Path, out_dir: Path, th
             finally:
                 _killpg_quiet(proc)  # sweep stragglers that outlived amrfinder
             if proc.returncode == 0 and tmp.exists() and tmp.stat().st_size > 0:
-                tmp.replace(final)
-                return gid, "ok"
+                # publish is ownership-checked: after a stale steal the winner's
+                # claim stands and our tmp must not become the published TSV
+                if _publish(tmp, final, claim, payload):
+                    return gid, "ok"
+                return ((gid, "ok") if final.exists() else
+                        (gid, "failed: claim lost to stale steal before publish; "
+                              "tmp discarded"))
             last_err = "exit=%s stderr=%s" % (proc.returncode, (err or "").strip()[-300:])
             if tmp.exists():
                 tmp.unlink()
         return gid, "failed: %s" % last_err
     finally:
-        claim.unlink(missing_ok=True)
+        _release(claim, payload)
 
 
 def cmd_call(args: argparse.Namespace) -> int:

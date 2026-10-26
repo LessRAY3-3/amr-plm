@@ -4,7 +4,8 @@
 Inputs:
   results/embeddings/esmc600m_allele.npz   (ids + 1152-dim embeddings + sha256)
   data/processed/amrfinder_variants.csv     (bla protein-allele calls per genome)
-  data/processed/audit_v3/labels_genome_drug.csv  (genome universe, optional)
+  data/processed/audit_v3/labels_genome_drug.csv  (genome universe, optional;
+                          pass --labels '' to disable it explicitly)
 
 Feature contract per genome: mean of the embeddings of its observed bla
 allele ids (deduplicated per genome). Genomes with no bla protein call get a
@@ -182,8 +183,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--allele-npz", type=Path, default=DEFAULT_ALLELE_NPZ)
     ap.add_argument("--variants", type=Path, default=DEFAULT_VARIANTS)
-    ap.add_argument("--labels", type=Path, default=DEFAULT_LABELS,
-                    help="labels CSV defining the genome universe ('' to disable)")
+    ap.add_argument("--labels", default=str(DEFAULT_LABELS),
+                    help="labels CSV defining the genome universe "
+                         "(pass '' to disable the labels universe)")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args(argv)
@@ -191,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     for path in (args.allele_npz, args.variants):
         if not path.is_file():
             raise SystemExit(f"input not found: {path}")
-    labels_path: Path | None = args.labels if str(args.labels) else None
+    labels_path: Path | None = Path(args.labels) if args.labels else None
     if labels_path is not None and not labels_path.is_file():
         raise SystemExit(f"labels not found: {labels_path}")
 

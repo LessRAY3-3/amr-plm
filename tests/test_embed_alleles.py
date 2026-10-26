@@ -180,7 +180,8 @@ def test_build_missing_file_empty_when_fully_resolved(tmp_path):
 
 
 def test_real_inputs_if_present():
-    """On m4 the real tables must be buildable; CI skips via importorskip guards."""
+    """On m4 the real tables must be buildable; fresh checkouts skip via the
+    exists guard below (data/raw/bldb_cache_fasta is gitignored, AGENTS rule 6)."""
     variants = REPO / "data/processed/amrfinder_variants.csv"
     bldb = REPO / "data/raw/bldb_cache_fasta"
     if not variants.is_file() or not bldb.is_dir():

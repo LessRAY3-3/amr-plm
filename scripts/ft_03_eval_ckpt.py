@@ -72,9 +72,13 @@ def build_parser(ft03) -> argparse.ArgumentParser:
     p.add_argument("--variants", type=Path, default=ft03.DEFAULT_VARIANTS)
     p.add_argument("--g1-counts", type=Path, default=ft03.DEFAULT_G1_COUNTS)
     p.add_argument("--exclude-alleles", type=Path,
-                   default=REPO / "data/processed/study_b_d179y_exclusion.csv",
+                   default=ft03.DEFAULT_EXCLUSION,
                    help="same allele-subset exclusion as the training run "
-                        "(train/valid strip; test inputs intact)")
+                        "(applied by default; train/valid strip; test inputs "
+                        "intact unless --exclude-eval)")
+    p.add_argument("--no-exclusion", action="store_true",
+                   help="explicitly disable the D179Y/Ω-loop exclusion "
+                        "(the only escape hatch; recorded in provenance)")
     p.add_argument("--exclude-eval", action="store_true",
                    help="match a training run that used --exclude-eval")
     p.add_argument("--extra-drugs", default="ceftazidime/avibactam",
@@ -314,7 +318,12 @@ def main(argv=None) -> int:
         raise SystemExit(f"split arrays sha256 drift: "
                          f"now={contract.get('arrays_sha256')} "
                          f"ckpt={meta['split_arrays_sha256']}")
-    excluded, excl_stats = ft03.load_exclusion_alleles(args.exclude_alleles)
+    excl_path, excl_source = ft03.resolve_exclusion_path(
+        args.exclude_alleles, args.no_exclusion)
+    excluded, excl_stats = ft03.load_exclusion_alleles(excl_path)
+    excl_stats["source"] = excl_source
+    if excl_path is None:
+        excl_stats["disabled_by"] = "--no-exclusion"
     allele_index_tr, allele_stats = ft03.load_allele_index(
         args.variants, args.allele_fasta, excluded
     )
@@ -406,6 +415,8 @@ def main(argv=None) -> int:
         "outer_fold": args.outer_fold, "n_tasks": n_tasks,
         "n_rows": len(pred_rows), "n_test_genomes": len(samples_te),
         "eval_allele_scope": eval_scope,
+        "exclusion": excl_stats,
+        "exclude_eval": bool(args.exclude_eval and excluded),
         "labels_sha256": label_sha,
         "split_arrays_sha256": contract.get("arrays_sha256"),
         "out_csv": str(out), "out_sha256": digest,

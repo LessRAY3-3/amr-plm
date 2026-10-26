@@ -741,6 +741,7 @@ def test_pipeline_end_to_end(fx, tmp_path):
     assert out.with_suffix(".json").is_file()
 
     table = pd.read_csv(out)
+    assert list(table.columns) == list(m16.COLUMN_ORDER)  # shared 16/20 schema
     assert len(table) == 32  # 4 splits x 2 species x 2 drugs x 2 models
     assert set(table["split"]) == set(m16.ALL_SPLITS)
     assert set(table["drug"]) == {"cefotaxime", "meropenem"}

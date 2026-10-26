@@ -16,7 +16,10 @@ import pandas as pd
 from scipy.stats import spearmanr
 from sklearn.metrics import roc_auc_score
 
-REPO = Path(os.environ.get("AMR_PLM_ROOT", Path.home() / "amr-plm"))
+# Default REPO = repo root derived from this file; AMR_PLM_ROOT overrides it
+# (cwd-independent — the old Path.home()/"amr-plm" default broke any checkout
+# not sitting at ~/amr-plm).
+REPO = Path(os.environ.get("AMR_PLM_ROOT", Path(__file__).resolve().parents[1]))
 OUT_TEM1 = REPO / "results" / "zero_shot_tem1_calibration"
 OUT_KPC = REPO / "results" / "g3b_kpc2"
 DATA_KPC = REPO / "data" / "raw" / "kpc2"
@@ -67,12 +70,22 @@ def g3a_per_assay(df: pd.DataFrame, n_boot: int = 10_000, seed: int = 20261015) 
             for m in models
         }
         for m in models:
-            rho, pval = spearmanr(scores[m].to_numpy(), dms.to_numpy())
+            a = scores[m].to_numpy(dtype=float)
+            y = dms.to_numpy(dtype=float)
+            # finite-value mask: rho/p and n are computed on the pairs that
+            # actually exist, never on NaN-padded arrays
+            ok = np.isfinite(a) & np.isfinite(y)
+            n = int(ok.sum())
+            if n >= 2:
+                rho, pval = spearmanr(a[ok], y[ok])
+            else:
+                rho, pval = float("nan"), float("nan")
             rows.append(
                 {
                     "assay": assay,
                     "model": m,
-                    "n": int(len(dms)),
+                    "n": n,
+                    "n_total": int(len(dms)),
                     "spearman_rho": float(rho),
                     "spearman_p": float(pval),
                     "contamination_note": CONTAMINATION.get(m, ""),
@@ -94,23 +107,38 @@ def g3a_per_assay(df: pd.DataFrame, n_boot: int = 10_000, seed: int = 20261015) 
             rho_a, _ = spearmanr(a, y)
             rho_b, _ = spearmanr(b, y)
             delta_hat = rho_a - rho_b
-            boots = np.empty(n_boot)
+            boots = np.full(n_boot, np.nan)
+            n_degenerate = 0
             for i in range(n_boot):
                 idx = rng.integers(0, n, n)
                 ra, _ = spearmanr(a[idx], y[idx])
                 rb, _ = spearmanr(b[idx], y[idx])
+                if not (np.isfinite(ra) and np.isfinite(rb)):
+                    # degenerate resample (constant slice -> undefined rho):
+                    # recorded and skipped, never silently averaged in
+                    n_degenerate += 1
+                    continue
                 boots[i] = ra - rb
-            lo, hi = np.percentile(boots, [2.5, 97.5])
+            finite = boots[np.isfinite(boots)]
+            n_valid = int(finite.size)
+            if n_valid:
+                lo, hi = (float(v) for v in np.percentile(finite, [2.5, 97.5]))
+            else:  # all replicates degenerate -> CI stays NaN, not fake [0, 0]
+                lo, hi = float("nan"), float("nan")
             rows.append(
                 {
                     "assay": assay,
                     "model": f"delta__{esmc_model}__minus__esm2-650m",
                     "n": n,
+                    "n_total": int(len(dms)),
                     "spearman_rho": float(delta_hat),
                     "spearman_p": np.nan,
-                    "ci95_lo": float(lo),
-                    "ci95_hi": float(hi),
-                    "pass_delta_gt_m0.02": bool(lo > -0.02),
+                    "ci95_lo": lo,
+                    "ci95_hi": hi,
+                    "pass_delta_gt_m0.02": bool(np.isfinite(lo) and lo > -0.02),
+                    "n_boot": n_boot,
+                    "n_boot_valid": n_valid,
+                    "n_boot_degenerate": n_degenerate,
                     "contamination_note": "paired bootstrap on shared mutants",
                 }
             )
@@ -160,16 +188,24 @@ def g3b_auroc(out_dir: Path, n_boot: int = 10_000, seed: int = 20261015) -> pd.D
         if y.sum() < 2:
             print(f"[warn] {model}: only {y.sum()} beneficial hits in scan", flush=True)
         auc = roc_auc_score(y, s)
-        # stratified-ish bootstrap on all mutants (resample indices)
-        boots = np.empty(n_boot)
+        # stratified-ish bootstrap on all mutants (resample indices);
+        # degenerate replicates (single-class resample) are counted and
+        # skipped, not averaged in as NaN
+        boots = np.full(n_boot, np.nan)
         n = len(y)
+        n_degenerate = 0
         for i in range(n_boot):
             idx = rng.integers(0, n, n)
             if y[idx].sum() == 0 or y[idx].sum() == len(idx):
-                boots[i] = np.nan
+                n_degenerate += 1
                 continue
             boots[i] = roc_auc_score(y[idx], s[idx])
-        lo, hi = np.nanpercentile(boots, [2.5, 97.5])
+        finite = boots[np.isfinite(boots)]
+        n_valid = int(finite.size)
+        if n_valid:
+            lo, hi = (float(v) for v in np.percentile(finite, [2.5, 97.5]))
+        else:
+            lo, hi = float("nan"), float("nan")
 
         # baselines: one-hot on omega-loop / known decision sites
         site_score = df.merge(sites, on="sequential_pos", how="left")
@@ -212,11 +248,14 @@ def g3b_auroc(out_dir: Path, n_boot: int = 10_000, seed: int = 20261015) -> pd.D
                 "model": model,
                 "baseline": "masked_marginal_dllr",
                 "auroc": float(auc),
-                "ci95_lo": float(lo),
-                "ci95_hi": float(hi),
+                "ci95_lo": lo,
+                "ci95_hi": hi,
                 "n_total": int(n),
                 "n_beneficial": int(y.sum()),
                 "n_beneficial_scored": int(y.sum()),
+                "n_boot": n_boot,
+                "n_boot_valid": n_valid,
+                "n_boot_degenerate": n_degenerate,
             }
         )
 

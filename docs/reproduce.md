@@ -9,19 +9,31 @@
   `docs/setup_m3max.md` / `docs/setup_win4070.md`（三机分工：m4air 编排 /
   m3max CPU+MPS / win4070 CUDA）。
 - 模型权重（biohub，MIT）：ESMC-300M/600M/6B、ESMFold2 → HuggingFace
-  `biohub/*`；ProSST-2048（snapshot `e94ffee7`）；ESM3-open（`biohub/esm3-sm-open-v1`）。
+  `biohub/*`；ProSST-2048（snapshot `e94ffee7`）；ESM3-open（HuggingFace
+  **`EvolutionaryScale/esm3-sm-open-v1`**，非商用许可）。
   许可快照在 `licenses/`。
 - 自检：`python scripts/<n>.py --help` + 双层测试门（见 §5）。
 
 ## 1. 数据（约 1 天，m3max 为主）
 
-1. BV-BRC AST 下载与清洗 → `scripts/11_*`–`13_*`（审计链见 `docs/literature_audit.md`）
-2. AMRFinderPlus calling → `scripts/15_*`（102,625 行变异表）
-3. MLST 克隆 → `scripts/18_*`；标签协调 + 排除表 → `scripts/14_*`
-4. frozen splits（四级，contract 校验）→ `data/processed/splits/`（已入库，
-   校验和契约在 `*.json`）
-5. DMS/面板三件套（ProteinGym/BLDB/KPC 定向进化）→ `data/raw/proteingym*` +
+1. BV-BRC AST 下载与清洗 → `scripts/03_bvbrc_pull.py`（388,106 行；
+   来源三级分类 `scripts/amr_contract.py`）
+2. 组装下载 + AMRFinderPlus calling → `scripts/04_download_assemblies.py` +
+   `scripts/05_amrfinder_call.py`（102,625 行变异表）
+3. Ambler 编号映射 → `scripts/08_ambler_map.py`；BLDB 抓取 →
+   `scripts/09_bldb_scrape.py`
+4. DMS/面板：KPC-2 定向进化 → `scripts/10_kpc2_directed_evolution.py`；
+   CTX-M-14 DMS → `scripts/11_ctxm14_dms.py`；染色体 catalog →
+   `scripts/12_chromosomal_task.py`；临床变异面板 →
    `scripts/13_clinical_variant_panel.py`
+5. 标签构建（v4：confirmed-only genome × drug → `data/processed/audit_v3/`）+
+   D179Y/Ω-loop 排除表 → `scripts/14_build_labels.py`；v4 重判 →
+   `scripts/17_v4_rejudgment.py`
+6. MLST 克隆 → `scripts/18_fetch_mlst.py`；克隆 QC → `scripts/19_clone_qc.py`
+7. frozen splits（四级，contract 校验）→ `scripts/15_make_splits.py` →
+   `data/processed/splits/`（已入库，校验和契约在 `*.json`）
+8. ProteinGym 归一化（TEM-1 + 扩面 8 集）→ `scripts/zs_01_masked_marginal.py`
+   / `zs_03_ext_zero_shot.py`（raw 溯源 `data/raw/proteingym*`）
 
 原始文件不入库（`data/raw/sha256sums.txt` force-add）；splits 四件套入库。
 
@@ -67,11 +79,18 @@ python scripts/23_prosst_score.py            # ProSST 面板打分
 
 ```bash
 .venv-ci/bin/ruff check scripts experiments tests
-.venv-ci/bin/pytest -q -m "not slow"     # CI 一致性层
-.venv/bin/pytest -q -m "not slow"        # 全量层
+.venv-ci/bin/pytest -q -m "not slow"     # 第 1 层：CI 一致性（轻量钉版、无 torch）
+.venv/bin/pytest -q -m "not slow"        # 第 2 层：全量套件真实覆盖
 ```
 
-CI（GitHub Actions）同跑两层；~260 测试，slow marker 已注册。
+**两层是本地 pre-push 门**（m4 的 `git/hooks/pre-push` 自动双层拦截；m3/win4070
+push 前手动跑同样命令）。**GitHub Actions CI 只跑一层**：ruff + `pytest -m
+"not slow"`（钉版轻依赖含 biopython==1.88 / requests==2.34.2，`test_08` 6 条
+真跑；无 torch）——CI 绿 ≠ 本地全层绿，反向亦然。~290 测试，slow marker 已注册。
+本地第 2 层 `.venv` 已装 torch 2.14.1（torch 测试真跑）；ProSST smoke 因
+biotite 与 NumPy2 ABI 冲突在主套件**显式 skip**，需在 `.venv-prosst`
+（numpy 1.26.4）跑同一测试验证（已实测 1 passed）——**三层验证口径**
+（`.venv-ci` / `.venv` / `.venv-prosst`），单层不作全量宣称。
 
 ## 6. 关键产物索引
 
@@ -79,6 +98,8 @@ CI（GitHub Actions）同跑两层；~260 测试，slow marker 已注册。
 |---|---|
 | G4 五档终版总表 | `experiments/g4_tiers_summary.md` |
 | 微调逐格判定 | `results/ft_paired_delta/paired_delta_*_vs_presence.csv` |
+| RQ5 三 seed 主口径 | `results/ft03/rq5_3seed/rq5_final_3seed.txt`（历史双 seed `results/ft03/rq5_final.txt`） |
+| 今晚补跑/补证 runbook | `docs/rerun_plan_2026-10-26.md` |
 | 全库零样本 | `results/zero_shot_full_pgym/summary_full.csv` + `summary_6b_merged.csv` |
 | 家族折深挖 | `results/embed_baseline/`（family/time/LOFO/消融/机制） |
 | 案例卷宗 | `docs/case_report_numbers.md` |

@@ -239,6 +239,29 @@ def gate_counts(labels):
     return pd.DataFrame(rows)
 
 
+def parse_variants_json(allele: str, raw: object) -> list:
+    """variants_json -> variant list; blank/'null' means a 0-variant allele.
+
+    WT/reference alleles legitimately carry zero variants (bla_variant_labels
+    records "[]" for them). They are covered as not_applicable, never a
+    failure. Malformed JSON fails with the allele named instead of an
+    anonymous traceback.
+    """
+    text = "" if raw is None else str(raw).strip()
+    if text in ("", "null", "None"):
+        return []
+    try:
+        variants = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{allele}: malformed variants_json ({exc})") from exc
+    if variants is None:
+        return []
+    if not isinstance(variants, list):
+        raise ValueError(
+            f"{allele}: variants_json must be a list, got {type(variants).__name__}")
+    return variants
+
+
 def study_b_exclusion(bla_labels):
     """Alleles barred from study B supervised training (stage 7 input).
 
@@ -246,14 +269,16 @@ def study_b_exclusion(bla_labels):
     the file already carries): KPC-family alleles carrying D178Y — the
     literature Ambler D179Y — plus every allele with any variant inside the
     Ω-loop window 163-182. Reasons join with ";" when both match; each row keeps
-    the full variants_json. Genome-level labels are never filtered by this table.
+    the full variants_json. 0-variant WT/reference alleles carry nothing to
+    exclude and stay out of the table. Genome-level labels are never filtered
+    by this table.
     """
     required = {"allele", "gene_family", "variants_json"}
     if required - set(bla_labels):
         raise ValueError(f"bla variant labels missing {sorted(required - set(bla_labels))}")
     rows = []
     for rec in bla_labels.to_dict("records"):
-        variants = json.loads(rec["variants_json"])
+        variants = parse_variants_json(rec["allele"], rec["variants_json"])
         reasons = []
         if rec["gene_family"] == "KPC" and any(
                 v.get("pos") == 178 and v.get("ref_aa") == "D" and v.get("mut_aa") == "Y"
@@ -272,16 +297,69 @@ def study_b_exclusion(bla_labels):
     return table
 
 
-def main(argv=None):
+def omega_exclusion_coverage(bla_labels, table) -> dict:
+    """Explainable Ω-loop exclusion coverage report; fail-closed on real holes.
+
+    Coverage = every allele whose variants hit the red line (KPC D178Y or any
+    Ω-loop window position) sits in the exclusion table. A 0-variant
+    WT/reference allele has nothing to cover: it is reported as
+    not_applicable and can never fail this check. A genuine hole (or an
+    exclusion row without a red-line variant) raises with the alleles named.
+    """
+    excluded = set(table["allele"]) if len(table) else set()
+    scanned = with_variants = 0
+    zero_variant: list[str] = []
+    hits: list[str] = []
+    for rec in bla_labels.to_dict("records"):
+        scanned += 1
+        variants = parse_variants_json(rec["allele"], rec.get("variants_json"))
+        if not variants:
+            zero_variant.append(rec["allele"])
+            continue
+        with_variants += 1
+        kpc_d178y = rec["gene_family"] == "KPC" and any(
+            v.get("pos") == 178 and v.get("ref_aa") == "D" and v.get("mut_aa") == "Y"
+            for v in variants)
+        if kpc_d178y or any(v.get("pos") in OMEGA_LOOP_WINDOW for v in variants):
+            hits.append(rec["allele"])
+    uncovered = sorted(set(hits) - excluded)
+    if uncovered:
+        raise ValueError(
+            "omega-loop exclusion coverage incomplete (uncovered alleles): "
+            + ", ".join(uncovered))
+    unsound = sorted(excluded - set(hits))
+    if unsound:
+        raise ValueError(
+            "omega-loop exclusion lists alleles without a red-line variant: "
+            + ", ".join(unsound))
+    return {
+        "window": "sequential 163-182 inclusive (class-A omega-loop conservative superset)",
+        "alleles_scanned": scanned,
+        "alleles_with_variants": with_variants,
+        "zero_variant_not_applicable": sorted(zero_variant),
+        "zero_variant_policy": "0-variant WT/reference alleles have nothing to "
+                               "exclude: not_applicable, never a failure",
+        "red_line_hits": sorted(hits),
+        "covered_in_exclusion_table": sorted(hits),
+        "uncovered": [],
+        "status": "ok",
+    }
+
+
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--variants", type=Path, default=PROCESSED / "amrfinder_variants.csv")
     ap.add_argument("--ast", type=Path, default=PROCESSED / "bvbrc_ast_raw.csv")
-    ap.add_argument("--out-dir", type=Path, default=PROCESSED / "audit_v2")
+    ap.add_argument("--out-dir", type=Path, default=PROCESSED / "audit_v3")
     ap.add_argument("--breakpoints", type=Path)
     ap.add_argument("--bla-variants", type=Path, default=PROCESSED / "bla_variant_labels.csv")
     ap.add_argument("--exclusion-out", type=Path,
                     default=PROCESSED / "study_b_d179y_exclusion.csv")
-    args = ap.parse_args(argv)
+    return ap
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
     cfg = load_breakpoints(args.breakpoints)
     v = pd.read_csv(args.variants, dtype=str, keep_default_na=False)
     a = pd.read_csv(args.ast, dtype=str, keep_default_na=False)
@@ -302,6 +380,7 @@ def main(argv=None):
         "rows": len(exclusion),
         "by_reason": exclusion.exclusion_reason.value_counts().to_dict(),
         "by_family": exclusion.gene_family.value_counts().to_dict(),
+        "omega_coverage": omega_exclusion_coverage(bla, exclusion),
         "role": "stage-7 study B allelic input; genome labels are not filtered by this table"}
     stats["inputs"] = {str(p): sha256_file(p) for p in (args.ast, args.variants)}
     stats["outputs"] = {name: {"sha256": sha256_file(args.out_dir / name), "rows": len(df)}

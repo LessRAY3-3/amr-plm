@@ -353,10 +353,14 @@ def triage_genomes(
                 cells.extend(dllr_cells)
             if model in ("embedding", "best"):
                 cells.extend(emb_cells)
-            if cells:
-                grade = worst_grade(cells)
-            else:
+            if not cells:
                 grade = "N/A"
+            elif "N/A" in cells:
+                # any N/A cell propagates ungradable: a missing cell must not
+                # be washed out by worst-of over the remaining graded cells
+                grade = "N/A"
+            else:
+                grade = worst_grade(cells)
             if grade == "N/A":
                 flags.add("ungradable")
 
@@ -433,30 +437,30 @@ def main(argv: list[str] | None = None) -> int:
         for token in filter(None, cell.split(";")):
             flag_tokens[token] = flag_tokens.get(token, 0) + 1
     print(
-        f"[29-triage] model={args.model} genomes={len(frame)} "
+        f"[30-triage] model={args.model} genomes={len(frame)} "
         f"alleles={int(frame['n_alleles'].sum())} oov_genomes={int((frame['n_oov'] > 0).sum())} "
         f"vocab={len(vocab)} dllr_alleles={len(dllr_df)} emb={emb_note}",
         flush=True,
     )
     print(
-        "[29-triage] grades: "
+        "[30-triage] grades: "
         + " ".join(f"{g}={grade_counts.get(g, 0)}" for g in ("RED", "ORANGE", "GREEN", "N/A")),
         flush=True,
     )
     if flag_tokens:
-        print("[29-triage] flags: "
+        print("[30-triage] flags: "
               + " ".join(f"{k}={flag_tokens[k]}" for k in sorted(flag_tokens)), flush=True)
     shown = frame.head(max(args.stdout_rows, 0))
     print(shown.to_string(index=False), flush=True)
     if len(shown) < len(frame):
-        print(f"[29-triage] ... {len(frame) - len(shown)} more genomes in --out", flush=True)
+        print(f"[30-triage] ... {len(frame) - len(shown)} more genomes in --out", flush=True)
 
     out = args.out
     out.parent.mkdir(parents=True, exist_ok=True)
     frame.to_csv(out, index=False, na_rep="N/A")
     digest = sha256_file(out)
     out.with_suffix(".sha256").write_text(f"{digest}  {out.name}\n")
-    print(f"[29-triage] wrote {out} sha256={digest}", flush=True)
+    print(f"[30-triage] wrote {out} sha256={digest}", flush=True)
     return 0
 
 

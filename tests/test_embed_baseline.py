@@ -20,7 +20,14 @@ SCRIPTS = REPO / "scripts"
 
 # Independent copy of the presence-run header (results/kmer_baseline/metrics.csv);
 # both sides are asserted equal so schema drift cannot pass unnoticed.
-PRESENCE_HEADER = [
+# Historical columns keep their original order; the seed/bootstrap accounting
+# metadata is appended at the end (same rule as 16/20 COLUMN_ORDER).
+META_HEADER = [
+    "n_seeds", "seed_status",
+    "auroc_n_seeds", "auprc_n_seeds", "mcc_n_seeds", "ece_n_seeds",
+    "auroc_ci_n_boot_valid", "delta_ci_n_boot_valid",
+]
+LEGACY_PRESENCE_HEADER = [
     "model", "n_train", "n_test", "threshold", "seeds", "n_boot",
     "auroc_mean", "auroc_std", "auprc_mean", "auprc_std",
     "mcc_mean", "mcc_std", "ece_mean", "ece_std",
@@ -29,6 +36,7 @@ PRESENCE_HEADER = [
     "n_train_R", "n_test_R", "n_test_S", "bootstrap_unit", "n_test_groups",
     "labels_sha256", "status",
 ]
+PRESENCE_HEADER = LEGACY_PRESENCE_HEADER + META_HEADER
 
 
 def _load(name: str, filename: str):
@@ -101,15 +109,23 @@ def test_load_feature_lookup_rejects_shape_and_duplicates(tmp_path):
 
 def test_column_order_matches_presence_schema():
     assert list(m20.COLUMN_ORDER) == PRESENCE_HEADER
+    assert list(m20.COLUMN_ORDER[-len(META_HEADER):]) == META_HEADER  # metadata tail
+    assert list(m20.COLUMN_ORDER[:len(LEGACY_PRESENCE_HEADER)]) == LEGACY_PRESENCE_HEADER
+
+
+def test_column_order_shared_with_16_kernel():
+    """20 must track 16's schema owner tuple exactly (column-for-column concat)."""
+    assert list(m20.COLUMN_ORDER) == list(m20.baseline16().COLUMN_ORDER)
 
 
 def test_order_columns_accepts_16_row_shapes_and_rejects_drift():
     row = {key: 0 for key in PRESENCE_HEADER if key not in
            ("feature_mode", "species", "drug", "split", "status", "bootstrap_unit",
-            "labels_sha256", "seeds")}
+            "labels_sha256", "seeds", "seed_status")}
     row.update({"feature_mode": "allele_embedding", "species": "Escherichia coli",
                 "drug": "ampicillin", "split": "random", "status": "OK",
-                "bootstrap_unit": "genome_id", "labels_sha256": "x"})
+                "bootstrap_unit": "genome_id", "labels_sha256": "x",
+                "seed_status": "OK"})
     unavailable = {"split": "time", "species": "Escherichia coli", "drug": "ampicillin",
                    "feature_mode": "allele_embedding", "n_train": 0, "n_test": 0,
                    "n_train_R": 0, "n_test_R": 0, "n_test_S": 0,
@@ -118,6 +134,10 @@ def test_order_columns_accepts_16_row_shapes_and_rejects_drift():
                    "status": "UNAVAILABLE_CLASS_COUNTS"}
     frame = m20.order_columns(pd.DataFrame([row, unavailable]))
     assert list(frame.columns) == PRESENCE_HEADER
+    # seed/bootstrap accounting metadata is preserved, never dropped
+    for col in META_HEADER:
+        assert col in frame.columns
+    assert frame.loc[0, "seed_status"] == "OK"
 
     with pytest.raises(ValueError, match="outside the 16 schema"):
         m20.order_columns(pd.DataFrame([{"extra_column": 1}]))
@@ -128,6 +148,9 @@ def test_presence_metrics_header_if_present():
     if not path.is_file():
         pytest.skip("presence baseline metrics not present (CI)")
     header = path.read_text().splitlines()[0].split(",")
+    if header == LEGACY_PRESENCE_HEADER:
+        pytest.skip("presence artifact predates the seed/bootstrap metadata "
+                    "columns; regenerate via scripts/16_kmer_baseline.py")
     assert header == list(m20.COLUMN_ORDER)
 
 
@@ -217,6 +240,11 @@ def test_cli_end_to_end_on_frozen_fixture_splits(world):
     assert ok["labels_sha256"].nunique() == 1
     assert ok["labels_sha256"].iloc[0] == sha256_file(world["labels"])
     assert frame["n_test"].sum() > 0
+    # seed/bootstrap accounting metadata survives the 16 -> 20 schema (not dropped)
+    assert ok["n_seeds"].eq(2).all()         # --seeds 42,43
+    assert set(ok["seed_status"]) <= {"OK", "PARTIAL_FINITE_SEEDS", "NO_FINITE_SEEDS"}
+    assert ok["auroc_n_seeds"].le(ok["n_seeds"]).all()
+    assert ok["auroc_ci_n_boot_valid"].between(1, 25).all()  # effective reps <= --n-boot
 
     provenance = json.loads(world["out"].with_suffix(".json").read_text())
     assert provenance["feature_mode"] == "allele_embedding"

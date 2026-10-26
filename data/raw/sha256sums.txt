@@ -4,7 +4,7 @@ e2dc82f8af95276383ef010fad72de4cf71d8f30f511d13a32ad0fa77eb15835  388107  data/p
 fa41ade01712841e639c91163243bace1c34755b927e69e0c8678540268a7fd4  11457  data/raw/ndaro/ReferenceGeneCatalog_2026-08-07.1.txt
 
 # sha256  lines  path   (scripts/10_kpc2_directed_evolution.py, 11_ctxm14_dms.py, 13_clinical_variant_panel.py build, 2026-10-10; binary raw files use lines=-)
-4f6b9661bea404816a5040a2164f83139ae5269407dd2b79d328b2d75cd40b88  77  data/processed/kpc2_directed_evolution.csv
+4f6b9661bea404816a5040a2164f83139ae5269407dd2b79d328b2d75cd40b88  77  data/processed/kpc2_directed_evolution_trajectory.csv
 640d277ea9c322c4275957a17c102794beb74a993e1ceaedd19c02cb68073154  1021  data/processed/ctxm14_dms.csv
 3f4c8747bf62e801d0888227952a79f72c29a8b79648d3d4abdb618fd460ed30  711  data/processed/clinical_variant_panel.csv
 a4a0289a52207375ba3e5d5a626412e2ae62fe728c13e0f71b1cd0e64d82d199  -  data/raw/kpc2/41559_2025_2804_MOESM1_ESM.pdf
@@ -130,3 +130,11 @@ a210482d16e4dd82a5450028ad7351a9720d56aeb6ef17b504907e4947909080  1778  data/raw
 4c1757d18d41fb06da4bf86f78d1c18917ae1e94e6b93ba9d8093ec0c73678ed  3649  data/raw/proteingym_ext/normalized/TPMT_HUMAN_Matreyek_2018.csv
 5f4577d1661b987c8c76320e86ca0dd942d9beed2325df0b0511823853fb68bb  6143  data/raw/proteingym_ext/normalized/CP2C9_HUMAN_Amorosi_2021_activity.csv
 6d82e1c0d76de041086309c3357320e3fdf5b87cf84beaea552998588630c3bf  3135  data/raw/proteingym_ext/normalized/RASH_HUMAN_Bandaru_2017.csv
+
+# sha256  lines  path   (KPC raw 当前真实 sha256 重算 + processed 轨迹表更名重录, 2026-10-26 m4air; 先计算后追加, 旧行保留; binary 用 lines=-)
+2c6835bbc0ff8818ee6787abd1d84ddc2fb5e87dae500d6b47da8bc26891ff04  77  data/processed/kpc2_directed_evolution_trajectory.csv
+a4a0289a52207375ba3e5d5a626412e2ae62fe728c13e0f71b1cd0e64d82d199  -  data/raw/kpc2/41559_2025_2804_MOESM1_ESM.pdf
+51333314ec5c0670308e9cc5987481b355533d73a24e70635188677f81d3b645  -  data/raw/kpc2/41559_2025_2804_MOESM4_ESM.xlsx
+7aabbf0229126dbf2255d067176514ddd0c2453dc7e24e57180b98adf1df46fe  159  data/raw/kpc2/KF724506_blaKPC-2_cds.fasta
+eee40e899bb9fad7f38927fb7f8d5a3ac83fb54bd64df1bef39903d160cfee3a  2064  data/raw/clinical/kpc_alleles_proteins.fasta
+# raw 手工输入 37 行有益金标 data/raw/kpc2/kpc2_directed_evolution.csv + kpc2_site_annotations.csv + kpc2_wt.fasta 仅存 win4070, 本机 (m4air) 无法重算; 上方 stage5 2026-10-15 行保留为权威行, 若 win4070 上文件已更新需在该机重算后同样以新增行追加。

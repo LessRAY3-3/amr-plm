@@ -1,0 +1,3 @@
+outer_fold,seed,species,threshold,n_test_genomes,n_carriers,n_carriers_pred_R_S,prop_carriers_pred_R_S,n_all_pred_R_S,prop_all_pred_R_S,n_obs_both_labels,n_obs_true_R_S
+random,42,Escherichia coli,0.5,989,164,0,0.0,0,0.0,19,0
+random,42,Klebsiella pneumoniae,0.5,933,334,62,0.18562874251497005,278,0.2979635584137192,46,0

@@ -75,7 +75,12 @@ def test_help_and_defaults(name):
     assert "--dry-run" in proc.stdout
     assert "--outer-fold" in proc.stdout
     assert "--exclude-alleles" in proc.stdout
-    assert args.exclude_alleles is None  # exclusion off unless the CSV is given
+    assert "--no-exclusion" in proc.stdout
+    # exclusion is default-on (committed study_b table); --no-exclusion is the
+    # only escape hatch
+    assert args.exclude_alleles == mod.DEFAULT_EXCLUSION
+    assert args.no_exclusion is False
+    assert mod.build_parser().parse_args(["--no-exclusion"]).no_exclusion is True
 
 
 @pytest.mark.parametrize("name", FT_SCRIPTS)

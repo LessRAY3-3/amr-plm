@@ -1,3 +1,232 @@
+# 实验日志（Experiment Log）
+
+> **维护约定**（2026-10-26 起本段固定在文件顶部；内容未变，原位于中段）：
+> **Newest first**——新条目永远加在文件最上面。每条必含字段：
+> **日期**（YYYY-MM-DD）／**问题**（这一步在回答哪个 RQ / 决策门 G0'–G5）／
+> **方法**（数据、切分、模型、seed、关键配置）／**headline 数字**（3-seed
+> mean ± std，没有就写 N/A ＋ paired bootstrap（B=10,000）95% CI；Δ 效应量按
+> QSAR 惯例报告）／**commit**（对应 git 短 hash；尚未入库写 `pending (base …)`，
+> 不得编造）／**产出机器**（m4air / m3max / win4070 署名，跨机并行分别注明）。
+> 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
+> 阴性结果照常入日志（人设就是诚实基准）。
+
+## 2026-10-26 · P0a 收口：8-seed sidecar 按"有就用"取回，rebuild exit 0（10/10/9）（m4air + win4070）
+
+- **问题（P0a）**：8-seed 翻盘稳定性 producer 的 provenance sidecar 缺失导致
+  `experiments/rebuild_seed_stability.py` fail-closed exit 2——能否不重跑补回？
+- **方法（未重跑）**：正确连接 `ssh win4070` / `ssh m3` 复检连通后，确认
+  win4070 上 sidecar `paired_delta_vs_presence_family_seed8.json` 存在，按
+  **"有就用"** 取回（路径 1；21 号 8-seed 全量重跑未执行）。输入校验全匹配：
+  features `83d7d9c2…77735`、labels `38a5a4f6…ffa2e`、inventory
+  `0b8a4f4b…dec3b`；远端/本机 seed8 CSV sha256 **完全一致** =
+  `84db46e6cd041f83ec77bda425c92db54af1d8de027529a6d359448a99f65f8a`；
+  sidecar 字段 seeds=42–49、n_boot=10,000。
+- **验收**：`.venv/bin/python experiments/rebuild_seed_stability.py --out
+  results/embed_baseline/seed_stability_rebuild.csv` **exit 0**；输出
+  `results/embed_baseline/seed_stability_rebuild.csv` + `.json`，**24 cells**、
+  **flips_run3=10 / flips_run8=10 / stable=9**（B=10,000），lost=**Ec
+  ertapenem-rf**、gained=**Ec ceftazidime-rf**，与
+  `results/embed_baseline/family_seed_stability.md` 一致。
+- **headline 数字**：见上（翻盘稳定性计数，非模型评测）。3-seed mean ± std =
+  N/A；paired bootstrap B=10,000 已内建于 rebuild 校验。**P0a 关闭**；"缺
+  sidecar / exit 2"为修复前历史状态。
+- **commit**：`pending (base c30f860)`（未 commit/push）
+- **产出机器署名**：m4air（rebuild/校验）+ win4070（sidecar 与 seed8 CSV 源）。
+
+## 2026-10-26 · P1 工程准备完成（G4 family/time 补跑前置）：24 fold keys + g4_tost_fold + 四套 fold 队列就绪（m4air）
+
+- **问题（P1 前置，工程准备、非实验）**：G4 family/time 补跑（runbook §5）的
+  代码与队列基础设施能否今晚前备妥并通过回归？
+- **完成项（全部在本地未提交工作树）**：
+  1. `scripts/24_ft_paired_delta.py` FAMILIES **增 10 个 fold keys**
+     （ft01/ft02/ft_tier1/ft_tier4 × family/time + ft03_family/ft03_time，
+     pattern 用 fold 文件名、splits 钉死防错配）；**24 旧 ft01/ft03 random
+     重算与既有权威 CSV 关键数值逐位一致**（回归护栏过）。
+  2. 新 `experiments/g4_tost_fold.py`：QC = **39 cell × 3 models 全部在场**，
+     非 OK 格**不丢分母**（带 status 入表）且**不评 TOST**；输出
+     `g4_tost_summary_<fold>.csv`（新文件，不触碰 random 权威表）。
+  3. 新队列：`experiments/ft_queue_fold_lib.sh` 公共库 + `ft_queue_family.sh` /
+     `ft_queue_time.sh`（win4070）+ `ft_queue_m3_family.sh` /
+     `ft_queue_m3_time.sh`（m3max）——锁/done-marker/产物校验/fail-stop/
+     fail-closed merge 沿用加固版 `ft_queue.sh` 契约。
+- **验证**：四套队列真实 `--dry-run` **均 rc0、stderr 为空、零副作用**；
+  fold 队列专项测试 **45 项**；完整门 **ruff 通过**、`.venv-ci` **433 passed /
+  7 skipped / 1 deselected**、`.venv` **438 passed / 2 skipped / 1 deselected**。
+- **派发前置（未完成，须人工）**：脚本目前**只在本地未提交工作树**，两台远端
+  **HEAD 均为 `3af8b31`**、尚无这些文件——派发前须用户确认提交/推送 + 两机
+  `git pull`（或等价同步经审查的同一 tree），再按 **代码同步 → 输入/解释器
+  预检 → dry-run → nohup** 顺序执行（family 先行；m3 MPS 只跑一个 fold
+  队列）。输入齐全不等于可直接启动。
+- **连通性预检（历史记录，已解决）**：早前只读预检曾遇 win4070 SSH 超时、
+  m3max 主机名无法解析——**已解决**：正确连接为 **`ssh win4070` / `ssh m3`**
+  （机器角色名 m3max 保留，SSH 命令用 m3），两机连通；P0a sidecar 与 SAE/G4
+  输入已确认可用（P0a 已收口，见上一条目）。
+- **headline 数字**：N/A（工程准备条目，无模型评测）。3-seed mean ± std = N/A；
+  paired bootstrap CI = N/A。**实验未跑，family/time 四切分缺口未补**。
+- **commit**：`pending (base c30f860)`（未 commit/push）
+- **产出机器署名**：m4air（本地工作树；dry-run/测试均本机执行）。
+
+## 2026-10-26 · RQ5 三 seed 主口径收齐：18.16%±2.42pp（s42 为口径复算、非重训）（m4air）
+
+- **问题（RQ5）**：s42 joint 表双头重复行（3844 行）导致 RQ5 只有 s43/s44 双 seed
+  口径；能否不重训 s42 补齐三 seed 主口径？
+- **方法**：`scripts/rv02b_rq5_3seed.py`（fail-closed 断言 + 原子写）——按
+  genome 实际物种（`data/processed/audit_v3/labels_genome_drug.csv`）过滤
+  joint 表错头行：**s42 3844→1922**（丢 1922 行双头错行），s43/s44 不丢行；
+  过滤后逐 seed Ec 989 / Kp 933、Kp n_carriers=334；s43/s44 用同一公式重算与
+  旧 `joint_summary_random.csv` **回归逐位一致**（口径无漂移）。阈值 0.5、
+  pred_R_S = p_cazavi≥0.5 ∧ p_meropenem<0.5（ft_03 现行汇总公式）。
+- **Headline 数字（3-seed mean ± std，ddof=1）**：**Kp 18.16%±2.42pp**；
+  逐 seed Kp：s42-filtered 62/334 = 0.1856、s43 68/334 = 0.2036、
+  s44 52/334 = 0.1557；实测对照 Kp 0/46、Ec 0/19。paired bootstrap 95% CI = N/A
+  （比例估计，按惯例报 seed std）。
+- **口径变更**：**18.16%±2.42pp 为现行 3-seed 主口径**；17.96%±3.4pp
+  （s43/s44 双 seed）降为**历史敏感性口径**（`results/ft03/rq5_final.txt` 原样
+  保留不覆盖）；更早的 17.7±2.4%（fleet）与 18.0±2.4%（ddof=0）废止。
+  s42 为 joint 口径复算（**非重训**）；产物
+  `results/ft03/rq5_3seed/{joint_summary_s42_filtered.csv,rq5_3seed_summary.csv,
+  rq5_final_3seed.txt,provenance_rq5_3seed.json}`。
+- **commit**：`pending (base c30f860)`
+- **产出机器署名**：m4air（复算/判读；训练产物为 win4070 既有 ft03 三 seed）。
+
+## 2026-10-26 · 最终收口（代码批 B–F 交付后）：producer 现状、KPC 表改名、三层验证口径、补跑方案入档（m4air）
+
+- **代码批 B–F 已交付并通过各自 scoped 测试**（队列锁/marker/merge fail-closed、
+  统计红线、数据链、CI 卫生、producer 恢复），`docs/known_issues.md` 同步改写
+  （不再列"进行中"）。
+- **producer 现状**：① cross-split producer（`experiments/rebuild_cross_split_unified.py`）
+  **已独立复现 21 格合并与 4 个 Spearman**（合并/家族折/时间折/OOV，非早前口径的
+  2 个），值与 LOG 2026-10-24「跨切分统一检验」条一致；② 8-seed producer
+  （`experiments/rebuild_seed_stability.py`）**已复算 10/10/9**（与
+  family_seed_stability.md 一致）——sidecar 曾缺失致 fail-closed exit 2（修复前
+  状态），**已于同日按"有就用"取回收口**（rebuild exit 0，见同日 P0a 条目）；
+  ③ `29` 的 summary_full producer **仍阻塞**（分组词表/成员冲突，须权威
+  assay→group 映射，绝不猜分组）——**不得称已修**。
+- **SAE pooled-BH**：代码已修（`25_sae.py`），本机无 annotations 产物，
+  **全局显著计数待 win4070 再生**（runbook §6）；旧跨家族 min-q 计数降为历史。
+- **KPC processed 表改名**：76 行轨迹表 `data/processed/
+  kpc2_directed_evolution.csv` → **`kpc2_directed_evolution_trajectory.csv`**
+  （避免与 raw 37 行有益金标撞名）；raw 金标 **`data/raw/kpc2/
+  kpc2_directed_evolution.csv`**（+ `kpc2_site_annotations.csv` +
+  `kpc2_wt.fasta`）路径不变。**编号制按表内实际列**：`mutation` = 论文 Ambler
+  （如 D179Y）、`position_precursor` = sequential（如 178）、`position` = Ambler
+  位点。manifest 由数据链批更新；**raw 金标/site/wt 三件仅存 win4070**，
+  m4air 未重算其 hash，manifest 旧行保留为权威（见 `data/raw/sha256sums.txt` 注记）。
+- **验证口径更正（三层，不夸大）**：`.venv-ci` 层已钉 biopython==1.88 +
+  requests==2.34.2，`test_08`（6 条）**真跑**（不再 skip Bio）；主 `.venv`
+  已装 torch 2.14.1，torch 测试真跑；ProSST smoke 在主套件**显式 skip**
+  （biotite 与 NumPy2 ABI 冲突），但 `.venv-prosst`（numpy 1.26.4）同一测试
+  **真实 1 passed**——三层各司其职，任何一层不得代表全部。
+- **基线表 schema 待办**：旧 `results/kmer_baseline/metrics.csv` 仍为 legacy
+  30 列，新版 16/20 共享 38 列 schema——需再生成后才恢复逐列拼接（列待办，
+  见 known_issues）。
+- **G4 family/time**：**尚未跑**；今晚补跑方案见
+  `docs/rerun_plan_2026-10-26.md`（P1：family 折先行、显式 `--ckpt-dir`、
+  dry-run 冒烟、39 格×折 fail-closed 验收）。**收齐并验收前不得称四切分完整
+  验证**；G4 10-seed±0.02 预注册口径不在本轮扩大（runbook 先 family/time）。
+- **headline 数字**：N/A（收口条目，无新模型评测）。3-seed mean ± std = N/A；
+  paired bootstrap CI = N/A。
+- **commit**：`pending (base c30f860)`
+- **产出机器署名**：m4air（文档/收口；代码批交付与 producer 复算机器见各脚本
+  provenance）。
+
+## 2026-10-26 · 总勘误与收口（Batch A 文档轮）：G4 权威 0/39、RQ5 双 seed 辅助口径、G3b 不得称完整预注册 PASS（m4air，无新实验）
+
+- **问题**：多份文档并存三套 G4 口径（0/29 / 0/34 / 0/39）、LOG 有 16 条重复
+  G4 条目（autopilot 重复入库，16 个同名提交）、RQ5 新旧值混用（17.7±2.4% 与
+  17.96%±3.4pp）——本条目为权威勘误/收口，**不新增实验结果**，历史条目保留
+  时点记录不改写。
+- **G4 权威口径（修正分档算术）**：五档合计严格翻盘 **0/39** =
+  tier1_frozen600m_head 0/5 ＋ tier2_lora600m (ft01) 0/5 ＋ tier3_fullft300m
+  (ft02) 0/5 ＋ tier4_fullft600m 0/5 ＋ tier5_multitask (ft03) 0/19。旧条目
+  "0/34" 系漏计 tier3（ft02 0/5）的算术错误；"0/29" 是 tier1/4 未收时的
+  阶段性口径——两者均废止。权威总表 `experiments/g4_tiers_summary.md`。
+  16 条重复条目已合并为一条（见 2026-10-24 G4 条目，含合并说明）。
+- **G4 as-executed deviation（2026-10-26 夜口径更新）**：五档全部实跑于
+  **random 切分**；另有 ft03 genome_clonal 救援折（0/19 翻盘、5 格显著劣，
+  与 random 同判）。**family / time 折的五档微调尚未跑**；今晚补跑方案见
+  `docs/rerun_plan_2026-10-26.md`（P1 队列，family 折先行），**收齐并验收前
+  不能称四切分完整验证**。预注册的"每个主实验跑全套四切分"要求保留至补跑
+  收口；本次先记 deviation/waiver。另：G4 预注册为 10-seed 标定 + TOST 等价界 **±0.02**，
+  as-executed 为 **3-seed + TOST 等价界 ±0.01**（`scripts/28_g4_tost.py`，
+  39 格：等价 1 / 显著劣 17 / 显著优 0 / 不确定 21）。
+- **RQ5 口径（2026-10-26 夜已升级）**：本条原记"17.96%±3.4pp 降为双 seed
+  辅助口径"——当夜已用 `scripts/rv02b_rq5_3seed.py` 复算补齐三 seed，
+  **现行主口径 = 18.16%±2.42pp**（见顶部 RQ5 三 seed 条目）；17.96%±3.4pp
+  降为历史敏感性口径。历史值 17.7±2.4%（fleet 旧口径）与 ddof=0 复算
+  18.0±2.4% 均废止。
+- **ProSST G3b CI 统一口径**：**B=10,000，AUROC 0.461 [0.369, 0.551]**
+  （producer `scripts/rv01_prosst_g3b_ci.py`，产物
+  `results/g3b_kpc2/prosst_g3b_ci_B10000.csv`）；B=1000 的旧补算 CI
+  [0.371, 0.557] 废止。
+- **G3b 未达完整预注册 PASS**：预注册判据 = 面板最优打分器显著高于 one-hot
+  **与同源（家族内 WT-LR）**基线，且**差值 CI 下界 > 0**；as-executed 只跑了
+  one-hot（Ω-loop / known-decision）与随机基线，**未跑 WT-LR 基线、未出 ΔCI**。
+  因此 G3b 只能报"6B AUROC 0.758，点估计高于 one-hot 与随机"，**不得称完整
+  预注册 PASS**。
+- **G2 as-executed 偏差**：预注册"最强非 pLM 基线（3-mer / 规则工具取强）"中的
+  **规则工具（RGI / AMRFinderPlus rules 线）未跑**；实际对照为 presence 特征
+  头（logreg/rf/xgb）与 pooled_kmer 重建基线（`scripts/27_kmer_recon_baseline.py`）。
+  G2 判定（genome_clonal ΔCI_lo>0 格数 0/17，未过）在此对照下成立，但
+  "vs 规则工具"字样不得引用。
+- **95% 去重未执行（waiver）**：数据工程规范的 95% 近重复去重（MMseqs2
+  linclust）**未执行**；frozen splits 以未去重标签行冻结。记 waiver：全部结果
+  按"未做 95% 去重"口径解读；补做属未来实验，不追溯改冻结产物与既有结论。
+- **genome_clonal 正名（语义澄清，artifact 不改）**：`genome_clonal` 的语义 =
+  **MLST ST-clone split**（`clone_group` = 物种前缀 ST，如 `Ec_ST131`），
+  **不是 40% identity 隔离**——预注册的 MMseqs2 40% 簇切分未以该形态执行，
+  家族外推由 family 折（TEM/SHV→CTX-M）承担。限制如实记：1,523 个无变异表行/
+  未 MLST 的 UNMAPPED 基因组按**独立单例组**处理（保守稀释克隆集中度）。
+  冻结 artifact key（`data/processed/splits/genome_clonal.*`）、数组与校验和
+  **不改**，只正名文档语义。
+- **SAE 显著计数限制**：既有"强稀疏档 1 个边缘显著 latent（rank-biserial
+  0.41，q=0.018）"来自**跨家族 min-q** 口径，不是 pooled family×latent BH
+  的全局 FDR 计数；在统计口径修复重算前，该计数**仅作探索性备注**，不得作
+  全局显著数引用。
+- **CAZ-AVI 口径更正**：v4 confirmed-only 权威值 = **Ec 107 / Kp 260 基因组**
+  （audit_v3 `g1_counts.csv`，均 CASE_ONLY）；文档中流传的 "n=292/104"
+  无可核实定义，废止。旧 "Kp CZA 760 达标"（行数 / 非 lab-only 口径）废止。
+- **G5 结论（2026-10-26 双轨，见下条）**：**GO for exploratory hypothesis
+  generation；NO-GO for validated/adopted design**——ESM3 生成线作为低成本
+  探索工具正式保留；S181T 仅 `candidate, not validated`。
+- **headline 数字**：N/A（本条只做口径勘误，无新模型评测；引用数字均出自
+  既有产物与上述 producer）。3-seed mean ± std = N/A；paired bootstrap CI = N/A。
+- **commit**：`pending (base c30f860)`（本轮只改文档，不 commit/push）
+- **产出机器署名**：m4air（文档勘误；无 GPU、无新实验）。
+
+## 2026-10-26 · G5 门结论（双轨）：GO for exploratory hypothesis generation；NO-GO for validated/adopted design（m4air）
+
+- **问题（G5）**：阶段 9 ESM3 复敏设计产出（2026-10-20：96 生成 → 13 过闸，
+  top = S181T）正式保留到什么程度、能否采信为"已验证 / 已采纳的设计线"？
+- **双轨正式结论**：
+  1. **GO for exploratory hypothesis generation**——ESM3 生成线作为**低成本
+     探索工具正式保留**，可写入报告展望节 / 用于后续候选生成。支撑证据：
+     96 生成 → 13 过闸；**S181T 为唯一双打分器正向候选**（600M joint 复算
+     12/12 一致（max|Δ|=1.9e-05）、6B 全扫 top 0.5%（28/5567）、ESMFold2+
+     ProSST +0.7642 面板 p97.4、文献无反证）——足以支撑"探索性假设生成"
+     这一用途。
+  2. **NO-GO for validated/adopted design**——**多模型打分不能替代实验**；
+     S181T 仅 **`candidate, not validated`**，不得写"已验证设计""已采纳设计"
+     或"临床可用"。其余 12 个过闸候选一票淘汰的处置不变。
+- **升级为 validated 的前置条件（原则性说明，当前不执行、不构成派发任务）**：
+  未来若开展验证，原则上需同载体同宿主 WT 对照、构建体测序确认、CAZ-AVI /
+  ceftazidime / meropenem MIC 的独立生物学重复测定，并预注册判定阈值后再
+  判读——以上均未做，不虚构任何实验结果。后续研究引子（当前不执行）见
+  `docs/rerun_plan_2026-10-26.md` §11「G5 S181T 后续研究引子（当前不执行）」。
+- **许可表述（按仓库既有快照，不新断言）**：ESM3-open（`esm3-sm-open-v1`）
+  非商用条款快照 `licenses/ESM3-open.LICENSE`（三代并存）——学术使用 +
+  微调 + 衍生允许；衍生模型须含 **"ESM" 命名 + "Built with ESM" 标注**；
+  企业资助 / 商业合作须另行签约。**不作无限制商用断言。**
+- **表述上限**：生成线写"正式保留的探索工具（exploratory hypothesis
+  generation）"；S181T 只能写"唯一湿实验验证候选（candidate, not validated）"。
+- **衔接**：2026-10-20 条目"G5 门判定（是否采信生成线）待用户裁"由本双轨条
+  收口（该历史条目原文保留）；同日早间的单轨"NO-GO"记录升级为本双轨结论，
+  "生成线整体 NO-GO"表述废止。
+- **headline 数字**：N/A（门判定，无新实验）。3-seed mean ± std = N/A；
+  paired bootstrap CI = N/A。
+- **commit**：`pending (base c30f860)`
+- **产出机器署名**：m4air（记录裁决与口径；生成线原产出为 win4070/m3max）。
+
 ## 2026-10-25 · 6B 全库终判：三模型全库平局——子集的一切分化都是抽样显影（m3max）
 
 - ESMC-6B 全库扫描（209 assay，sha256 全落盘）与 600M/ESM2 并表（189 交集）：
@@ -225,167 +454,29 @@
   indel 等位带低估旗标如实标注；非前瞻验证口径照守。
 - 产出机器署名：win4070（复算/打分）+ m3max（折叠/ProSST）。
 
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
+## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）【2026-10-26 合并勘误版：原 16 条重复条目合并为一条，分档算术修正】
 
 - **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
+- **Headline**：五档合计严格翻盘 **0/39** 格
   （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
+- **分档（修正算术：含 tier3，5+5+5+5+19=39）**：tier1_frozen600m_head 0/5；
+  tier2_lora600m (ft01) 0/5；tier3_fullft300m (ft02) 0/5；tier4_fullft600m 0/5；
+  tier5_multitask (ft03) 0/19（翻盘/格数）。
+- **勘误说明（2026-10-26）**：本条目原文被 m3max autopilot 重复入库 **16 次**
+  （16 个同名提交 `3284426`/`402eb4e`/`62a2fe6`/…/`381da02`，均为
+  "docs: G4 five-tier FINAL table (m3max dual-worker autopilot harvest)"），
+  且原文 Headline 误写 "0/34"——漏计 tier3（ft02，0/5，见 `experiments/
+  g4_tiers_summary.md` tier3 节）的分档算术错误。现合并为本条并修正为 **0/39**；
+  五档权威总表 = `experiments/g4_tiers_summary.md`（五档逐格明细齐全）。
+  "0/29"（ft01+ft02+ft03，tier1/4 未收时的阶段性口径）同样废止。
+- **as-executed 口径**：五档均实跑于 **random 切分**；另 ft03
+  genome_clonal 救援折同判 0/19（5 格显著劣）。**family/time 折的五档微调尚未
+  跑**（补跑方案见 `docs/rerun_plan_2026-10-26.md`）——收齐并验收前 G4 不能称
+  四切分完整验证（详见 2026-10-26 总勘误条的 deviation 记录）。
 - 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
   `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-## 2026-10-24 · G4 五档收官（m3max 自动驾驶终收，双工队列）
-
-- **问题**：微调经济学五档最终判定（tier4 由 m3max 双工队列产出）。
-- **Headline**：五档合计严格翻盘 **0/34** 格
-  （ΔCI_lo>0 口径，presence 重拟合 + grouped paired bootstrap B=10,000）。
-- 分档：tier1_frozen600m_head 0/5；tier2_lora600m (ft01) 0/5；tier4_fullft600m 0/5；tier5_multitask (ft03) 0/19（翻盘/格数）。
-- 配套：五档总表 `experiments/g4_tiers_summary.md` 终版；逐格明细
-  `results/ft_paired_delta/paired_delta_*_vs_presence.csv`。
-- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）。
-
-# 实验日志（Experiment Log）
+- **产出机器署名**：tier4 m3max（双工 + autopilot 终收）；合并勘误 m4air。
+- **commit**：原始入库为上述 16 个重复提交；本合并条目 `pending (base c30f860)`。
 
 ## 2026-10-20 · 阶段 9 ESM3 复敏设计首跑：13/96 候选过闸，S181T 双打分器唯一双正（win4070）
 
@@ -403,6 +494,10 @@
   （双负）、L168M、D175K 等。重复率 83/96（ESM3 后验尖锐，如实入 CSV）。
 - **口径**：生成候选是**假设生成**，不是实验验证；写报告须带 "candidate,
   not validated"；G5 门判定（是否采信生成线）待用户裁。
+  【2026-10-26 收口：本条"待用户裁"由同日 G5 双轨条目落判——
+  **GO for exploratory hypothesis generation；NO-GO for validated/adopted
+  design**（生成线作为探索工具正式保留；S181T 仅 candidate, not validated）；
+  原文保留为时点记录。】
 - 产出：`results/esm3_design/candidates.csv`（96 行+sha256）+ provenance +
   design_log.jsonl。管线 2.5 分钟/全量（4070）。
 - **产出机器署名**：win4070。
@@ -514,7 +609,8 @@
   ertapenem 反超基线的格局相比，微调后优势亦未守住。
 - **口径备忘**：`results/ft_paired_delta/paired_delta_ft02_vs_presence.csv`
   15 行全 OK；tier1/tier4（m3 队列）未收，五档总表待其终值。
-- commit：（本条入库后补）
+- commit：`97d8cb0`（2026-10-26 可靠回溯：该提交即本条目入库提交 "docs: G4 tier3
+  final — ft02 5 cells 3-seed verdict"，原文为"本条入库后补"）
 - **产出机器署名**：训练 win4070；判读 m4air。
 
 ## 2026-10-17 · 阶段 6 微调队列收官：ft01 五格×3seed 全落档，严格翻盘总计 0/24（win4070 训练 / m4air+m3max 判读）
@@ -534,7 +630,8 @@
   ft02（fullFT-300M 单格）与 ft_04/05 未排入队列——G4 微调经济学的完整
   TOST 五档判定仍欠 ft02， Resume 方式：`nohup bash experiments/ft_queue.sh`
   仅会补跑缺失档（done-marker 跳过已完成）。
-- commit：（本条入库后补）
+- commit：`0296771`（2026-10-26 可靠回溯：该提交即本条目入库提交 "docs: LOG —
+  stage-6 queue ALL DONE, strict flip verdict 0/24 cells"，原文为"本条入库后补"）
 - **产出机器署名**：训练 win4070；判读 m4air/m3max。
 
 ## 2026-10-16 · 阶段 6 收菜（一）：ft03 三 seed 翻案判读（未翻案）+ RQ5 联合预测 + ProSST-2048 面板 233/235（win4070 训练 / m4air 判读）
@@ -1196,22 +1293,6 @@
 - **commit**：基于 `b970605` 的未提交文档修改；独立工具不属于本仓库 Git 范围。
 - **产出机器**：m4air（`lessraydeMacBook-Air.local`）；日期按 Asia/Shanghai。
 - **交接**：详细可做项、协助边界和替代方向见工程交接清单；不把历史计数当作已认证标签。
-
-## 约定
-
-- **Newest first**：新条目永远加在文件最上面。
-- 每条必含字段：
-  - **日期**：YYYY-MM-DD
-  - **问题**：这一步在回答哪个 RQ / 决策门（G0'–G5）
-  - **方法**：数据、切分、模型、seed、关键配置
-  - **headline 数字**：3-seed mean ± std（没有就写 N/A）+ paired bootstrap
-    （B=10,000）95% CI；Δ 效应量按 QSAR 惯例报告
-  - **commit**：对应 git 短 hash
-  - **产出机器**：m4air / m3max / win4070 署名（跨机并行分别注明）
-- 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案。
-- 阴性结果照常入日志（人设就是诚实基准）。
-
----
 
 ## 2026-10-10 · AMRFinder calling 收官：22,866 基因组 → 102,625 行变异长表
 

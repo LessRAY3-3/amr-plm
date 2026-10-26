@@ -40,8 +40,16 @@ FEATURE_MODE = "allele_embedding"
 THRESHOLD = 0.5
 N_BOOT = 10_000
 
-# Column order of results/kmer_baseline/metrics.csv (presence run); kept
-# identical so the two CSVs concatenate column-for-column.
+# Column order of results/kmer_baseline/metrics.csv (presence run; schema owner
+# is 16_kmer_baseline.COLUMN_ORDER); kept identical so the two CSVs concatenate
+# column-for-column. Historical columns keep their original order; the
+# seed/bootstrap accounting metadata (n_seeds / seed_status / per-metric finite
+# seed counts / effective bootstrap replicates) is appended at the end.
+METRIC_META_COLUMNS = (
+    "n_seeds", "seed_status",
+    "auroc_n_seeds", "auprc_n_seeds", "mcc_n_seeds", "ece_n_seeds",
+    "auroc_ci_n_boot_valid", "delta_ci_n_boot_valid",
+)
 COLUMN_ORDER = (
     "model", "n_train", "n_test", "threshold", "seeds", "n_boot",
     "auroc_mean", "auroc_std", "auprc_mean", "auprc_std",
@@ -50,7 +58,7 @@ COLUMN_ORDER = (
     "split", "species", "drug", "feature_mode",
     "n_train_R", "n_test_R", "n_test_S", "bootstrap_unit", "n_test_groups",
     "labels_sha256", "status",
-)
+) + METRIC_META_COLUMNS
 
 _M16 = None
 

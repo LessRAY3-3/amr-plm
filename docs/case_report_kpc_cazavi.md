@@ -13,8 +13,8 @@ ProSST-2048）、规则工具基线（presence + 逻辑回归）与两类结构�
 ESMC-6B 最稳（KPC-2 全扫描 AUROC 0.758），但**没有任何打分器把单突变 D178Y
 判为有益**——案例变异的有害性体现在**组合背景**上（KPC-31 = D178Y+H272Y 在
 ProSST 面板 +0.205 居最高档）；（2）规则工具仍是全场最强：presence 基线在
-CAZ-AVI 格 AUROC 0.968，三档微调 29 格严格翻盘 0/29；（3）多任务微调头会把
-"CAZ-AVI 耐药 ∧ 碳青霉烯敏感"的 trade-off 模式**系统性高估**（预测 17.96%±3.4pp
+CAZ-AVI 格 AUROC 0.968，五档微调 39 格严格翻盘 **0/39**；（3）多任务微调头会把
+"CAZ-AVI 耐药 ∧ 碳青霉烯敏感"的 trade-off 模式**系统性高估**（预测 18.16%±2.42pp
 vs 实测 0/46），临床上直接采信会出错。现阶段诚实建议：KPC 基因型预警用
 presence 规则 + 等位注释已足够；pLM 的可辩护增量在**零样本功能排序**，
 不在监督微调。
@@ -35,7 +35,8 @@ KPC-31（D178Y+H272Y）等。
 ## 2. 数据与设计一句话
 
 研究 B（变异功能级）真值只来自 DMS/酶学/文献面板：KPC-2 定向进化 5,567 单突变
-（37 beneficial，Fig.5B 口径）、TEM-1 四组 DMS（4,996–4,996 突变）、BLDB/文献
+（37 beneficial，Fig.5B 口径）、TEM-1 四组 DMS（**989–4,996** 突变/集；扩面
+后跨蛋白子集共 **12 集**）、BLDB/文献
 879 酶目录；BV-BRC 整株药敏永不当单蛋白真值。D179Y/Ω-loop 等位按 3.6-d
 **等位子集排除**出监督训练（50 等位），测试输入保留完整等位。frozen splits
 + contract 校验 + 全产物 SHA256。
@@ -54,10 +55,11 @@ KPC-31（D178Y+H272Y）等。
 | ESMC-6B | **0.758 [0.669, 0.837]** |
 | ESMC-600M | 0.734 [0.644, 0.816] |
 | ESM2-650M | 0.706 [0.612, 0.793] |
-| ProSST-2048 | 0.461 [0.371, 0.557] |
+| ProSST-2048 | 0.461 [0.369, 0.551] |
 
-（图 `fig_g3b_scorers.png`。ProSST 行 CI 为 B=1000 补算，其余 B=10,000，
-见附录 B 口径备注。）
+（图 `fig_g3b_scorers.png`。四行 CI 统一 **B=10,000**（ProSST 行经
+`scripts/rv01_prosst_g3b_ci.py` 重算，见附录 B）；预注册的 WT-LR 基线与
+差值 CI 未执行，G3b **不称完整预注册 PASS**。）
 
 ### 3.2 案例变异的多打分器分歧——本案例的核心发现
 
@@ -87,14 +89,19 @@ Kp ceftazidime/avibactam 格（ft03 测试人群 n=49，18R/31S）：
 | ft03 多任务头（3-seed 均值） | 0.912 |
 | Δ(ft03 − presence logreg) | −0.056 [−0.129, 0.000] |
 
-案例药格上规则工具全胜；三档微调整体严格翻盘 **0/29**（tier2 LoRA 0/5、
-tier3 fullFT-300M 0/5、tier5 多任务 0/19；tier1/tier4 在 m3 收尾中）。
+案例药格上规则工具全胜；五档微调整体严格翻盘 **0/39**（tier1 冻结头 0/5、
+tier2 LoRA-600M 0/5、tier3 fullFT-300M 0/5、tier4 fullFT-600M 0/5、
+tier5 多任务 0/19；as-executed 为 random 折 + ft03 genome_clonal 救援，
+family/time 尚未跑——补跑方案 `docs/rerun_plan_2026-10-26.md`，收齐并验收前
+不称四切分完整验证，见附录 B）。
 G2 时代"frozen 嵌入反超"的 3 格在微调后全部失守。
 
 ### 3.4 trade-off 预警：微调头系统性高估
 
 对携带排除等位的基因组，ft03 预测 CAZ-AVI R ∧ meropenem S 的比例：
-**Kp 17.96%±3.4pp**（s43/s44 口径，n_carrier=334/折）；而同一折实测表型 **0/46**（Ec 0/19）。
+**Kp 18.16%±2.42pp**（3-seed mean±std，s42-filtered/s43/s44、ddof=1，
+n_carrier=334/折；逐 seed 0.1856/0.2036/0.1557，s42 为 joint 口径复算、非重训；
+历史双 seed 值 17.96%±3.4pp 留档）；而同一折实测表型 **0/46**（Ec 0/19）。
 表型侧全库 4,957 携带者中该模式仅 1 株（0.020%）。多任务头把两个耐药维度
 **虚假绑定**了（图 `fig_rq5_tradeoff.png`）。临床含义直接：若按微调头的
 trade-off 信号调整用药，会把碳青霉烯敏感误判窗口放大数百倍。
@@ -118,12 +125,13 @@ ESMFold2 单体 235 结构（plDDT 0.969）为 ProSST/下游提供输入；Boltz
 
 **规则工具的天花板比预期高**。presence 特征 + 逻辑回归在 17 个主表药格
 AUROC 0.96–0.98，案例药格 0.968。pLM 监督微调在该任务上没有任何可辩护增量
-（0/29 严格翻盘 + trade-off 高估），这与 G2 阴性（frozen 嵌入 0/17）一脉相承。
+（0/39 严格翻盘 + trade-off 高估），这与 G2 阴性（frozen 嵌入 0/17）一脉相承。
 
 **局限**（如实清单）：BV-BRC 公开库 2024+ 为零，时间叙事只有回顾性边界，
 前瞻表述仅对预训练 cutoff 早于边界的 ESM2 成立；ESMC 同源物可能在预训练集，
 G3a Spearman 按上界解读；CAZ-AVI 案例格 n=49 小样本，不进微调主表；
-ProSST 的 G3b CI 用 B=1000；Boltz-2 亲和力头对共价/可水解底物 OOD。
+ProSST 的 G3b CI 已统一 B=10,000；Boltz-2 亲和力头对共价/可水解底物 OOD；
+G3b 缺 WT-LR 基线与差值 CI（不称完整预注册 PASS）；RQ5 为双 seed 辅助口径。
 
 ## 5. 结论
 
@@ -137,8 +145,9 @@ pLM 的增量在零样本功能排序（6B 对 DMS 金标准 0.758、对 ESM2 �
 ## 附录 A：口径红线（引用不可越过）
 
 1. D179Y 锚点：Ambler 179 ≡ 序列 178（+1 偏移已实证）；KPC-3 = KPC-2 + 仅 H272Y。
-2. CAZ-AVI 严格 lab-only 口径 n=292/104，**设计内案例药，不进微调主表**，
-   禁写旧"760 达标"口径。
+2. CAZ-AVI 严格 lab-only 口径 = **Ec 107 / Kp 260 基因组（均 <300）**，
+   **设计内案例药，不进微调主表**；禁写旧"760 达标"与 "n=292/104" 口径
+   （前者是行数/非 lab-only，后者无可核实定义，均已废止）。
 3. BV-BRC 2024+ 为零：时间叙事只用回顾性边界；前瞻表述仅 ESM2。
 4. Boltz-2：只报相对 Δ + ipTM，"方向相容、特异性不足"。
 5. ESMC 官方榜单平庸（600M 0.405 < ESM2 0.414）是全局均值；6B 在本项目
@@ -149,9 +158,17 @@ pLM 的增量在零样本功能排序（6B 对 DMS 金标准 0.758、对 ESM2 �
 ## 附录 B：统计口径备注
 
 - 翻盘判据：ΔCI_lo > 0；presence 基线在 ft 测试人群重拟合；grouped paired
-  bootstrap B=10,000（24 号脚本）；3-seed mean ± std。
+  bootstrap B=10,000（24 号脚本）；3-seed mean ± std。G4 as-executed：五档
+  只跑 random 折（+ ft03 genome_clonal 救援 0/19），family/time **尚未跑**
+  （补跑方案 `docs/rerun_plan_2026-10-26.md`）——收齐并验收前不称四切分完整
+  验证；TOST 为 3-seed、等价界 ±0.01（预注册 10-seed ±0.02）。
 - G3a 指标为 Spearman ρ（非 AUROC）。
-- ProSST G3b 行 CI：B=1000 补算（其余三模型 B=10,000），正式版建议统一重跑。
-- RQ5 引用值 17.96%±3.4pp（终口径，s43/s44 ddof=1）；历史口径备忘：LOG 曾用
-  17.7±2.4%（fleet 旧口径）、joint_summary ddof=0 复算 18.0±2.4%，
-  差 0.3pp，终版需统一。
+- ProSST G3b 行 CI：**已统一 B=10,000** → 0.461 [0.369, 0.551]
+  （`scripts/rv01_prosst_g3b_ci.py`）；B=1000 的旧补算 [0.371, 0.557] 废止。
+  另：预注册 G3b 还要求 WT-LR 基线与差值 CI，**未执行**，故不称完整 PASS
+  （补齐方案见 rerun_plan §4）。
+- RQ5 引用值 **18.16%±2.42pp**（3-seed，s42-filtered/s43/s44、ddof=1，
+  n_carrier=334/折；`results/ft03/rq5_3seed/rq5_final_3seed.txt`）。历史口径：
+  17.96%±3.4pp（s43/s44 双 seed，`results/ft03/rq5_final.txt` 留档）、
+  17.7±2.4%（fleet）、18.0±2.4%（ddof=0）与 s42 fleet 行（989+933 误标）
+  ——除双 seed 留档外均已废止。

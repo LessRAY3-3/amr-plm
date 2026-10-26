@@ -89,6 +89,40 @@ FAMILY_SAMPLE_PATHS = {
         "results/ft03_clonal/preds_genome_clonal_s43.csv",
         "results/ft03_clonal/preds_genome_clonal_ckpt42.csv",
     ],
+    "ft01_family": [
+        "results/ft01_family/klebsiella-pneumoniae-meropenem/s42/preds_family.csv",
+        "results/ft01_family/escherichia-coli-aztreonam/s44/preds_family.csv",
+    ],
+    "ft01_time": [
+        "results/ft01_time/klebsiella-pneumoniae-meropenem/s43/preds_time.csv",
+    ],
+    "ft02_family": [
+        "results/ft02_family/escherichia-coli-ceftazidime/s42/preds_family.csv",
+    ],
+    "ft02_time": [
+        "results/ft02_time/klebsiella-pneumoniae-ertapenem/s42/preds_time.csv",
+    ],
+    "ft_tier1_family": [
+        "results/ft_tier1_family/klebsiella-pneumoniae-meropenem/s42/preds_family.csv",
+    ],
+    "ft_tier1_time": [
+        "results/ft_tier1_time/escherichia-coli-ceftazidime/s42/preds_time.csv",
+    ],
+    "ft_tier4_family": [
+        "results/ft_tier4_family/"
+        "klebsiella-pneumoniae-piperacillin-tazobactam/s44/preds_family.csv",
+    ],
+    "ft_tier4_time": [
+        "results/ft_tier4_time/escherichia-coli-aztreonam/s42/preds_time.csv",
+    ],
+    "ft03_family": [
+        "results/ft03_family/s42/preds_family.csv",
+        "results/ft03_family/s43/preds_family.csv",
+        "results/ft03_family/s44/preds_family.csv",
+    ],
+    "ft03_time": [
+        "results/ft03_time/s42/preds_time.csv",
+    ],
 }
 
 FAMILY_DECOY_PATHS = {
@@ -112,6 +146,78 @@ FAMILY_DECOY_PATHS = {
         "results/ft03_clonal/preds_random.csv",  # clonal pattern demands the prefix
         "results/ft03_clonal/s42/preds_genome_clonal_s42.csv",
     ],
+    "ft01_family": [
+        "results/ft01_family/klebsiella-pneumoniae-meropenem/s42/preds_time.csv",
+        "results/ft01_family/klebsiella-pneumoniae-meropenem/s42/preds_random.csv",
+        "results/ft01_family/s42/preds_family.csv",  # missing the cell-slug level
+        "results/ft01_family/klebsiella-pneumoniae-meropenem/preds_family.csv",
+    ],
+    "ft01_time": [
+        "results/ft01_time/klebsiella-pneumoniae-meropenem/s42/preds_family.csv",
+        "results/ft01_time/s42/preds_time.csv",  # missing the cell-slug level
+    ],
+    "ft02_family": [
+        "results/ft02_family/escherichia-coli-ceftazidime/s42/preds_time.csv",
+        "results/ft02_family/s42/preds_family.csv",
+    ],
+    "ft02_time": [
+        "results/ft02_time/escherichia-coli-ceftazidime/s42/preds_random.csv",
+        "results/ft02_time/s42/preds_time.csv",
+    ],
+    "ft_tier1_family": [
+        "results/ft_tier1_family/klebsiella-pneumoniae-meropenem/s42/preds_time.csv",
+        "results/ft_tier1_family/s42/preds_family.csv",
+    ],
+    "ft_tier1_time": [
+        "results/ft_tier1_time/klebsiella-pneumoniae-meropenem/s42/preds_family.csv",
+        "results/ft_tier1_time/s42/preds_time.csv",
+    ],
+    "ft_tier4_family": [
+        "results/ft_tier4_family/klebsiella-pneumoniae-meropenem/s42/preds_time.csv",
+        "results/ft_tier4_family/s42/preds_family.csv",
+    ],
+    "ft_tier4_time": [
+        "results/ft_tier4_time/klebsiella-pneumoniae-meropenem/s42/preds_random.csv",
+        "results/ft_tier4_time/s42/preds_time.csv",
+    ],
+    "ft03_family": [
+        "results/ft03_family/s42/preds_time.csv",  # wrong fold filename
+        "results/ft03_family/preds_family.csv",  # missing the s* seed dir
+        "results/ft03_family/klebsiella-pneumoniae-meropenem/s42/preds_family.csv",
+    ],
+    "ft03_time": [
+        "results/ft03_time/s42/preds_family.csv",
+        "results/ft03_time/preds_time.csv",  # missing the s* seed dir
+        "results/ft03_time/klebsiella-pneumoniae-meropenem/s42/preds_time.csv",
+    ],
+}
+
+# Lock for the six legacy keys: the P1 family/time backfill may only add keys,
+# never re-point these (their on-disk random/clonal products must keep parsing).
+LEGACY_FAMILIES = {
+    "ft03": {"pattern": "results/ft03/s*/preds_random.csv",
+             "focus_cell_only": False, "splits": None},
+    "ft01": {"pattern": "results/ft01/*/s*/preds_random.csv",
+             "focus_cell_only": True, "splits": None},
+    "ft02": {"pattern": "results/ft02/*/s*/preds_random.csv",
+             "focus_cell_only": True, "splits": None},
+    "ft_tier1": {"pattern": "results/ft_tier1/*/s*/preds_random.csv",
+                 "focus_cell_only": True, "splits": None},
+    "ft_tier4": {"pattern": "results/ft_tier4/*/s*/preds_random.csv",
+                 "focus_cell_only": True, "splits": None},
+    "ft03_clonal": {"pattern": "results/ft03_clonal/preds_genome_clonal_*.csv",
+                    "focus_cell_only": False, "splits": ("genome_clonal",)},
+}
+
+# The 10 P1 keys: pattern results/<tier>_<fold>/*/s*/preds_<fold>.csv (ft03
+# without the cell-slug level), focus_cell_only=True for the per-cell tiers,
+# and the split pinned to the key's own outer fold.
+NEW_FOLD_FAMILIES = {
+    **{f"{stem}_{fold}": (f"results/{stem}_{fold}/*/s*/preds_{fold}.csv", True, (fold,))
+       for stem in ("ft01", "ft02", "ft_tier1", "ft_tier4")
+       for fold in ("family", "time")},
+    **{f"ft03_{fold}": (f"results/ft03_{fold}/s*/preds_{fold}.csv", False, (fold,))
+       for fold in ("family", "time")},
 }
 
 
@@ -135,6 +241,42 @@ def test_families_pattern_is_relative_repo_glob(tmp_path):
             assert hit.name.startswith("preds_") and hit.suffix == ".csv", (family, hit)
 
 
+def test_legacy_family_entries_unchanged():
+    """The 6 pre-P1 keys must keep their exact patterns/focus/split settings."""
+    assert set(m24.FAMILIES) == set(LEGACY_FAMILIES) | set(NEW_FOLD_FAMILIES)
+    for family, cfg in LEGACY_FAMILIES.items():
+        assert m24.FAMILIES[family] == cfg, family
+    assert m24.DEFAULT_SPLITS == ("random",)
+
+
+def test_new_fold_family_keys_pattern_focus_and_split_pin():
+    """10 P1 keys: <fold> filenames, per-cell focus where applicable, and a
+    split pin that makes any explicit --splits mismatch raise."""
+    for family, (pattern, focus, splits) in NEW_FOLD_FAMILIES.items():
+        assert m24.FAMILIES[family] == {
+            "pattern": pattern, "focus_cell_only": focus, "splits": splits}, family
+        fold = family.rsplit("_", 1)[1]
+        assert splits == (fold,), family
+        assert m24.resolve_splits(family, None) == splits
+        assert m24.resolve_splits(family, (fold,)) == splits  # explicit match ok
+        with pytest.raises(ValueError, match="pinned"):
+            m24.resolve_splits(family, ("random",))  # explicit conflict raises
+        with pytest.raises(ValueError, match="pinned"):
+            m24.resolve_splits(family, ("family", "time"))
+
+
+def test_legacy_keys_keep_cli_split_semantics():
+    """Unpinned legacy keys still honor --splits; ft03_clonal keeps its pin."""
+    assert m24.resolve_splits("ft01", None) == ("random",)
+    assert m24.resolve_splits("ft01", ("family",)) == ("family",)
+    assert m24.resolve_splits("ft03", None) == ("random",)
+    assert m24.resolve_splits("ft_tier4", ("time",)) == ("time",)
+    assert m24.resolve_splits("ft03_clonal", None) == ("genome_clonal",)
+    assert m24.resolve_splits("ft03_clonal", ("genome_clonal",)) == ("genome_clonal",)
+    with pytest.raises(ValueError, match="pinned"):
+        m24.resolve_splits("ft03_clonal", ("random",))
+
+
 # ------------------------------------------------ per-genome preds dump
 
 
@@ -153,7 +295,9 @@ def _mock_m16():
 
         @staticmethod
         def paired_bootstrap_delta(y_te, s_ft, s_p, metric, n_boot=10_000,
-                                   seed=0, groups=None):
+                                   seed=0, groups=None, info=None):
+            if info is not None:
+                info["n_boot_valid"] = n_boot
             return 0.1, 0.0, 0.2
 
     return M16

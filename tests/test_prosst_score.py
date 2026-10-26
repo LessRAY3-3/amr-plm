@@ -315,7 +315,13 @@ def test_foldseek_probe_optional(tmp_path, monkeypatch, s23):
 
 
 # ---------------------------------------------------------------------------
-# heavy-path smoke (skipped without torch + ProSST code + cached weights)
+# heavy-path smoke (skipped without torch/PyG/biotite + ProSST code + structures)
+# Real coverage path: the ProSST-dedicated .venv-prosst (numpy 1.26.4), where
+# biotite 0.39 / torch_geometric load cleanly and this smoke genuinely runs.
+# Under the main NumPy 2.5.3 .venv, biotite.structure dies on a C-ABI
+# ImportError, so the optional-dep gates below make that an explicit skip
+# (pytest 9.1 plain importorskip only skips ModuleNotFoundError). No try/except
+# around the quantizer: unrelated failures still surface as real errors.
 # ---------------------------------------------------------------------------
 
 
@@ -324,6 +330,9 @@ def test_quantizer_smoke_wt_pdb():
     del torch
     s23 = _load()
     pytest.importorskip("joblib")
+    # optional GVP-quantizer runtime stacks: missing OR numpy-ABI-broken -> skip
+    pytest.importorskip("torch_geometric", exc_type=ImportError)
+    pytest.importorskip("biotite.structure", exc_type=ImportError)
     if not (s23.PROSST_CODE_ROOT / "prosst" / "structure").is_dir():
         pytest.skip("ProSST code not cloned")
     pdb = REPO / "results" / "structures_kpc_panel" / "KPC-2.pdb"

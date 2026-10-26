@@ -20,7 +20,9 @@ the 2026-10-15 v4 re-judgment:
 Also renders figures/collection_year_distribution.png.
 
 All phenotype handling reuses 14_build_labels.build_labels (confirmed-laboratory
-rows only; conflicts/Intermediate dropped; MIC disabled; KPC carriers flagged).
+rows only; conflicts/Intermediate dropped; MIC disabled). v4 ruling: KPC
+carriers stay in study A development rows; the D179Y/Ω-loop red line is the
+allelic study_b_d179y_exclusion.csv (stage-7 input), never a genome holdout.
 Usage (repo root): .venv/bin/python scripts/17_v4_rejudgment.py
 """
 from __future__ import annotations

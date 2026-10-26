@@ -147,3 +147,87 @@ def test_g3b_auroc_smoke(tmp_path, monkeypatch):
     assert len(dllr_row) == 1
     assert 0.0 <= dllr_row["auroc"].iloc[0] <= 1.0
     assert (res["baseline"] == "random_expectation").any()
+    # degenerate bootstrap repeats are counted, never silently dropped
+    assert dllr_row["n_boot_valid"].iloc[0] + dllr_row["n_boot_degenerate"].iloc[0] == 200
+
+
+# ------------------------------------------------- REPO root (Batch D fix)
+
+
+def test_zs01_repo_default_follows_file_and_env_override(tmp_path, monkeypatch):
+    monkeypatch.delenv("AMR_PLM_ROOT", raising=False)
+    zs01 = _load("zs_01_masked_marginal")
+    assert zs01.REPO == REPO  # __file__-relative, cwd-independent
+    monkeypatch.setenv("AMR_PLM_ROOT", str(tmp_path))
+    zs01_env = _load("zs_01_masked_marginal")
+    assert zs01_env.REPO == tmp_path  # override retained
+
+
+def test_zs02_repo_default_follows_file_and_env_override(tmp_path, monkeypatch):
+    pytest.importorskip("scipy")  # zs_02_g3_stats imports scipy.stats at load
+    pytest.importorskip("sklearn")  # zs_02_g3_stats imports sklearn.metrics at load
+    monkeypatch.delenv("AMR_PLM_ROOT", raising=False)
+    zs02 = _load("zs_02_g3_stats")
+    assert zs02.REPO == REPO
+    monkeypatch.setenv("AMR_PLM_ROOT", str(tmp_path))
+    zs02_env = _load("zs_02_g3_stats")
+    assert zs02_env.REPO == tmp_path
+
+
+# --------------------------------- g3a finite mask / real n / degenerate boot
+
+
+def test_g3a_finite_mask_and_real_n():
+    pytest.importorskip("scipy")
+    pytest.importorskip("sklearn")
+    zs02 = _load("zs_02_g3_stats")
+    rng = np.random.default_rng(0)
+    n = 30
+    dms = rng.normal(size=n)
+    rows = []
+    for model, noise, nan_at in [
+        ("esm2-650m", 0.3, ()),
+        ("esmc-600m", 0.2, (0, 1, 2, 3, 4)),
+    ]:
+        dllr = dms + rng.normal(scale=noise, size=n)
+        for i in range(n):
+            rows.append({
+                "model": model,
+                "assay": "A1",
+                "mutant": f"A{i}C",
+                "dms_score": float(dms[i]),
+                "dllr": float("nan") if i in nan_at else float(dllr[i]),
+            })
+    summary = zs02.g3a_per_assay(pd.DataFrame(rows), n_boot=50, seed=1)
+    e2 = summary[summary.model == "esm2-650m"].iloc[0]
+    e6 = summary[summary.model == "esmc-600m"].iloc[0]
+    assert (e2.n, e2.n_total) == (30, 30)
+    assert (e6.n, e6.n_total) == (25, 30)  # finite mask -> real n, not padded
+    assert np.isfinite(e6.spearman_rho)
+    delta = summary[summary.model.str.startswith("delta__")].iloc[0]
+    assert delta.n == 25
+    assert delta.n_boot_valid + delta.n_boot_degenerate == 50
+
+
+def test_g3a_degenerate_bootstrap_repeats_are_transparent():
+    pytest.importorskip("scipy")
+    pytest.importorskip("sklearn")
+    zs02 = _load("zs_02_g3_stats")
+    n = 20
+    rows = []
+    for model in ("esm2-650m", "esmc-600m"):
+        for i in range(n):
+            rows.append({
+                "model": model,
+                "assay": "A1",
+                "mutant": f"A{i}C",
+                "dms_score": 1.0,  # constant -> rho undefined on every draw
+                "dllr": float(i),
+            })
+    summary = zs02.g3a_per_assay(pd.DataFrame(rows), n_boot=40, seed=1)
+    delta = summary[summary.model.str.startswith("delta__")].iloc[0]
+    assert delta.n_boot == 40
+    assert delta.n_boot_degenerate == 40  # counted, not averaged away
+    assert delta.n_boot_valid == 0
+    assert np.isnan(delta.ci95_lo) and np.isnan(delta.ci95_hi)  # no fake CI
+    assert not bool(delta["pass_delta_gt_m0.02"])  # fail-closed on no evidence

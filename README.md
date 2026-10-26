@@ -7,7 +7,7 @@ resistance variants they have never seen, under splits that forbid homology
 leakage, and whether the evidence they rely on matches known resistance
 mechanisms. It is an honest-benchmark project by design: the AMR literature
 scores high on random splits, so every headline number here is reported on
-frozen homology-cluster, family-holdout, and time splits, and negative
+frozen homology-aware splits (MLST ST-clone / family-holdout / time), and negative
 results are published as results. The clinical anchor is KPC β-lactamase
 variants under ceftazidime-avibactam pressure — a model only counts as
 useful if it predicts the resistance/susceptibility trade-off (e.g. D179Y:
@@ -19,7 +19,8 @@ study: [docs/case_report_kpc_cazavi.md](docs/case_report_kpc_cazavi.md);
 reproduction: [docs/reproduce.md](docs/reproduce.md); methodology:
 [docs/methodology.md](docs/methodology.md); proposal:
 [docs/proposal.md](docs/proposal.md); literature audit:
-[docs/literature_audit.md](docs/literature_audit.md).
+[docs/literature_audit.md](docs/literature_audit.md); pending rerun plan:
+[docs/rerun_plan_2026-10-26.md](docs/rerun_plan_2026-10-26.md).
 
 ## Results
 
@@ -30,10 +31,10 @@ Headline numbers (3-seed mean ± std + grouped paired bootstrap 95% CI; per
 | Line | Finding |
 |---|---|
 | Study A baseline (G2) | presence rules already reach AUROC 0.96–0.98 on 17 G1 cells; frozen ESMC-600M embeddings flip **0/17** cells → G2 failed, main line moved to Study B |
-| Zero-shot (G3a/G3b) | ESMC-6B significantly beats ESM2-650M on 4 TEM-1 DMS assays (ΔSpearman +0.020~+0.056, CI_lo > 0); KPC-2 full-scan AUROC 0.758 (ESM2 0.706, ProSST-2048 0.461) |
-| Fine-tuning (G4) | strict flip count **0/29** cells across LoRA-600M (0/5), fullFT-300M (0/5, all significantly worse than baseline), multitask (0/19); tier4 fullFT-600M finalizing on an M3 Max ⏳ |
-| Trade-off (RQ5) | multitask head over-predicts the "CAZ-AVI R ∧ meropenem S" pattern 17.7±2.4% vs 0/46 observed — a clinically dangerous false coupling |
-| Case study | no scorer scores isolated D178Y as beneficial (combination allele KPC-31 tops the ProSST panel at +0.205); Boltz-2 Δ "direction-compatible, not mutation-specific"; rules (0.968) beat the fine-tuned head (0.912) on the CAZ-AVI case cell |
+| Zero-shot (G3a/G3b) | ESMC-6B significantly beats ESM2-650M on 4 TEM-1 DMS assays (n = 989–4,996/assay; ΔSpearman +0.020~+0.056, CI_lo > 0); KPC-2 full-scan AUROC 0.758 (ESM2 0.706, ProSST-2048 0.461 [0.369, 0.551], B=10,000) — G3b reports point-estimate superiority only (WT-LR baseline and ΔCI not run) |
+| Fine-tuning (G4) | strict flip count **0/39** cells across five tiers (frozen-600M head 0/5, LoRA-600M 0/5, fullFT-300M 0/5, fullFT-600M 0/5 all significantly worse than baseline, multitask 0/19); as-executed on the random fold (+ ft03 genome_clonal rescue); family/time **not yet run** — rerun plan in [docs/rerun_plan_2026-10-26.md](docs/rerun_plan_2026-10-26.md), and no four-split-complete claim until collected and accepted |
+| Trade-off (RQ5) | multitask head over-predicts the "CAZ-AVI R ∧ meropenem S" pattern **18.16%±2.42pp** (3-seed mean±std, s42-filtered/s43/s44, ddof=1, n_carrier=334/fold) vs 0/46 observed — a clinically dangerous false coupling (historical dual-seed figure 17.96%±3.4pp, retired) |
+| Case study | no scorer scores isolated D178Y as beneficial (combination allele KPC-31 tops the ProSST panel at +0.205); Boltz-2 Δ "direction-compatible, not mutation-specific"; rules (0.968) beat the fine-tuned head (0.912) on the CAZ-AVI case cell; G5 dual verdict: **GO for exploratory hypothesis generation** (ESM3 generative line retained as a low-cost exploratory tool) but **NO-GO for validated/adopted design** — S181T stays `candidate, not validated`, and multi-model scoring does not replace experiments |
 
 Honest answer to "how far is zero-shot screening from clinical early
 warning?": the defensible pLM increment today is **zero-shot functional

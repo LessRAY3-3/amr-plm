@@ -4,7 +4,11 @@
 Joins the species-prefixed clone groups of data/processed/genome_clones.csv
 (scripts/18_fetch_mlst.py build; ``Ec_ST<st>`` / ``Kp_ST<st>`` / ``SINGLE_*``)
 onto the development rows of data/processed/audit_v3/labels_genome_drug.csv
-(development = ``holdout_reason == ""``, the same caliber as G1/G1.5), then
+(development = ``holdout_reason == ""``, the same caliber as G1/G1.5). The
+groups are MLST ST-clones — the same ST-clone caliber the genome_clonal split
+freezes (not 40% identity clusters) — and unmapped genomes count as their own
+singletons. v4 ruling: KPC carriers are development rows; only clinical-case
+holdouts (nonempty holdout_reason) leave the development set. The QC then
 annotates the 2026-10-15 verdict tables with per-cell clone concentration:
 
   audit_v3/g1_counts_with_clones.csv        22 G1 cells: + n_clones, top1_st,
@@ -55,7 +59,7 @@ def load_clone_map(path: Path = CLONES_PATH) -> dict[str, str]:
 
 
 def dev_genome_set(labels: pd.DataFrame, species: str, drug: str) -> set[str]:
-    """Development genomes for one species x drug cell (KPC-reserved excluded)."""
+    """Development genomes for one species x drug cell (clinical-case holdouts excluded)."""
     cell = labels[labels.species.eq(species) & labels.drug.eq(drug)]
     return set(cell[cell.holdout_reason.eq("")].genome_id)
 
@@ -119,8 +123,9 @@ def load_g15_labels(g15: pd.DataFrame) -> pd.DataFrame:
 
     labels_genome_drug.csv only carries the 11 G1 beta-lactams, so the
     quinolone/polymyxin/doripenem cells are rebuilt with 14_build_labels on the
-    raw AST at the exact caliber of scripts/17's g15_five_numbers (confirmed-only,
-    KPC-reserved flagged; drug_allowlist = the panel found in g15_five_numbers.csv).
+    raw AST at the exact caliber of scripts/17's g15_five_numbers (confirmed-only;
+    KPC carriers stay in under v4 — the study B red line is allelic;
+    drug_allowlist = the panel found in g15_five_numbers.csv).
     """
     mod = load_labels_module()
     ast = pd.read_csv(AST_PATH, dtype=str, keep_default_na=False)

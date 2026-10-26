@@ -2,9 +2,10 @@
 
 本文件是**面试/答辩准备材料**，与技术文档（`README.md` 与
 [`methodology.md`](methodology.md)）刻意分开：用来排练口径，不是记录事实的
-source of record——每条说法的依据都在 `docs/proposal.md` v3、`experiments/LOG.md`
-（2026-10-09/10 实测）与 `data/README.md` 数据卡里。**未跑的实验一律不报数字**
-（正文里所有"待/预期"字样就是没跑的意思）。
+source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
+`experiments/LOG.md`（含 2026-10-26 总勘误条）与 `data/README.md` 数据卡里。
+**未跑的实验一律不报数字**；2026-10-26 起本文件按 v4 口径与终版门判对齐
+（历史"待跑/预期"段落改写为终判口径，不再保留已完成阶段的占位）。
 
 ## 1. 一句话定位
 
@@ -22,15 +23,18 @@ source of record——每条说法的依据都在 `docs/proposal.md` v3、`exper
 - **为什么是问题**：AMR 机器学习文献普遍用随机切分，分数虚高；2026 年综述把
   数据质量、表征、对新临床分离株的泛化列为领域瓶颈——"到底强多少"没人给过
   诚实答案。
-- **我们怎么做**：每个主实验跑全套四切分（random 80/20、MMseqs2 40% 簇切分、
-  家族外推 TEM+SHV→CTX-M、时间 ≤2023→2024–2026 用 `collection_year`）；95%
-  去近重复 + 40% 建簇；frozen splits 复现校验失败即 abort；3-seed mean±std +
-  paired bootstrap（B=10,000）95% CI；对手 = 3-mer+LR/RF、RGI（CARD 4.0.2）、
-  AMRFinderPlus（DB 2026-08-07.1）、冻结 ESMC-600M/ESM-2 650M 嵌入 + XGB/MLP。
-- **预期怎么答**：主表 1 的核心是 **random 与同源切分的落差**（本项目的
-  "random vs scaffold"时刻）——我们预期落差显著且文献的高分主要来自切分方式；
-  pLM 相对 k-mer 的差距在诚实切分下**收窄多少是待测的**（阶段 4 出数，不预设）。
-  若冻结嵌入同源切分 AUROC <0.75（G2 未过），重心转零样本 + DMS 路线，如实报告。
+- **我们怎么做**：每个主实验跑四切分（**random 80/20、genome_clonal（MLST
+  ST-clone split，非 40% identity 隔离）、家族外推 TEM+SHV→CTX-M、时间
+  ≤2017|2018–2023**，`collection_year`）；frozen splits 复现校验失败即 abort；
+  3-seed mean±std + paired bootstrap（B=10,000）95% CI；对手 = presence 特征
+  （logreg/rf/xgb）、3-mer/pooled_kmer、冻结 ESMC-600M/ESM-2 650M 嵌入。
+  **口径注意**：95% 近重复去重**未执行**（waiver，LOG 2026-10-26）；预注册的
+  RGI/AMRFinderPlus **规则工具对照未跑**（as-executed 偏差）——被追问就照直说。
+- **终判怎么答**：主表 1 的核心是 **random 与克隆切分的落差**（"random vs
+  clone"时刻，presence 中位 AUROC 0.96–0.98）；G2（genome_clonal 上冻结嵌入
+  ΔCI_lo>0 vs 最强非 pLM 基线）**未过：0/17 格** → 主线切研究 B。诚实切分下
+  pLM 相对 presence 的差距**分布内无增量**；限定性新证据是 family 折上嵌入
+  10/24 格翻盘（外推区才出现增量），如实报为条件性阳性。
 
 ### RQ2 · 零样本打分（多面板）能否预警训练时不存在的变异？
 
@@ -38,13 +42,17 @@ source of record——每条说法的依据都在 `docs/proposal.md` v3、`exper
   过；且**官方实测已经证明 ESMC 零样本平庸**（ESM-C-300M 0.406、600M 0.405，
   低于 ESM2-650M 的 0.414）——单点依赖任何单一打分器都会翻车。
 - **我们怎么做**：多打分器面板（ESMC-600M ΔLLR、ESMC-6B 量化 ΔLLR、ESM-2 650M
-  ΔLLR、ProSST-2048 结构 token；GEMME 可选）；验证面板 = ProteinGym TEM-1×2
-  （Firnberg 2014、Stiffler 2015）+ KPC-2 定向进化集 + CTX-M-14 DMS + 临床变异
+  ΔLLR、ProSST-2048 结构 token；GEMME 可选）；验证面板 = ProteinGym TEM-1×4
+  （Deng 2012 / Firnberg 2014 / Jacquier 2013 / Stiffler 2015，突变规模
+  989–4,996）+ KPC-2 定向进化集 + CTX-M-14 DMS + 临床变异
   面板 + BV-BRC 时间切分 top-k recall；对标五条线 0.414 / 0.455 / 0.507 / 0.518 /
   0.551（报告位置时注明框架与检索属性）。
-- **预期怎么答**：G3 主判据 = TEM-1 **per-assay Spearman 不低于 ESM2-650M 同题
-  参考**（不是全局均线）；全部面板 <0.30 就进预置的阴性章节"**零样本在临床耐药
-  预警的边界**"——这个边界结论本身可发表，且与我们的人设一致。
+- **终判怎么答**：G3a（TEM-1 per-assay Spearman ≥ ESM2-650M 同题参考 − 0.02）
+  **8/8 PASS**（6B−ESM2 ΔSpearman +0.020~+0.056，CI 下界全正）；G3b（KPC-2
+  5,567 单突变 vs 37 beneficial）6B AUROC **0.758**，点估计高于 one-hot 与随机
+  ——但预注册的 **WT-LR 基线与差值 CI 未执行**，**不得称完整预注册 PASS**
+  （照直说）。全库扫描（189 assay）三模型平局、逐 assay 异质——"零样本在临床
+  耐药预警的边界"章节按此成文。
 
 ### RQ3 · 冻结嵌入 / LoRA / 全量微调，小数据下谁值得？
 
@@ -53,9 +61,14 @@ source of record——每条说法的依据都在 `docs/proposal.md` v3、`exper
 - **我们怎么做**：五档曲线 frozen-600M+head / LoRA-600M（4070）/ fullFT-300M
   （4070）/ fullFT-600M（m3max 64G）/ LoRA-6B（m3max，stretch）；同源切分 +
   嵌套 CV + 3-seed；**G2 出来前不启动微调**（调度红线）。
-- **预期怎么答**：G4 门 = LoRA-600M 相对冻结提升 <0.02 AUROC → 记录为经济学
-  结论、停止追加调参。最可能的诚实答案是"冻结嵌入已拿到大部分收益，微调买的是
-  边际"——照样是可发表的结论。
+- **终判怎么答**：G4 五档经济学曲线**收官 0/39 严格翻盘**（tier1 冻结头 0/5、
+  tier2 LoRA-600M 0/5、tier3 fullFT-300M 0/5、tier4 fullFT-600M 0/5、tier5
+  多任务 0/19；ΔCI_lo>0 判据）——**能力越强、伤得越重**（tier4 五格全部显著劣）。
+  TOST 等价检验（as-executed 3-seed、等价界 ±0.01）：0 格可信增益、17 格显著劣。
+  口径边界照直说：五档只跑 random 折（+ ft03 genome_clonal 救援同判），
+  family/time 尚未跑（补跑方案 `docs/rerun_plan_2026-10-26.md`，收齐并验收前
+  不称四切分完整验证）；预注册是 10-seed ±0.02。诚实答案即"监督微调在此任务上
+  无可辩护增量"，是可发表结论。
 
 ### RQ4 · 模型（及 SAE 拆出的单特征）关注的位点是否落在已知耐药决定簇？
 
@@ -76,10 +89,15 @@ source of record——每条说法的依据都在 `docs/proposal.md` v3、`exper
 - **我们怎么做**：共享酶表示 + 每药一个序数回归头（MIC 分级）的多任务头；
   测试对象含 D179Y 等 Ω-loop 变异（**全程剔除出训练**，见 §3 红线）；与
   RGI / AMRFinderPlus 正面 PK。
-- **预期怎么答**：规则工具只能报告收录目录内的等位基因，对目录外新变异无覆盖
-  （可验证的覆盖性限制，对全新变异只能报"未知"）；模型能否学出反向对
-  （CAZ-AVI 耐药 + 美罗培南复敏）是阶段 7 案例的主问题——
-  赢了是主打案例，输了如实写进案例报告。
+- **终判怎么答**：多任务头**系统性高估** trade-off 模式——预测 "CAZ-AVI R ∧
+  meropenem S" 达 **18.16%±2.42pp**（3-seed mean±std，s42-filtered/s43/s44、
+  ddof=1，n_carrier=334/折；逐 seed 0.1856/0.2036/0.1557，s42 为 joint 口径
+  复算、非重训），同折实测 **0/46**（全库 4,957 携带者仅 1 株，0.020%）。
+  历史双 seed 值 17.96%±3.4pp 只作敏感性参考。规则工具只能报告
+  收录目录内等位基因，对目录外新变异无覆盖（可验证的覆盖性限制）；案例主问题
+  （"CAZ-AVI 耐药 + 美罗培南复敏"反向对）的答案：微调头不可采信，预警单位是
+  **等位组合**（KPC-31 = D178Y+H272Y 型 vs KPC-3 = 仅 H272Y 型），零样本功能
+  排序 + 组合注释才是可辩护链路。
 
 ## 3. 故事核：KPC × CAZ-AVI 的标准讲法
 
@@ -112,13 +130,14 @@ source of record——每条说法的依据都在 `docs/proposal.md` v3、`exper
    （76 行 / 18 轨迹 / 40 个替换，OCR 转录 + CDS 逐格校验）+ CTX-M-14 活性位点
    DMS（1,020 行）+ 临床变异面板 710 行，全部逐行溯源入 sha256 manifest。
 
-## 4. 今天的实测亮点（2026-10-10）
+## 4. 数据/工程亮点（2026-10-10 时点记录；模型终判见 §2 各 RQ 与 §6）
 
 1. **ESMC 零样本平庸是官方事实，我们不遮**：ProteinGym 官方榜单
    ESM-C-300M = **0.406**、ESM-C-600M = **0.405**，低于 ESM2-650M 的 **0.414**。
    **对策是方案层面就定好的**：零样本面板化、不单点依赖 ESMC ΔLLR；ESMC 转任
-   表征/微调/结构主干（它的 MIT 权重与工程可用性仍然是我们选它的理由）。注意：
-   **我们自己的零样本数字还没跑**（阶段 5），对外只引用官方数字。
+   表征/微调/结构主干（它的 MIT 权重与工程可用性仍然是我们选它的理由）。
+   本项目自有零样本数字后来已跑（G3a 8/8、G3b 6B 0.758），与官方全局平庸
+   **不矛盾**——TEM-1 是高同源 DMS 特例，全库 189 assay 三模型平局。
 2. **三机分工把可行域算清楚了**：m4air = 编排/写作/文档/git；m3max（64G 统一
    内存）= CPU 重活与吃不下的 GPU 任务（ESMC-6B、ESMFold2、Boltz-2、聚类、数据
    工程）；win4070（8G）= 单卡串行 GPU 队列（嵌入、LoRA-600M、fullFT-300M）。
@@ -136,16 +155,20 @@ source of record——每条说法的依据都在 `docs/proposal.md` v3、`exper
 ## 5. 尖锐问题与应答要点（10 问）
 
 1. **"你们怎么防同源泄漏？"**
-   四切分全套 + MMseqs2 95% 去近重复 / 40% 建簇 + 家族外推（TEM+SHV→CTX-M）+
-   时间切分（`collection_year`，不用入库时间）；frozen splits 复现校验失败即
-   abort；主表 1 就是专门暴露 random 虚高的。
+   四切分全套（random / **genome_clonal = MLST ST-clone split** / family 外推
+   TEM+SHV→CTX-M / time ≤2017|2018–2023）+ 1,523 个 UNMAPPED 基因组按独立
+   单例组处理；时间切分只用采样时间（`collection_year`，不用入库时间）；
+   frozen splits 复现校验失败即 abort；主表 1 就是专门暴露 random 虚高的。
+   照直说的限制：genome_clonal **不是 40% identity 隔离**（家族隔离由 family
+   折承担）；**95% 近重复去重未执行**（waiver）。
 2. **"BV-BRC 标签噪声那么大，你们的数字可信吗？"**
-   三条防线：①只取**无 `computational_method` 的实测行**（排除 XGBoost 预测——
-   562 上预测行 698 万 ≫ 实测 24.6 万，混进来就是自证循环）；②严格折点规则 +
-   标签审计独立成节（QSAR 仓库 ultra-potent audit 同款）；③缺口如实标注（如
-   E. coli ceftriaxone/cefpodoxime 大量行有 MIC 无表型待补标、Kp ampicillin
-   97.7% R 是固有耐药 sanity）。另外双机独立拉取 sha256 一致，数据获取环节没有
-   幻觉空间。
+   三条防线：①**来源三级分类 + confirmed-laboratory only**（剔除 11,074 条
+   `predicted` 与 20,124 条 `unverified`，audit_v3 留痕；XGBoost 预测行混进来
+   就是自证循环）；②标签取**报告 SIR**（`mic_policy=disabled`——占位折点
+   **未参与最终标签**，CLSI/EUCAST 从未签核版本、不引用版本号），intermediate
+   与冲突组 drop 留痕；③缺口如实标注（如 E. coli ceftriaxone/cefpodoxime
+   S/I/R 覆盖率低、Kp ampicillin 97.7% R 是固有耐药 sanity）。另外双机独立
+   拉取 sha256 一致（只证字节一致、不证标签真实——真实性靠来源分类）。
 3. **"为什么不用 AlphaFold？"**
    主线问题是**序列变异预警**，结构是证据线不是主线：我们用 ESMFold2（与 ESMC
    同生态、MIT、m3max 实测 46s/293aa 出高置信结构）生成 WT/关键变异结构与
@@ -162,9 +185,11 @@ source of record——每条说法的依据都在 `docs/proposal.md` v3、`exper
    6 模型 + LLM agent 集成框架）——**报告位置必须注明框架与检索属性**；G3 的
    判据是 TEM-1 per-assay 同题对 ESM2-650M，不是和集成框架拼全局均线。
 6. **"每个药才几百个样本，够训练吗？"**
-   G1 门就是干这个的：每药**变异级标注 ≥300** 才进主表，不够就降级案例研究、不
-   硬凑；pilot 已证明基因组级样本量够（388k 行、多数药千级到万级基因组），缺的
-   是变异级 join（阶段 3 产出）。小样本下优先冻结嵌入 + LoRA、嵌套 CV、3-seed。
+   G1 门就是干这个的：v4 判据 = **confirmed-only ≥300 基因组 + R≥30 + S≥30 +
+   克隆 QC** 四条件同时满足才进主表，不够就降级案例研究、不硬凑——终判
+   **17 PASS / 5 CASE_ONLY**（CAZ-AVI：Ec 107 / Kp 260 → 案例药）。样本量一律
+   报 `n_genomes` 与克隆去重 n，**不用行数论证**。小样本下优先冻结嵌入 + LoRA、
+   3-seed + grouped bootstrap；结果是五档微调 0/39，如实报。
 7. **"同源/标签问题解决了，为什么还信你们的 D179Y 故事不是包装？"**
    红线在先：Ω-loop 变异全程剔除出训练；机制表述用 Taracila/Alsenani 精确版
    （抑制解除为主、整体催化效率下降），不用"增强水解"这类简化；配 Boltz-2 独立
@@ -188,20 +213,37 @@ source of record——每条说法的依据都在 `docs/proposal.md` v3、`exper
 
 ## 6. 措辞红线（引用数字前自查）
 
-- **零样本 0.405/0.406 是 ProteinGym 官方数字**，我们自己的零样本结果**还没跑**；
-  不要说"我们测得 0.405"。
+- **零样本 0.405/0.406 是 ProteinGym 官方数字**，不要说"我们测得 0.405"；
+  本项目自有零样本数字是 G3a/G3b（TEM-1 四 assay、KPC-2 全扫）与 189-assay
+  全库扫描——官方全局平庸与我们 TEM-1 上 6B 反超两处都真，分开标注。
 - **131**（Karaiskos 2025 转引 NCBI refgene，2025-03 时点）与 **185**（我们
   db 2026-08-07.1 面板实测 IR 等位基因）不可混用，报数必带口径。
 - D179Y 只说**"抑制解除为主、整体催化效率下降、碳青霉烯复敏"**，不说"增强水解"。
 - SAE 的 **+0.005 是零样本整体增益**；+0.138 是监督 steering（ESM-3、96 集），
-  引用即张冠李戴。
-- 任何主表数字（AUROC/AUPRC/MCC/Spearman/ECE）在阶段 4/5/6 出来前**只讲方法与
-  判据，不讲结果**；决策门状态按 `methodology.md` Statistics 节的表报。
+  引用即张冠李戴；SAE 自身的显著 latent 计数是跨家族 min-q 口径（非全局 FDR），
+  不得当全局显著数报。
+- **G4 只报 0/39（五档）**，"0/34""0/29"是废止口径；并主动带出 as-executed 边界：
+  五档只跑 random 折（+ ft03 genome_clonal 救援），family/time **尚未跑**
+  （补跑方案 `docs/rerun_plan_2026-10-26.md`，收齐并验收前不能称四切分完整
+  验证）；TOST 是 3-seed ±0.01（预注册 10-seed ±0.02）。
+- **RQ5 报 18.16%±2.42pp（3-seed 主口径，s42-filtered/s43/s44、ddof=1）**；
+  17.96%±3.4pp 为历史双 seed 敏感性参考，17.7±2.4%（fleet）与 18.0±2.4%
+  （ddof=0）废止；s42 是 joint 口径复算、不是重训。
+- **ProSST G3b CI 用 B=10,000 [0.369, 0.551]**（0.461）；B=1000 旧值废止。
+- **G3b 不得称完整预注册 PASS**（缺 WT-LR 基线与差值 CI），只报点估计。
+- **G5 = GO for exploratory hypothesis generation；NO-GO for validated/adopted
+  design**：ESM3 生成线作为低成本探索工具正式保留（可入展望/后续候选生成）；
+  S181T 只能说 **"唯一湿实验验证候选（candidate, not validated）"**，不得说
+  已验证/已采纳/临床可用。多模型打分不能替代实验；升级 validated 需同载体
+  同宿主 WT 对照、测序确认、CAZ-AVI/ceftazidime/meropenem MIC ≥3 次独立
+  生物学重复 + 预注册判定阈值（均未做，不虚构）。
+- **决策门状态按 `methodology.md` 的终判表报**（G2 未过 / G3a PASS / G3b 未达
+  完整预注册 PASS / G4 0/39 / G5 双轨：探索 GO、采纳 NO-GO）。
 - **sha256 只证明字节一致，不证明标签真实**：双机拉取 sha256 一致只说明传输/存储
   无损；标签真实性靠来源三级分类（`confirmed_laboratory` / `predicted` /
   `unverified`），监督标签只取 `confirmed_laboratory`，其余剔除并在 audit_v3 留痕。
 - **不得用行数论证样本量**：报数必须给 `n_genomes` 与克隆去重后的 n；行数 ≠
   独立样本量（同基因组多行、克隆传播都会把行数撑大）。
-- **CAZ-AVI 严格 lab-only 口径 n<300**：按 G1 门（变异级标注 ≥300 才进主表）是
-  **设计内的案例研究药，不进主表**；旧的"Kp CZA 760 达标"是行数/非 lab-only 口径，
-  已废止，任何场合不再引用。
+- **CAZ-AVI 严格 lab-only 口径 = Ec 107 / Kp 260 基因组（均 <300）**：按 G1 门
+  是**设计内的案例研究药，不进主表**；旧的"Kp CZA 760 达标"（行数/非 lab-only）
+  与 "n=292/104"（无可核实定义）均已废止，任何场合不再引用。

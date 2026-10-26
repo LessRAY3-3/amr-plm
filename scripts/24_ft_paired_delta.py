@@ -10,7 +10,10 @@ allelic exclusion strip, so pairing happens on the ft genomes — both scorers
 predict exactly those genomes, bootstrap resamples them identically).
 
 Population contract: every ft-pred genome must exist in the frozen-split test
-rows of its cell; violations fail the cell loudly (no silent drop).
+rows of its cell; violations fail the cell loudly (no silent drop). Seed
+contract: the actual preds seed-file set of every cell/split must equal the
+requested ``--seeds`` exactly (identity, not count) — missing, duplicate or
+unexpected seeds fail closed, and each row records ``n_seeds``.
 
 Usage (repo root):
     .venv/bin/python scripts/24_ft_paired_delta.py --family ft03
@@ -72,6 +75,59 @@ FAMILIES = {
         "focus_cell_only": False,  # single multitask process, all cells in one file
         "splits": ("genome_clonal",),  # clonal preds only pair with the clonal split
     },
+    # P1 family/time backfill (docs/rerun_plan_2026-10-26.md section 5): every
+    # key is pinned to its own outer fold so a stray --splits cannot pair the
+    # preds with the wrong frozen split; output names fold through --family.
+    "ft01_family": {
+        "pattern": "results/ft01_family/*/s*/preds_family.csv",
+        "focus_cell_only": True,
+        "splits": ("family",),
+    },
+    "ft01_time": {
+        "pattern": "results/ft01_time/*/s*/preds_time.csv",
+        "focus_cell_only": True,
+        "splits": ("time",),
+    },
+    "ft02_family": {
+        "pattern": "results/ft02_family/*/s*/preds_family.csv",
+        "focus_cell_only": True,
+        "splits": ("family",),
+    },
+    "ft02_time": {
+        "pattern": "results/ft02_time/*/s*/preds_time.csv",
+        "focus_cell_only": True,
+        "splits": ("time",),
+    },
+    "ft_tier1_family": {
+        "pattern": "results/ft_tier1_family/*/s*/preds_family.csv",
+        "focus_cell_only": True,
+        "splits": ("family",),
+    },
+    "ft_tier1_time": {
+        "pattern": "results/ft_tier1_time/*/s*/preds_time.csv",
+        "focus_cell_only": True,
+        "splits": ("time",),
+    },
+    "ft_tier4_family": {
+        "pattern": "results/ft_tier4_family/*/s*/preds_family.csv",
+        "focus_cell_only": True,
+        "splits": ("family",),
+    },
+    "ft_tier4_time": {
+        "pattern": "results/ft_tier4_time/*/s*/preds_time.csv",
+        "focus_cell_only": True,
+        "splits": ("time",),
+    },
+    "ft03_family": {
+        "pattern": "results/ft03_family/s*/preds_family.csv",
+        "focus_cell_only": False,  # multitask: all cells in one run
+        "splits": ("family",),
+    },
+    "ft03_time": {
+        "pattern": "results/ft03_time/s*/preds_time.csv",
+        "focus_cell_only": False,  # multitask: all cells in one run
+        "splits": ("time",),
+    },
 }
 
 
@@ -95,6 +151,50 @@ def slug_to_cell(slug: str) -> tuple[str, str]:
     if slug not in known:
         raise ValueError(f"unknown cell slug: {slug}")
     return known[slug]
+
+
+SEED_DIR_RE = re.compile(r"^(?:s|seed)(\d+)$")
+SEED_FILE_RE = re.compile(r"(?:^|_)(?:s|seed|ckpt)(\d+)(?=_|$)")
+
+
+def seed_from_path(path: Path) -> int | None:
+    """Run seed of a preds file: seed dir (``s42``/``seed42``) or filename stem
+    token (``..._s43``/``_seed43``/``_ckpt42``). None when unparseable."""
+    path = Path(path)
+    m = SEED_DIR_RE.match(path.parent.name)
+    if m:
+        return int(m.group(1))
+    m = SEED_FILE_RE.search(path.stem)
+    return int(m.group(1)) if m else None
+
+
+def match_seed_files(files: list[Path], requested: tuple[int, ...]) -> dict[int, Path]:
+    """Exact set match: on-disk seed files == requested seeds (identity, not count).
+
+    Fail-closed on unparseable paths, duplicate seeds (a rescued
+    ``*_ckpt42.csv`` beside a native ``*_s42.csv`` would double-count seed 42),
+    and any missing/unexpected seed — a matching *number* of files must never
+    stand in for the matching *seeds*.
+    """
+    if not requested:
+        raise ValueError("empty requested seed list")
+    found: dict[int, Path] = {}
+    for f in files:
+        path = Path(f)
+        seed = seed_from_path(path)
+        if seed is None:
+            raise ValueError(f"cannot parse seed from preds path: {path}")
+        if seed in found:
+            raise ValueError(
+                f"duplicate preds for seed {seed}: {found[seed]} and {path}")
+        found[seed] = path
+    missing = sorted(set(requested) - set(found))
+    unexpected = sorted(set(found) - set(requested))
+    if missing or unexpected:
+        raise ValueError(
+            f"seed file set mismatch: requested={sorted(requested)} "
+            f"found={sorted(found)} missing={missing} unexpected={unexpected}")
+    return {s: found[s] for s in requested}
 
 
 def aggregate_ft_preds(files: list[Path]) -> pd.DataFrame:
@@ -159,6 +259,7 @@ def cell_rows(m16, labels, sp, contract, records, species, drug, ft_cell,
         "n_train": int(len(tr)),
         "n_test_ft": int(len(ft_cell)),
         "n_test_split": int(len(te)),
+        "n_seeds": int(len(seeds)),
         "bootstrap_unit": str(contract.get("group_key", "")),
         "labels_sha256": label_sha,
     }
@@ -205,9 +306,10 @@ def cell_rows(m16, labels, sp, contract, records, species, drug, ft_cell,
             }))
         auroc_ft = float(m16.metric_fn("auroc", y_te, s_ft))
         auroc_p = float(m16.metric_fn("auroc", y_te, s_p))
+        boot_info: dict = {}
         point, lo, hi = m16.paired_bootstrap_delta(
             y_te, s_ft, s_p, "auroc", n_boot=n_boot, seed=m16.BOOT_SEED,
-            groups=groups,
+            groups=groups, info=boot_info,
         )
         rows.append({
             **summary,
@@ -217,6 +319,7 @@ def cell_rows(m16, labels, sp, contract, records, species, drug, ft_cell,
             "delta_auroc": float(point),
             "delta_ci_lo": float(lo),
             "delta_ci_hi": float(hi),
+            "delta_ci_n_boot_valid": int(boot_info["n_boot_valid"]),
             "n_missing_from_split": 0,
             "status": "OK",
         })
@@ -257,13 +360,20 @@ def run_family(family: str, args, m16, labels, label_sha, records, seeds,
         sp, contract = m16.verified_split(
             args.splits_dir / (split + ".npz"), labels, label_sha)
         for focus, fs in groups:
+            # per cell/split: the on-disk seed file set must equal the requested
+            # seeds exactly (identity, not count) — missing seeds fail closed
+            seed_files = match_seed_files(fs, seeds)
+            fs = [seed_files[s] for s in seeds]
             agg = aggregate_ft_preds(fs)
             cells = ([focus] if focus is not None else
                      sorted({(r.species, r.drug) for r in agg.itertuples()}))
             for species, drug in cells:
                 ft_cell = agg[(agg.species == species) & (agg.drug == drug)]
                 if ft_cell.empty:
-                    continue
+                    raise ValueError(
+                        f"cell {species}/{drug} has no ft pred rows in "
+                        f"{sorted(seed_files.values())} (seed set "
+                        f"{sorted(seed_files)}); refusing a silent skip")
                 rows.extend(cell_rows(
                     m16, labels, sp, contract, records, species, drug,
                     ft_cell, models, seeds, n_boot, label_sha,
@@ -322,6 +432,10 @@ def main(argv: list[str] | None = None) -> int:
                            "presence side predicts the same genomes",
         "n_boot": args.n_boot,
         "seeds": args.seeds,
+        "n_seeds": len(seeds),
+        "seed_policy": "preds seed-file set must equal --seeds exactly per "
+                       "cell/split (identity, not count); missing/duplicate "
+                       "seeds fail closed",
         "models": args.models,
         "splits": ",".join(splits),
         "preds_pattern": FAMILIES[args.family]["pattern"],

@@ -16,12 +16,14 @@ MIC 分档真值的预备通路，本文件同时提供纯函数 ``coral_categor
 （类别概率 → 期望等级），已有测试覆盖——真值接入后把每头输出扩为 K-1
 即可切换，损失与评估接口不变。
 
-* **D179Y/Ω-loop 等位级排除（案例红线，3.6-d 语义）**：``--exclude-alleles``
-  指向 study_b 排除表时按**等位子集排除**——train/valid 基因组只剔除命中的
-  排除等位、保留其余等位（不做整基因组 holdout），剔空的基因组跳过并计数；
-  红线作用域 = 监督训练（proposal §2「剔除出训练 → 测试反向对」），**测试
-  输入默认保留完整等位**，``--exclude-eval`` 改为测试同剔；预测行带
-  ``carries_excluded_allele`` 标记供两种口径复算。
+* **D179Y/Ω-loop 等位级排除（案例红线，3.6-d 语义）**：默认启用
+  ``data/processed/study_b_d179y_exclusion.csv``（仅显式 ``--no-exclusion``
+  可关闭并留痕），``--exclude-alleles`` 可换表；按**等位子集排除**——
+  train/valid 基因组只剔除命中的排除等位、保留其余等位（不做整基因组
+  holdout），剔空的基因组跳过并计数；红线作用域 = 监督训练（proposal §2
+  「剔除出训练 → 测试反向对」），**测试输入默认保留完整等位**，
+  ``--exclude-eval`` 改为测试同剔；预测行带 ``carries_excluded_allele``
+  标记供两种口径复算。
 * **CASE_ONLY 追加头（RQ5 素材）**：``--extra-drugs`` 追加指定药的 CASE_ONLY
   格为额外头（如 ceftazidime/avibactam——G1 判定仍 CASE_ONLY，不进主表；
   默认空 = 17 PASS 头不变）。启用时额外产出 CAZ-AVI×meropenem 逐基因组联合
@@ -59,6 +61,7 @@ DEFAULT_SPLITS_DIR = REPO / "data/processed/splits"
 DEFAULT_ALLELE_FASTA = REPO / "data/processed/allele_seqs.fa"
 DEFAULT_VARIANTS = REPO / "data/processed/amrfinder_variants.csv"
 DEFAULT_G1_COUNTS = REPO / "data/processed/audit_v3/g1_counts_with_clones.csv"
+DEFAULT_EXCLUSION = REPO / "data/processed/study_b_d179y_exclusion.csv"
 DEFAULT_OUT_DIR = REPO / "results/ft03"
 DEFAULT_CKPT_DIR = REPO / "models/ft03"
 ESM_REPO = Path.home() / "esm"
@@ -147,6 +150,30 @@ def segment_mean(values: np.ndarray, counts: list[int]) -> np.ndarray:
         out[i] = values[start:start + c].mean(axis=0)
         start += c
     return out
+
+
+def resolve_exclusion_path(cli_path: Path | None, no_exclusion: bool,
+                           default_path: Path | None = DEFAULT_EXCLUSION
+                           ) -> tuple[Path | None, str]:
+    """Default-on exclusion path + provenance source tag (pure).
+
+    The committed study_b D179Y/Ω-loop table is applied unless the caller
+    passes ``--no-exclusion`` — the single explicit escape hatch, recorded as
+    the source. An explicit ``--exclude-alleles`` overrides the table path;
+    ``--no-exclusion`` together with a non-default path fails closed.
+    """
+    given = Path(cli_path) if cli_path is not None else None
+    default = Path(default_path) if default_path is not None else None
+    if no_exclusion:
+        if given is not None and default is not None and given != default:
+            raise ValueError(
+                f"--no-exclusion conflicts with explicit --exclude-alleles {given}")
+        return None, "--no-exclusion"
+    if given is not None:
+        return given, "default" if default is not None and given == default else "explicit"
+    if default is not None:
+        return default, "default"
+    return None, "none"
 
 
 def load_exclusion_alleles(path: Path | None) -> tuple[set[str], dict]:
@@ -751,10 +778,14 @@ def build_parser() -> argparse.ArgumentParser:
                    help="amrfinder_variants.csv; genome -> allele calls (17b filter)")
     p.add_argument("--g1-counts", type=Path, default=DEFAULT_G1_COUNTS,
                    help="G1 verdict table; PASS/PASS+CLONE_WARNING cells = tasks")
-    p.add_argument("--exclude-alleles", type=Path, default=None,
-                   help="study_b D179Y/Ω-loop exclusion CSV (allele column); "
-                        "等位子集排除 on train/valid —— 命中等位剔除、基因组保留 "
-                        "其余等位（3.6-d allelic 语义，非整基因组 holdout）")
+    p.add_argument("--exclude-alleles", type=Path, default=DEFAULT_EXCLUSION,
+                   help="study_b D179Y/Ω-loop exclusion CSV (allele column), "
+                        "applied by default; 等位子集排除 on train/valid —— "
+                        "命中等位剔除、基因组保留其余等位（3.6-d allelic 语义，"
+                        "非整基因组 holdout）")
+    p.add_argument("--no-exclusion", action="store_true",
+                   help="explicitly disable the D179Y/Ω-loop exclusion "
+                        "(the only escape hatch; recorded in provenance)")
     p.add_argument("--exclude-eval", action="store_true",
                    help="test inputs also strip excluded alleles "
                         "(default: test intact — red line scopes supervised training)")
@@ -863,7 +894,12 @@ def main(argv=None) -> int:
         args.splits_dir / f"{args.outer_fold}.npz", labels, label_sha
     )
     group_ids = np.asarray(split["group_ids"])
-    excluded, excl_stats = load_exclusion_alleles(args.exclude_alleles)
+    excl_path, excl_source = resolve_exclusion_path(
+        args.exclude_alleles, args.no_exclusion)
+    excluded, excl_stats = load_exclusion_alleles(excl_path)
+    excl_stats["source"] = excl_source
+    if excl_path is None:
+        excl_stats["disabled_by"] = "--no-exclusion"
     allele_index_tr, allele_stats = load_allele_index(
         args.variants, args.allele_fasta, excluded
     )

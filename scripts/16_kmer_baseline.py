@@ -42,6 +42,28 @@ ECE_BINS = 10
 AA = "ACDEFGHIKLMNPQRSTVWY"
 METRIC_NAMES = ("auroc", "auprc", "mcc", "ece")
 
+# Seed/bootstrap accounting metadata appended after the historical metric
+# columns (see COLUMN_ORDER below).
+METRIC_META_COLUMNS = (
+    "n_seeds", "seed_status",
+    "auroc_n_seeds", "auprc_n_seeds", "mcc_n_seeds", "ece_n_seeds",
+    "auroc_ci_n_boot_valid", "delta_ci_n_boot_valid",
+)
+
+# Canonical metrics.csv column order (this script is the schema owner; 20_embed_
+# baseline reindexes to the same tuple so the presence and embedding CSVs
+# concatenate column-for-column). Historical columns keep their original order;
+# the seed/bootstrap accounting metadata is appended at the end.
+COLUMN_ORDER = (
+    "model", "n_train", "n_test", "threshold", "seeds", "n_boot",
+    "auroc_mean", "auroc_std", "auprc_mean", "auprc_std",
+    "mcc_mean", "mcc_std", "ece_mean", "ece_std",
+    "auroc_ci_lo", "auroc_ci_hi", "delta_auroc_ref", "delta_ci_lo", "delta_ci_hi",
+    "split", "species", "drug", "feature_mode",
+    "n_train_R", "n_test_R", "n_test_S", "bootstrap_unit", "n_test_groups",
+    "labels_sha256", "status",
+) + METRIC_META_COLUMNS
+
 _KMER_CACHE: dict[int, dict[str, int]] = {}
 
 
@@ -147,11 +169,20 @@ def mcc(y: np.ndarray, score: np.ndarray, threshold: float = THRESHOLD) -> float
 
 
 def ece(y: np.ndarray, score: np.ndarray, n_bins: int = ECE_BINS) -> float:
-    """Expected calibration error, equal-width bins."""
+    """Expected calibration error, equal-width bins.
+
+    Scores must be finite probabilities in [0, 1]; anything else (logits,
+    clipped-elsewhere outputs, NaN) fails loudly instead of silently
+    binning out-of-range mass.
+    """
     y = np.asarray(y, dtype=np.float64)
     score = np.asarray(score, dtype=np.float64)
     if len(y) == 0:
         return math.nan
+    if len(y) != len(score):
+        raise ValueError("ece: y/score length mismatch")
+    if np.any(~np.isfinite(score)) or np.any(score < 0.0) or np.any(score > 1.0):
+        raise ValueError("ece: scores must be finite probabilities in [0, 1]")
     edges = np.linspace(0.0, 1.0, n_bins + 1)
     total = 0.0
     for b in range(n_bins):
@@ -200,9 +231,18 @@ def resample_indices(n, rng, groups=None):
 
 
 def bootstrap_ci(y, score, metric, n_boot=N_BOOT, seed=BOOT_SEED,
-                 threshold=THRESHOLD, groups=None):
+                 threshold=THRESHOLD, groups=None, info: dict | None = None):
+    """Percentile CI from ``n_boot`` replicates.
+
+    Non-finite replicates (single-class draws etc.) are dropped; when ``info``
+    is a dict it receives ``n_boot_valid`` — the effective replicate count —
+    so the CI is never presented as a full-B estimate while it silently rests
+    on fewer draws.
+    """
     y, score = np.asarray(y), np.asarray(score)
     if len(y) == 0 or not np.isfinite(metric_fn(metric, y, score, threshold)):
+        if info is not None:
+            info["n_boot_valid"] = 0
         return math.nan, math.nan
     rng = np.random.default_rng(seed)
     vals = []
@@ -212,16 +252,22 @@ def bootstrap_ci(y, score, metric, n_boot=N_BOOT, seed=BOOT_SEED,
         val = metric_fn(metric, y[idx], score[idx], threshold)
         if np.isfinite(val):
             vals.append(val)
+    if info is not None:
+        info["n_boot_valid"] = len(vals)
     if not vals:
         return math.nan, math.nan
     return tuple(float(x) for x in np.percentile(vals, CI_PCT))
 
 
 def paired_bootstrap_delta(y, score_a, score_b, metric="auroc", n_boot=N_BOOT,
-                           seed=BOOT_SEED, threshold=THRESHOLD, groups=None):
+                           seed=BOOT_SEED, threshold=THRESHOLD, groups=None,
+                           info: dict | None = None):
+    """Paired Δ + percentile CI; ``info['n_boot_valid']`` records effective reps."""
     y, score_a, score_b = map(np.asarray, (y, score_a, score_b))
     point = metric_fn(metric, y, score_a, threshold) - metric_fn(metric, y, score_b, threshold)
     if len(y) == 0 or not np.isfinite(point):
+        if info is not None:
+            info["n_boot_valid"] = 0
         return point, math.nan, math.nan
     rng = np.random.default_rng(seed)
     vals = []
@@ -231,6 +277,8 @@ def paired_bootstrap_delta(y, score_a, score_b, metric="auroc", n_boot=N_BOOT,
         val = metric_fn(metric, y[idx], score_a[idx], threshold) - metric_fn(metric, y[idx], score_b[idx], threshold)
         if np.isfinite(val):
             vals.append(val)
+    if info is not None:
+        info["n_boot_valid"] = len(vals)
     if not vals:
         return point, math.nan, math.nan
     lo, hi = np.percentile(vals, CI_PCT)
@@ -278,6 +326,31 @@ def _seed_scores(model: str, X_tr, y_tr, X_te, seeds: tuple[int, ...]) -> list[n
     return scores
 
 
+SEED_STATUS_OK = "OK"
+SEED_STATUS_PARTIAL = "PARTIAL_FINITE_SEEDS"
+SEED_STATUS_NONE = "NO_FINITE_SEEDS"
+
+
+def seed_metric_stats(values, n_requested: int) -> dict:
+    """Mean/std over the finite seed metrics without faking a full-seed result.
+
+    A finite subset never poses as the full seed set: ``seed_status`` says
+    whether every requested seed contributed, and ``n_seeds_finite`` is the
+    real count behind the mean. With fewer than 2 finite values there is no
+    spread to report, so std is NaN (never 0.0 — one seed is not "no variance").
+    """
+    vals = [float(v) for v in values]
+    finite = [v for v in vals if np.isfinite(v)]
+    n = len(finite)
+    if n == 0:
+        return {"mean": math.nan, "std": math.nan,
+                "n_seeds_finite": 0, "seed_status": SEED_STATUS_NONE}
+    mean = float(np.mean(finite))
+    std = float(np.std(finite, ddof=1)) if n >= 2 else math.nan
+    status = SEED_STATUS_OK if n == n_requested else SEED_STATUS_PARTIAL
+    return {"mean": mean, "std": std, "n_seeds_finite": n, "seed_status": status}
+
+
 def evaluate_cell(
     X_train: np.ndarray,
     y_train: np.ndarray,
@@ -294,7 +367,11 @@ def evaluate_cell(
 
     CI rows are computed on the per-molecule mean of the seed scores; the
     delta CI compares that mean against the reference model's mean on the
-    exact same test rows (paired).
+    exact same test rows (paired). Per-metric mean/std only ever summarise
+    the finite seed values, and ``seed_status`` / ``<metric>_n_seeds`` make a
+    partial finite subset visible instead of letting it pose as the full
+    3-seed result; ``*_n_boot_valid`` records the effective bootstrap
+    replicates behind each CI.
     """
     scores_by_model: dict[str, list[np.ndarray]] = {}
     for model in models:
@@ -324,39 +401,57 @@ def evaluate_cell(
             "n_test": int(len(y_test)),
             "threshold": threshold,
             "seeds": ",".join(str(s) for s in seeds),
+            "n_seeds": len(seeds),
             "n_boot": n_boot,
         }
         if not per_seed:
             for m in METRIC_NAMES:
                 row[f"{m}_mean"] = math.nan
                 row[f"{m}_std"] = math.nan
+                row[f"{m}_n_seeds"] = 0
+            row["seed_status"] = SEED_STATUS_NONE
             row["auroc_ci_lo"] = row["auroc_ci_hi"] = math.nan
+            row["auroc_ci_n_boot_valid"] = 0
             row["delta_auroc_ref"] = row["delta_ci_lo"] = row["delta_ci_hi"] = math.nan
+            row["delta_ci_n_boot_valid"] = 0
             rows.append(row)
             continue
 
+        statuses = []
         for m in METRIC_NAMES:
             vals = [metric_fn(m, y_test, s, threshold) for s in per_seed]
-            vals = [v for v in vals if np.isfinite(v)]
-            row[f"{m}_mean"] = float(np.mean(vals)) if vals else math.nan
-            row[f"{m}_std"] = float(np.std(vals, ddof=1)) if len(vals) > 1 else (
-                0.0 if vals else math.nan
-            )
+            st = seed_metric_stats(vals, len(seeds))
+            row[f"{m}_mean"] = st["mean"]
+            row[f"{m}_std"] = st["std"]
+            row[f"{m}_n_seeds"] = st["n_seeds_finite"]
+            statuses.append(st["seed_status"])
+        if all(s == SEED_STATUS_OK for s in statuses):
+            row["seed_status"] = SEED_STATUS_OK
+        elif all(s == SEED_STATUS_NONE for s in statuses):
+            row["seed_status"] = SEED_STATUS_NONE
+        else:
+            row["seed_status"] = SEED_STATUS_PARTIAL
 
         mean_score = np.mean(np.stack(per_seed), axis=0)
+        boot_info: dict = {}
         row["auroc_ci_lo"], row["auroc_ci_hi"] = bootstrap_ci(
             y_test, mean_score, "auroc", n_boot=n_boot, seed=BOOT_SEED,
-            threshold=threshold, groups=groups,
+            threshold=threshold, groups=groups, info=boot_info,
         )
+        row["auroc_ci_n_boot_valid"] = boot_info.get("n_boot_valid", 0)
         if model != reference and ref_mean is not None:
+            delta_info: dict = {}
             point, lo, hi = paired_bootstrap_delta(
                 y_test, mean_score, ref_mean, "auroc", n_boot=n_boot,
                 seed=BOOT_SEED, threshold=threshold, groups=groups,
+                info=delta_info,
             )
             row["delta_auroc_ref"] = point
             row["delta_ci_lo"], row["delta_ci_hi"] = lo, hi
+            row["delta_ci_n_boot_valid"] = delta_info.get("n_boot_valid", 0)
         else:
             row["delta_auroc_ref"] = row["delta_ci_lo"] = row["delta_ci_hi"] = math.nan
+            row["delta_ci_n_boot_valid"] = 0
         rows.append(row)
     return rows
 
@@ -417,6 +512,18 @@ def pooled_features(genome_ids, inventory, fasta, k=K):
     return matrix
 
 
+def order_columns(frame: pd.DataFrame) -> pd.DataFrame:
+    """Reindex to COLUMN_ORDER; unknown columns are schema drift, abort.
+
+    Shared with 20_embed_baseline (its ``order_columns`` guards the same tuple):
+    presence and embedding metrics.csv stay column-for-column concatenatable.
+    """
+    unknown = set(frame.columns) - set(COLUMN_ORDER)
+    if unknown:
+        raise ValueError(f"metrics rows carry columns outside the 16 schema: {sorted(unknown)}")
+    return frame.reindex(columns=list(COLUMN_ORDER))
+
+
 def run_pipeline(labels, splits_dir, inventory, drugs, splits, models, seeds,
                  threshold, n_boot, reference, label_sha, feature_mode="presence",
                  fasta_path=None, k=K):
@@ -459,7 +566,7 @@ def run_pipeline(labels, splits_dir, inventory, drugs, splits, models, seeds,
                 for row in evaluate_cell(X_tr, y_tr, X_te, y_te, models, seeds,
                                          threshold, n_boot, reference, groups=sp["group_ids"][te]):
                     rows.append({**row, **summary, "status": "OK" if len(set(y_te)) == 2 else "SINGLE_CLASS_TEST"})
-    return pd.DataFrame(rows)
+    return order_columns(pd.DataFrame(rows))
 
 
 def main(argv=None):

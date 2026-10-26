@@ -13,7 +13,9 @@ Subcommands (each with its own --help):
            Quality gate (cos>=0.95, L0<=200) is recorded, never raised.
   analyze  latent activations -> three annotation families (TEM-1 DMS four-assay
            Spearman, KPC-2 full-scan label MWU, Omega-loop 163-182 hypergeometric
-           on max-activating mutants) -> BH-FDR q -> latent_annotations.csv +
+           on max-activating mutants) -> per-family BH-FDR q *and* pooled
+           family×latent BH q_pooled (global calls; cross-family min-q is not a
+           global FDR and is gone) -> latent_annotations.csv +
            top-latent max-activating sequences + sha256 sidecars.
 
 Device: extract needs ESMC weights (~/esm, local files, cuda/mps/cpu); train
@@ -356,6 +358,33 @@ def bh_fdr(pvals: np.ndarray) -> np.ndarray:
     q = np.empty(n, dtype=np.float64)
     q[order] = np.clip(ranked, 0.0, 1.0)
     return q
+
+
+def pooled_bh_fdr(p_by_family: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Pooled BH over the joint family x latent hypothesis set (pure).
+
+    Global claims must not be made from per-family q-values: taking the
+    min-q across families is not a global FDR (it ignores how many families
+    were searched and inflates significance). Here every family x latent
+    p-value enters one BH pool and the returned per-family arrays are the
+    pooled adjusted p-values; the per-family q (``bh_fdr`` within family) is
+    still reported separately.
+    """
+    keys = list(p_by_family)
+    if not keys:
+        return {}
+    flat_parts = []
+    for fam in keys:
+        arr = np.asarray(p_by_family[fam], dtype=np.float64).ravel()
+        flat_parts.append(arr)
+    q_flat = bh_fdr(np.concatenate(flat_parts))
+    out: dict[str, np.ndarray] = {}
+    offset = 0
+    for fam, part in zip(keys, flat_parts):
+        out[fam] = q_flat[offset:offset + part.size].reshape(
+            np.asarray(p_by_family[fam]).shape)
+        offset += part.size
+    return out
 
 
 def omega_flags(positions: np.ndarray, start: int, end: int) -> np.ndarray:
@@ -952,28 +981,31 @@ def cmd_analyze(args) -> int:
     if kpc_F is not None and kpc_positions is not None:
         omega_family(kpc_F, kpc_positions, "omega_kpc2")
 
-    # ---- BH-FDR within each family, write annotations
+    # ---- FDR: per-family q (kept) + pooled family x latent BH for global calls
     ann_rows: list[list] = []
-    best_q = np.ones(n_latent, dtype=np.float64)
+    pooled_q = pooled_bh_fdr({fam: p for fam, (_, p, _) in families.items()})
+    best_pooled_q = np.ones(n_latent, dtype=np.float64)
     for fam, (effect, p, n_obs) in families.items():
-        q = bh_fdr(p)
-        best_q = np.minimum(best_q, q)
+        q = bh_fdr(p)          # within-family q, reported as before
+        q_pool = pooled_q[fam]  # one BH pool over every family x latent test
+        best_pooled_q = np.minimum(best_pooled_q, q_pool)
         for j in range(n_latent):
             ann_rows.append([j, fam, n_obs, f"{float(effect[j]):.6g}",
-                             f"{float(p[j]):.6g}", f"{float(q[j]):.6g}"])
+                             f"{float(p[j]):.6g}", f"{float(q[j]):.6g}",
+                             f"{float(q_pool[j]):.6g}"])
     out_dir.mkdir(parents=True, exist_ok=True)
     ann_path = out_dir / "latent_annotations.csv"
     ann_sha = write_csv_with_sha(
         ann_path,
-        ["latent_id", "test", "n", "statistic", "p", "q"],
+        ["latent_id", "test", "n", "statistic", "p", "q", "q_pooled"],
         ann_rows,
     )
 
     # ---- top-latent max-activating training sequences
-    sig = np.nonzero(best_q < 0.05)[0]
+    sig = np.nonzero(best_pooled_q < 0.05)[0]
     max_act = F_train.max(axis=0)
     if sig.size:
-        order = sig[np.lexsort((-max_act[sig], best_q[sig]))][: args.max_latents]
+        order = sig[np.lexsort((-max_act[sig], best_pooled_q[sig]))][: args.max_latents]
     else:
         order = np.argsort(max_act)[::-1][: args.max_latents]
     top_rows = _top_activating_rows(
@@ -986,9 +1018,14 @@ def cmd_analyze(args) -> int:
         top_rows,
     )
 
-    n_sig = int((best_q < 0.05).sum())
+    n_sig = int((best_pooled_q < 0.05).sum())
+    n_sig_family = sum(
+        int((bh_fdr(p) < 0.05).sum()) for _, p, _ in families.values()
+    )
     print(f"[25_sae] annotations: families={sorted(families)} rows={len(ann_rows)} "
-          f"latents_q<0.05={n_sig}", flush=True)
+          f"latents_pooled_q<0.05={n_sig} (per-family q<0.05 test-count={n_sig_family}; "
+          f"global calls use pooled family x latent BH, never cross-family min-q)",
+          flush=True)
     print(f"[25_sae] wrote {ann_path} sha256={ann_sha[:12]}", flush=True)
     print(f"[25_sae] wrote {top_path} rows={len(top_rows)} sha256={top_sha[:12]}", flush=True)
     return 0

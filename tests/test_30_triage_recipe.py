@@ -452,3 +452,46 @@ def test_end_to_end_real_artifacts_50_genomes(tmp_path):
     # these genomes come from the inventory itself -> fully in-vocab
     assert (back.n_oov == "0").all()
     assert (back.emb_score != "N/A").all()  # npz present, torch-free lookup
+
+
+# ------------------------------------------- N/A cell propagation (Batch D)
+
+
+def test_na_cell_propagates_ungradable_over_green_cells():
+    """One N/A cell must not be laundered into a GREEN genome by worst-of.
+
+    KPC-2 is a one-member family -> empty LOO baseline -> N/A cell; TEM-1
+    grades GREEN on both dllr and embedding. The N/A cell wins and the genome
+    is flagged ungradable (methods.md §4: no score -> ungradable, not calm).
+    """
+    kw = _base_kwargs(None)
+    calls = _calls_df([("g1", "blaTEM-1", "x"), ("g1", "blaKPC-2", "y")])
+    frame = m29.triage_genomes(calls, model="best", **kw)
+    row = frame.iloc[0]
+    assert row.triage_grade == "N/A"
+    assert "ungradable" in row["flags"].split(";")
+
+
+def test_na_cell_propagates_ungradable_over_red_cells():
+    """Any N/A cell propagates ungradable — the strict reading: a partially
+    ungradable genome is not graded from its remaining cells alone."""
+    kw = _base_kwargs(None)
+    calls = _calls_df([("g1", "blaTEM-2", "x"), ("g1", "blaKPC-2", "y")])
+    frame = m29.triage_genomes(calls, model="best", **kw)
+    row = frame.iloc[0]
+    assert row.triage_grade == "N/A"
+    assert "ungradable" in row["flags"].split(";")
+
+
+def test_cli_log_prefix_is_30_triage(tmp_path, capsys):
+    calls_path, inv_path, dllr_path, npz_path = _write_full_fixture(tmp_path)
+    out = tmp_path / "triage.csv"
+    rc = m29.main([
+        "--calls", str(calls_path), "--inventory", str(inv_path),
+        "--dllr", str(dllr_path), "--emb", str(npz_path),
+        "--model", "best", "--out", str(out), "--stdout-rows", "0",
+    ])
+    assert rc == 0
+    log = capsys.readouterr().out
+    assert "[30-triage]" in log
+    assert "[29-triage]" not in log

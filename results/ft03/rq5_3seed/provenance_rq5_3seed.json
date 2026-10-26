@@ -1,0 +1,103 @@
+{
+  "script": "scripts/rv02b_rq5_3seed.py",
+  "purpose": "RQ5 3-seed recovery: s42 double-head joint rows filtered by row.species == genome_species[genome_id]; s43/s44 regression-verified rederivation",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "regression_seeds": [
+    43,
+    44
+  ],
+  "outer_fold": "random",
+  "formula": {
+    "source": "scripts/ft_03_multitask_ordinal.py joint summary block",
+    "threshold": 0.5,
+    "pred_R_S": "p_cazavi >= 0.5 and p_meropenem < 0.5",
+    "observed": "rows with both y labels non-null; true_R_S = y_cazavi >= 0.5 and y_meropenem < 0.5",
+    "filter": "keep row.species == genome_species[genome_id]",
+    "genome_species_source": "data/processed/audit_v3/labels_genome_drug.csv"
+  },
+  "expected_invariants": {
+    "n_test_genomes": {
+      "Escherichia coli": 989,
+      "Klebsiella pneumoniae": 933
+    },
+    "kp_n_carriers": 334,
+    "observed": {
+      "Escherichia coli": [
+        0,
+        19
+      ],
+      "Klebsiella pneumoniae": [
+        0,
+        46
+      ]
+    }
+  },
+  "filter_rows": {
+    "s42-filtered": {
+      "before": 3844,
+      "after": 1922,
+      "dropped_wrong_head": 1922,
+      "after_by_species": {
+        "Escherichia coli": 989,
+        "Klebsiella pneumoniae": 933
+      },
+      "carriers_by_species": {
+        "Escherichia coli": 164,
+        "Klebsiella pneumoniae": 334
+      }
+    },
+    "s43": {
+      "before": 1922,
+      "after": 1922,
+      "dropped_wrong_head": 0,
+      "after_by_species": {
+        "Escherichia coli": 989,
+        "Klebsiella pneumoniae": 933
+      },
+      "carriers_by_species": {
+        "Escherichia coli": 164,
+        "Klebsiella pneumoniae": 334
+      }
+    },
+    "s44": {
+      "before": 1922,
+      "after": 1922,
+      "dropped_wrong_head": 0,
+      "after_by_species": {
+        "Escherichia coli": 989,
+        "Klebsiella pneumoniae": 933
+      },
+      "carriers_by_species": {
+        "Escherichia coli": 164,
+        "Klebsiella pneumoniae": 334
+      }
+    }
+  },
+  "kp_prop_per_seed": {
+    "s42-filtered": 0.18562874251497005,
+    "s43": 0.20359281437125748,
+    "s44": 0.15568862275449102
+  },
+  "kp_prop_mean": 0.18163672654690619,
+  "kp_prop_std_ddof1": 0.024200310684595088,
+  "decimals": 4,
+  "regression_float_tol": 1e-12,
+  "inputs_sha256": {
+    "labels_genome_drug.csv": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+    "s42/joint_cazavi_meropenem_random.csv": "f76294debe6c06ec3ba975340c298bd4cb20986dc914ac40e37149536ae52b6b",
+    "s42/joint_summary_random.csv": "40c08455972c26c288c90c0eb5a445b267401545acfa40874c5a03557a58e2af",
+    "s43/joint_cazavi_meropenem_random.csv": "6eb1978a563008ef02c5781c37e39e5c8d7ad2a343b6a4771dca0b1e2b5fd31f",
+    "s43/joint_summary_random.csv": "699b506e328e96d0bec07c394f2bf16d13d063b788833f4611d9d326369dd14c",
+    "s44/joint_cazavi_meropenem_random.csv": "ae982263da96001418a094a00d881f23b272f898fb0ab7644ae9087c8380c05b",
+    "s44/joint_summary_random.csv": "357fa8e9e6c4b4b9b5c03c71a6d70689d3fabecf027ac11fcd29dd6b3f28dd33"
+  },
+  "outputs_sha256": {
+    "joint_summary_s42_filtered.csv": "94a7d41ba7a2aea5984576288689b3b8350ba9d574ed40675d27b81a05989003",
+    "rq5_3seed_summary.csv": "8a49cdf1e1ff537a86d84ef9e60117205cbeae36c6c18199f31339af3914cbf4",
+    "rq5_final_3seed.txt": "a29d354a8f19bcfa4d52f44e29f3d6ff7016d8bc843660537795f407653a8e81"
+  }
+}

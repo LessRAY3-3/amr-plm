@@ -39,10 +39,38 @@
 - 主结果一律 **3-seed mean ± std**；效应量 Δ + **paired bootstrap
   （B=10,000）95% CI**。
 - **frozen splits** 复现校验失败即 abort，不许静默继续。
-- 每个主实验跑全套四切分（random / 40% 簇 / 家族外推 / 时间）。
+- 每个主实验跑全套四切分（random / **genome_clonal（MLST ST-clone）** /
+  family 家族外推 / time ≤2017|2018–2023）。**as-executed 偏差（2026-10-26）**：
+  G4 五档只跑 random（+ ft03 genome_clonal 救援），family/time **尚未跑**
+  （补跑方案 `docs/rerun_plan_2026-10-26.md`）——收齐并验收前 G4 不得称四切分
+  完整验证；另 **95% 近重复去重未执行（waiver）**，全部结果按未去重口径解读。
+  详见 `experiments/LOG.md` 2026-10-26 总勘误条。
 - ruff line-length 100（select: E4,E7,E9,F）+ pytest slow marker +
   CI 从第 1 天生效；决策门（G0'–G5）结论必落 `experiments/LOG.md`。
+  **G 门语义备忘**：G3 拆 G3a（TEM-1 per-assay Spearman vs ESM2 参考 − 0.02）
+  与 G3b（KPC-2 有益集 AUROC vs one-hot **与 WT-LR** 基线、ΔCI_lo>0）——
+  G3b as-executed 缺 WT-LR 与差值 CI，**不得称完整预注册 PASS**。
 - 阴性结果如实报告，不改口径、不挑 seed。
+
+## results/ 入库例外（force-track）
+
+`results/` 默认不入库（大产物 gitignored）；例外两类，均须在 `data/raw/
+sha256sums.txt` 或数据卡留痕：① **frozen splits 四件套**
+（`data/processed/splits/` npz+csv+json，~14MB 白名单，contract 带校验和）；
+② 个别 force-add 小产物（如 `results/structures_kpc_panel/summary.csv`）。
+其余 results 产物由脚本再生 + sha256 sidecar，不入 git。
+
+## 测试覆盖实况（勿虚称）
+
+- **CI（GitHub Actions）只跑一层**：ruff + `pytest -m "not slow"`，钉版轻依赖
+  含 **biopython==1.88 + requests==2.34.2**（`test_08` 6 条**真跑**，不再 skip）；
+  CI 无 torch。
+- **本地 pre-push 两层**：`.venv-ci`（CI 一致性）+ `.venv`（全量；**torch
+  2.14.1 已装**，torch 测试真跑）。ProSST smoke 在 `.venv` 主套件**显式 skip**
+  （biotite 与 NumPy2 ABI 冲突），属已知限制、不隐瞒。
+- **第三层 `.venv-prosst`（numpy 1.26.4 专用环境）**：同一 ProSST smoke
+  **真实 1 passed**——三层各管一段（CI 轻依赖 / 本地全量 / ProSST 专用），
+  任何单层不得代表全部覆盖；未跑的脚本清单见 `docs/known_issues.md`。
 
 ## LOG.md 维护约定
 
