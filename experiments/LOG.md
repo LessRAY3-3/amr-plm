@@ -10,6 +10,31 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-27 · kmer_baseline 38 列 schema 再生收口：canonical 132×38，legacy30 完整保留（m4air）
+
+- **问题**：旧 `results/kmer_baseline/metrics.csv` 仍为 legacy 30 列，与新版
+  16/20 共享的 38 列 schema 不对齐、逐列拼接受阻——能否在 m4air 再生并验收？
+- **方法**：nice 10、2 线程运行 `scripts/16_kmer_baseline.py --splits
+  random,genome_clonal --models logreg,rf,xgb`，**357 秒**完成 **132 行×38 列**。
+  canonical = `results/kmer_baseline/metrics.csv` + `.json`（sha256：CSV
+  `ec0a39334ec14abf94c0641581e7dd3f1bbebac32893c76bce92266271406220`、
+  JSON `27690eeac5cb27d9ac05b59f0e0f0fff680c082e321702acae0a8c16eb7e51b1`）；
+  旧文件完整保留为 `results/kmer_baseline_legacy30/metrics.csv` + `.json`
+  （132×30），未删除。
+- **验证**：split/species/drug/model 键集合一致；非数值列精确一致；所有旧
+  数值字段 **1e-6 内一致**——唯一非浮点噪声差异为 random Kp ceftazidime
+  RF：auprc_mean 差 **8.22e-08**、auprc_std 差 **1.37e-07**；其余 ece 差
+  ~1e-16。全部行 n_seeds=3、seed_status=OK、provenance seeds 42,43,44、
+  n_boot=10000；`auroc_ci_n_boot_valid` 范围 **6296–10000**（有效重复数
+  透明记录，**不得写全部 10000 有效**）。`tests/test_embed_baseline.py::
+  test_presence_metrics_header_if_present` 由 legacy skip 转为**真实
+  1 passed**；canonical 与 20 号可逐列拼接。
+- **headline 数字**：**132×38**（3-seed mean±std + bootstrap CI 列齐备，
+  B=10,000）；legacy **132×30** 完整保留对照。paired bootstrap 95% CI =
+  表内 `auroc_ci_*` 列（有效重复 6296–10000）。
+- **commit**：`4fad791`
+- **产出机器署名**：m4air（结果文件由主 agent force-add 入库）。
+
 ## 2026-10-27 · SAE 迁 m3 缓存复用方案（win4070 4×4 留证停止；dict4096 建缓存 + fail-closed 接续运行中）（m3 + win4070）
 
 - **问题（SAE 派发续）**：win4070 CPU 四路吞吐不足（~30 min 各档仅

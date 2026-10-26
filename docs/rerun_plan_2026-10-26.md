@@ -496,6 +496,7 @@ VIRAL_ORG 规则直接矛盾；且产物词表与代码词表不同——**该�
 |---|---|---|
 | P0a 完成 | `experiments/LOG.md`（newest first） | 8-seed 证据链恢复：sidecar 找回或重跑 hash 对照、rebuild exit 0、10/10/9 复核；`docs/known_issues.md` 8-seed 项改为"sidecar 补齐、rebuild exit 0" |
 | P0b 完成 | 已完成 | LOG 2026-10-26 RQ5 三 seed 条目；README/报告/案例/卷宗/interview/methodology/proposal 附录/known_issues 已切 18.16%±2.42pp 主口径、17.96%±3.4pp 降历史 |
+| kmer schema 再生 | **已完成**（2026-10-27 m4air） | LOG 2026-10-27 条目；known_issues kmer 项移"本轮已修"；canonical 132×38 + legacy30 保留，结果文件由主 agent force-add |
 | P0c 完成 | LOG.md、proposal 附录 B #1、methodology.md G3b 行、README | 依判定改写：ΔCI 齐全则 G3b 可称完整 PASS（带 WT-LR 定义引用）；否则补记仍缺项；baseline 三分命名入表 |
 | P1 各折收口 | LOG.md、proposal 附录 B #5、`experiments/g4_tiers_summary.md`（新增 family/time 分节或新表）、known_issues | 39 格×折判定 + TOST；"四切分完整验证"仅在两折收齐且 24/28 验收过之后改口径 |
 | SAE | LOG.md、known_issues、proposal 附录另记段 | pooled-BH 全局显著计数替换"待再生"；min-q 旧值留作历史 |
@@ -514,6 +515,7 @@ ruff+pytest）。
 |---|---|---|---|---|
 | P0a sidecar 补回 | **已完成**（"有就用"取回 sidecar，未重跑；rebuild exit 0） | m4air+win4070 | 收口见 §2（24 cells，10/10/9） | 已完成 |
 | P0b RQ5 三 seed | **已完成**（s42 复算非重训） | m4air | 已出 18.16%±2.42pp | 已完成 |
+| kmer 38 列再生 | **已完成**（canonical 132×38；legacy30 保留） | m4air | 结果文件 force-add；与 20 号可拼接 | 已完成 |
 | P0c WT-LR+ΔCI | **需前置**（今夜派代码与计算，判定前确认 WT-LR 口径） | m3/m4air | 写 zs_02b + 跑 | 写 1–2 h，跑分钟级 |
 | P1 G4 family/time | **family 已派发运行中**（`4a7a9f9` 同步 + dry-run 通过后 2026-10-26 23:54/23:55 CST 启动；time 待 family ALL DONE） | win4070+m3 | family 队列值守；time 折验收后续派 | 完工数日（§5.3） |
 | SAE pooled-BH | **已迁 m3 缓存复用方案运行中**（win 三轮留证停止；dict4096 建缓存 + fail-closed 接续 3 档） | m3（win4070 留证） | 盯完成；验收 `q_pooled`/全局计数 | 进行中 |

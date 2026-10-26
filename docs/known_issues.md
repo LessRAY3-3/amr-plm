@@ -45,6 +45,18 @@
    - **RQ5 三 seed**（`scripts/rv02b_rq5_3seed.py`）：**已完成**——18.16%±2.42pp
      为现行 3-seed 主口径（详见 LOG 2026-10-26 RQ5 条目）。
    - `tests/test_analysis_reproduction.py` 覆盖 rebuild producers 合成路径。
+6. **kmer_baseline 38 列 schema 再生（2026-10-27，m4air）**：canonical 已切
+   `results/kmer_baseline/metrics.csv` + `.json`（**132×38**，sha256 CSV
+   `ec0a3933…06220` / JSON `27690eea…e51b1`）；旧 30 列完整保留
+   `results/kmer_baseline_legacy30/`（132×30，未删除）。验证：split/species/
+   drug/model 键集合一致、非数值列精确一致、旧数值字段 1e-6 内一致（唯一
+   非浮点噪声差为 random Kp ceftazidime RF：auprc_mean 差 8.22e-08、
+   auprc_std 差 1.37e-07）；全行 n_seeds=3 / seed_status=OK / provenance
+   seeds 42,43,44 / n_boot=10000，`auroc_ci_n_boot_valid` **6296–10000**
+   （有效重复透明记录，不得写全部 10000 有效）；
+   `test_embed_baseline.py::test_presence_metrics_header_if_present`
+   legacy skip → **真实 1 passed**，canonical 与 20 号可逐列拼接（结果文件由
+   主 agent force-add；详见 LOG 2026-10-27 条目）。
 
 ## 今晚补跑 / 外部待办（未关闭；方案见 `docs/rerun_plan_2026-10-26.md`）
 
@@ -87,24 +99,21 @@
    须先取得**权威 assay→group 映射**（ProteinGym reference file + UniProt
    taxonomy 双源一致），**绝不猜分组**；在此之前**不能称已修**，29 分组结论
    不得引用。
-5. **kmer_baseline schema 待再生成**：旧 `results/kmer_baseline/metrics.csv`
-   仍是 legacy 30 列；新版 16/20 共享 **38 列** schema——需再生成后才恢复
-   逐列拼接（对照表列对齐待办）。
-6. **G2 rules 工具基线未跑**（不应盲派；外部实验）：RGI/AMRFinderPlus rules
+5. **G2 rules 工具基线未跑**（不应盲派；外部实验）：RGI/AMRFinderPlus rules
    线无同切分评测；G2 判定（0/17 未过）是在 presence-logreg/rf/xgb +
    pooled_kmer 对照下成立的。需 CARD/RGI 生产环境 + drug-class 映射签核
    （runbook §8.2）。
-7. **95% 近重复去重未执行**（不应盲派；waiver 之上的敏感性实验）：MMseqs2 95%
+6. **95% 近重复去重未执行**（不应盲派；waiver 之上的敏感性实验）：MMseqs2 95%
    linclust 从未跑；frozen splits 以未去重标签行冻结。补做只进新目录、不追溯
    改结论（runbook §8.1；去重单元口径待用户确认）。
-8. **嵌套 ft01 结果树（`amr-plm/results/ft01/`，gitignored、未跟踪）**：
+7. **嵌套 ft01 结果树（`amr-plm/results/ft01/`，gitignored、未跟踪）**：
    疑似跑错 cwd 的残留树，可能是唯一实验产物——**保留不删**；待人工核对内容
    是否与 `results/ft01` / `results/ft_paired_delta` 重复后归档或删除。
-9. **`12` 号全量 main() 需在装有 amrfinder+DB 的机器复跑一次交叉验证**
+8. **`12` 号全量 main() 需在装有 amrfinder+DB 的机器复跑一次交叉验证**
    （报告段已等价重生成）。
-10. **文献年份口径**：KPC-2 定向进化集（Dabos et al.，doi:10.1038/s41559-025-
-    02804-6）正式卷期年以出版社元数据为准（仓库证据指向 2025，历史文档见 2026
-    写法）；不猜、引用带 DOI。
+9. **文献年份口径**：KPC-2 定向进化集（Dabos et al.，doi:10.1038/s41559-025-
+   02804-6）正式卷期年以出版社元数据为准（仓库证据指向 2025，历史文档见 2026
+   写法）；不猜、引用带 DOI。
 ## 后续研究引子（非当前待办）
 
 - **G5 S181T 体外表型**：当前无湿实验条件，**非当前待办**、不列入今晚/近期
