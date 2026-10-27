@@ -1,0 +1,16 @@
+outer_fold,seed,species,drug,model,mode,n_skipped_no_allele,status,n_train,n_valid,n_test,best_epoch,valid_metric,best_valid_score,test_auroc
+family,42,Escherichia coli,aztreonam,esmc-600m,lora,2.0,OK,338.0,60.0,47.0,0.0,auroc,0.9322033898305084,0.2618181818181818
+family,43,Escherichia coli,aztreonam,esmc-600m,lora,2.0,OK,338.0,60.0,47.0,21.0,neg_valid_bce,-0.0075750762984777,0.6654545454545454
+family,44,Escherichia coli,aztreonam,esmc-600m,lora,0.0,OK,340.0,58.0,47.0,3.0,auroc,0.7410714285714286,0.6909090909090909
+family,42,Escherichia coli,ceftazidime,esmc-600m,lora,10.0,OK,1976.0,348.0,275.0,7.0,auroc,0.8660714285714286,0.8411298425812214
+family,43,Escherichia coli,ceftazidime,esmc-600m,lora,13.0,OK,1973.0,351.0,275.0,4.0,auroc,0.8765895953757226,0.3452606899631573
+family,44,Escherichia coli,ceftazidime,esmc-600m,lora,13.0,OK,1973.0,351.0,275.0,6.0,auroc,0.8588039867109635,0.6713185218265044
+family,42,Klebsiella pneumoniae,ertapenem,esmc-600m,lora,,NO_DATA,,,,,,,
+family,43,Klebsiella pneumoniae,ertapenem,esmc-600m,lora,,NO_DATA,,,,,,,
+family,44,Klebsiella pneumoniae,ertapenem,esmc-600m,lora,,NO_DATA,,,,,,,
+family,42,Klebsiella pneumoniae,meropenem,esmc-600m,lora,1.0,SINGLE_CLASS_TEST,858.0,152.0,1.0,11.0,auroc,0.8443708609271523,
+family,43,Klebsiella pneumoniae,meropenem,esmc-600m,lora,0.0,SINGLE_CLASS_TEST,859.0,151.0,1.0,1.0,auroc,0.6191275167785235,
+family,44,Klebsiella pneumoniae,meropenem,esmc-600m,lora,1.0,SINGLE_CLASS_TEST,858.0,152.0,1.0,1.0,auroc,0.6357615894039735,
+family,42,Klebsiella pneumoniae,piperacillin/tazobactam,esmc-600m,lora,,NO_DATA,,,,,,,
+family,43,Klebsiella pneumoniae,piperacillin/tazobactam,esmc-600m,lora,,NO_DATA,,,,,,,
+family,44,Klebsiella pneumoniae,piperacillin/tazobactam,esmc-600m,lora,,NO_DATA,,,,,,,

@@ -10,6 +10,46 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-27 · G4 family 折收菜：39 格分母齐、TOST 两格 superior（E. coli ceftazidime logreg）；time 未跑（m3 + win4070 + m4air）
+
+- **问题（P1 family 收口）**：family 折五档 delta + 原始 metrics +
+  provenance 独立验证后，39 格×3 模型 TOST 判定如何？能否称 family 完成？
+- **验证与分母**：五档 delta + 原始 metrics + provenance **全 PASS**；
+  **39 格×3 模型分母齐**；TOST 等价界 **±0.01**、**B=10,000**、95% CI
+  （保守口径）。`results/ft_paired_delta/g4_tost_summary_family.csv`
+  sha256=`0e5ac738548d2980eb688903a07d3011f037238ce730bd11471b52a92fca46de`
+  （39 行）。
+- **TOST 判定（family）**：**16 evaluable / 23 not_evaluable**——
+  equiv **0** / inferior **8** / superior **2** / uncertain **6** /
+  not_eval **23**。分档（equiv/infer/super/uncert/not_eval）：
+  tier1 **0/2/0/0/3**、tier2 **0/1/0/1/3**、tier3 **0/0/0/2/3**、
+  tier4 **0/1/1/0/3**、ft03 **0/4/1/3/11**。
+- **两格 superior（真实 family 外推正向证据，非异常）**：均为
+  **Escherichia coli | ceftazidime、model=logreg、n_test=275、3-seed、
+  B=10,000、CI 全正**——
+  - tier4 fullFT-600M：Δ=**+0.183739** [0.112557, 0.256915]，
+    AUROC_ft **0.845093** / presence **0.661354**；
+  - ft03 multitask：Δ=**+0.162610** [0.084945, 0.239771]，
+    AUROC_ft **0.823964** / presence **0.661354**。
+  两格 CI 全正，**不得淡化、不得写成 bug**；也**不得外推成 family 全面
+  翻盘**。
+- **行数与远端对照**：ft01/ft02/tier1/tier4 各 **15 行**（6 OK + 6 NO_DATA +
+  3 SINGLE_CLASS_TEST）、ft03 **57 行**（24 OK + 27 SCT + 6
+  UNAVAILABLE_TRAIN）；远端原始 metrics/provenance **已取回并对照**，
+  此前"待恢复"项**关闭**。**time 仍未启动**（不自动启动）。
+- **整体口径**：**random 全阴（原 0/39 strict flip 保留）、family 两格
+  正向、time 未跑**——**不得称四切分完整验证**，**禁止把"所有切分都基线
+  更强"写成结论**。
+- **headline 数字**：family TOST 39 行 = equiv 0 / inferior 8 / superior 2 /
+  uncertain 6 / not_eval 23（±0.01，B=10,000）；两格 superior Δ +0.183739 /
+  +0.162610（CI 全正）。3-seed mean ± std = N/A（TOST/CI 判定口径，报 Δ
+  与 CI）。
+- **入库**：结果由主 agent force-add——tier1/tier4 delta+json+sha、五档
+  merged metrics/preds+sha、`g4_tost_summary_family.csv`+sha。
+- **commit**：`a07b932`
+- **产出机器署名**：m3（tier1/tier4 family 训练）+ win4070（ft01/02/03
+  family merge）+ m4air（独立验证、TOST 汇总、文档收口）。
+
 ## 2026-10-27 · 本地独立复核：SAE 四档 pooled-BH 与 family delta 本地 PASS（远端对照待恢复）（m4air）
 
 - **问题**：取回 m4 的 SAE 四档产物与 win4070 family delta 能否在本地独立

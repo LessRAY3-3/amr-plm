@@ -227,10 +227,19 @@ joint-caliber re-derivation with species filtering, not retraining) vs
 dangerous false coupling. The earlier dual-seed figure 17.96%±3.4pp is retained
 in `results/ft03/rq5_final.txt` as a historical sensitivity caliber.
 G4 as-executed note: all five tiers were run on the random fold (plus an ft03
-genome_clonal rescue fold, same 0/19 verdict); family/time fine-tuning folds
-have **not yet been run** — a rerun plan is in `docs/rerun_plan_2026-10-26.md`,
-and no four-split-complete claim is made until those folds are collected and
-accepted. TOST used 3 seeds and ±0.01 bounds (pre-registered: 10 seeds, ±0.02).
+genome_clonal rescue fold, same 0/19 verdict). **Family fold collected and
+accepted 2026-10-27**: 39-cell denominator complete, TOST ±0.01 / B=10,000 /
+conservative 95% CI → 0 equivalent / 8 inferior / **2 superior** / 6
+uncertain / 23 not-evaluable. Both superior cells are E. coli ceftazidime
+(logreg, n_test=275, 3-seed, CI entirely positive): tier4 fullFT-600M
+Δ=+0.183739 [0.112557, 0.256915] (AUROC_ft 0.845093 vs presence 0.661354);
+ft03 multitask Δ=+0.162610 [0.084945, 0.239771] (0.823964 vs 0.661354) —
+**real family-extrapolation positive evidence, not a bug**, and not a
+family-wide flip. The random-fold 0/39 is retained. **The time fold has not
+been run.** Overall: random all-negative, family two positive cells, time
+pending — no four-split-complete claim, and "the baseline is stronger on
+every split" must not be stated as a conclusion. TOST used 3 seeds and ±0.01
+bounds (pre-registered: 10 seeds, ±0.02).
 
 ### 4.4 Mechanistic interpretation — the KPC × CAZ-AVI case study
 - **Epistasis demonstrated:** isolated D178Y ranks low in every sequence scorer
@@ -321,9 +330,12 @@ G0' weights/license PASS (biohub MIT; ESM3-open license snapshotted) · G1 data
 card 17 PASS / 5 CASE_ONLY · G2 embedding increment FAILED (0/17) · G3a zero-shot
 calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan: 6B 0.758,
 **not a full pre-registered PASS** (WT-LR baseline and difference CI not run;
-point-estimate reporting only) · G4 fine-tuning economics **0/39 five tiers**
-(final 2026-10-24; random fold + ft03 genome_clonal rescue; family/time not yet
-run — see docs/rerun_plan_2026-10-26.md) ·
+point-estimate reporting only) · G4 fine-tuning economics **random 0/39 five
+tiers** (final 2026-10-24; plus ft03 genome_clonal rescue) **+ family fold
+2026-10-27: two superior cells** (E. coli ceftazidime, logreg, CI entirely
+positive; 39-cell TOST 0/8/2/6/23); **time fold not yet run** — overall
+random all-negative / family two positive cells / time pending; no
+four-split-complete claim (docs/rerun_plan_2026-10-26.md) ·
 G5 generative design **dual verdict: GO for exploratory hypothesis generation;
 NO-GO for validated/adopted design** (S181T candidate, not validated;
 multi-model scoring does not replace experiments) · SAE negative (reported as such) · case report complete.

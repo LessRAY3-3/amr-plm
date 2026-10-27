@@ -1,0 +1,16 @@
+outer_fold,seed,species,drug,model,mode,n_skipped_no_allele,status,n_train,n_valid,n_test,best_epoch,valid_metric,best_valid_score,test_auroc
+family,42,Escherichia coli,aztreonam,esmc-600m,frozen-head,2.0,OK,338.0,60.0,47.0,0.0,auroc,0.9322033898305084,0.3109090909090909
+family,43,Escherichia coli,aztreonam,esmc-600m,frozen-head,2.0,OK,338.0,60.0,47.0,0.0,neg_valid_bce,-0.0074767825581754,0.3109090909090909
+family,44,Escherichia coli,aztreonam,esmc-600m,frozen-head,0.0,OK,340.0,58.0,47.0,8.0,auroc,0.7410714285714286,0.3109090909090909
+family,42,Escherichia coli,ceftazidime,esmc-600m,frozen-head,10.0,OK,1976.0,348.0,275.0,0.0,auroc,0.7413194444444444,0.3335938372222842
+family,43,Escherichia coli,ceftazidime,esmc-600m,frozen-head,13.0,OK,1973.0,351.0,275.0,5.0,auroc,0.8719653179190752,0.6518365524171039
+family,44,Escherichia coli,ceftazidime,esmc-600m,frozen-head,13.0,OK,1973.0,351.0,275.0,0.0,auroc,0.8430232558139535,0.3338171262699564
+family,42,Klebsiella pneumoniae,ertapenem,esmc-600m,frozen-head,,NO_DATA,,,,,,,
+family,43,Klebsiella pneumoniae,ertapenem,esmc-600m,frozen-head,,NO_DATA,,,,,,,
+family,44,Klebsiella pneumoniae,ertapenem,esmc-600m,frozen-head,,NO_DATA,,,,,,,
+family,42,Klebsiella pneumoniae,meropenem,esmc-600m,frozen-head,1.0,SINGLE_CLASS_TEST,858.0,152.0,1.0,3.0,auroc,0.8178807947019867,
+family,43,Klebsiella pneumoniae,meropenem,esmc-600m,frozen-head,0.0,SINGLE_CLASS_TEST,859.0,151.0,1.0,10.0,auroc,0.5335570469798657,
+family,44,Klebsiella pneumoniae,meropenem,esmc-600m,frozen-head,1.0,SINGLE_CLASS_TEST,858.0,152.0,1.0,0.0,auroc,0.5695364238410596,
+family,42,Klebsiella pneumoniae,piperacillin/tazobactam,esmc-600m,frozen-head,,NO_DATA,,,,,,,
+family,43,Klebsiella pneumoniae,piperacillin/tazobactam,esmc-600m,frozen-head,,NO_DATA,,,,,,,
+family,44,Klebsiella pneumoniae,piperacillin/tazobactam,esmc-600m,frozen-head,,NO_DATA,,,,,,,

@@ -307,7 +307,7 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 | 规则基线 | RGI 6.0.8 + CARD 4.0.2；AMRFinderPlus 4.2.7 + DB 2026-08-07.1 | 临床现状；只在已收录变异上强 | 已装（win4070 / m3max）；**同切分评测未跑**（G2 as-executed 偏差，见 LOG 2026-10-26） |
 | 冻结嵌入 | ESMC-600M / ESM-2 650M 均值池化 + XGB/MLP | 主力工程方案 | **已跑**（G2 0/17 未过；family/time 补测见 LOG 10-24）；**biohub 三仓 = MIT（G0' 实测）** |
 | 零样本面板 | ESMC-600M ΔLLR、ESMC-6B 量化 ΔLLR、ESM-2 650M ΔLLR、ProSST-2048（结构 token 经 ESMFold2）；GEMME 富余期可选 | RQ2；不单点依赖 ESMC | **已跑**（G3a 8/8 PASS；G3b 6B 0.758；ProSST 0.461 [0.369, 0.551]）；GEMME 只查未装 |
-| 微调五档 | frozen-600M+head / LoRA-600M / fullFT-300M / fullFT-600M / LoRA-6B（stretch） | RQ3 微调经济学曲线 | **已跑（LoRA-6B stretch 档未跑）**：五档 0/39（random 折 + ft03 genome_clonal 救援）；as-executed 3-seed + TOST ±0.01 |
+| 微调五档 | frozen-600M+head / LoRA-600M / fullFT-300M / fullFT-600M / LoRA-6B（stretch） | RQ3 微调经济学曲线 | **已跑（LoRA-6B stretch 档未跑）**：random 五档 **0/39**（+ ft03 genome_clonal 救援）；**family 两格 superior**（2026-10-27，E. coli ceftazidime logreg）；time 未跑；as-executed 3-seed + TOST ±0.01 |
 | 多任务 | 共享酶表示 + 每药一个序数回归头（ft03，S/R 二值） | RQ5 trade-off | **已跑**（ft03 0/19；RQ5 = **18.16%±2.42pp** 3-seed 主口径，历史双 seed 17.96%±3.4pp） |
 | 可解释性 | ReLU SAE on esmc-600m 嵌入（1152 维，扩 32×、词典 ~40,960）+ integrated gradients 兜底 | RQ4；期望按 +0.005 量级管理 | **已跑（阴性）**：四档 gate 全未过；integrated gradients 兜底未跑；pooled BH 全局计数已再生（993/3099/230/218，2026-10-27），min-q 仅留历史 |
 | 结构 | ESMFold2（WT 与关键变异、ProSST 结构 token）；Boltz-2 复合物相对亲和力 | 案例/机制证据线 | ESMFold2 **MIT（G0' 实测）**，4070 加载即 OOM → **移交 m3max（已跑通）**；Boltz-2 **MIT**（m3max MPS 实测 ~294 aa 端到端） |
@@ -349,9 +349,11 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
   95% CI**（[2.5, 97.5] 分位；测试单元配对重采样、索引对齐断言，不重训）。
 - **frozen splits 复现校验失败即 abort**，不许静默继续；失败记录进 LOG。
 - **每个主实验跑全套四切分**（random / genome_clonal / family / time）——
-  **as-executed deviation**：G4 五档只实跑 random（+ ft03 genome_clonal 救援），
-  family/time **尚未跑**（补跑方案 `docs/rerun_plan_2026-10-26.md`）；收齐并
-  验收前不得称四切分完整验证（LOG 2026-10-26）。
+  **as-executed deviation**：G4 五档实跑 random（+ ft03 genome_clonal 救援）
+  与 **family（2026-10-27 收菜，39 格 TOST 两格 superior、其余非正向）**，
+  **time 未跑**（`docs/rerun_plan_2026-10-26.md`）；**不得称四切分完整
+  验证**；**禁止把"所有切分都基线更强"写成结论**（random 全阴 ≠ 全切分
+  基线更强——family 有两格 CI 全正的正向证据）（LOG 2026-10-26/27）。
 - **指标口径**：二分类 AUROC / AUPRC / 临床阈值下 MCC；MIC 与 DMS 用 Spearman；
   预警排序用 top-k recall；选择预测（拒判）用 **risk-coverage 曲线**；校准用
   **ECE**（10 bin equal-width，区间 [0,1]，逐 bin 权重 n_b/n、项 |校准率−均概率|，
@@ -373,7 +375,7 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
 | G2 | genome_clonal 上冻结嵌入 ΔAUROC vs 最强非 pLM 基线，CI_lo > 0 | **未过（0/17）**→ 主线切研究 B（as-executed 对照 = presence 头 + pooled_kmer；**规则工具未跑**，见偏差记录） |
 | G3a | 4 个 TEM-1 assay per-assay ρ ≥ ESM2-650M 参考 − 0.02 | **PASS（8/8）**（TEM-1 四 assay，ΔSpearman +0.020~+0.056） |
 | G3b | KPC-2 有益集 AUROC 显著高于 one-hot **与 WT-LR** 基线（ΔCI_lo > 0） | **未达完整预注册 PASS**：6B AUROC 0.758 高于 one-hot/随机（点估计），但 **WT-LR 基线与差值 CI 未执行**——只报点估计，不称完整 PASS |
-| G4 | 五档经济学；预注册 = 10-seed + TOST ±0.02 | **五档 0/39 翻盘**（as-executed：3-seed + TOST ±0.01；random 折 + ft03 genome_clonal 救援；family/time 尚未跑，见 `docs/rerun_plan_2026-10-26.md`，收齐验收前不称四切分完整验证） |
+| G4 | 五档经济学；预注册 = 10-seed + TOST ±0.02 | **random 五档 0/39 翻盘**（as-executed：3-seed + TOST ±0.01）+ **family 两格 superior**（2026-10-27：E. coli ceftazidime logreg，tier4 Δ=+0.1837、ft03 Δ=+0.1626，CI 全正；39 格 TOST 0/8/2/6/23）；**time 未跑**——整体 random 全阴、family 两格正向、time 未跑，**不称四切分完整验证**，见 `docs/rerun_plan_2026-10-26.md`、LOG 2026-10-27 |
 | G5 | ESM3 许可适配 + 资源允许 → 是否采信生成设计线 | **双轨：GO for exploratory hypothesis generation**（生成线作为低成本探索工具正式保留，可入展望/后续候选生成）；**NO-GO for validated/adopted design**（S181T 仅 `candidate, not validated`；多模型打分不替代实验） |
 
 ### 执行产物与残留待办（替代旧"待定 / 阶段 X 填写"占位）

@@ -1,0 +1,16 @@
+family,split,species,drug,n_train,n_test_ft,n_test_split,n_seeds,bootstrap_unit,labels_sha256,model,auroc_ft,auroc_presence,delta_auroc,delta_ci_lo,delta_ci_hi,delta_ci_n_boot_valid,n_missing_from_split,status
+ft_tier4_family,family,Escherichia coli,aztreonam,400,47,47,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,logreg,0.32727272727272727,0.48454545454545456,-0.1572727272727273,-0.35887355252274605,0.05435191238966973,10000.0,0.0,OK
+ft_tier4_family,family,Escherichia coli,aztreonam,400,47,47,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,rf,0.32727272727272727,0.4863636363636364,-0.15909090909090912,-0.3427272727272727,0.038949569452286795,10000.0,0.0,OK
+ft_tier4_family,family,Escherichia coli,aztreonam,400,47,47,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,xgb,0.32727272727272727,0.56,-0.23272727272727278,-0.3833333333333333,-0.07221264367816108,10000.0,0.0,OK
+ft_tier4_family,family,Escherichia coli,ceftazidime,2337,275,275,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,logreg,0.8450932231774031,0.661354248074132,0.18373897510327108,0.1125574631302751,0.25691518710722755,10000.0,0.0,OK
+ft_tier4_family,family,Escherichia coli,ceftazidime,2337,275,275,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,rf,0.8450932231774031,0.5680194261471475,0.2770737970302556,0.18423949210348062,0.36805395375702155,10000.0,0.0,OK
+ft_tier4_family,family,Escherichia coli,ceftazidime,2337,275,275,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,xgb,0.8450932231774031,0.4949201741654572,0.3501730490119459,0.26972679913954684,0.43105910788837615,10000.0,0.0,OK
+ft_tier4_family,family,Klebsiella pneumoniae,ertapenem,173,0,0,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,logreg,,,,,,,0.0,NO_DATA
+ft_tier4_family,family,Klebsiella pneumoniae,ertapenem,173,0,0,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,rf,,,,,,,0.0,NO_DATA
+ft_tier4_family,family,Klebsiella pneumoniae,ertapenem,173,0,0,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,xgb,,,,,,,0.0,NO_DATA
+ft_tier4_family,family,Klebsiella pneumoniae,meropenem,1011,1,1,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,logreg,,,,,,,,SINGLE_CLASS_TEST
+ft_tier4_family,family,Klebsiella pneumoniae,meropenem,1011,1,1,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,rf,,,,,,,,SINGLE_CLASS_TEST
+ft_tier4_family,family,Klebsiella pneumoniae,meropenem,1011,1,1,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,xgb,,,,,,,,SINGLE_CLASS_TEST
+ft_tier4_family,family,Klebsiella pneumoniae,piperacillin/tazobactam,484,0,0,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,logreg,,,,,,,0.0,NO_DATA
+ft_tier4_family,family,Klebsiella pneumoniae,piperacillin/tazobactam,484,0,0,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,rf,,,,,,,0.0,NO_DATA
+ft_tier4_family,family,Klebsiella pneumoniae,piperacillin/tazobactam,484,0,0,3,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,xgb,,,,,,,0.0,NO_DATA

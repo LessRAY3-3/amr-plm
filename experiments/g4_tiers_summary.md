@@ -79,3 +79,38 @@
 
 # 五档合计：0/39 翻盘
 
+---
+---
+
+# family 折（2026-10-27 收菜；以上 random 节保留不动）
+
+口径：presence 基线在 ft 测试人群重拟合，grouped paired bootstrap B=10,000，
+TOST 等价界 ±0.01、95% CI（保守判定）；`results/ft_paired_delta/
+g4_tost_summary_family.csv` sha256
+`0e5ac738548d2980eb688903a07d3011f037238ce730bd11471b52a92fca46de`。
+39 格×3 模型分母齐；**16 evaluable / 23 not_evaluable**。
+
+## 分档 TOST（equiv / inferior / superior / uncertain / not_eval）
+
+| 档 | equiv | inferior | superior | uncertain | not_eval |
+|---|---|---|---|---|---|
+| tier1_frozen600m_head | 0 | 2 | 0 | 0 | 3 |
+| tier2_lora600m (ft01) | 0 | 1 | 0 | 1 | 3 |
+| tier3_fullft300m (ft02) | 0 | 0 | 0 | 2 | 3 |
+| tier4_fullft600m | 0 | 1 | **1** | 0 | 3 |
+| tier5_multitask (ft03) | 0 | 4 | **1** | 3 | 11 |
+| **合计** | **0** | **8** | **2** | **6** | **23** |
+
+## 两格 superior（E. coli ceftazidime，logreg，n_test=275，3-seed，B=10,000）
+
+| 档 | Δ | CI_lo | CI_hi | AUROC_ft | presence | 判定 |
+|---|---|---|---|---|---|---|
+| tier4_fullft600m | **+0.183739** | +0.112557 | +0.256915 | 0.845093 | 0.661354 | superior_to_zero |
+| tier5_multitask (ft03) | **+0.162610** | +0.084945 | +0.239771 | 0.823964 | 0.661354 | superior_to_zero |
+
+**口径边界**：两格 CI 全正，是**真实的 family 外推正向证据**（非异常、非
+bug），不得淡化；也**不得外推为 family 全面翻盘**。random 原 **0/39
+strict flip**（上节）保留。整体 = **random 全阴、family 两格正向、time
+未跑**——**不称四切分完整验证**；**禁止把"所有切分都基线更强"写成结论**。
+time 折未启动、不自动启动。
+

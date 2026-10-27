@@ -67,23 +67,32 @@
    共 16 文件，主 agent force-add；mutant caches 不入库）。**四档原 gate
    全未过的科学结论不变**——显著关联数量≠gate 通过、≠临床解释；旧跨家族
    min-q（q=0.018 1 个边缘命中）仅留历史（runbook §6、LOG 2026-10-27）。
+8. **远端原始对照 / provenance JSON（2026-10-27 关闭）**：win4070/m3 恢复后，
+   SAE 四档与 family 五档 delta 的**原始 metrics/preds 已取回并对照**、
+   24 生成的 provenance JSON 已取回——本地复核条目（LOG 2026-10-27 本地
+   复核）的"待恢复"边界**关闭**；SAE 显著计数与 family delta 行数/状态
+   不变。39 格 family TOST 已出（见下 P1 项），**time 仍未启动**。
 
 ## 今晚补跑 / 外部待办（未关闭；方案见 `docs/rerun_plan_2026-10-26.md`）
 
-1. **P1：G4 family/time 五档补跑**（**win4070 family merge ALL DONE；m3 两档
-   训练中；time 未启动**；数日完工）：family 队列已派发（`4a7a9f9` 同步、
-   两机 dry-run 后 2026-10-26 23:54/23:55 CST 启动；PID 时点记录、非长期
-   保证）。**2026-10-27 收口**：`2a082ed` 修复 focus NO_DATA merge+24、
-   `c57c539` 补齐 nonfocus 不可评估格——win4070 merge **真实 ALL DONE 且无
-   训练重跑**；ft01/ft02 family 各 **15 行**（6 OK + 6 NO_DATA +
-   3 SINGLE_CLASS_TEST）、ft03 family **57 行**（19×3：24 OK + 27
-   SINGLE_CLASS_TEST + 6 UNAVAILABLE_TRAIN）；delta 已取回 m4（主 agent
-   force-add）。**m3 tier4 仍在 family 训练**（watcher PID 41092、PPID 1，
-   队列结束后自动用新 merge 续跑并计算 tier1/tier4 delta）；**time 折未启动**。
-   g4_tost_fold QC = 39 cell×3 models，非 OK 不丢分母且不评 TOST。**39 格
-   总验收需等 m3 两档 delta，不得提前写 family 完成或四切分补齐**。
-   **当前任务不依赖 m4 在线；time 与 39 格总验收未自动执行。** G4
-   10-seed±0.02 预注册口径不在本轮扩大（runbook 只跑 family/time）。
+1. **P1：G4 family/time 五档补跑**（**family 已完成并独立验证；time 未启动**）：
+   **family 收口（2026-10-27）**——五档 delta + 原始 metrics + provenance
+   **全 PASS**；**39 格×3 模型分母齐**；`g4_tost_summary_family.csv`
+   （sha256 `0e5ac738…ca46de`）TOST ±0.01、B=10,000、95%CI 保守口径：
+   equiv **0** / inferior **8** / superior **2** / uncertain **6** /
+   not_eval **23**（16 evaluable / 23 not_evaluable）。两格 superior 均
+   **E. coli ceftazidime、logreg、n_test=275、3-seed、CI 全正**——tier4
+   fullFT-600M Δ=**+0.183739** [0.112557, 0.256915]（AUROC_ft 0.845093 /
+   presence 0.661354）、ft03 multitask Δ=**+0.162610** [0.084945, 0.239771]
+   （0.823964 / 0.661354）——**真实 family 外推正向证据，非异常**，不得
+   淡化、不得写成 bug，也**不得外推成 family 全面翻盘**。行数：ft01/ft02/
+   tier1/tier4 各 **15 行**（6 OK + 6 NO_DATA + 3 SCT）、ft03 **57 行**
+   （24 OK + 27 SCT + 6 UNAVAILABLE_TRAIN）；远端原始 metrics/provenance
+   **已取回并对照**。**time 仍未启动（不自动启动）**。random 原 0/39
+   strict flip 保留；整体 **random 全阴、family 两格正向、time 未跑**，
+   **不得称四切分完整验证**，**禁止把"所有切分都基线更强"写成结论**。
+   结果由主 agent force-add（tier1/tier4 delta+json+sha、五档 merged
+   metrics/preds+sha、`g4_tost_summary_family.csv`+sha）。
 2. **P0c：G3b WT-LR 基线 + 差值 CI**（需前置：代码今夜派、判定前需确认 WT-LR
    口径）：未执行前 G3b **不得称完整预注册 PASS**。
 3. **29 summary_full producer 仍阻塞**（不应盲派）：`summary_full.csv` 的
@@ -107,15 +116,6 @@
 8. **文献年份口径**：KPC-2 定向进化集（Dabos et al.，doi:10.1038/s41559-025-
    02804-6）正式卷期年以出版社元数据为准（仓库证据指向 2025，历史文档见 2026
    写法）；不猜、引用带 DOI。
-9. **远端原始对照 / provenance JSON 待恢复后补**（2026-10-27 本地独立复核的
-   未闭合边界）：SAE 四档与 family delta 已在 m4 **本地独立复核 PASS**
-   （显著计数不变、8 sha sidecar 匹配、CSV 已规范化 LF；family 36 OK 行
-   逐项核过，见 LOG 2026-10-27 本地复核条目），但 win4070/m3 **离线**——
-   **无法独立对照原始 metrics/preds**，也**无法取回 24 生成的 provenance
-   JSON**；**不得写"远端独立复核完成"、不得伪造 JSON**。恢复后需补：原始
-   preds/metrics 对照 + provenance JSON 取回；**39 格 TOST 仍等 m3
-   tier1/tier4 delta** 与恢复后的原始对照。SAE 本身已完成（见上"本轮已修"
-   第 7 条），**不重列为待办**。
 ## 后续研究引子（非当前待办）
 
 - **G5 S181T 体外表型**：当前无湿实验条件，**非当前待办**、不列入今晚/近期

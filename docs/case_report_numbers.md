@@ -114,10 +114,20 @@ LOG 10-17 原文："D178Y dllr=−0.767，排名 5215/5567（偏低侧）——P
 - ft03（tier5 多任务序数头）**0/19**
 - 合计 **0/39 严格翻盘**（判据：ΔCI_lo>0；presence 基线在 ft 测试人群
   重拟合 + grouped paired bootstrap B=10,000）。历史 "0/34"（漏计 tier3）与
-  "0/29"（tier1/4 未收时）均废止。as-executed：五档只跑 random 折（+ ft03
-  genome_clonal 救援 0/19），family/time **尚未跑**（补跑方案
-  `docs/rerun_plan_2026-10-26.md`，收齐并验收前不称四切分完整验证）；
+  "0/29"（tier1/4 未收时）均废止。as-executed：五档跑 random 折（+ ft03
+  genome_clonal 救援 0/19）；**family 折 2026-10-27 已收菜（见下）**；
+  **time 折尚未跑**，不称四切分完整验证；
   TOST = 3-seed、±0.01（预注册 10-seed、±0.02）。
+
+**family 折（2026-10-27 收菜）**：39 格×3 模型分母齐，TOST（±0.01，
+B=10,000，95%CI 保守口径）equiv 0 / inferior 8 / **superior 2** /
+uncertain 6 / not_eval 23（`g4_tost_summary_family.csv` sha256
+`0e5ac738…ca46de`）。两格 superior 均 E. coli ceftazidime、logreg、
+n_test=275、3-seed：tier4 fullFT-600M Δ=**+0.183739** [0.112557, 0.256915]
+（AUROC_ft 0.845093 / presence 0.661354）；ft03 multitask Δ=**+0.162610**
+[0.084945, 0.239771]（0.823964 / 0.661354）。CI 全正，**真实 family 外推
+正向证据**（非异常）；random 0/39 保留；**time 未跑**——整体 random 全阴、
+family 两格正向、time 未跑，不称四切分完整验证。
 
 **RQ5（现行 3-seed 主口径）**：
 - ft03 预测 CAZ-AVI R ∧ meropenem S，携带排除等位基因组中：

@@ -335,7 +335,7 @@ v3 的"MMseqs2 40% 簇切分"并入 protein_family 行；研究 A 不再以蛋�
 | 2 | G4：**10-seed 标定 + TOST 等价界 ±0.02**（§6 阶段 6 / 决策门总表） | **3-seed + TOST 等价界 ±0.01**（`scripts/28_g4_tost.py`）；五档 **0/39**（严格翻盘判据 ΔCI_lo>0） | 结论方向不变（无一格可信增益）；引用必须带 as-executed 口径；预注册 10-seed 不追溯补跑 |
 | 3 | G2：最强非 pLM 基线 = **3-mer / 规则工具取强**（RGI / AMRFinderPlus） | **规则工具线未跑**；对照 = presence-logreg/rf/xgb 头 + pooled_kmer 重建基线（`scripts/27_kmer_recon_baseline.py`） | G2 判定（genome_clonal ΔCI_lo>0 格数 0/17，未过）在此对照下成立；"vs 规则工具"字样不得引用 |
 | 4 | 数据工程规范 1：**95% 一致性去近重复**（训练用）+ 40% 建簇（切分用）（§3） | **95% 去重未执行**；40% 建簇未用作切分键（家族隔离由 family 折 TEM/SHV→CTX-M 承担） | **waiver**：全部结果按"未做 95% 去重"口径解读；补做属未来实验，不追溯改冻结 splits 与既有结论 |
-| 5 | 每个主实验跑**全套四切分**（§5 统计规矩） | G4 五档只实跑 **random** 折，另 ft03 **genome_clonal 救援折**（0/19 同判）；family / time 的五档微调**尚未跑**——补跑方案 `docs/rerun_plan_2026-10-26.md`（P1） | 收齐并验收前 G4 **不能称四切分完整验证**；先记 deviation/waiver，补跑收口后回写 |
+| 5 | 每个主实验跑**全套四切分**（§5 统计规矩） | G4 五档实跑 **random** 折（+ ft03 **genome_clonal 救援折**，0/19 同判）与 **family 折（2026-10-27 收菜：39 格 TOST 0/8/2/6/23，两格 superior）**；**time 折尚未跑** | 收齐并验收前 G4 **不能称四切分完整验证**；整体 = random 全阴、family 两格正向、time 未跑；**禁止把"所有切分都基线更强"写成结论**（family 有两格 CI 全正）；补跑方案 `docs/rerun_plan_2026-10-26.md`（P1），time 收口后回写 |
 | 6 | genome_clonal = BV-BRC `mlst` 序列型，缺失 fallback mash（§5 切分矩阵） | 实际 = **MLST ST-clone split**（物种前缀 ST 克隆组）；mash fallback 未用上；**1,523 个 UNMAPPED 基因组按独立单例组**处理 | 正名不改 artifact key/数组/校验和；**不是 40% identity 隔离**；UNMAPPED 单例稀释克隆集中度，按保守方向解读 |
 | 7 | RQ5 多任务 trade-off 主结果（3-seed 口径） | **已补齐 3-seed 主口径 18.16%±2.42pp**（s42-filtered/s43/s44、ddof=1，n_carrier=334/折；s42 为 joint 口径复算、非重训，`scripts/rv02b_rq5_3seed.py`） | 双 seed 17.96%±3.4pp 降为历史敏感性（`results/ft03/rq5_final.txt` 留档）；实测对照 Kp 0/46 |
 | 8 | 阶段 9 生成设计 → G5 采信 | **G5 双轨（2026-10-26）**：**GO for exploratory hypothesis generation**——ESM3 生成线作为低成本探索工具正式保留（96 生成→13 过闸、S181T 唯一双打分器正向支撑探索用途），可入展望/后续候选生成；**NO-GO for validated/adopted design**——多模型打分不能替代实验，S181T 仅 `candidate, not validated` | 不得写"已验证/已采纳设计/临床可用"；升级 validated 须同载体同宿主 WT 对照、测序确认、CAZ-AVI/ceftazidime/meropenem MIC ≥3 次独立生物学重复 + 预注册判定阈值（均未做，不虚构结果）；许可按 `licenses/ESM3-open.LICENSE` 快照表述（非商用 + "ESM" 命名 + "Built with ESM" 标注；企业/商用另行签约，不作无限制商用断言） |
@@ -347,5 +347,11 @@ latent 唯一计数 dict4096=993 / dict32768=3099 / dict1024_l1x5=230 /
 dict1024_l1x15=218；旧跨家族 min-q 口径（q=0.018 1 个边缘命中）**仅留历史**。
 **四档原 gate 全未过的科学结论不变**；显著关联计数不得写成 gate 通过或
 临床解释。**G2 rules / 95% 去重** 两项属外部实验（另行排期，见 runbook §8）；
-**G4 family/time** win4070 family merge ALL DONE、m3 两档训练中（runbook §5），
-收齐并验收前维持"非四切分完整验证"表述。
+**G4 family（2026-10-27 收菜）** 39 格分母齐、TOST ±0.01/B=10,000：
+equiv 0 / inferior 8 / **superior 2** / uncertain 6 / not_eval 23——两格
+superior 均 E. coli ceftazidime logreg（tier4 Δ=+0.183739 [0.112557,
+0.256915]、ft03 Δ=+0.162610 [0.084945, 0.239771]，n_test=275、3-seed、
+CI 全正），为**真实 family 外推正向证据**（非异常）；random 原 0/39 保留；
+**time 未跑**——整体 = random 全阴、family 两格正向、time 未跑，**维持
+"非四切分完整验证"**，**禁止把"所有切分都基线更强"写成结论**（runbook §5、
+LOG 2026-10-27）。
