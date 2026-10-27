@@ -10,6 +10,31 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-27 · G4 time 折启动：两机队列 + watcher 已派发，运行中（win4070 + m3）
+
+- **问题（P1 time 启动）**：family 已按 39 格验收完成后，time 折能否按
+  同序（代码同步 → dry-run → nohup）安全启动？
+- **方法**：两机均已同步 commit **`a285af5`**；time 队列真实 `--dry-run`
+  **rc0、stderr 空**后 nohup 启动（**2026-10-27 20:32–20:33 CST**）。
+  输入 family/time/exclusion 齐全；无其他训练并发；SAE 已完成。
+  - **win4070**：queue PID **17598**，首 job `ft03_time` s42 PID **17626**；
+    watcher PID **17799**（PPID 1），队列结束后**自动重跑 merge** 并用
+    `24` 计算 `ft01_time`/`ft02_time`/`ft03_time`（日志
+    `logs/ft_queue_time_{resume,watch}.log`、`logs/ft0{1,2,3}_time_delta.log`）。
+  - **m3**：queue PID **56489**，首 job tier1 Kp meropenem s42；watcher
+    PID **56562**（PPID 1），结束后自动 merge 并计算 `ft_tier1_time`/
+    `ft_tier4_time`（对应 resume/watch/delta logs）。
+  PID 均为本次启动时点记录、非长期保证。time 结果目录/ckpt **独立**，
+  不覆盖 random/family。
+- **状态边界**：**当前仅启动，无 time 实验结果**。39 格 time 总验收需等
+  两机五档 delta 收齐后由 m4 执行 `experiments/g4_tost_fold.py --fold
+  time`；在此之前**不得称四切分完整验证**。**family 已完成状态不变**。
+- **headline 数字**：N/A（运行中；无 time 评测数字）。3-seed mean ± std =
+  N/A；paired bootstrap（B=10,000）95% CI = N/A。
+- **commit**：`a285af5`
+- **产出机器署名**：win4070（ft03_time 起步 + watcher）+ m3（tier1_time
+  起步 + watcher）。
+
 ## 2026-10-27 · G4 family 折收菜：39 格分母齐、TOST 两格 superior（E. coli ceftazidime logreg）；time 未跑（m3 + win4070 + m4air）
 
 - **问题（P1 family 收口）**：family 折五档 delta + 原始 metrics +

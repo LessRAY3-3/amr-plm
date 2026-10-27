@@ -71,13 +71,14 @@
    SAE 四档与 family 五档 delta 的**原始 metrics/preds 已取回并对照**、
    24 生成的 provenance JSON 已取回——本地复核条目（LOG 2026-10-27 本地
    复核）的"待恢复"边界**关闭**；SAE 显著计数与 family delta 行数/状态
-   不变。39 格 family TOST 已出（见下 P1 项），**time 仍未启动**。
+   不变。39 格 family TOST 已出（见下 P1 项）；time 其后已启动（见 P1
+   项 time 段）。
 
 ## 今晚补跑 / 外部待办（未关闭；方案见 `docs/rerun_plan_2026-10-26.md`）
 
-1. **P1：G4 family/time 五档补跑**（**family 已完成并独立验证；time 未启动**）：
-   **family 收口（2026-10-27）**——五档 delta + 原始 metrics + provenance
-   **全 PASS**；**39 格×3 模型分母齐**；`g4_tost_summary_family.csv`
+1. **P1：G4 family/time 五档补跑**（**family 已完成并独立验证；time 已启动
+   运行中**）：**family 收口（2026-10-27）**——五档 delta + 原始 metrics +
+   provenance **全 PASS**；**39 格×3 模型分母齐**；`g4_tost_summary_family.csv`
    （sha256 `0e5ac738…ca46de`）TOST ±0.01、B=10,000、95%CI 保守口径：
    equiv **0** / inferior **8** / superior **2** / uncertain **6** /
    not_eval **23**（16 evaluable / 23 not_evaluable）。两格 superior 均
@@ -88,11 +89,22 @@
    淡化、不得写成 bug，也**不得外推成 family 全面翻盘**。行数：ft01/ft02/
    tier1/tier4 各 **15 行**（6 OK + 6 NO_DATA + 3 SCT）、ft03 **57 行**
    （24 OK + 27 SCT + 6 UNAVAILABLE_TRAIN）；远端原始 metrics/provenance
-   **已取回并对照**。**time 仍未启动（不自动启动）**。random 原 0/39
-   strict flip 保留；整体 **random 全阴、family 两格正向、time 未跑**，
-   **不得称四切分完整验证**，**禁止把"所有切分都基线更强"写成结论**。
-   结果由主 agent force-add（tier1/tier4 delta+json+sha、五档 merged
-   metrics/preds+sha、`g4_tost_summary_family.csv`+sha）。
+   **已取回并对照**。random 原 0/39 strict flip 保留；整体 **random 全阴、
+   family 两格正向**，**不得称四切分完整验证**（time 收口前），**禁止把
+   "所有切分都基线更强"写成结论**。结果由主 agent force-add（tier1/tier4
+   delta+json+sha、五档 merged metrics/preds+sha、
+   `g4_tost_summary_family.csv`+sha）。
+   **time 启动（2026-10-27 20:32–20:33 CST）**：两机同步 `a285af5`、
+   time dry-run rc0/stderr 空——win4070 queue PID **17598**（首 job
+   `ft03_time` s42 PID 17626）+ watcher PID **17799**（PPID 1，结束自动
+   merge 并用 24 算 ft01/02/03_time，日志 `logs/ft_queue_time_{resume,
+   watch}.log`、`logs/ft0{1,2,3}_time_delta.log`）；m3 queue PID **56489**
+   （首 job tier1 Kp meropenem s42）+ watcher PID **56562**（PPID 1，结束
+   自动 merge 并算 ft_tier1/tier4_time，对应 resume/watch/delta logs）。
+   输入齐全、无其他训练并发、SAE 已完成；PID 时点记录。**运行中、无 time
+   实验结果**；39 格 time 总验收待两机五档 delta 收齐后由 m4 执行
+   `experiments/g4_tost_fold.py --fold time`；time 目录/ckpt 独立、不覆盖
+   random/family。
 2. **P0c：G3b WT-LR 基线 + 差值 CI**（需前置：代码今夜派、判定前需确认 WT-LR
    口径）：未执行前 G3b **不得称完整预注册 PASS**。
 3. **29 summary_full producer 仍阻塞**（不应盲派）：`summary_full.csv` 的
