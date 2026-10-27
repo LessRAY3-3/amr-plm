@@ -10,6 +10,37 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-27 · m3 time 队列切换双工优化：在飞交接 + 竞态修复，提速倍数未测（m3 + win4070）
+
+- **问题（P1 time 吞吐）**：win4070 GPU 已打满、m3 串行队列有调度空间——
+  能否在不中断在跑 job 的前提下把 m3 time 队列切到双工？
+- **资源实测（切换前）**：win4070 GPU=**100% utilization**（4.45/8.19 GiB）
+  ——**不叠加**新任务；m3 串行 queue 负载约 **0.45**，有调度空间。
+- **工程（随 commit 入库）**：新增 `experiments/ft_worker_m3_time.sh`
+  （**`aa8920a`**）与 SKIP_JOBS 在飞交接（**`331bdfc`**）；修复异步 rc
+  原子 rename 与 fork 前 skip 竞态（**`75e0be3`**）。双层门 **483/488
+  passed**，GitHub CI run **40530654007 绿**；专项 **27 tests**、原 flake
+  加压 **12/12** 通过。
+- **切换（2026-10-27 23:28 CST）**：**只 kill 旧 parent PID 56489 与旧
+  watcher PID 56562**；当前 tier1 Kp meropenem s42 **PID 56518 继续**
+  （当时 epoch 26/30，**未中断**）。新 worker PID **63007**，SKIP_JOBS
+  **精确排除该 s42**，立即双路启动 s43/s44——**无重复训练**。m3 load
+  average 从 **~0.45 → ~1.26**，资源利用改善；**尚无 wall-time 对比，
+  不得宣称已实现 1.4x**（1.4x 仅为历史 tier4 双工证据，LOG 2026-10-20）。
+- **新 watcher**：PID **63529**（PPID 1）——等 s42 自然完成 → 核对
+  metrics 非空 → 补 done marker → 必要时重跑 merge → 自动用 `24` 计算
+  `ft_tier1_time`/`ft_tier4_time`。win4070 队列/watcher（17598/17626/
+  17799）**不变**。
+- **状态边界**：**time 五档仍未完成**，不启动其他实验；**无 time 实验
+  结果**；39 格 time 总验收仍待两机五档 delta 收齐后由 m4 执行
+  `experiments/g4_tost_fold.py --fold time`，此前**不得称四切分完整验证**。
+  family 已完成状态不变。PID 均为时点记录、非长期保证。
+- **headline 数字**：N/A（运行中/优化切换条目，无新评测数字）。3-seed
+  mean ± std = N/A；paired bootstrap（B=10,000）95% CI = N/A。
+- **commit**：`75e0be3`
+- **产出机器署名**：m3（双工 worker/watcher 切换）+ win4070（GPU 满载
+  实测、队列不变）。
+
 ## 2026-10-27 · G4 time 折启动：两机队列 + watcher 已派发，运行中（win4070 + m3）
 
 - **问题（P1 time 启动）**：family 已按 39 格验收完成后，time 折能否按

@@ -76,7 +76,7 @@
 
 ## 今晚补跑 / 外部待办（未关闭；方案见 `docs/rerun_plan_2026-10-26.md`）
 
-1. **P1：G4 family/time 五档补跑**（**family 已完成并独立验证；time 已启动
+1. **P1：G4 family/time 五档补跑**（**family 已完成并独立验证；time 双工
    运行中**）：**family 收口（2026-10-27）**——五档 delta + 原始 metrics +
    provenance **全 PASS**；**39 格×3 模型分母齐**；`g4_tost_summary_family.csv`
    （sha256 `0e5ac738…ca46de`）TOST ±0.01、B=10,000、95%CI 保守口径：
@@ -94,17 +94,26 @@
    "所有切分都基线更强"写成结论**。结果由主 agent force-add（tier1/tier4
    delta+json+sha、五档 merged metrics/preds+sha、
    `g4_tost_summary_family.csv`+sha）。
-   **time 启动（2026-10-27 20:32–20:33 CST）**：两机同步 `a285af5`、
-   time dry-run rc0/stderr 空——win4070 queue PID **17598**（首 job
-   `ft03_time` s42 PID 17626）+ watcher PID **17799**（PPID 1，结束自动
-   merge 并用 24 算 ft01/02/03_time，日志 `logs/ft_queue_time_{resume,
-   watch}.log`、`logs/ft0{1,2,3}_time_delta.log`）；m3 queue PID **56489**
-   （首 job tier1 Kp meropenem s42）+ watcher PID **56562**（PPID 1，结束
-   自动 merge 并算 ft_tier1/tier4_time，对应 resume/watch/delta logs）。
-   输入齐全、无其他训练并发、SAE 已完成；PID 时点记录。**运行中、无 time
-   实验结果**；39 格 time 总验收待两机五档 delta 收齐后由 m4 执行
-   `experiments/g4_tost_fold.py --fold time`；time 目录/ckpt 独立、不覆盖
-   random/family。
+   **time 启动（2026-10-27 20:32–20:33 CST）→ m3 双工切换（23:28 CST）**：
+   两机同步 `a285af5`、time dry-run rc0/stderr 空——win4070 queue PID
+   **17598**（首 job `ft03_time` s42 PID 17626）+ watcher PID **17799**
+   （PPID 1，结束自动 merge 并用 24 算 ft01/02/03_time，日志
+   `logs/ft_queue_time_{resume, watch}.log`、`logs/ft0{1,2,3}_time_delta.log`）
+   ——**win 队列不变**。m3 实测串行负载 ~0.45（win4070 GPU=100%、
+   4.45/8.19 GiB 不叠加）后切双工：新增 `experiments/ft_worker_m3_time.sh`
+   （`aa8920a`）+ SKIP_JOBS 在飞交接（`331bdfc`）+ 异步 rc 原子 rename /
+   fork 前 skip 竞态修复（`75e0be3`），双层门 483/488、CI run 40530654007
+   绿、专项 27 tests、flake 加压 12/12；**只 kill 旧 parent 56489/旧
+   watcher 56562**，在跑 s42（PID 56518，epoch 26/30）**未中断**，新
+   worker PID **63007** SKIP_JOBS 精确排除该 s42、双路起 s43/s44（无重复
+   训练），load ~0.45→~1.26——**尚无 wall-time 对比，不得宣称 1.4x**
+   （1.4x 仅为历史 tier4 双工证据）。新 watcher PID **63529**（PPID 1）：
+   等 s42 自然完成 → 核对 metrics 非空 → 补 done marker → 必要时重跑
+   merge → 自动 24 计算 `ft_tier1_time`/`ft_tier4_time`。输入齐全、无其他
+   训练并发、SAE 已完成；PID 时点记录。**time 五档仍未完成、不启动其他
+   实验，无 time 实验结果**；39 格 time 总验收待两机五档 delta 收齐后由
+   m4 执行 `experiments/g4_tost_fold.py --fold time`；time 目录/ckpt 独立、
+   不覆盖 random/family。
 2. **P0c：G3b WT-LR 基线 + 差值 CI**（需前置：代码今夜派、判定前需确认 WT-LR
    口径）：未执行前 G3b **不得称完整预注册 PASS**。
 3. **29 summary_full producer 仍阻塞**（不应盲派）：`summary_full.csv` 的

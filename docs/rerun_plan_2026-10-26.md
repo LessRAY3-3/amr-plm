@@ -15,9 +15,11 @@
 > Δ=+0.162610 [0.084945,0.239771]，n_test=275、CI 全正）——**真实 family
 > 外推正向证据，非异常**，不得淡化、不得外推成 family 全面翻盘。**time 折
 > 已启动运行中（2026-10-27 20:32–20:33 CST；两机同步 `a285af5`、dry-run
-> rc0，win4070/m3 队列 + watcher 自动续算 delta，PID 时点记录）**，尚无
+> rc0，PID 时点记录）**；m3 于 **23:28 CST 切双工**（新 worker 63007 +
+> watcher 63529，在飞 s42 未中断、SKIP_JOBS 防重，load ~0.45→~1.26，
+> **提速倍数未测、不得宣称 1.4x**；win4070 队列不变），尚无
 > time 实验结果；random 原 0/39 strict flip 保留。整体 =
-> **random 全阴、family 两格正向、time 运行中**——**不得称四切分完整验证**，
+> **random 全阴、family 两格正向、time 运行中（m3 双工）**——**不得称四切分完整验证**，
 > **禁止把"所有切分都基线更强"写成结论**（§5/§10）。SAE pooled-BH **已完成
 > 并取回 m4**：q_pooled 校验通过，全局显著 latent 唯一计数 dict4096=993 /
 > dict32768=3099 / dict1024_l1x5=230 / dict1024_l1x15=218；**四档原 gate
@@ -101,6 +103,13 @@ TOST 已出（§5）。**time 折启动（2026-10-27 20:32–20:33 CST）**：�
 + watcher PID 17799（PPID 1）、m3 queue PID 56489（tier1 Kp meropenem s42）
 + watcher PID 56562（PPID 1），结束后自动 merge 并用 24 计算各档 time
 delta——**运行中、无 time 结果**；random 0/39 保留。
+**m3 双工切换（2026-10-27 23:28 CST，`aa8920a`/`331bdfc`/`75e0be3`）**：
+win4070 GPU=100%（4.45/8.19 GiB）不叠加、m3 串行负载 ~0.45 有空间——只
+kill 旧 parent 56489/旧 watcher 56562，在跑 s42（PID 56518，epoch 26/30）
+**未中断**；新 worker 63007 + SKIP_JOBS 精确排除该 s42，双路起 s43/s44
+（无重复训练），load ~0.45→~1.26；**提速倍数未测、不得宣称 1.4x**；新
+watcher 63529（PPID 1）等 s42 自然完成后核对 metrics→补 marker→必要时
+merge→自动 24 算 tier1/tier4_time。win 队列不变。
 
 ---
 
@@ -256,11 +265,16 @@ n_test=275、3-seed、CI 全正**——tier4 fullFT-600M Δ=**+0.183739**
 [0.112557, 0.256915]、ft03 multitask Δ=**+0.162610** [0.084945, 0.239771]
 ——**真实 family 外推正向证据，非异常**，不得淡化、不得写成 bug，也
 **不得外推成 family 全面翻盘**。**time 折已启动运行中**（2026-10-27
-20:32–20:33 CST；两机同步 `a285af5`、dry-run rc0、队列 + watcher 自动续算
-delta；PID 时点记录、非长期保证）——**尚无 time 实验结果**；39 格 time 总
-验收待两机五档 delta 收齐后由 m4 执行 `experiments/g4_tost_fold.py
+20:32–20:33 CST；两机同步 `a285af5`、dry-run rc0，PID 时点记录、非长期
+保证）——**m3 于 23:28 CST 切双工**（`ft_worker_m3_time.sh` +
+SKIP_JOBS 在飞交接，`aa8920a`/`331bdfc`/`75e0be3`；只 kill 旧 parent
+56489/旧 watcher 56562，在跑 s42 PID 56518 epoch 26/30 未中断；新 worker
+63007 双路起 s43/s44 无重复训练，load ~0.45→~1.26；新 watcher 63529
+PPID 1 自动续算 tier1/tier4_time delta；**提速倍数未测、不得宣称 1.4x**；
+win4070 队列 17598/17626/17799 不变），**尚无 time 实验结果**；39 格 time
+总验收待两机五档 delta 收齐后由 m4 执行 `experiments/g4_tost_fold.py
 --fold time`。random 原 **0/39 strict flip 保留**；整体口径 =
-**random 全阴、family 两格正向、time 运行中**——**不得称四切分完整验证**，
+**random 全阴、family 两格正向、time 运行中（m3 双工）**——**不得称四切分完整验证**，
 **禁止把"所有切分都基线更强"写成结论**。**time 结果目录/ckpt 独立，
 不覆盖 random/family**。**绝不覆盖 random 结果与 frozen splits**。
 10-seed ±0.02 预注册口径不在本轮扩大（先 family/time）。
@@ -331,9 +345,21 @@ time dry-run rc0、stderr 空——win4070 queue PID **17598**（首 job
 m3 queue PID **56489**（首 job tier1 Kp meropenem s42）+ watcher PID
 **56562**（PPID 1，结束后自动 merge 并计算 ft_tier1_time/ft_tier4_time，
 对应 resume/watch/delta logs）。输入 family/time/exclusion 齐全，无其他
-训练并发，SAE 已完成。**运行中、无 time 实验结果**；time 目录/ckpt 独立，
-不覆盖 random/family；random 原 0/39 保留，整体 random 全阴、family 两格
-正向、time 运行中——不称四切分完整验证。
+训练并发，SAE 已完成。
+**m3 双工切换（2026-10-27 23:28 CST）**：实测 win4070 GPU=100%
+（4.45/8.19 GiB）不叠加、m3 串行负载 ~0.45 有调度空间；新增
+`experiments/ft_worker_m3_time.sh`（`aa8920a`）+ SKIP_JOBS 在飞交接
+（`331bdfc`）+ 异步 rc 原子 rename / fork 前 skip 竞态修复（`75e0be3`），
+双层门 483/488 passed、CI run 40530654007 绿、专项 27 tests、flake 加压
+12/12。切换时**只 kill 旧 parent 56489 与旧 watcher 56562**，在跑 s42
+（PID 56518，epoch 26/30）**未中断**；新 worker PID **63007**，SKIP_JOBS
+精确排除该 s42、立即双路起 s43/s44（**无重复训练**），load ~0.45→~1.26
+——**尚无 wall-time 对比，不得宣称已实现 1.4x**（1.4x 仅为历史 tier4 双工
+证据）。新 watcher PID **63529**（PPID 1）：等 s42 自然完成 → 核对 metrics
+非空 → 补 done marker → 必要时重跑 merge → 自动 24 计算 ft_tier1_time/
+ft_tier4_time。**win4070 队列/watcher 不变**。**运行中、无 time 实验结果**；
+time 目录/ckpt 独立，不覆盖 random/family；random 原 0/39 保留，整体
+random 全阴、family 两格正向、time 运行中（m3 双工）——不称四切分完整验证。
 
 **39 格×折 fail-closed 验收保留**（§5.4）：每 fold 的 24 产物含全部 39 格
 （tier1-4 各 5 + ft03 19）× 3 presence 模型行、seed 集合 == `42,43,44`；
@@ -518,7 +544,7 @@ VIRAL_ORG 规则直接矛盾；且产物词表与代码词表不同——**该�
 | P0b 完成 | 已完成 | LOG 2026-10-26 RQ5 三 seed 条目；README/报告/案例/卷宗/interview/methodology/proposal 附录/known_issues 已切 18.16%±2.42pp 主口径、17.96%±3.4pp 降历史 |
 | kmer schema 再生 | **已完成**（2026-10-27 m4air） | LOG 2026-10-27 条目；known_issues kmer 项移"本轮已修"；canonical 132×38 + legacy30 保留，结果文件由主 agent force-add |
 | P0c 完成 | LOG.md、proposal 附录 B #1、methodology.md G3b 行、README | 依判定改写：ΔCI 齐全则 G3b 可称完整 PASS（带 WT-LR 定义引用）；否则补记仍缺项；baseline 三分命名入表 |
-| P1 family 收口 + time 启动 | **family 已完成；time 运行中**（2026-10-27） | LOG 2026-10-27 family 条 + time 启动条；`g4_tiers_summary.md` family 节（random 节不动）；known_issues P1 改 family 完成/time 运行中+watcher；README/report*/proposal/methodology/interview/case_report family 注记；结果 force-add |
+| P1 family 收口 + time 启动/双工 | **family 已完成；time 双工运行中**（2026-10-27） | LOG 2026-10-27 family 条 + time 启动条 + m3 双工优化条；`g4_tiers_summary.md` family 节（random 节不动）；known_issues P1 改 family 完成/time 双工运行+watcher；README/report*/proposal/methodology/interview/case_report family 注记；结果 force-add |
 | SAE 完成 | LOG.md、known_issues、proposal 附录/methodology/interview/sae_design | pooled-BH 全局显著计数已再生（993/3099/230/218）；min-q 仅留历史；16 文件 force-add |
 | 29 | LOG.md、known_issues、report_draft* 分组段 | summary_full producer 补记、移组清单、29 v2 结论 |
 | P2 | LOG.md、known_issues | 启动即记设计与依赖判定；结果无论正负入 LOG |
@@ -537,7 +563,7 @@ ruff+pytest）。
 | P0b RQ5 三 seed | **已完成**（s42 复算非重训） | m4air | 已出 18.16%±2.42pp | 已完成 |
 | kmer 38 列再生 | **已完成**（canonical 132×38；legacy30 保留） | m4air | 结果文件 force-add；与 20 号可拼接 | 已完成 |
 | P0c WT-LR+ΔCI | **需前置**（今夜派代码与计算，判定前确认 WT-LR 口径） | m3/m4air | 写 zs_02b + 跑 | 写 1–2 h，跑分钟级 |
-| P1 G4 family/time | **family 已完成并独立验证**（39 格分母齐；TOST 0/8/2/6/23；两格 superior）；**time 已启动运行中**（20:32–20:33 CST，`a285af5`，队列+watcher 自动续算 delta） | win4070+m3→m4air | time 总验收待五档 delta 收齐后 m4 跑 `g4_tost_fold --fold time`；不称四切分完整验证 | family 已完成；time 运行中 |
+| P1 G4 family/time | **family 已完成并独立验证**（39 格分母齐；TOST 0/8/2/6/23；两格 superior）；**time 运行中——m3 已切双工**（23:28 CST，worker 63007 + watcher 63529，在飞 s42 未中断、load ~0.45→~1.26、**提速未测不得称 1.4x**；win4070 队列不变） | win4070+m3→m4air | time 总验收待五档 delta 收齐后 m4 跑 `g4_tost_fold --fold time`；不称四切分完整验证 | family 已完成；time 双工运行中 |
 | SAE pooled-BH | **已完成并取回 m4**（q_pooled 校验通过；全局显著 latent 993/3099/230/218） | m3→m4air | 16 文件 force-add；gate 阴性结论不变 | 已完成 |
 | 29 assay→group | **不应盲派** | — | 先恢复权威映射（§7），拿到才写 producer | 视映射获取 |
 | P2 95% 去重 | **不应盲派** | m3max | 等 MMseqs2+去重单元口径确认 | 新实验，另行排期 |
