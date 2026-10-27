@@ -560,7 +560,12 @@ def test_serial_queue_markers_skip_without_rerun(repo):
     assert runs(repo) == []  # verified marker + non-empty metrics_time.csv = skip
     log = (repo / WORKER_DRIVER_LOG).read_text()
     assert log.count("[queue] SKIP") == len(expected_jobs())
+    # fork-free resume: completed jobs are skipped in the parent BEFORE any
+    # fork — zero DISPATCH lines (no subshell ever touched the async-rc poll)
+    assert dispatch_names(repo) == []
     assert "[queue] ALL DONE" in log
+    # rc dir is cleaned on exit (no cross-run residue)
+    assert not (repo / "logs" / "ft_worker_m3_time_rc").exists()
     for rel in merged_outputs():
         assert (repo / rel).exists() and (repo / rel).stat().st_size > 0, rel
 

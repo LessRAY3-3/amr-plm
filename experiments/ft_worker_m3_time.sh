@@ -37,6 +37,15 @@
 # bash 3.2 (m3max /bin/bash) has no `wait -n`: completions are detected via
 # per-job rc files with a polite 0.2s poll — never a busy-wait spin.
 #
+# Resume fast-path (anti-flake): a job whose done marker AND non-empty
+# metrics_time.csv already exist is skipped IN THE PARENT before any fork
+# (precheck_skip) — no subshell, no rc file, same [queue] SKIP line as
+# fq_run_job, so a completed job can never be re-exposed to the async-rc
+# poll. Forked jobs publish their rc file atomically (write tmp + mv): a
+# plain `printf > file` opens with O_TRUNC first, and the 0.2s poll could
+# catch that empty window and misread it as rc=1 — a false fail-stop on a
+# job that actually succeeded (rare full-suite flake, 2026-10-27).
+#
 # SKIP_JOBS handoff — switch from the running serial queue WITHOUT waiting
 # for the in-flight training child (operator-confirmed exclusion list):
 #   1) kill ONLY the old ft_queue_m3_time.sh parent pid (`pgrep -fl
@@ -221,38 +230,68 @@ build_jobs() {
 build_jobs
 TOTAL=${#JOB_NAMES[@]}
 
-# run_job_at <index> — argv is byte-identical to ft_queue_m3_time.sh (same
-# flags, same order): fq_run_job applies the shared skip/stale/marker/path
-# guard contract to exactly the commands the serial queue would run.
-run_job_at() {
-  local idx="$1" tier cell sp dr slug seed name
+# build_job_args <index> — fills JOB_ARGS with the exact ft_queue_m3_time.sh
+# argv (same flags, same order). Single construction shared by run_job_at
+# (fork path) and precheck_skip (fork-free path) so the two can never drift.
+JOB_ARGS=()
+build_job_args() {
+  local idx="$1" tier cell sp dr slug seed
   tier="${JOB_TIER[$idx]}"
   cell="${FT01_CELLS[${JOB_CELL[$idx]}]}"
   sp="${cell%%|*}"
   dr="${cell##*|}"
   slug="$(fq_slug "$sp" "$dr")"
   seed="${JOB_SEED[$idx]}"
-  name="${JOB_NAMES[$idx]}"
   if [ "$tier" = 1 ]; then
-    fq_run_job "$name" scripts/ft_02_fullft_esmc300m.py \
-      --seeds "$seed" \
-      --outer-fold "$FOLD" \
-      --species "$sp" --drugs "$dr" \
-      --exclude-alleles "$EXCL" \
-      --frozen-head-only --model esmc-600m --no-save-backbone \
-      --out-dir "results/ft_tier1_${FOLD}/$slug/s$seed" \
+    JOB_ARGS=(
+      scripts/ft_02_fullft_esmc300m.py
+      --seeds "$seed"
+      --outer-fold "$FOLD"
+      --species "$sp" --drugs "$dr"
+      --exclude-alleles "$EXCL"
+      --frozen-head-only --model esmc-600m --no-save-backbone
+      --out-dir "results/ft_tier1_${FOLD}/$slug/s$seed"
       --ckpt-dir "models/ft_tier1_${FOLD}"
+    )
   else
-    fq_run_job "$name" scripts/ft_02_fullft_esmc300m.py \
-      --seeds "$seed" \
-      --outer-fold "$FOLD" \
-      --species "$sp" --drugs "$dr" \
-      --exclude-alleles "$EXCL" \
-      --full-finetune --model esmc-600m --no-save-backbone \
-      --batch-size 16 --grad-accum 1 --compile \
-      --out-dir "results/ft_tier4_${FOLD}/$slug/s$seed" \
+    JOB_ARGS=(
+      scripts/ft_02_fullft_esmc300m.py
+      --seeds "$seed"
+      --outer-fold "$FOLD"
+      --species "$sp" --drugs "$dr"
+      --exclude-alleles "$EXCL"
+      --full-finetune --model esmc-600m --no-save-backbone
+      --batch-size 16 --grad-accum 1 --compile
+      --out-dir "results/ft_tier4_${FOLD}/$slug/s$seed"
       --ckpt-dir "models/ft_tier4_${FOLD}"
+    )
   fi
+}
+
+# run_job_at <index> — fq_run_job applies the shared skip/stale/marker/path
+# guard contract to exactly the commands the serial queue would run.
+run_job_at() {
+  local idx="$1"
+  build_job_args "$idx"
+  fq_run_job "${JOB_NAMES[$idx]}" "${JOB_ARGS[@]}"
+}
+
+# precheck_skip <index> — fork-free skip, evaluated in the PARENT before any
+# fork: a job the serial queue already completed (marker present AND
+# non-empty metrics artifact — the exact fq_run_job skip condition) never
+# forks at all: no training, no rc file, no exposure to the async-rc poll.
+# Prints the same [queue] SKIP line fq_run_job would. Anything short of that
+# (missing marker, stale/empty artifact) falls through to dispatch_next, where
+# fq_run_job remains the authority (stale-marker drop + rerun, path guard).
+precheck_skip() {
+  local idx="$1" name artifact
+  name="${JOB_NAMES[$idx]}"
+  [ -f "$MARKDIR/$name.done" ] || return 1
+  build_job_args "$idx"
+  artifact="$(fq_job_artifact "${JOB_ARGS[@]}")" || return 1
+  [ -s "$artifact" ] || return 1
+  echo "[queue] SKIP $name (done marker present; $artifact non-empty)" | tee -a "$DRIVER_LOG"
+  return 0
 }
 
 # SKIP_JOBS — operator-confirmed in-flight exclusions (space-separated
@@ -342,7 +381,12 @@ FAIL_NAME=""
 
 # dispatch_next <index> — forks a subshell per job. The nested subshell
 # contains fq_run_job's `exit` (a bare exit would kill the outer wrapper
-# before it could record the rc); the outer wrapper always writes the rc file.
+# before it could record the rc); the outer wrapper publishes the rc file
+# ATOMICALLY (write tmp + mv): a plain `printf > file` opens with O_TRUNC
+# first, and a 0.2s poll could observe the empty window and misread it as
+# rc=1 — a false fail-stop on a job that actually succeeded (the rare
+# full-suite flake). rename(2) is atomic, so readers only ever see a
+# complete .rc or no file at all.
 dispatch_next() {
   local idx="$1" name child
   name="${JOB_NAMES[$idx]}"
@@ -350,7 +394,8 @@ dispatch_next() {
   (
     rc=0
     ( run_job_at "$idx" ) || rc=$?
-    printf '%s\n' "$rc" >"$RCDIR/$name.rc"
+    printf '%s\n' "$rc" >"$RCDIR/$name.rc.tmp"
+    mv -f "$RCDIR/$name.rc.tmp" "$RCDIR/$name.rc"
   ) &
   child=$!
   printf '%s\n' "$child" >"$RCDIR/$name.pid"
@@ -422,6 +467,10 @@ while :; do
     while [ "$i" -lt "$TOTAL" ] && [ "$count" -lt "$MAX_WORKERS" ]; do
       if is_skipped "${JOB_NAMES[$i]}"; then
         i=$((i + 1))  # SKIP_JOBS: advance without dispatching (no marker/artifact touch)
+        continue
+      fi
+      if precheck_skip "$i"; then
+        i=$((i + 1))  # already completed (marker + non-empty artifact): no fork, no slot
         continue
       fi
       dispatch_next "$i"
