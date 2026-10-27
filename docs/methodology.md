@@ -309,7 +309,7 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 | 零样本面板 | ESMC-600M ΔLLR、ESMC-6B 量化 ΔLLR、ESM-2 650M ΔLLR、ProSST-2048（结构 token 经 ESMFold2）；GEMME 富余期可选 | RQ2；不单点依赖 ESMC | **已跑**（G3a 8/8 PASS；G3b 6B 0.758；ProSST 0.461 [0.369, 0.551]）；GEMME 只查未装 |
 | 微调五档 | frozen-600M+head / LoRA-600M / fullFT-300M / fullFT-600M / LoRA-6B（stretch） | RQ3 微调经济学曲线 | **已跑（LoRA-6B stretch 档未跑）**：五档 0/39（random 折 + ft03 genome_clonal 救援）；as-executed 3-seed + TOST ±0.01 |
 | 多任务 | 共享酶表示 + 每药一个序数回归头（ft03，S/R 二值） | RQ5 trade-off | **已跑**（ft03 0/19；RQ5 = **18.16%±2.42pp** 3-seed 主口径，历史双 seed 17.96%±3.4pp） |
-| 可解释性 | ReLU SAE on esmc-600m 嵌入（1152 维，扩 32×、词典 ~40,960）+ integrated gradients 兜底 | RQ4；期望按 +0.005 量级管理 | **已跑（阴性）**：四档 gate 全未过；integrated gradients 兜底未跑；显著计数口径待修复 |
+| 可解释性 | ReLU SAE on esmc-600m 嵌入（1152 维，扩 32×、词典 ~40,960）+ integrated gradients 兜底 | RQ4；期望按 +0.005 量级管理 | **已跑（阴性）**：四档 gate 全未过；integrated gradients 兜底未跑；pooled BH 全局计数已再生（993/3099/230/218，2026-10-27），min-q 仅留历史 |
 | 结构 | ESMFold2（WT 与关键变异、ProSST 结构 token）；Boltz-2 复合物相对亲和力 | 案例/机制证据线 | ESMFold2 **MIT（G0' 实测）**，4070 加载即 OOM → **移交 m3max（已跑通）**；Boltz-2 **MIT**（m3max MPS 实测 ~294 aa 端到端） |
 | 生成设计 | ESM3-1.4B（`esm3-sm-open-v1`） | 阶段 9 复敏变异设计（探索性假设生成） | **G5 双轨**：探索 GO / 采纳 NO-GO；许可 = 非商用（快照 `licenses/ESM3-open.LICENSE`，衍生命名/标注限制，不作无限制商用断言），见 License notes |
 
@@ -384,9 +384,10 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
   `results/ft_paired_delta/`。报告见 `docs/report_draft.md` / `report_draft_en.md`。
 - ECE 已实测（presence logreg mean ECE 0.039，`results/ft_paired_delta/`）；
   risk-coverage 曲线未做（未入主表，记为未执行项）。
-- SAE 富集检验已跑但显著计数为跨家族 min-q 口径（**非全局 FDR**，见 LOG
-  2026-10-26 总勘误条）；pooled-BH 代码已修，全局计数待 win4070 产物再生
-  （`docs/rerun_plan_2026-10-26.md` §6）。
+- SAE 富集检验显著计数已切换为 pooled family×latent BH 全局 FDR 口径
+  （**已再生**，2026-10-27：全局显著 latent 唯一计数 993/3099/230/218，
+  runbook §6 与 LOG 2026-10-27）；旧跨家族 min-q 口径仅留历史。**四档原
+  gate 全未过的科学结论不变**，显著关联计数不得写成 gate 通过或临床解释。
 - 本文件不预填任何未跑数字；历史"阶段 X 填写"占位已按上述现状收口。
 
 ## License notes

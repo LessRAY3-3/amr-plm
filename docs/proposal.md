@@ -341,9 +341,11 @@ v3 的"MMseqs2 40% 簇切分"并入 protein_family 行；研究 A 不再以蛋�
 | 8 | 阶段 9 生成设计 → G5 采信 | **G5 双轨（2026-10-26）**：**GO for exploratory hypothesis generation**——ESM3 生成线作为低成本探索工具正式保留（96 生成→13 过闸、S181T 唯一双打分器正向支撑探索用途），可入展望/后续候选生成；**NO-GO for validated/adopted design**——多模型打分不能替代实验，S181T 仅 `candidate, not validated` | 不得写"已验证/已采纳设计/临床可用"；升级 validated 须同载体同宿主 WT 对照、测序确认、CAZ-AVI/ceftazidime/meropenem MIC ≥3 次独立生物学重复 + 预注册判定阈值（均未做，不虚构结果）；许可按 `licenses/ESM3-open.LICENSE` 快照表述（非商用 + "ESM" 命名 + "Built with ESM" 标注；企业/商用另行签约，不作无限制商用断言） |
 | 9 | 附录/§3 数据资产行 "KPC-2 定向进化集（Nat Ecol Evol 2026…）" 的年份写法 | 仓库内证据（DOI 号段 `s41559-025-02804-6`、素材文件名 `41559_2025_2804_*`）指向 **2025**；正式卷期年以出版社元数据为准 | 正文历史行不改（预注册历史）；引用时带 DOI，年份不确定处不猜、不强行定年 |
 
-**另记（SAE/统计口径）**：SAE 显著 latent 计数为跨家族 min-q 口径（非 pooled
-family×latent BH 全局 FDR）；pooled-BH 代码已修，全局计数待 win4070 产物再生
-（`docs/rerun_plan_2026-10-26.md` §6），在此之前仅作探索性备注。
-**G2 rules / 95% 去重** 两项属外部实验（另行排期，见 runbook §8）；
-**G4 family/time** 已进入今晚补跑队列（runbook §5），收齐并验收前维持
-"非四切分完整验证"表述。
+**另记（SAE/统计口径，2026-10-27 收口）**：SAE 显著 latent 计数已切换为
+pooled family×latent BH 全局 FDR 口径（**已再生**，runbook §6）——全局显著
+latent 唯一计数 dict4096=993 / dict32768=3099 / dict1024_l1x5=230 /
+dict1024_l1x15=218；旧跨家族 min-q 口径（q=0.018 1 个边缘命中）**仅留历史**。
+**四档原 gate 全未过的科学结论不变**；显著关联计数不得写成 gate 通过或
+临床解释。**G2 rules / 95% 去重** 两项属外部实验（另行排期，见 runbook §8）；
+**G4 family/time** win4070 family merge ALL DONE、m3 两档训练中（runbook §5），
+收齐并验收前维持"非四切分完整验证"表述。

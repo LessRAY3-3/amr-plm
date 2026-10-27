@@ -5,16 +5,19 @@
 > **派发分级三档**：今夜直接派 ／ 需前置（先写小代码或先确认口径）／
 > 不应盲派（依赖外部条件或权威来源，缺一即停）。
 >
-> **状态更新（2026-10-27 派发记录）**：P0b（RQ5 三 seed）**已完成**，见 §3——
+> **状态更新（2026-10-27 收口记录）**：P0b（RQ5 三 seed）**已完成**，见 §3——
 > 18.16%±2.42pp 为 3-seed 主口径，**不是待重训项**；P0a（8-seed sidecar）
 > **已收口**（按"有就用"取回 sidecar、未重跑；rebuild exit 0，10/10/9，见 §2）；
-> P1（G4 family）**已派发运行中**——commit **`4a7a9f9`** 已推送（GitHub CI
-> run **40353116635** 绿），两机 fast-forward 后 family dry-run 通过，
-> win4070 23:54 / m3 23:55 CST（2026-10-26）nohup 启动；**time 折未启动、
-> family 未完成**，完工仍为数日尺度，收齐验收前不得称四切分补齐（§5/§10）。
-> SAE pooled-BH **已迁 m3 缓存复用方案运行中**：win4070 三轮（GPU OOM /
-> cpu1 / 4×4 ~30min 各档仅 ~11–14%）均留证停止，m3 按 dict4096 建共享缓存
-> + fail-closed 接续三档，计数未出（§6）。
+> P1（G4 family）**部分收口**——win4070 family merge **真实 ALL DONE**
+> （无训练重跑；`2a082ed`/`c57c539` 修复 NO_DATA/不可评估格后重算，ft01/ft02
+> family 各 15 行、ft03 family 57 行，delta 已取回 m4）；m3 tier4 **仍在
+> family 训练**（watcher PID 41092、PPID 1，队列结束后自动用新 merge 续跑并
+> 计算 tier1/tier4 delta）；**time 折未启动**；39 格总验收需等 m3 两档 delta，
+> **不得提前写 family 完成或四切分补齐**（§5/§10）。**当前任务不依赖 m4 在线；
+> time 与 39 格总验收未自动执行**。SAE pooled-BH **已完成并取回 m4**：
+> q_pooled 校验通过，全局显著 latent 唯一计数 dict4096=993 / dict32768=3099 /
+> dict1024_l1x5=230 / dict1024_l1x15=218；**四档原 gate 全未过的科学结论不变**，
+> 显著关联数量≠gate 通过、≠临床解释（§6）。
 > **G4 的 10-seed ±0.02 预注册口径不在本轮扩大范围**，本 runbook 只跑
 > family/time（四切分缺口）。
 
@@ -57,12 +60,12 @@ win4070（GPU 单卡串行；CPU 重活只在空闲时）
   ├─ T1  ft03 family×3seed（已启动）→ ft03 time×3seed      （~18–20h）
   ├─ T2  ft01 family×15 → ft01 time×15            （~60–90h）
   ├─ T3  ft02 family×15 → ft02 time×15            （~45–75h）
-  └─ 空隙 CPU: SAE pooled-BH（§6；win 4×4 已留证停止 → 迁 m3）
+  └─ 空隙 CPU: SAE pooled-BH（§6；已完成并取回 m4）
 m3max（MPS/CPU）
   ├─ T0  P0c WT-LR 计算（CPU 分钟级）
   ├─ T1  tier1 family×15（已启动）→ tier1 time×15          （~15–45h）
   ├─ T2  tier4 family×15 → tier4 time×15（双工）   （~30–90h）
-  └─ SAE pooled-BH（§6；现行：dict4096 建缓存 + 3 档接续，运行中）
+  └─ SAE pooled-BH（§6；已完成——dict4096 建缓存 + 3 档接续收口）
 ```
 
 **红线（贯穿）**：① 绝不写 `results/ft01|ft02|ft03|ft_tier1|ft_tier4/`（random 产物）
@@ -87,8 +90,10 @@ done-marker 只在产物非空时落（照抄 `experiments/ft_queue.sh` 的锁/m
 win4070 `bash experiments/ft_queue_family.sh` 于 **23:54 CST** 启动
 （queue PID 5070，当时 ft03_s42 PID 5098，输出 `results/ft03_family` 等
 独立树）；m3 `ft_queue_m3_family.sh` 于 **23:55 CST** 启动（queue PID
-27671，当时 tier1 Kp meropenem s42）。两队列 inputs OK；**time 折未启动、
-family 未完成**——不得写实验结果或称四切分补齐（逐折验收见 §5.4）。
+27671，当时 tier1 Kp meropenem s42）。两队列 inputs OK。**2026-10-27 收口**：
+win4070 family merge ALL DONE（无训练重跑）；m3 两档训练中；**time 折未
+启动**；39 格总验收待 m3 两档 delta——不得提前写 family 完成或四切分补齐
+（§5、§5.4）。
 
 ---
 
@@ -233,12 +238,16 @@ python scripts/zs_02b_wtlr_delta_ci.py --n-boot 10000  # m3max 或 m4air
 
 ---
 
-## 5. P1 — G4 family/time 补全（多日队列；**family 已派发运行中，time 未启动**）
-派发口径（2026-10-27 更新）：**family 队列已按"代码同步 → 输入/解释器预检 →
-dry-run → nohup"启动**（commit **`4a7a9f9`** 已推送、CI run **40353116635**
-绿、两机 fast-forward、dry-run 通过；win4070 23:54 / m3 23:55 CST，见 §1 派发
-记录与 §5.0）；**time 折未启动**（family ALL DONE 后再启；m3 MPS 同时只跑一个
-fold 队列）。**先冒烟后放量；完工是数日尺度，需管理预期。** 预注册"四切分"
+## 5. P1 — G4 family/time 补全（多日队列；**win4070 family merge ALL DONE，m3 两档训练中，time 未启动**）
+派发口径（2026-10-27 收口更新）：win4070 family 队列 **merge 已真实 ALL DONE**
+且**无训练重跑**——`2a082ed` 修复 focus NO_DATA merge+24、`c57c539` 补齐
+nonfocus 不可评估格后重算：ft01/ft02 family 各 **15 行**（6 OK + 6 NO_DATA +
+3 SINGLE_CLASS_TEST）、ft03 family **57 行**（=19×3：24 OK + 27
+SINGLE_CLASS_TEST + 6 UNAVAILABLE_TRAIN）；delta 已取回 m4（主 agent
+force-add）。**m3 tier4 仍在 family 训练**（watcher PID 41092、PPID 1，队列
+结束后自动用新 merge 续跑并计算 tier1/tier4 delta）；**time 折未启动**。
+**39 格总验收需等 m3 两档 delta，不得提前写 family 完成或四切分补齐**。
+**当前任务不依赖 m4 在线；time 与 39 格总验收未自动执行。** 预注册"四切分"
 缺口的关闭动作；**绝不覆盖 random 结果与 frozen splits**。收齐并逐折验收前，
 **不得称四切分完整验证**。**10-seed ±0.02 预注册口径不在本轮扩大**（先
 family/time）。
@@ -299,7 +308,11 @@ ssh m3 'cd ~/amr-plm && nohup bash experiments/ft_queue_m3_family.sh \
 **派发记录（2026-10-26 深夜；PID 为本次启动时点记录、非长期保证）**：
 win4070 queue PID 5070（当时 ft03_s42 PID 5098，输出 `results/ft03_family`
 等独立树）；m3 queue PID 27671（当时 tier1 Kp meropenem s42）。两队列
-inputs OK；**time 折未启动、family 未完成**。
+inputs OK。**2026-10-27 收口补充**：win4070 family merge **真实 ALL DONE**
+（NO_DATA 修复见 §5 开头；无训练重跑）；m3 tier4 **仍在训练**（watcher
+PID 41092、PPID 1，队列结束自动用新 merge 续跑 tier1/tier4 delta）；
+**time 折未启动**；39 格总验收待 m3 两档 delta，**不得提前写 family 完成
+或四切分补齐**。**当前任务不依赖 m4 在线；time 与 39 格总验收未自动执行。**
 
 **39 格×折 fail-closed 验收保留**（§5.4）：每 fold 的 24 产物含全部 39 格
 （tier1-4 各 5 + ft03 19）× 3 presence 模型行、seed 集合 == `42,43,44`；
@@ -389,51 +402,37 @@ time 折排队尾。win4070 串行总量 ≈5–8 天、m3max ≈2–4 天——
 
 ---
 
-## 6. SAE pooled-BH 派生计数再生（**现行：m3 缓存复用方案运行中，计数未出**）
+## 6. SAE pooled-BH 派生计数再生（**已完成并取回 m4；q_pooled 校验通过**）
 
-**状态（2026-10-27 二次优化后）**：代码已随 commit **`4a7a9f9`** 同步
-（`25_sae.py` pooled-BH 修复在树）。派发史（三轮均留证、不再续跑）：
-① 首派默认 device 4 路与 win4070 ft03 争 GPU → **四档 CUDA OOM**，证据移
-`logs/sae_pooledbh_oom_20261026/` 与 `results/sae_pooledbh_oom_20261026/`
-（G4 ft03 未受影响）；② CPU 单线程 4 路仅用 4/24 核，约 2.5 min 主动优化
-停止，证据在 `logs/sae_pooledbh_cpu1_20261027/` 与
-`results/sae_pooledbh_cpu1_partial_20261027/`；③ win4070 4 路×4 线程
-（nice 10）跑约 30 min、各档仅 ~11–14%，**主动停止去重**，证据在
-`logs/sae_pooledbh_win_cpu4_partial_20261027/` 与
-`results/sae_pooledbh_win_cpu4_partial_20261027/`（G4 ft03 全程不受影响）。
+**收口（2026-10-27）**：SAE 四档 pooled-BH 全部完成，产物已取回 m4，
+q_pooled 校验通过。**全局显著 latent 唯一计数**（`q_pooled < 0.05`，
+按 latent_id 去重）与 **per-family q 显著 test rows**（`q < 0.05`）：
 
-**迁移 m3 的依据**：m3 已有 ESMC-600M 缓存、16 核 64 GB 且负载低；SAE 四档
-weights+embedding 已传 m3（约 511 MB）；`esmc600m_allele_L18.npz` sha256
-`cd96bb49…fb71d7b` 双机一致，g3b detail / allele_seqs / TEM1 校准等其余
-输入 hash 亦一致；四档 meta 均为 layer18。
+| dict | 全局显著 latent 唯一计数 | per-family q 显著 test rows |
+|---|---|---|
+| dict4096 | **993** | 5162 |
+| dict32768 | **3099** | 14171 |
+| dict1024_l1x5 | **230** | 1284 |
+| dict1024_l1x15 | **218** | 1204 |
 
-**关键优化（字典无关缓存复用）**：`25_sae.py analyze` 的
-`mutant_emb_tem1_L18.npz` 与 `mutant_emb_kpc2_L18.npz` **与字典无关、可
-跨档复用**——不再四档各算一遍嵌入。m3 先单跑 dict4096 建共享缓存，再接续
-其余三档。
+**产物**：`results/sae_pooledbh/<dict>/latent_annotations.csv` 与
+`latent_top_activating.csv`（各 dict 2 csv + 2 sha sidecar，共 **16 文件**，
+主 agent force-add）；mutant caches **不入库**。
 
-**现行编排（m3；PID 为本次启动时点记录、非长期保证）**：
-1. **dict4096 单跑建缓存**（PID 29160，`--device cpu`，12 线程）：产出
-   `latent_annotations.csv` + 两个字典无关 mutant cache；首档约 1.5 min
-   已到 384/4997，明显快于 win4070 四路重复嵌入。
-2. **接续 driver**（PID 29219，fail-closed）：等 dict4096 完成后**强制检查**
-   `latent_annotations.csv` 与 `mutant_emb_tem1_L18.npz`、
-   `mutant_emb_kpc2_L18.npz` 均存在且非空——**缺任一 exit 1 不启动**；
-   通过后把两个 cache 复制到其余 3 档 outdir，再以 4 线程/档并发跑
-   dict32768 / dict1024_l1x5 / dict1024_l1x15。
+**科学结论边界（不变）**：**四档原 gate 全未过**的阴性结论不变；上表为
+pooled family×latent BH 全局 FDR 显著关联计数，**不得写成 gate 通过、不得
+作临床解释**（显著关联 ≠ 功能验证）。旧"跨家族 min-q（q=0.018 1 个边缘
+命中）"口径**仅留历史**。
 
-输出统一 m3 `results/sae_pooledbh/<dict>`。**运行中、无 q_pooled 最终计数，
-不得写完成**。m3 G4 family 队列独立继续（tier1 已正常完成多 job）；
-win4070 G4 亦继续。
-
-- **输入检查（win4070 2026-10-26 复检齐全；迁 m3 后按 sha256 复核一致）**：
-  `results/sae/dict4096/dict32768/dict1024_l1x5/dict1024_l1x15/`（权重+meta）、
-  `results/embeddings/esmc600m_allele_L18.npz`、`data/processed/allele_seqs.fa`、
-  `results/g3b_kpc2/esmc-6b__kpc2_eval_detail.csv`、
-  `results/zero_shot_tem1_calibration/`。
-- **验收（待完成后再做）**：各档 exit 0；关联表含 `q_pooled` 列；stdout 的
-  `latents_pooled_q<0.05=N` 为新的**全局显著计数**；与旧"跨家族 min-q
-  （q=0.018 1 个边缘命中）"并排记录、旧口径降为历史。
+**派发史（均留证、已关闭）**：① win4070 默认 device 4 路与 ft03 争 GPU →
+四档 CUDA OOM（`logs/sae_pooledbh_oom_20261026/`、
+`results/sae_pooledbh_oom_20261026/`）；② CPU 单线程 4 路仅 4/24 核、
+~2.5 min 优化停止（`logs/sae_pooledbh_cpu1_20261027/`、
+`results/sae_pooledbh_cpu1_partial_20261027/`）；③ win 4×4 ~30 min 各档仅
+~11–14%、主动停止去重（`logs/sae_pooledbh_win_cpu4_partial_20261027/`、
+`results/sae_pooledbh_win_cpu4_partial_20261027/`）；④ 迁 m3 缓存复用方案
+（dict4096 建共享缓存 + fail-closed 接续三档）完成收口。G4 ft03 全程未受
+影响。详见 LOG 2026-10-27 各条。
 
 ---
 
@@ -499,7 +498,7 @@ VIRAL_ORG 规则直接矛盾；且产物词表与代码词表不同——**该�
 | kmer schema 再生 | **已完成**（2026-10-27 m4air） | LOG 2026-10-27 条目；known_issues kmer 项移"本轮已修"；canonical 132×38 + legacy30 保留，结果文件由主 agent force-add |
 | P0c 完成 | LOG.md、proposal 附录 B #1、methodology.md G3b 行、README | 依判定改写：ΔCI 齐全则 G3b 可称完整 PASS（带 WT-LR 定义引用）；否则补记仍缺项；baseline 三分命名入表 |
 | P1 各折收口 | LOG.md、proposal 附录 B #5、`experiments/g4_tiers_summary.md`（新增 family/time 分节或新表）、known_issues | 39 格×折判定 + TOST；"四切分完整验证"仅在两折收齐且 24/28 验收过之后改口径 |
-| SAE | LOG.md、known_issues、proposal 附录另记段 | pooled-BH 全局显著计数替换"待再生"；min-q 旧值留作历史 |
+| SAE 完成 | LOG.md、known_issues、proposal 附录/methodology/interview/sae_design | pooled-BH 全局显著计数已再生（993/3099/230/218）；min-q 仅留历史；16 文件 force-add |
 | 29 | LOG.md、known_issues、report_draft* 分组段 | summary_full producer 补记、移组清单、29 v2 结论 |
 | P2 | LOG.md、known_issues | 启动即记设计与依赖判定；结果无论正负入 LOG |
 
@@ -517,8 +516,8 @@ ruff+pytest）。
 | P0b RQ5 三 seed | **已完成**（s42 复算非重训） | m4air | 已出 18.16%±2.42pp | 已完成 |
 | kmer 38 列再生 | **已完成**（canonical 132×38；legacy30 保留） | m4air | 结果文件 force-add；与 20 号可拼接 | 已完成 |
 | P0c WT-LR+ΔCI | **需前置**（今夜派代码与计算，判定前确认 WT-LR 口径） | m3/m4air | 写 zs_02b + 跑 | 写 1–2 h，跑分钟级 |
-| P1 G4 family/time | **family 已派发运行中**（`4a7a9f9` 同步 + dry-run 通过后 2026-10-26 23:54/23:55 CST 启动；time 待 family ALL DONE） | win4070+m3 | family 队列值守；time 折验收后续派 | 完工数日（§5.3） |
-| SAE pooled-BH | **已迁 m3 缓存复用方案运行中**（win 三轮留证停止；dict4096 建缓存 + fail-closed 接续 3 档） | m3（win4070 留证） | 盯完成；验收 `q_pooled`/全局计数 | 进行中 |
+| P1 G4 family/time | **部分收口**（win4070 family merge ALL DONE、无训练重跑；m3 两档训练中，watcher 自动续跑 delta；time 未启动） | win4070+m3 | 39 格总验收待 m3 两档 delta；不依赖 m4 在线 | 完工数日（§5.3） |
+| SAE pooled-BH | **已完成并取回 m4**（q_pooled 校验通过；全局显著 latent 993/3099/230/218） | m3→m4air | 16 文件 force-add；gate 阴性结论不变 | 已完成 |
 | 29 assay→group | **不应盲派** | — | 先恢复权威映射（§7），拿到才写 producer | 视映射获取 |
 | P2 95% 去重 | **不应盲派** | m3max | 等 MMseqs2+去重单元口径确认 | 新实验，另行排期 |
 | P2 G2 rules | **不应盲派** | win4070/m3max | 等 CARD/RGI 环境+drug-class 映射签核 | 外部实验，另行排期 |

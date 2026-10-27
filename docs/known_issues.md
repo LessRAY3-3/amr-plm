@@ -19,8 +19,9 @@
    写 provenance）；`24` 号对每 cell/split 校验实际 seed 文件集合、输出
    `n_seeds`、缺 seed fail-closed；`16` 号 n<2 时 std=NaN 并记状态/n_seeds、
    bootstrap 记录有效重复数、ECE 检查概率范围；`25` 号 SAE **pooled family×latent
-   BH 已替代跨家族 min-q**（全局计数待产物再生，见下）；ablation 漂移 >1e-3
-   abort；`27` 号 inner join 分母 fail-closed（`tests/test_statistical_guards.py`）。
+   BH 已替代跨家族 min-q**（全局计数已于 2026-10-27 再生，见上第 7 条）；
+   ablation 漂移 >1e-3 abort；`27` 号 inner join 分母 fail-closed
+   （`tests/test_statistical_guards.py`）。
 3. **数据链与代码正确性**（D）：`05` 号 tmp/claim 带 owner/pid、stale steal 不删
    新 claim；14/15 默认输出对齐 `audit_v3` 与 `data/processed/splits`；Ω-loop
    注释覆盖 fail/report 且不误伤 0-variant reference；**KPC-2 轨迹表改名
@@ -57,63 +58,64 @@
    `test_embed_baseline.py::test_presence_metrics_header_if_present`
    legacy skip → **真实 1 passed**，canonical 与 20 号可逐列拼接（结果文件由
    主 agent force-add；详见 LOG 2026-10-27 条目）。
+7. **SAE pooled-BH 全局显著计数再生（2026-10-27，m3→m4air）**：四档完成并
+   取回 m4，q_pooled 校验通过。全局显著 latent 唯一计数（`q_pooled<0.05`
+   去重）：dict4096=**993**（per-family q 显著 test rows 5162）、
+   dict32768=**3099**（14171）、dict1024_l1x5=**230**（1284）、
+   dict1024_l1x15=**218**（1204）。产物 `results/sae_pooledbh/<dict>/
+   latent_annotations.csv` + `latent_top_activating.csv`（+sha sidecar，
+   共 16 文件，主 agent force-add；mutant caches 不入库）。**四档原 gate
+   全未过的科学结论不变**——显著关联数量≠gate 通过、≠临床解释；旧跨家族
+   min-q（q=0.018 1 个边缘命中）仅留历史（runbook §6、LOG 2026-10-27）。
 
 ## 今晚补跑 / 外部待办（未关闭；方案见 `docs/rerun_plan_2026-10-26.md`）
 
-1. **P1：G4 family/time 五档补跑**（**family 已派发运行中；time 未启动**；
-   数日完工）：24 号 10 个 fold keys、`experiments/g4_tost_fold.py`、
-   `ft_queue_fold_lib.sh` + 四套 fold 队列（family/time × win4070/m3）已随
-   commit **`4a7a9f9`** 入库推送（GitHub CI run **40353116635** 绿），两机
-   fast-forward 后 family 队列 dry-run 通过（rc0、stderr 空），按 nohup 启动：
-   win4070 `ft_queue_family.sh` **2026-10-26 23:54 CST**（queue PID 5070，
-   当时 ft03_s42 PID 5098，输出 `results/ft03_family` 等独立树）、m3
-   `ft_queue_m3_family.sh` **23:55 CST**（queue PID 27671，当时 tier1 Kp
-   meropenem s42）——PID 仅为本次启动时点记录、非长期保证。两队列 inputs OK；
-   g4_tost_fold QC = 39 cell×3 models，非 OK 不丢分母且不评 TOST。**time 折
-   未启动、family 未完成**；39 格×折 fail-closed 验收保留；**收齐并验收前
-   不得声称实验已完成或四切分已补齐**。G4 10-seed±0.02 预注册口径不在本轮
-   扩大（runbook 只跑 family/time）。
+1. **P1：G4 family/time 五档补跑**（**win4070 family merge ALL DONE；m3 两档
+   训练中；time 未启动**；数日完工）：family 队列已派发（`4a7a9f9` 同步、
+   两机 dry-run 后 2026-10-26 23:54/23:55 CST 启动；PID 时点记录、非长期
+   保证）。**2026-10-27 收口**：`2a082ed` 修复 focus NO_DATA merge+24、
+   `c57c539` 补齐 nonfocus 不可评估格——win4070 merge **真实 ALL DONE 且无
+   训练重跑**；ft01/ft02 family 各 **15 行**（6 OK + 6 NO_DATA +
+   3 SINGLE_CLASS_TEST）、ft03 family **57 行**（19×3：24 OK + 27
+   SINGLE_CLASS_TEST + 6 UNAVAILABLE_TRAIN）；delta 已取回 m4（主 agent
+   force-add）。**m3 tier4 仍在 family 训练**（watcher PID 41092、PPID 1，
+   队列结束后自动用新 merge 续跑并计算 tier1/tier4 delta）；**time 折未启动**。
+   g4_tost_fold QC = 39 cell×3 models，非 OK 不丢分母且不评 TOST。**39 格
+   总验收需等 m3 两档 delta，不得提前写 family 完成或四切分补齐**。
+   **当前任务不依赖 m4 在线；time 与 39 格总验收未自动执行。** G4
+   10-seed±0.02 预注册口径不在本轮扩大（runbook 只跑 family/time）。
 2. **P0c：G3b WT-LR 基线 + 差值 CI**（需前置：代码今夜派、判定前需确认 WT-LR
    口径）：未执行前 G3b **不得称完整预注册 PASS**。
-3. **SAE pooled-BH 全局显著计数**（**已迁 m3 缓存复用方案运行中，计数未出**）：
-   代码已随 commit **`4a7a9f9`** 同步。win4070 三轮留证停止（G4 ft03 全程
-   未受影响）：① 默认 device 4 路与 ft03 争 GPU 四档 CUDA OOM
-   （`logs/sae_pooledbh_oom_20261026/`、`results/sae_pooledbh_oom_20261026/`）；
-   ② CPU 单线程 4 路仅 4/24 核、约 2.5 min 优化停止
-   （`logs/sae_pooledbh_cpu1_20261027/`、`results/sae_pooledbh_cpu1_partial_20261027/`）；
-   ③ 4 路×4 线程约 30 min 各档仅 ~11–14%、主动停止去重
-   （`logs/sae_pooledbh_win_cpu4_partial_20261027/`、
-   `results/sae_pooledbh_win_cpu4_partial_20261027/`）。**现行（m3）**：四档
-   weights+embedding 已传 m3（约 511 MB），`esmc600m_allele_L18.npz` sha256
-   `cd96bb49…fb71d7b` 双机一致、其余输入 hash 一致、meta 均 layer18；利用
-   `mutant_emb_tem1_L18.npz` / `mutant_emb_kpc2_L18.npz` **字典无关可复用**，
-   先单跑 dict4096（PID 29160，12 线程）建共享缓存（约 1.5 min 到
-   384/4997），driver PID 29219 **fail-closed** 检查
-   `latent_annotations.csv`+两 cache 非空后复制到其余 3 档并以 4 线程/档
-   并发（PID 均为时点记录、非长期保证）；输出 m3 `results/sae_pooledbh/<dict>`；
-   **尚未完成，不得写 pooled 计数**。旧跨家族 min-q 计数（q=0.018 1 个
-   边缘命中）降为历史。
-4. **29 summary_full producer 仍阻塞**（不应盲派）：`summary_full.csv` 的
+3. **29 summary_full producer 仍阻塞**（不应盲派）：`summary_full.csv` 的
    group 列分组词表/成员自相矛盾（9HIV1/9INFA 被标 `enzyme_microbe`，与
    `zs_05_full_pgym.py` VIRAL_ORG 规则冲突；产物词表与代码词表不同）——
    须先取得**权威 assay→group 映射**（ProteinGym reference file + UniProt
    taxonomy 双源一致），**绝不猜分组**；在此之前**不能称已修**，29 分组结论
    不得引用。
-5. **G2 rules 工具基线未跑**（不应盲派；外部实验）：RGI/AMRFinderPlus rules
+4. **G2 rules 工具基线未跑**（不应盲派；外部实验）：RGI/AMRFinderPlus rules
    线无同切分评测；G2 判定（0/17 未过）是在 presence-logreg/rf/xgb +
    pooled_kmer 对照下成立的。需 CARD/RGI 生产环境 + drug-class 映射签核
    （runbook §8.2）。
-6. **95% 近重复去重未执行**（不应盲派；waiver 之上的敏感性实验）：MMseqs2 95%
+5. **95% 近重复去重未执行**（不应盲派；waiver 之上的敏感性实验）：MMseqs2 95%
    linclust 从未跑；frozen splits 以未去重标签行冻结。补做只进新目录、不追溯
    改结论（runbook §8.1；去重单元口径待用户确认）。
-7. **嵌套 ft01 结果树（`amr-plm/results/ft01/`，gitignored、未跟踪）**：
+6. **嵌套 ft01 结果树（`amr-plm/results/ft01/`，gitignored、未跟踪）**：
    疑似跑错 cwd 的残留树，可能是唯一实验产物——**保留不删**；待人工核对内容
    是否与 `results/ft01` / `results/ft_paired_delta` 重复后归档或删除。
-8. **`12` 号全量 main() 需在装有 amrfinder+DB 的机器复跑一次交叉验证**
+7. **`12` 号全量 main() 需在装有 amrfinder+DB 的机器复跑一次交叉验证**
    （报告段已等价重生成）。
-9. **文献年份口径**：KPC-2 定向进化集（Dabos et al.，doi:10.1038/s41559-025-
+8. **文献年份口径**：KPC-2 定向进化集（Dabos et al.，doi:10.1038/s41559-025-
    02804-6）正式卷期年以出版社元数据为准（仓库证据指向 2025，历史文档见 2026
    写法）；不猜、引用带 DOI。
+9. **远端原始对照 / provenance JSON 待恢复后补**（2026-10-27 本地独立复核的
+   未闭合边界）：SAE 四档与 family delta 已在 m4 **本地独立复核 PASS**
+   （显著计数不变、8 sha sidecar 匹配、CSV 已规范化 LF；family 36 OK 行
+   逐项核过，见 LOG 2026-10-27 本地复核条目），但 win4070/m3 **离线**——
+   **无法独立对照原始 metrics/preds**，也**无法取回 24 生成的 provenance
+   JSON**；**不得写"远端独立复核完成"、不得伪造 JSON**。恢复后需补：原始
+   preds/metrics 对照 + provenance JSON 取回；**39 格 TOST 仍等 m3
+   tier1/tier4 delta** 与恢复后的原始对照。SAE 本身已完成（见上"本轮已修"
+   第 7 条），**不重列为待办**。
 ## 后续研究引子（非当前待办）
 
 - **G5 S181T 体外表型**：当前无湿实验条件，**非当前待办**、不列入今晚/近期

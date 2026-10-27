@@ -504,6 +504,31 @@ def resolve_splits(family: str, requested: tuple[str, ...] | None) -> tuple[str,
     return tuple(requested) if requested is not None else DEFAULT_SPLITS
 
 
+# Canonical output schema. pd.DataFrame(rows) ordered columns by first
+# appearance across row dicts, so a NO_DATA-first run (ft03 multitask retains
+# missing cells before the scored loop) put n_missing/status before the
+# auroc/CI columns while an OK-first run (ft01/ft02 focus cells) put them
+# after — same schema, two orders. run_family reindexes to this order;
+# unknown future columns are appended at the tail (never dropped).
+STABLE_OUTPUT_COLUMNS = (
+    "family", "split", "species", "drug",
+    "n_train", "n_test_ft", "n_test_split", "n_seeds",
+    "bootstrap_unit", "labels_sha256", "model",
+    "auroc_ft", "auroc_presence", "delta_auroc",
+    "delta_ci_lo", "delta_ci_hi", "delta_ci_n_boot_valid",
+    "n_missing_from_split", "status",
+)
+
+
+def stable_output_frame(rows: list[dict], family: str) -> pd.DataFrame:
+    """DataFrame in STABLE_OUTPUT_COLUMNS order; extra keys append at the tail."""
+    out = pd.DataFrame(rows)
+    if "family" not in out.columns:
+        out.insert(0, "family", family)
+    extras = [c for c in out.columns if c not in STABLE_OUTPUT_COLUMNS]
+    return out.reindex(columns=[*STABLE_OUTPUT_COLUMNS, *extras])
+
+
 def run_family(family: str, args, m16, labels, label_sha, records, seeds,
                models, n_boot, splits: tuple[str, ...] | None = None,
                dump_dir: Path | None = None) -> pd.DataFrame:
@@ -520,6 +545,8 @@ def run_family(family: str, args, m16, labels, label_sha, records, seeds,
     absent from the aggregated preds are retained with their metrics status
     (``unevaluable_missing_cell_rows``) so the multitask cell universe stays
     complete for g4_tost_fold; preds-derived cells are processed unchanged.
+    The returned frame is reindexed to ``STABLE_OUTPUT_COLUMNS`` so the csv
+    column order no longer depends on which row type was emitted first.
     """
     cfg = FAMILIES[family]
     splits = resolve_splits(family, splits)
@@ -588,9 +615,7 @@ def run_family(family: str, args, m16, labels, label_sha, records, seeds,
                     m16, labels, sp, contract, records, species, drug,
                     ft_cell, models, seeds, n_boot, label_sha,
                     dump_dir=dump_dir, family=family))
-    out = pd.DataFrame(rows)
-    out.insert(0, "family", family)
-    return out
+    return stable_output_frame(rows, family)
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -10,6 +10,67 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-27 · 本地独立复核：SAE 四档 pooled-BH 与 family delta 本地 PASS（远端对照待恢复）（m4air）
+
+- **问题**：取回 m4 的 SAE 四档产物与 win4070 family delta 能否在本地独立
+  复核通过？还差什么？
+- **SAE 独立 PASS**：四档每 family latent 完整、无重复；独立重算
+  BH / per-family q / pooled q 与 CSV 在 **6 位有效数字输出精度**内一致
+  （最大偏差约 **3.4e-6**——CSV 仅 6 位有效数字是**精度限制，不是计算
+  错误**）；显著计数 **993 / 3099 / 230 / 218**（全局显著 latent 唯一，
+  `q_pooled<0.05`）与 **5162 / 14171 / 1284 / 1204**（per-family q 显著
+  test rows）**不变**；`latent_top_activating.csv` 每档 **500 行 = 50
+  latent × 10** 且全部 pooled 显著；**8 个 sha sidecar 匹配**。原 CSV 为
+  CRLF 导致 `git diff --cached --check` 失败——已将 **8 个 CSV 规范化
+  LF**（逐值不变、重算 8 个 sha）；`scripts/25_sae.py` writer 已改 LF
+  并加测试；LF 修复后 `git diff --cached --check` **通过**。
+- **family 本地 PASS**：ft01/ft02 各 15 行、ft03 57 行；**36 个 OK 行**
+  delta = auroc 差、CI 覆盖点估计、n_seeds=3、labels sha 匹配，非 OK 行
+  **无数值伪造**；ft03 6 个缺 cell 保留 SINGLE_CLASS_TEST。统一 **19 列
+  schema** 并补 3 个本地 sha256 sidecar，数值/行序不变。`n_test_ft=0`
+  配 SINGLE_CLASS_TEST 是**上游 metrics 状态原样携带**（非 OK 计算），
+  **不冒充 NO_DATA**。
+- **尚未闭合（不得越权表述）**：win4070/m3 **离线**——无法独立对照原始
+  metrics/preds，也无法取回 24 生成的 provenance JSON；**不得写"远端独立
+  复核完成"或伪造 JSON**。后续 **39 格 TOST 仍等 m3 tier1/tier4 delta**
+  与恢复后的原始对照。
+- **headline 数字**：SAE 显著计数不变（993/3099/230/218；5162/14171/1284/
+  1204）；family delta 行数/状态不变。3-seed mean ± std = N/A（本地复核
+  条目，无新模型评测）。
+- **commit**：`pending (base c57c539)`（未 commit/push）
+- **产出机器署名**：m4air（本地独立复核；远端 win4070/m3 离线未参与本轮）。
+
+## 2026-10-27 · SAE pooled-BH 收口（全局显著 latent 993/3099/230/218）+ win4070 NO_DATA 修复验证（m3 + win4070 + m4air）
+
+- **问题（SAE 收口 + G4 NO_DATA）**：SAE 四档 pooled-BH 最终全局显著计数
+  是多少？win4070 family merge 在 NO_DATA 修复后是否真实 ALL DONE？
+- **SAE 收口**：四档全部完成并取回 m4，**q_pooled 校验通过**。全局显著
+  latent 唯一计数（`q_pooled<0.05`，按 latent_id 去重）与 per-family q
+  显著 test rows（`q<0.05`）——dict4096 **993**（5162）、dict32768 **3099**
+  （14171）、dict1024_l1x5 **230**（1284）、dict1024_l1x15 **218**（1204）。
+  产物 `results/sae_pooledbh/<dict>/{latent_annotations,
+  latent_top_activating}.csv` + sha sidecar，共 **16 文件**（主 agent
+  force-add；mutant caches 不入库）。**四档原 gate 全未过的科学结论不变**；
+  显著关联数量≠gate 通过、≠临床解释；旧跨家族 min-q（q=0.018 1 个边缘命中）
+  仅留历史。m3 迁移/缓存复用过程见上两条目（保留为历史）。
+- **win4070 NO_DATA 修复验证**：`2a082ed` 修复 focus NO_DATA merge+24、
+  `c57c539` 补齐 nonfocus 不可评估格——win4070 family merge **真实 ALL
+  DONE 且无训练重跑**。delta 已取回 m4：ft01/ft02 family 各 **15 行**
+  （6 OK + 6 NO_DATA + 3 SINGLE_CLASS_TEST）、ft03 family **57 行**
+  （=19×3：24 OK + 27 SINGLE_CLASS_TEST + 6 UNAVAILABLE_TRAIN）；主 agent
+  force-add。
+- **m3 现状**：tier4 **仍在 family 训练**；watcher PID 41092（PPID 1）在
+  队列结束后自动用新 merge 续跑并计算 tier1/tier4 delta；**time 未启动**。
+  **39 格总验收需等 m3 两档 delta，不得提前写 family 完成或四切分补齐**。
+  **当前任务不依赖 m4 在线；time 与 39 格总验收未自动执行。**
+- **headline 数字**：SAE 全局显著 latent **993 / 3099 / 230 / 218**
+  （dict4096 / dict32768 / dict1024_l1x5 / dict1024_l1x15；pooled BH，
+  B 按各档 analyze 内建）；G4 family delta 行数如上（无新 AUROC 判定）。
+  3-seed mean ± std = N/A（本条为计数/工程收口，非模型评测）。
+- **commit**：`c57c539`
+- **产出机器署名**：m3（SAE 四档 compute + G4 tier4 训练中）+ win4070
+  （family merge ALL DONE + NO_DATA 修复验证）+ m4air（取回/校验/文档）。
+
 ## 2026-10-27 · kmer_baseline 38 列 schema 再生收口：canonical 132×38，legacy30 完整保留（m4air）
 
 - **问题**：旧 `results/kmer_baseline/metrics.csv` 仍为 legacy 30 列，与新版

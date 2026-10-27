@@ -387,3 +387,22 @@ def test_sae_gate_thresholds_pinned_and_boundary_meta():
             "passed": want,
             "note": "recorded only; sub-threshold results are reported as negative",
         }, (cosine, l0)
+
+
+# ------------------------------------------------------------- csv writer
+
+
+def test_write_csv_with_sha_lf_terminator_sidecar_and_atomic(tmp_path):
+    path = tmp_path / "sub" / "out.csv"
+    digest = sae.write_csv_with_sha(path, ["a", "b"], [["1", "x"], ["2", "y"]])
+    raw = path.read_bytes()
+    assert b"\r" not in raw  # LF-only line endings
+    assert raw == b"a,b\n1,x\n2,y\n"
+    sidecar = path.with_name(path.name + ".sha256")
+    assert sidecar.read_text() == f"{digest}  out.csv\n"
+    assert digest == sae.sha256_file(path)
+    assert not path.with_name(path.name + ".tmp").exists()  # atomic tmp fully replaced
+    # overwrite path replaces content (atomic write behavior unchanged)
+    sae.write_csv_with_sha(path, ["c"], [["3"]])
+    assert path.read_bytes() == b"c\n3\n"
+    assert not path.with_name(path.name + ".tmp").exists()

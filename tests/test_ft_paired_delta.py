@@ -500,10 +500,14 @@ def test_run_family_all_seeds_no_data_emits_model_rows(monkeypatch, tmp_path):
     assert (frame.bootstrap_unit == "cluster40").all()
     assert (frame.labels_sha256 == "deadbeef").all()
     assert (frame.n_missing_from_split == 0).all()
-    # delta/CI deliberately blank so g4_tost_fold buckets not_evaluable
+    # stable schema: full column order regardless of NO_DATA-only rows
+    assert list(frame.columns) == list(m24.STABLE_OUTPUT_COLUMNS)
+    # delta/CI deliberately blank (all-NaN) so g4_tost_fold buckets
+    # not_evaluable; the columns still exist so every family csv shares
+    # one schema
     for col in ("auroc_ft", "auroc_presence", "delta_auroc",
-                "delta_ci_lo", "delta_ci_hi"):
-        assert col not in frame.columns
+                "delta_ci_lo", "delta_ci_hi", "delta_ci_n_boot_valid"):
+        assert frame[col].isna().all(), col
 
 
 def test_run_family_mixed_empty_and_scored_seeds_fail_closed(monkeypatch,
@@ -621,6 +625,9 @@ def test_run_family_nonfocus_missing_cell_retained_with_metrics_status(
     assert (missing.bootstrap_unit == "cluster40").all()
     assert (missing.labels_sha256 == "deadbeef").all()
     assert (missing.n_missing_from_split == 0).all()
+    # NO_DATA/SINGLE_CLASS rows were extended *before* the OK rows here;
+    # the stable schema makes the column order identical to an OK-first run
+    assert list(frame.columns) == list(m24.STABLE_OUTPUT_COLUMNS)
     # delta/CI blank on the retained rows (NaN -> empty cells in the csv,
     # which g4_tost_fold reads as non-OK without parsing numerics)
     for col in ("auroc_ft", "auroc_presence", "delta_auroc",
@@ -667,3 +674,71 @@ def test_run_family_nonfocus_missing_cell_absent_row_fails(monkeypatch,
     with pytest.raises(ValueError, match="missing metrics row"):
         _run_family(monkeypatch, tmp_path, family="ft03_family",
                     labels=_multitask_labels(), records={})
+
+
+# --------------------- stable output column order (row-order independent)
+#
+# Real divergence: ft01/ft02_family csvs ordered auroc/CI before
+# n_missing/status (OK rows first-appearance) while ft03_family ordered
+# n_missing/status before auroc/CI (multitask missing-cell rows are extended
+# first). Both are the same schema; run_family must reindex so the order is
+# row-order independent, unknown future columns append at the tail, and no
+# column is dropped.
+
+
+def _stable_ok_row(**extra):
+    return {
+        "split": "family", "species": "Escherichia coli", "drug": "aztreonam",
+        "n_train": 10, "n_test_ft": 5, "n_test_split": 5, "n_seeds": 3,
+        "bootstrap_unit": "cluster40", "labels_sha256": "deadbeef",
+        "model": "logreg", "auroc_ft": 0.7, "auroc_presence": 0.5,
+        "delta_auroc": 0.2, "delta_ci_lo": 0.1, "delta_ci_hi": 0.3,
+        "delta_ci_n_boot_valid": 10000, "n_missing_from_split": 0,
+        "status": "OK", **extra,
+    }
+
+
+def _stable_no_data_row(**extra):
+    return {
+        "split": "family", "species": "Klebsiella pneumoniae",
+        "drug": "ertapenem", "n_train": 8, "n_test_ft": 0, "n_test_split": 0,
+        "n_seeds": 3, "bootstrap_unit": "cluster40", "labels_sha256": "deadbeef",
+        "model": "logreg", "n_missing_from_split": 0, "status": "NO_DATA",
+        **extra,
+    }
+
+
+def test_stable_output_frame_column_order_row_order_independent():
+    ok, nd = _stable_ok_row(), _stable_no_data_row()
+    no_data_first = m24.stable_output_frame([nd, nd, ok], "ft03_family")
+    ok_first = m24.stable_output_frame([ok, nd, nd], "ft01_family")
+    assert list(no_data_first.columns) == list(m24.STABLE_OUTPUT_COLUMNS)
+    assert list(ok_first.columns) == list(no_data_first.columns)
+    # row order itself is untouched — only column order is normalized
+    assert no_data_first.status.tolist() == ["NO_DATA", "NO_DATA", "OK"]
+    assert ok_first.status.tolist() == ["OK", "NO_DATA", "NO_DATA"]
+    # the NO_DATA row keeps blank numerics under the stable order
+    assert no_data_first.iloc[0][["auroc_ft", "delta_auroc"]].isna().all()
+    assert ok_first.iloc[1][["auroc_ft", "delta_auroc"]].isna().all()
+    assert ok_first.iloc[0].auroc_ft == pytest.approx(0.7)
+
+
+def test_stable_output_frame_unknown_columns_append_at_tail():
+    ok = _stable_ok_row(future_metric=1.5)
+    nd = _stable_no_data_row()  # lacks future_metric -> NaN after reindex
+    no_data_first = m24.stable_output_frame([nd, ok], "ft03_family")
+    ok_first = m24.stable_output_frame([ok, nd], "ft03_family")
+    expected = [*m24.STABLE_OUTPUT_COLUMNS, "future_metric"]
+    assert list(no_data_first.columns) == expected
+    assert list(ok_first.columns) == expected
+    assert no_data_first.iloc[0].future_metric != no_data_first.iloc[0].future_metric
+    assert no_data_first.iloc[1].future_metric == pytest.approx(1.5)
+    assert ok_first.iloc[0].future_metric == pytest.approx(1.5)
+
+
+def test_stable_output_frame_keeps_all_input_keys():
+    # every input key survives the reindex (no silent column drop)
+    frame = m24.stable_output_frame(
+        [_stable_no_data_row(), _stable_ok_row()], "ft03_family")
+    input_keys = set(_stable_no_data_row()) | set(_stable_ok_row()) | {"family"}
+    assert set(frame.columns) == input_keys
