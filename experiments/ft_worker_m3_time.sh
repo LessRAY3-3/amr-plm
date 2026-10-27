@@ -37,27 +37,38 @@
 # bash 3.2 (m3max /bin/bash) has no `wait -n`: completions are detected via
 # per-job rc files with a polite 0.2s poll — never a busy-wait spin.
 #
-# Switching from the running serial queue while keeping the in-flight
-# training child (see also the handoff notes in the PR description):
-#   1) kill ONLY the ft_queue_m3_time.sh parent pid (`pgrep -fl
-#      ft_queue_m3_time.sh`); never the process group and never
-#      ft_02_fullft_esmc300m.py. The parent's EXIT trap releases the lock;
-#      the training child is orphaned and keeps running.
-#   2) wait for that child to exit, verify its
-#      results/ft_tier{1,4}_time/<slug>/s<seed>/metrics_time.csv is
-#      non-empty, then `touch logs/ft_queue_m3_time_done/<job>.done` by hand
-#      — the dead parent can no longer write the marker, and starting the
-#      worker before the marker exists would launch the same job twice.
-#      (If the parent was SIGKILLed and left logs/ft_queue_m3_time.lock.d,
-#      the stale lock is stolen automatically — no manual cleanup needed.)
-#   3) start this worker:
+# SKIP_JOBS handoff — switch from the running serial queue WITHOUT waiting
+# for the in-flight training child (operator-confirmed exclusion list):
+#   1) kill ONLY the old ft_queue_m3_time.sh parent pid (`pgrep -fl
+#      ft_queue_m3_time.sh`) and the old watcher; never the process group and
+#      never ft_02_fullft_esmc300m.py. The parent's EXIT trap releases the
+#      lock; the training child is orphaned and keeps running elsewhere.
+#   2) start this worker immediately with the in-flight job(s) named in
+#      SKIP_JOBS (space-separated exact job names), e.g.:
+#        SKIP_JOBS="ftt1_klebsiella-pneumoniae-meropenem_s42" \
 #        nohup bash experiments/ft_worker_m3_time.sh \
 #          > logs/ft_worker_m3_time_launch.log 2>&1 &
+#      Excluded jobs are never dispatched from the first slot, the worker
+#      never verifies their artifacts and never writes their markers; the
+#      other 29 jobs run 2-wide as usual. Unknown or duplicate SKIP_JOBS
+#      names fail closed (exit 2) before any write.
+#   3) merge gate: after every dispatched job succeeds, if any SKIP_JOBS
+#      marker is still missing the worker FAILS non-zero with a prompt to
+#      touch it — no merge, no ALL DONE (so the worker can never merge
+#      ahead of the still-running child; it fails fast instead of busy-
+#      waiting). After the orphan child exits: verify its metrics_time.csv
+#      is non-empty, `touch logs/ft_queue_m3_time_done/<job>.done`, rerun
+#      this script — with every SKIP_JOBS marker present the final merge
+#      runs and ALL DONE prints.
+#      (If a parent died without its lock trap and left
+#      logs/ft_queue_m3_time.lock.d, the stale lock is stolen automatically.)
 #
-# Config (env): MAX_WORKERS (default 2; 1 = serial fallback), PYTHON=
-#   interpreter (validated), AMR_LOCK_MODE=auto|flock|mkdir, DRY_RUN=1
-#   (= --dry-run: validate inputs, print every command, write nothing — no
-#   lock, no marker, no log, no directory).
+# Config (env): MAX_WORKERS (default 2; 1 = serial fallback), SKIP_JOBS
+#   (space-separated exact job names — operator-confirmed in-flight
+#   exclusions; empty = none), PYTHON=interpreter (validated),
+#   AMR_LOCK_MODE=auto|flock|mkdir, DRY_RUN=1 (= --dry-run: validate
+#   inputs, print every command and the SKIP_JOBS exclusions, write
+#   nothing — no lock, no marker, no log, no directory).
 #
 # Usage (m3max, MPS shared — never run other heavy jobs alongside):
 #   nohup bash experiments/ft_worker_m3_time.sh > logs/ft_worker_m3_time_launch.log 2>&1 &
@@ -103,6 +114,20 @@ Concurrency:
   MAX_WORKERS=2 (default)   MAX_WORKERS=1 falls back to serial scheduling
   bash 3.2 has no 'wait -n': idle wait is a polite 0.2s poll (never busy)
 
+SKIP_JOBS handoff (env, space-separated exact job names; default empty):
+  Operator-confirmed in-flight jobs left behind by a killed serial-queue
+  parent — their training child is still running elsewhere. Excluded jobs:
+    - are NEVER dispatched (not even in the first slot); the worker never
+      verifies their artifacts and never writes their markers
+    - are printed prominently in --dry-run and in the driver log
+    - unknown or duplicate names fail closed (exit 2) before any write
+  Final merge gate: after every dispatched job succeeds, any SKIP_JOBS
+  marker still missing makes the worker fail non-zero with a prompt to
+  touch logs/${QUEUE_NAME}_done/<job>.done (only after verifying the
+  child's metrics_${FOLD}.csv is non-empty) — no merge and no ALL DONE
+  until every SKIP_JOBS marker exists. The worker fails fast; it never
+  busy-waits on the in-flight child.
+
 Shared with experiments/ft_queue_m3_time.sh (mutually exclusive schedulers):
   lock      logs/${QUEUE_NAME}.lock   (flock -n; atomic mkdir + owner-pid
               fallback; a dead owner's stale lock is stolen, not wedged)
@@ -115,9 +140,9 @@ Worker-only driver log: logs/${WORKER_NAME}_driver.log
 Reliability (same hardened contract as experiments/ft_queue_fold_lib.sh):
   - first failure stops dispatch; in-flight jobs drain; the worker exits with
     that rc (the drain never masks it); no merge and NO ALL DONE on failure
-  - merge runs only after every job succeeded; fail-closed over
-    metrics_${FOLD}.csv / preds_${FOLD}.csv: empty glob or bad NO_DATA
-    evidence aborts non-zero and ALL DONE is withheld
+  - merge runs only after every dispatched job succeeded AND every SKIP_JOBS
+    marker is present; fail-closed over metrics_${FOLD}.csv / preds_${FOLD}.csv:
+    empty glob or bad NO_DATA evidence aborts non-zero and ALL DONE is withheld
   - ALL DONE appears only after every job AND the merge verified
   - --out-dir/--ckpt-dir are fail-closed guarded: the random trees
     (results/ft01|ft02|ft03|ft_tier1|ft_tier4 and matching models/ trees)
@@ -129,7 +154,8 @@ Options:
                (same via env DRY_RUN=1)
   -h, --help   this text
 
-Env: MAX_WORKERS (default 2; 1 = serial), PYTHON=interpreter (validated),
+Env: SKIP_JOBS (space-separated exact job names; default empty), MAX_WORKERS
+     (default 2; 1 = serial), PYTHON=interpreter (validated),
      AMR_LOCK_MODE=auto|flock|mkdir, DRY_RUN=1.
 
 Run for real:
@@ -153,10 +179,6 @@ if [ "$MAX_WORKERS" -lt 1 ]; then
   echo "[worker] FAIL — MAX_WORKERS must be >= 1 (got '${MAX_WORKERS}')" >&2
   exit 2
 fi
-
-fq_init || exit 1
-DRIVER_LOG="$LOGDIR/${WORKER_NAME}_driver.log"
-fq_validate_inputs scripts/ft_02_fullft_esmc300m.py || exit 1
 
 # ---- G4 tier-1/4 shared 5-cell panel (same as ft_queue_m3_time.sh) ----
 FT01_CELLS=(
@@ -233,15 +255,71 @@ run_job_at() {
   fi
 }
 
+# SKIP_JOBS — operator-confirmed in-flight exclusions (space-separated
+# exact job names). Validated against the 30-job universe BEFORE fq_init so
+# an unknown/duplicate name fails with zero writes. Excluded jobs are never
+# dispatched, never artifact-checked, and never marker-touched by the worker;
+# the final merge is gated on their markers (checked after the dispatch loop).
+SKIP_JOBS="${SKIP_JOBS:-}"
+SKIP_LIST=""
+for _sname in $SKIP_JOBS; do
+  _known=0
+  for _jn in "${JOB_NAMES[@]}"; do
+    if [ "$_jn" = "$_sname" ]; then
+      _known=1
+      break
+    fi
+  done
+  if [ "$_known" -ne 1 ]; then
+    echo "[worker] FAIL — SKIP_JOBS unknown job name: '${_sname}'" \
+      "(not in the 30-job time-fold universe)" >&2
+    exit 2
+  fi
+  for _seen in $SKIP_LIST; do
+    if [ "$_seen" = "$_sname" ]; then
+      echo "[worker] FAIL — SKIP_JOBS duplicate job name: '${_sname}'" >&2
+      exit 2
+    fi
+  done
+  SKIP_LIST="${SKIP_LIST:+$SKIP_LIST }${_sname}"
+done
+is_skipped() {  # is_skipped <job-name> -> 0 when excluded by SKIP_JOBS
+  local _n="$1" _s
+  for _s in $SKIP_LIST; do
+    [ "$_s" = "$_n" ] && return 0
+  done
+  return 1
+}
+SKIP_COUNT=0
+for _sc in $SKIP_LIST; do SKIP_COUNT=$((SKIP_COUNT + 1)); done
+
+fq_init || exit 1
+DRIVER_LOG="$LOGDIR/${WORKER_NAME}_driver.log"
+fq_validate_inputs scripts/ft_02_fullft_esmc300m.py || exit 1
+
 fq_acquire_lock || exit 1
 
 if [ "$DRY_RUN" = 1 ]; then
-  echo "[dry-run]   worker-driver-log=$DRIVER_LOG  max_workers=$MAX_WORKERS (default 2; 1 = serial)"
+  echo "[dry-run]   worker-driver-log=$DRIVER_LOG  max_workers=$MAX_WORKERS (default 2; 1 = serial)  skip_jobs=$SKIP_COUNT"
+  if [ -n "$SKIP_LIST" ]; then
+    echo "[dry-run] SKIP_JOBS: $SKIP_COUNT job(s) excluded from dispatch (operator-confirmed in-flight;" \
+      "worker never verifies their artifacts/markers; final merge gated on their markers):"
+    for _sname in $SKIP_LIST; do
+      echo "[dry-run]   SKIP-JOB $_sname"
+    done
+  fi
   j=0
   while [ "$j" -lt "$TOTAL" ]; do
     run_job_at "$j"
+    if is_skipped "${JOB_NAMES[$j]}"; then
+      echo "[dry-run]   ^ ${JOB_NAMES[$j]} EXCLUDED by SKIP_JOBS — will NOT be dispatched;" \
+        "final merge waits for its marker"
+    fi
     j=$((j + 1))
   done
+  if [ -n "$SKIP_LIST" ]; then
+    echo "[dry-run] (commands above for SKIP-JOB names are informational; dispatch skips them)"
+  fi
   fq_run_merge \
     "results/ft_tier1_${FOLD}:*/s*" \
     "results/ft_tier4_${FOLD}:*/s*"
@@ -317,8 +395,16 @@ reap_finished() {
   RUNNING="$new"
 }
 
-echo "[worker] $(date '+%Y-%m-%dT%H:%M:%S%z') pending=$TOTAL max_workers=$MAX_WORKERS lock=$LOCK markers=$MARKDIR" \
+echo "[worker] $(date '+%Y-%m-%dT%H:%M:%S%z') pending=$TOTAL max_workers=$MAX_WORKERS excluded_skips=$SKIP_COUNT lock=$LOCK markers=$MARKDIR" \
   | tee -a "$DRIVER_LOG"
+if [ "$SKIP_COUNT" -gt 0 ]; then
+  echo "[worker] SKIP_JOBS: $SKIP_COUNT job(s) excluded from dispatch (operator-confirmed in-flight under" \
+    "the old parent; NOT dispatched; worker never verifies their artifacts/markers; final merge gated on their markers):" \
+    | tee -a "$DRIVER_LOG"
+  for _sname in $SKIP_LIST; do
+    echo "[worker]   SKIP-JOB $_sname" | tee -a "$DRIVER_LOG"
+  done
+fi
 
 i=0
 while :; do
@@ -334,6 +420,10 @@ while :; do
     count=0
     for _n in $RUNNING; do count=$((count + 1)); done
     while [ "$i" -lt "$TOTAL" ] && [ "$count" -lt "$MAX_WORKERS" ]; do
+      if is_skipped "${JOB_NAMES[$i]}"; then
+        i=$((i + 1))  # SKIP_JOBS: advance without dispatching (no marker/artifact touch)
+        continue
+      fi
       dispatch_next "$i"
       i=$((i + 1))
       count=$((count + 1))
@@ -353,9 +443,33 @@ if [ "$FAIL_RC" -ne 0 ]; then
   exit "$FAIL_RC"
 fi
 
-# Merge only after every job succeeded. Fail-closed: any empty glob or bad
-# NO_DATA evidence exits non-zero here (fq_run_merge), before fq_finish —
-# ALL DONE is never printed on a partial merge.
+# SKIP_JOBS merge gate: every excluded job must carry its operator-written
+# marker before merging — marker presence only, never an artifact check (the
+# worker must not verify or forge these jobs' outputs; their training child
+# may still be writing). Fail fast with a prompt instead of busy-waiting on
+# the child; ALL DONE stays withheld until every SKIP_JOBS marker exists.
+if [ "$SKIP_COUNT" -gt 0 ]; then
+  _missing=""
+  for _sname in $SKIP_LIST; do
+    if [ ! -f "$MARKDIR/$_sname.done" ]; then
+      _missing="${_missing:+$_missing }$_sname"
+    fi
+  done
+  if [ -n "$_missing" ]; then
+    echo "[worker] FAIL — SKIP_JOBS marker(s) still missing: $_missing" | tee -a "$DRIVER_LOG"
+    echo "[worker] the in-flight training child must finish first: verify its" \
+      "results/ft_tier{1,4}_time/<slug>/s<seed>/metrics_time.csv is non-empty, then run:" \
+      | tee -a "$DRIVER_LOG"
+    echo "[worker]   touch $MARKDIR/<job>.done   (one per name above), rerun this script to merge;" \
+      "no ALL DONE until every SKIP_JOBS marker exists" | tee -a "$DRIVER_LOG"
+    exit 1
+  fi
+fi
+
+# Merge only after every dispatched job succeeded AND every SKIP_JOBS marker
+# is present. Fail-closed: any empty glob or bad NO_DATA evidence exits
+# non-zero here (fq_run_merge), before fq_finish — ALL DONE is never printed
+# on a partial merge.
 fq_run_merge \
   "results/ft_tier1_${FOLD}:*/s*" \
   "results/ft_tier4_${FOLD}:*/s*"

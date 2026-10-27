@@ -21,6 +21,13 @@ closed with no ALL DONE), fail-stop with the failing rc surviving the drain,
 --dry-run / DRY_RUN=1 with zero side effects, bad MAX_WORKERS failing closed
 before any write, --help, and random/family tree isolation.
 
+SKIP_JOBS handoff: the operator-confirmed in-flight exclusion list is never
+dispatched (no run, no worker-side artifact/marker check), unknown/duplicate
+names fail closed with zero writes, the final merge is gated on the skip
+markers (missing -> fail-fast touch-prompt, no merge, no ALL DONE; present ->
+merge including the skip job's artifacts), and --dry-run prints the
+exclusions prominently while writing nothing.
+
 CI-light rule (AGENTS): stdlib only at module level; pandas — needed by the
 scripts' merge heredoc in the child interpreter — is gated per test with
 pytest.importorskip("pandas").
@@ -357,6 +364,7 @@ def test_help_documents_shared_lock_markers_and_workers(repo):
     assert "logs/ft_queue_m3_time.lock" in out
     assert f"{MARKDIR}" in out
     assert "MAX_WORKERS" in out and "ft_queue_m3_time.sh" in out
+    assert "SKIP_JOBS" in out  # handoff env documented in --help
     assert "ALL DONE" in out
     assert full_state(repo) == before  # --help writes nothing
 
@@ -750,3 +758,165 @@ def test_lying_driver_rc0_empty_artifact_never_gets_marker(repo):
     assert "done marker NOT written" in log
     assert "[queue] ALL DONE" not in log
     assert not list((repo / MARKDIR).glob("*.done"))
+
+
+# ---------------------------------------------------------------- SKIP_JOBS
+
+# The canonical in-flight handoff job: the first tier1 job of the serial
+# queue (the one still training under the old parent when switching).
+SKIP_NAME, SKIP_ARGV = expected_jobs()[0]
+
+
+def test_skip_jobs_excluded_from_start_others_run_two_way(repo):
+    """SKIP_JOBS job is never dispatched (no run, no ready file) from the
+    very first slot; the other 29 jobs still overlap 2-wide; with its marker
+    already present the final merge succeeds and ALL DONE prints."""
+    pytest.importorskip("pandas")
+    markdir = repo / MARKDIR
+    markdir.mkdir(parents=True, exist_ok=True)
+    (markdir / f"{SKIP_NAME}.done").write_text("")  # operator already completed it
+    gate = repo / "logs" / "release_gate"
+    ready = repo / "logs" / "ready"
+    env = queue_env(
+        repo,
+        SKIP_JOBS=SKIP_NAME,
+        FAKE_READY_DIR=str(ready),
+        FAKE_GATE=str(gate),
+        FAKE_GATE_SECS="120",
+    )
+    proc, log = start_script(repo, WORKER, env, "worker.out")
+    try:
+        assert wait_for(
+            lambda: ready.exists() and len(list(ready.glob("*.ready"))) >= 2, 60
+        ), "2-way concurrency never observed"
+        names = sorted(p.name for p in ready.glob("*.ready"))
+        assert len(names) == 2  # gate held: slots cannot free, a 3rd cannot start
+        # the excluded job never started; the two in-flight are the NEXT jobs
+        assert names == sorted(
+            [
+                "results_ft_tier1_time_klebsiella-pneumoniae-meropenem_s43.ready",
+                "results_ft_tier1_time_klebsiella-pneumoniae-meropenem_s44.ready",
+            ]
+        ), names
+        gate.touch()
+        proc.wait(timeout=300)
+        assert proc.returncode == 0, proc.returncode
+    finally:
+        gate.touch()
+        if proc.poll() is None:
+            kill_group(proc)
+        log.close()
+    argvs = runs(repo)
+    assert SKIP_ARGV not in argvs  # excluded from the start, never ran
+    assert len(argvs) == 29
+    assert len({tuple(a) for a in argvs}) == 29
+    assert dispatch_names(repo) == [n for n, _ in expected_jobs() if n != SKIP_NAME]
+    dlog = (repo / WORKER_DRIVER_LOG).read_text()
+    assert f"[worker]   SKIP-JOB {SKIP_NAME}" in dlog  # prominent in driver log
+    assert "[queue] ALL DONE" in dlog
+    for rel in merged_outputs():
+        path = repo / rel
+        assert path.exists() and path.stat().st_size > 0, rel
+
+
+def test_skip_jobs_missing_marker_blocks_merge_fail_fast(repo):
+    """All dispatched jobs finish but the SKIP_JOBS marker is absent (child
+    still training): the worker fails non-zero with a touch-prompt, runs no
+    merge, and withholds ALL DONE — fail fast, never busy-wait. The other 29
+    jobs ran exactly once and keep their own markers for resume."""
+    # No pandas needed: the gate exits before fq_run_merge is ever invoked.
+    env = queue_env(repo, SKIP_JOBS=SKIP_NAME)
+    res = run_script(repo, WORKER, env)
+    assert res.returncode != 0
+    argvs = runs(repo)
+    assert SKIP_ARGV not in argvs
+    assert len(argvs) == 29  # everyone else ran exactly once
+    out = res.stdout + res.stderr
+    assert "SKIP_JOBS marker(s) still missing" in out
+    assert SKIP_NAME in out  # the prompt names the missing job
+    assert "touch" in out and MARKDIR in out  # and the exact recovery command
+    dlog = (repo / WORKER_DRIVER_LOG).read_text()
+    assert f"[worker]   SKIP-JOB {SKIP_NAME}" in dlog  # exclusion printed up front
+    assert "[queue] ALL DONE" not in dlog
+    # merge never ran: no root-level merged tables
+    assert not (repo / "results" / "ft_tier1_time" / "metrics_time.csv").exists()
+    assert not (repo / "results" / "ft_tier4_time" / "metrics_time.csv").exists()
+    # the dispatched jobs still hold their markers (resume unit intact)
+    assert len(list((repo / MARKDIR).glob("*.done"))) == 29
+    assert not (repo / MARKDIR / f"{SKIP_NAME}.done").exists()  # worker never forges it
+
+
+def test_skip_jobs_marker_touched_then_rerun_merges(repo):
+    """After the in-flight child finishes the operator touches the marker;
+    the rerun dispatches nothing new, passes the gate, merges (including the
+    skip job's artifacts) and prints ALL DONE."""
+    pd = pytest.importorskip("pandas")
+    markdir = repo / MARKDIR
+    markdir.mkdir(parents=True, exist_ok=True)
+    for name, argv in expected_jobs():
+        if name == SKIP_NAME:
+            continue  # still in flight under the old parent
+        out = repo / opt_of(argv, "--out-dir")
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "metrics_time.csv").write_text("species,drug,auroc\nKp,mero,0.5\n")
+        (out / "preds_time.csv").write_text("id,pred\n1,0.5\n")
+        (markdir / f"{name}.done").write_text("")
+    # child still running: no skip marker -> gate fails, no merge
+    res = run_script(repo, WORKER, queue_env(repo, SKIP_JOBS=SKIP_NAME))
+    assert res.returncode != 0
+    assert runs(repo) == []  # 29 markers already valid: nothing re-ran
+    assert "SKIP_JOBS marker(s) still missing" in res.stdout
+    assert not (repo / "results" / "ft_tier1_time" / "metrics_time.csv").exists()
+    # child finished: artifact non-empty, operator writes the marker
+    skip_out = repo / opt_of(SKIP_ARGV, "--out-dir")
+    skip_out.mkdir(parents=True, exist_ok=True)
+    (skip_out / "metrics_time.csv").write_text("species,drug,auroc\nKp,mero,0.5\n")
+    (skip_out / "preds_time.csv").write_text("id,pred\n1,0.5\n")
+    (markdir / f"{SKIP_NAME}.done").write_text("")
+    res2 = run_script(repo, WORKER, queue_env(repo, SKIP_JOBS=SKIP_NAME))
+    assert res2.returncode == 0, res2.stdout + res2.stderr
+    assert runs(repo) == []  # still nothing dispatched; exclusion holds
+    dlog = (repo / WORKER_DRIVER_LOG).read_text()
+    assert "[queue] ALL DONE" in dlog
+    for rel in merged_outputs():
+        path = repo / rel
+        assert path.exists() and path.stat().st_size > 0, rel
+    # the skip job's artifacts were merged in (operator-produced, 15+15 rows)
+    df = pd.read_csv(repo / "results" / "ft_tier1_time" / "metrics_time.csv")
+    assert len(df) == 15
+    df4 = pd.read_csv(repo / "results" / "ft_tier4_time" / "metrics_time.csv")
+    assert len(df4) == 15
+
+
+@pytest.mark.parametrize("kind", ["unknown", "duplicate"])
+def test_skip_jobs_unknown_or_duplicate_fails_closed(repo, kind):
+    """A SKIP_JOBS name outside the 30-job universe (or repeated) fails
+    closed with exit 2 BEFORE fq_init — zero writes, zero jobs."""
+    bad = "ftt1_definitely_not_a_job_s99" if kind == "unknown" else f"{SKIP_NAME} {SKIP_NAME}"
+    before = full_state(repo)
+    res = run_script(repo, WORKER, queue_env(repo, SKIP_JOBS=bad))
+    assert res.returncode == 2
+    assert "SKIP_JOBS" in res.stderr
+    assert kind in res.stderr  # "unknown" / "duplicate"
+    assert runs(repo) == []
+    assert full_state(repo) == before  # validated before any mkdir/lock/marker
+
+
+def test_dry_run_shows_skip_exclusions_zero_side_effects(repo):
+    """--dry-run with SKIP_JOBS: still prints all 30 commands, prominently
+    lists the exclusion (header + per-job annotation), and writes nothing."""
+    before = full_state(repo)
+    res = run_script(
+        repo, WORKER, queue_env(repo, SKIP_JOBS=SKIP_NAME), args=("--dry-run",)
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert res.stderr == ""
+    out = res.stdout
+    assert out.count("[dry-run] WOULD RUN") == 30  # every command still printed
+    assert "skip_jobs=1" in out
+    assert f"[dry-run]   SKIP-JOB {SKIP_NAME}" in out
+    assert f"{SKIP_NAME} EXCLUDED by SKIP_JOBS" in out
+    assert "[queue] DRY-RUN OK" in out
+    assert "ALL DONE" not in out
+    assert runs(repo) == []
+    assert full_state(repo) == before
