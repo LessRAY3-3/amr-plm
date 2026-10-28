@@ -509,18 +509,29 @@ VIRAL_ORG 规则直接矛盾；且产物词表与代码词表不同——**该�
 ---
 
 ## 8. P2 — 95% 去重敏感性 / G2 rules 工具基线
-不应盲派（依赖外部条件）。
+95% 去重敏感性**已完成**（见 §8.1）；G2 rules 基线仍**不应盲派**（§8.2）。
 
-### 8.1 95% 近重复去重敏感性
-- **依赖**：MMseqs2（m3max）。**红线**：只进新目录 `data/processed/dedup95/`、
-  `results/dedup95/`；frozen splits 与 audit_v3 一字不动。
-- 最小设计：`mmseqs easy-cluster`（`--min-seq-id 0.95`，linclust 模式）对
-  `data/processed/allele_seqs.fa`（355 等位）聚类 → 簇代表制重建训练视图 →
-  在新 splits（`data/processed/splits_dedup95/`，独立四件套+校验和）上重跑
-  21 号（random+clonal）与 ft03 1 档抽样，报 Δ 敏感性对照表。
-- **阻塞条件/待确认**：去重单元口径（等位级 for 研究 B vs 基因组行级 for 研究 A）
-  AGENTS.md 未细分——需用户一行确认，勿自定。缺 MMseqs2 即阻塞。
-- 产出口径：全部按"waiver 之上的补充敏感性"表述，不追溯改任何结论。
+### 8.1 95% 近重复去重敏感性：**已完成（2026-10-28，m4air）**
+- **执行**：仓库内 `third_party/mmseqs-18-8cc5c`（未改系统）
+  `easy-linclust --min-seq-id 0.95 --cov-mode 1 -c 0.8`——354 allele →
+  **74 簇**（cluster sha `3f59a844…fdf4c5`）。**簇审计**：random 31 跨侧
+  簇（test genomes 携带共享簇 1937/2701=71.71%——口径是"携带共享 95%
+  等位簇的基因组"、非近重复基因组占比）、genome_clonal 34、time 20、
+  family 0 → 触发敏感性。
+- **净化切分**：朴素 `splits_dedup95/`（test 54 不可用）仅本地诊断不入库；
+  **`splits_dedup95_purged/`**：test 12670 行逐元素不变，train
+  51017→13806 行（3191 genomes、排除 7610），共享簇=0，16/20
+  verified_split 通过。
+- **结果（`results/dedup95/`，B=10,000、3-seed；16 格可评估、18 行
+  UNAVAILABLE）**：logreg 3 显著正/6 显著负/7 不确定；rf 3/5/8；xgb 0/2/14。
+  严格正向例（logreg）：Kp aztreonam +0.043057 [0.040403, 0.500000]、
+  Ec meropenem +0.060817 [0.022727, 0.073395]、Ec imipenem +0.049710
+  [0.014093, 0.070214]。presence logreg 绝对均值 0.962446→0.716999；
+  净化 delta 均值 logreg −0.161555 / rf −0.024495 / xgb −0.028262。
+- **口径红线**：原 G2 random 0/17 为**历史原切分结果**，净化口径下**不完全
+  稳健**；**绝不写"所有切分基线更强"或"pLM 全面胜出"**。不改
+  audit_v3/原四折/原门判；family 两格 superior 不因此删除；time 仍运行。
+  产出口径：waiver 之上的补充敏感性（LOG 2026-10-28）。
 
 ### 8.2 G2 rules 工具基线（RGI / AMRFinderPlus）
 - **依赖**：CARD/RGI 生产环境（win4070 `~/localDB`）+ AMRFinderPlus+DB（m3max）；
@@ -546,6 +557,7 @@ VIRAL_ORG 规则直接矛盾；且产物词表与代码词表不同——**该�
 | P0c 完成 | LOG.md、proposal 附录 B #1、methodology.md G3b 行、README | 依判定改写：ΔCI 齐全则 G3b 可称完整 PASS（带 WT-LR 定义引用）；否则补记仍缺项；baseline 三分命名入表 |
 | P1 family 收口 + time 启动/双工 | **family 已完成；time 双工运行中**（2026-10-27） | LOG 2026-10-27 family 条 + time 启动条 + m3 双工优化条；`g4_tiers_summary.md` family 节（random 节不动）；known_issues P1 改 family 完成/time 双工运行+watcher；README/report*/proposal/methodology/interview/case_report family 注记；结果 force-add |
 | SAE 完成 | LOG.md、known_issues、proposal 附录/methodology/interview/sae_design | pooled-BH 全局显著计数已再生（993/3099/230/218）；min-q 仅留历史；16 文件 force-add |
+| 95% 去重敏感性 | **已完成**（2026-10-28 m4air） | LOG 2026-10-28 条目；known_issues 项移"本轮已修"；AGENTS/methodology/proposal/interview/README/report* 简短 dedup95 注记；`dedup95_purged` 等 force-add |
 | 29 | LOG.md、known_issues、report_draft* 分组段 | summary_full producer 补记、移组清单、29 v2 结论 |
 | P2 | LOG.md、known_issues | 启动即记设计与依赖判定；结果无论正负入 LOG |
 
@@ -566,7 +578,7 @@ ruff+pytest）。
 | P1 G4 family/time | **family 已完成并独立验证**（39 格分母齐；TOST 0/8/2/6/23；两格 superior）；**time 运行中——m3 已切双工**（23:28 CST，worker 63007 + watcher 63529，在飞 s42 未中断、load ~0.45→~1.26、**提速未测不得称 1.4x**；win4070 队列不变） | win4070+m3→m4air | time 总验收待五档 delta 收齐后 m4 跑 `g4_tost_fold --fold time`；不称四切分完整验证 | family 已完成；time 双工运行中 |
 | SAE pooled-BH | **已完成并取回 m4**（q_pooled 校验通过；全局显著 latent 993/3099/230/218） | m3→m4air | 16 文件 force-add；gate 阴性结论不变 | 已完成 |
 | 29 assay→group | **不应盲派** | — | 先恢复权威映射（§7），拿到才写 producer | 视映射获取 |
-| P2 95% 去重 | **不应盲派** | m3max | 等 MMseqs2+去重单元口径确认 | 新实验，另行排期 |
+| P2 95% 去重 | **已完成**（2026-10-28 m4air：dedup95_purged 敏感性；不改原门判） | m4air | 16 格配对：logreg 3 显著正/6 显著负/7 不确定、rf 3/5/8、xgb 0/2/14；原 random 指标谨慎解读 | 已完成 |
 | P2 G2 rules | **不应盲派** | win4070/m3max | 等 CARD/RGI 环境+drug-class 映射签核 | 外部实验，另行排期 |
 
 **剩余需人确认的三点**（见 §0 末）：WT-LR 特征口径一行确认；29 权威映射源的获取

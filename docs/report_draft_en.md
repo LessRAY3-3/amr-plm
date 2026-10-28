@@ -101,7 +101,19 @@ interpretability; ESM3-open generative design (license snapshotted).
 ### 4.1 Study A — rules are strong in-distribution; embeddings partially rescue family extrapolation
 Presence logreg reaches AUROC 0.96–0.98 on 17 cells (ECE 0.039); frozen ESMC-600M
 embeddings flip 0/17 on the pre-registered splits → G2 failed; main line moved
-to Study B. **Family-extrapolation fold (added 2026-10-24):** the presence
+to Study B. **dedup95 sensitivity addendum (2026-10-28):** a 95%-allele-cluster
+audit found 31 clusters shared across train/test on the original random split
+(1937/2701 = 71.71% of test genomes *carry* a shared cluster — carrier
+fraction, not a near-duplicate-genome fraction). On the purged split
+(`dedup95_purged`; train 51017→13806 rows, shared clusters = 0), 16 evaluable
+cells (B=10,000, 3-seed) give logreg 3 significant-positive / 6
+significant-negative / 7 uncertain (rf 3/5/8; xgb 0/2/14); absolute presence
+logreg AUROC falls 0.962446→0.716999. The historical 0/17 is **not fully
+robust** under purging (a few pLM-positive cells appear, e.g. Kp aztreonam
+logreg +0.043 [0.040, 0.500]) — neither "baseline stronger everywhere" nor a
+pLM sweep; original splits and gates are unchanged.
+
+**Family-extrapolation fold (added 2026-10-24):** the presence
 baseline collapses (logreg median 0.42; Ec ampicillin 0.048 — unseen genes are
 all-zero out of vocabulary), while frozen ESMC embeddings **flip 10/24 cells**
 (ΔCI_lo>0; rf median Δ +0.131), rescuing the worst collapses (pip-tazo
@@ -327,7 +339,10 @@ and generative design (S181T) points from explanation to design.
 
 ## Appendix: decision gates
 G0' weights/license PASS (biohub MIT; ESM3-open license snapshotted) · G1 data
-card 17 PASS / 5 CASE_ONLY · G2 embedding increment FAILED (0/17) · G3a zero-shot
+card 17 PASS / 5 CASE_ONLY · G2 embedding increment FAILED (0/17 on the
+original splits; **dedup95_purged sensitivity 2026-10-28**: 16 cells → logreg
+3 positive / 6 negative / 7 uncertain — 0/17 not fully robust under purging,
+gates unchanged) · G3a zero-shot
 calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan: 6B 0.758,
 **not a full pre-registered PASS** (WT-LR baseline and difference CI not run;
 point-estimate reporting only) · G4 fine-tuning economics **random 0/39 five

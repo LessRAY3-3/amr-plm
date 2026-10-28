@@ -73,6 +73,19 @@
    复核）的"待恢复"边界**关闭**；SAE 显著计数与 family delta 行数/状态
    不变。39 格 family TOST 已出（见下 P1 项）；time 其后已启动（见 P1
    项 time 段）。
+9. **95% 去重敏感性已补做（2026-10-28，m4air）**：仓库内
+   `third_party/mmseqs-18-8cc5c` 对 354 allele 聚 **74 个 95% 簇**
+   （cluster sha `3f59a844…fdf4c5`）；审计：random **31 跨侧簇**、test
+   genomes 携带共享簇 **1937/2701=71.71%**（**是"携带共享 95% 等位簇的
+   基因组"，不是 71.71% 近重复基因组**）、genome_clonal 34 簇、time 20 簇、
+   family 0 簇。**`dedup95_purged`**：test 12670 行逐元素不变，train
+   51017→13806 行（3191 genomes，排除 7610），共享簇=0，16/20
+   verified_split 通过（朴素 test54 split 仅本地诊断不入库）。16 格配对
+   （B=10,000、3-seed；18 行 UNAVAILABLE 不写 0/17）：logreg 3 显著正/
+   6 显著负/7 不确定、rf 3/5/8、xgb 0/2/14；presence logreg 绝对均值
+   0.962446→0.716999。
+   **原 random 等指标在净化口径下不完全稳健，引用需谨慎**；**不改
+   audit_v3/原四折/原门判**，原预注册历史不改（LOG 2026-10-28）。
 
 ## 今晚补跑 / 外部待办（未关闭；方案见 `docs/rerun_plan_2026-10-26.md`）
 
@@ -126,15 +139,12 @@
    线无同切分评测；G2 判定（0/17 未过）是在 presence-logreg/rf/xgb +
    pooled_kmer 对照下成立的。需 CARD/RGI 生产环境 + drug-class 映射签核
    （runbook §8.2）。
-5. **95% 近重复去重未执行**（不应盲派；waiver 之上的敏感性实验）：MMseqs2 95%
-   linclust 从未跑；frozen splits 以未去重标签行冻结。补做只进新目录、不追溯
-   改结论（runbook §8.1；去重单元口径待用户确认）。
-6. **嵌套 ft01 结果树（`amr-plm/results/ft01/`，gitignored、未跟踪）**：
+5. **嵌套 ft01 结果树（`amr-plm/results/ft01/`，gitignored、未跟踪）**：
    疑似跑错 cwd 的残留树，可能是唯一实验产物——**保留不删**；待人工核对内容
    是否与 `results/ft01` / `results/ft_paired_delta` 重复后归档或删除。
-7. **`12` 号全量 main() 需在装有 amrfinder+DB 的机器复跑一次交叉验证**
+6. **`12` 号全量 main() 需在装有 amrfinder+DB 的机器复跑一次交叉验证**
    （报告段已等价重生成）。
-8. **文献年份口径**：KPC-2 定向进化集（Dabos et al.，doi:10.1038/s41559-025-
+7. **文献年份口径**：KPC-2 定向进化集（Dabos et al.，doi:10.1038/s41559-025-
    02804-6）正式卷期年以出版社元数据为准（仓库证据指向 2025，历史文档见 2026
    写法）；不猜、引用带 DOI。
 ## 后续研究引子（非当前待办）

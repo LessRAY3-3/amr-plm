@@ -13,6 +13,12 @@
   `s43|s44/joint_summary_random.csv`
 - **dump** = `results/ft_paired_delta/presence_preds/`（本卷宗配套补产物，见 §6 说明）
 - **panel** = `results/prosst_kpc_panel/scores.csv`
+- **dedup95** = `results/dedup95/`、`data/processed/splits_dedup95_purged/`
+  （本卷宗不直接引用其数字；**95% 去重敏感性补做注记（2026-10-28）**：
+  原 random 0/17 在 `dedup95_purged` 净化口径下不完全稳健——16 格配对
+  logreg 3 显著正/6 显著负/7 不确定（rf 3/5/8、xgb 0/2/14），presence
+  logreg 绝对均值 0.962446→0.716999；**不改原门判与本卷宗既有数字**，
+  详见 LOG 2026-10-28）。
 
 ---
 

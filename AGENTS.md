@@ -43,8 +43,10 @@
   family 家族外推 / time ≤2017|2018–2023）。**as-executed 偏差（2026-10-26）**：
   G4 五档只跑 random（+ ft03 genome_clonal 救援），family/time **尚未跑**
   （补跑方案 `docs/rerun_plan_2026-10-26.md`）——收齐并验收前 G4 不得称四切分
-  完整验证；另 **95% 近重复去重未执行（waiver）**，全部结果按未去重口径解读。
-  详见 `experiments/LOG.md` 2026-10-26 总勘误条。
+  完整验证；**95% 近重复去重已于 2026-10-28 补做独立敏感性**
+  （`dedup95_purged`，不改 audit_v3/原四折/原门判）——原 random 0/17 等
+  指标在净化口径下不完全稳健，引用需带敏感性注记。详见
+  `experiments/LOG.md` 2026-10-26 总勘误条与 2026-10-28 dedup95 条。
 - ruff line-length 100（select: E4,E7,E9,F）+ pytest slow marker +
   CI 从第 1 天生效；决策门（G0'–G5）结论必落 `experiments/LOG.md`。
   **G 门语义备忘**：G3 拆 G3a（TEM-1 per-assay Spearman vs ESM2 参考 − 0.02）

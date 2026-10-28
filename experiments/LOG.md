@@ -10,6 +10,49 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-28 · 95% 去重敏感性补做收口：簇审计触发 → dedup95_purged 净化切分 → 16 格配对结果（m4air）
+
+- **问题（P2/数据工程规范 1）**：原 waiver 的 95% 近重复去重能否补做为独立
+  敏感性实验，且不改 audit_v3 / 原四折 / 原门判？
+- **簇审计（触发敏感性）**：m4air 用仓库内 `third_party/mmseqs-18-8cc5c`
+  （**未改系统**）对 `allele_seqs.fa` easy-linclust（`--min-seq-id 0.95
+  --cov-mode 1 -c 0.8`）——**354 allele → 74 个 95% 簇**，cluster TSV
+  sha256=`3f59a8446858f36e7b361615bd741a925949ec815ff3f62e9a56f24536fdf4c5`。
+  对照 frozen splits：**random 31 个跨 train/test 簇**（涉及 test genomes
+  **1937/2701=71.71%**——注意口径：这是"**携带共享 95% 等位簇的基因组**"，
+  **不是 71.71% 近重复基因组**）；genome_clonal **34 簇**、time **20 簇**、
+  family **0 簇**。审计判定：值得跑敏感性（`results/dedup95/summary.json`）。
+- **净化切分（dedup95_purged）**：朴素 `dedup95` grouped split（test 54
+  不可用）**仅留本地诊断、不入库、不作基线**。改用 **`dedup95_purged`**：
+  原 random **test 12670 行逐元素不变**；train **51017→13806 行**
+  （genomes **3191**，**7610** 个 train genomes 被净化排除）；train/test
+  **共享簇=0**；**16/20 verified_split 通过**。产物
+  `data/processed/splits_dedup95_purged/`（npz+csv+json+sha sidecars）。
+- **配对结果（presence/embedding 均 B=10,000、3-seed；16 格可评估，
+  18 模型行 UNAVAILABLE_CLASS_COUNTS——不再直接写 0/17）**：
+  logreg **3 显著正 / 6 显著负 / 7 不确定**；rf **3/5/8**；xgb **0/2/14**。
+  严格正向例（logreg，CI 全正）：Kp aztreonam Δ=**+0.043057**
+  [0.040403, 0.500000]、Ec meropenem **+0.060817** [0.022727, 0.073395]、
+  Ec imipenem **+0.049710** [0.014093, 0.070214]（rf 另有 3 格 CI 全正；
+  CI 宽/不确定照写，不挑）。匹配 OK 格绝对均值：presence logreg 原
+  **0.962446 → 净化 0.716999**；embedding logreg 净化 **0.555445**；
+  净化 delta 均值 logreg **−0.161555**、rf **−0.024495**、xgb **−0.028262**
+  ——**绝对指标受同源结构影响明显，相对比较也非完全稳健，但不是全面翻盘**。
+- **正确口径（限制）**：原 G2 random **0/17 是历史原切分结果**，在 95%
+  净化口径下**不完全稳健**（出现少量 pLM 正向格）；**绝不写"所有切分基线
+  更强"或"pLM 全面胜出"**。family 原有两格 superior **不因此删除**；
+  time **仍运行**。**不改 audit_v3 / 原四折 / 原门判**；原预注册历史不改，
+  附录补结果。95% 去重从"未执行 waiver"更新为"**已补做独立敏感性**"。
+- **入库**：主 agent force-add `data/processed/dedup95/`、
+  `data/processed/splits_dedup95_purged/`（含 npz）、`results/dedup95/`
+  全部产物与 sha sidecars；`data/processed/splits_dedup95/`（test54 朴素
+  split）**仅本地诊断不入库**；third_party binary **不入库**。
+- **headline 数字**：dedup95_purged 16 格配对——logreg 3 显著正/6 显著负/
+  7 不确定、rf 3/5/8、xgb 0/2/14；presence logreg 绝对均值
+  0.962446→0.716999。3-seed mean ± std = N/A（Δ+CI 口径，B=10,000）。
+- **commit**：`c5198da`
+- **产出机器署名**：m4air（MMseqs2 聚类、审计、净化切分、21 号重跑与文档）。
+
 ## 2026-10-27 · m3 time 队列切换双工优化：在飞交接 + 竞态修复，提速倍数未测（m3 + win4070）
 
 - **问题（P1 time 吞吐）**：win4070 GPU 已打满、m3 串行队列有调度空间——

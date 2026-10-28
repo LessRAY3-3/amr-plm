@@ -28,7 +28,9 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
   ≤2017|2018–2023**，`collection_year`）；frozen splits 复现校验失败即 abort；
   3-seed mean±std + paired bootstrap（B=10,000）95% CI；对手 = presence 特征
   （logreg/rf/xgb）、3-mer/pooled_kmer、冻结 ESMC-600M/ESM-2 650M 嵌入。
-  **口径注意**：95% 近重复去重**未执行**（waiver，LOG 2026-10-26）；预注册的
+  **口径注意**：95% 近重复去重原未执行（历史 waiver），**2026-10-28 已补做
+  独立敏感性**（`dedup95_purged`；原 random 0/17 在净化口径下不完全稳健，
+  有少量 pLM 正向格——引用需带注记，不是全面翻盘）；预注册的
   RGI/AMRFinderPlus **规则工具对照未跑**（as-executed 偏差）——被追问就照直说。
 - **终判怎么答**：主表 1 的核心是 **random 与克隆切分的落差**（"random vs
   clone"时刻，presence 中位 AUROC 0.96–0.98）；G2（genome_clonal 上冻结嵌入
@@ -164,7 +166,8 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
    单例组处理；时间切分只用采样时间（`collection_year`，不用入库时间）；
    frozen splits 复现校验失败即 abort；主表 1 就是专门暴露 random 虚高的。
    照直说的限制：genome_clonal **不是 40% identity 隔离**（家族隔离由 family
-   折承担）；**95% 近重复去重未执行**（waiver）。
+   折承担）；**95% 近重复去重已补做独立敏感性**（2026-10-28，`dedup95_purged`
+   ——原 random 指标在净化口径下不完全稳健，如实带注记）。
 2. **"BV-BRC 标签噪声那么大，你们的数字可信吗？"**
    三条防线：①**来源三级分类 + confirmed-laboratory only**（剔除 11,074 条
    `predicted` 与 20,124 条 `unverified`，audit_v3 留痕；XGBoost 预测行混进来

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "tool": "mmseqs",
+  "tool_version": "8cc5ce367b5638c4306c2d7cfc652dd099a4643f",
+  "command": "third_party/mmseqs-18-8cc5c/mmseqs/bin/mmseqs easy-linclust data/processed/allele_seqs.fa /var/folders/60/f144lgn97zg1y9wcvg2v5thh0000gn/T//amr_dedup95_uVQnIQ/allele95 /var/folders/60/f144lgn97zg1y9wcvg2v5thh0000gn/T//amr_dedup95_uVQnIQ/tmp --min-seq-id 0.95 --cov-mode 1 -c 0.8",
+  "canonical_command": "easy-linclust --min-seq-id 0.95 --cov-mode 1 -c 0.8",
+  "min_seq_id": 0.95,
+  "cov_mode": 1,
+  "coverage": 0.8,
+  "inputs": {
+    "fasta": {"path": "data/processed/allele_seqs.fa", "sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026"},
+    "variants": {"path": "data/processed/amrfinder_variants.csv", "sha256": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce"},
+    "labels": {"path": "data/processed/audit_v3/labels_genome_drug.csv", "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"}
+  },
+  "output": {"path": "data/processed/dedup95/allele95_cluster.tsv", "sha256": "3f59a8446858f36e7b361615bd741a925949ec815ff3f62e9a56f24536fdf4c5"},
+  "created_utc": "2026-10-28T03:44:46Z"
+}

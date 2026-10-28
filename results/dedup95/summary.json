@@ -1,0 +1,139 @@
+{
+  "schema_version": 2,
+  "audit": "dedup95_near_duplicate_leakage",
+  "provenance": {
+    "labels": {
+      "path": "data/processed/audit_v3/labels_genome_drug.csv",
+      "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+      "n_rows": 63687
+    },
+    "variants": {
+      "path": "data/processed/amrfinder_variants.csv",
+      "sha256": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce",
+      "n_rows": 102625,
+      "n_protein_allele_rows": 43255,
+      "n_unique_alleles": 355
+    },
+    "cluster_tsv": {
+      "path": "data/processed/dedup95/allele95_cluster.tsv",
+      "sha256": "3f59a8446858f36e7b361615bd741a925949ec815ff3f62e9a56f24536fdf4c5",
+      "n_pairs": 354,
+      "n_components": 74
+    },
+    "splits_dir": "data/processed/splits",
+    "splits": {
+      "random": {
+        "npz_path": "data/processed/splits/random.npz",
+        "arrays_sha256": "757c2e7c5840f3e5d60fe514b2355690c9720588d1fcba7535e3da6b20c55e69",
+        "labels_sha256_in_npz": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "labels_sha256_match": true
+      },
+      "genome_clonal": {
+        "npz_path": "data/processed/splits/genome_clonal.npz",
+        "arrays_sha256": "548218cc52cad718bb5efebf739d787d94c059f9c53ea7a244acc2cc1247221d",
+        "labels_sha256_in_npz": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "labels_sha256_match": true
+      },
+      "family": {
+        "npz_path": "data/processed/splits/family.npz",
+        "arrays_sha256": "dd5d981dbb389cc011e362a8bbe7daf34514440ce52edd81f8bf704e56996d77",
+        "labels_sha256_in_npz": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "labels_sha256_match": true
+      },
+      "time": {
+        "npz_path": "data/processed/splits/time.npz",
+        "arrays_sha256": "6fc5bb5ef0f9e2840589d40e157cbe191044e37b03d7369c8542a54cb8b5d66f",
+        "labels_sha256_in_npz": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "labels_sha256_match": true
+      }
+    }
+  },
+  "mapping": {
+    "method": "allele_id->genome_id from scripts/17b_embed_alleles.py protein_allele_rows (bla + element_subtype=AMR; promoter/POINT excluded); connected components over rep/member edges of the 95% TSV",
+    "cluster_id": "canonical = lexicographically smallest allele_id in component",
+    "unmapped_policy": "label genomes with no TSV-mapped allele form singletons (never shared)",
+    "n_tsv_alleles_mapped": 354,
+    "n_covered_genomes": 9552,
+    "frac_covered_genomes": 0.707451,
+    "n_unmapped_label_genomes": 3950
+  },
+  "splits": {
+    "random": {
+      "n_train_rows": 51017,
+      "n_test_rows": 12670,
+      "n_train_genomes": 10801,
+      "n_test_genomes": 2701,
+      "n_shared_clusters": 31,
+      "leakage_found": true,
+      "n_train_genomes_in_shared_clusters": 7598,
+      "frac_train_genomes_in_shared_clusters": 0.703453,
+      "n_test_genomes_in_shared_clusters": 1937,
+      "frac_test_genomes_in_shared_clusters": 0.717142,
+      "max_shared_cluster_genomes": 5898,
+      "n_unmapped_singleton_train_genomes": 3188,
+      "n_unmapped_singleton_test_genomes": 762,
+      "n_components_touching_train_or_test": 54
+    },
+    "genome_clonal": {
+      "n_train_rows": 49580,
+      "n_test_rows": 14107,
+      "n_train_genomes": 10802,
+      "n_test_genomes": 2700,
+      "n_shared_clusters": 34,
+      "leakage_found": true,
+      "n_train_genomes_in_shared_clusters": 7369,
+      "frac_train_genomes_in_shared_clusters": 0.682188,
+      "n_test_genomes_in_shared_clusters": 2169,
+      "frac_test_genomes_in_shared_clusters": 0.803333,
+      "max_shared_cluster_genomes": 5898,
+      "n_unmapped_singleton_train_genomes": 3420,
+      "n_unmapped_singleton_test_genomes": 530,
+      "n_components_touching_train_or_test": 54
+    },
+    "family": {
+      "n_train_rows": 16543,
+      "n_test_rows": 1701,
+      "n_train_genomes": 3852,
+      "n_test_genomes": 421,
+      "n_shared_clusters": 0,
+      "leakage_found": false,
+      "n_train_genomes_in_shared_clusters": 0,
+      "frac_train_genomes_in_shared_clusters": 0.0,
+      "n_test_genomes_in_shared_clusters": 0,
+      "frac_test_genomes_in_shared_clusters": 0.0,
+      "max_shared_cluster_genomes": 0,
+      "n_unmapped_singleton_train_genomes": 0,
+      "n_unmapped_singleton_test_genomes": 0,
+      "n_components_touching_train_or_test": 14
+    },
+    "time": {
+      "n_train_rows": 57919,
+      "n_test_rows": 2745,
+      "n_train_genomes": 12426,
+      "n_test_genomes": 529,
+      "n_shared_clusters": 20,
+      "leakage_found": true,
+      "n_train_genomes_in_shared_clusters": 8635,
+      "frac_train_genomes_in_shared_clusters": 0.694914,
+      "n_test_genomes_in_shared_clusters": 403,
+      "frac_test_genomes_in_shared_clusters": 0.761815,
+      "max_shared_cluster_genomes": 5600,
+      "n_unmapped_singleton_train_genomes": 3769,
+      "n_unmapped_singleton_test_genomes": 123,
+      "n_components_touching_train_or_test": 53
+    }
+  },
+  "operational_guidance": {
+    "policy": "operational threshold only; not a scientific determination of leakage severity",
+    "rule_any_shared_cluster": "if any split has >=1 shared cluster, a dedup-95 sensitivity rerun is worth considering (值得跑敏感性)",
+    "rule_zero_shared_clusters": "record no cross-side 95% cluster observed (未发现95%簇跨侧); do NOT claim genome-wide absence of near-duplicate leakage",
+    "any_split_has_shared_cluster": true,
+    "verdict": "sensitivity_rerun_worth_considering",
+    "note": "值得跑敏感性：任一 split 存在跨 train/test 的 95% 连通簇。"
+  },
+  "outputs": {
+    "summary": "summary.json",
+    "per_cluster": "per_cluster.csv",
+    "per_cell": "per_cell.csv"
+  }
+}
