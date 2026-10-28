@@ -22,8 +22,17 @@ Outputs (resumable):
 Re-running skips every genome already present on disk; failed genomes are
 retried on the next run.
 
+Selection: without --labels every unique AST genome_id whose species is in
+TARGET_SPECIES is downloaded (22,866). --labels PATH narrows that set to the
+genome_ids listed in a labels CSV while still applying the species filter --
+e.g. data/processed/audit_v3/labels_genome_drug.csv holds the 13,502
+development genomes actually needed downstream, so only those are fetched.
+The labels file must exist, be non-empty, carry a genome_id column, and hold
+no blank genome_id values (missing/empty/column-less/blank all abort before
+any download); with --labels omitted the selection is unchanged.
+
 Usage (repo root, stdlib only):
-  python3 scripts/04_download_assemblies.py run [--workers 8] [--limit N]
+  python3 scripts/04_download_assemblies.py [--workers 8] [--limit N] [--labels PATH]
 """
 
 from __future__ import annotations
@@ -78,14 +87,54 @@ def log(msg: str) -> None:
     print("[%s] %s" % (time.strftime("%H:%M:%S"), msg), flush=True)
 
 
-def target_genomes() -> list[tuple[str, str]]:
-    """Unique (genome_id, species) in AST CSV for the two target species."""
+def load_label_genome_ids(path) -> set[str]:
+    """genome_id column of a labels CSV; fail closed on any defect.
+
+    Backs --labels: the file must exist, be non-empty, carry a genome_id
+    column, and hold no blank genome_id values (a header-only file counts
+    as empty). Anything else raises ValueError before any download starts.
+    """
+    p = Path(path).expanduser()
+    if not p.is_file():
+        raise ValueError("--labels file not found: %s" % p)
+    if p.stat().st_size == 0:
+        raise ValueError("--labels file is empty: %s" % p)
+    with open(p, newline="") as fh:
+        reader = csv.DictReader(fh)
+        if reader.fieldnames is None or "genome_id" not in reader.fieldnames:
+            raise ValueError("--labels file lacks a genome_id column: %s" % p)
+        ids: set[str] = set()
+        for line_no, row in enumerate(reader, start=2):
+            gid = (row.get("genome_id") or "").strip()
+            if not gid:
+                raise ValueError("--labels file has a blank genome_id at line %d: %s"
+                                 % (line_no, p))
+            ids.add(gid)
+    if not ids:
+        raise ValueError("--labels file has no genome_id rows: %s" % p)
+    return ids
+
+
+def target_genomes(labels_path=None) -> list[tuple[str, str]]:
+    """Unique (genome_id, species) in AST CSV for the two target species.
+
+    With labels_path (CLI --labels) the set is further restricted to the
+    genome_ids listed in that labels CSV -- the TARGET_SPECIES filter still
+    applies -- so e.g. audit_v3/labels_genome_drug.csv downloads only the
+    13,502 development genomes instead of the full 22,866 target-species
+    set. None (the default) keeps the original full selection. The labels
+    file is validated by load_label_genome_ids before the AST scan.
+    """
+    keep = load_label_genome_ids(labels_path) if labels_path is not None else None
     seen: dict[str, str] = {}
     with open(AST_CSV, newline="") as fh:
         for row in csv.DictReader(fh):
             sp = row["species"]
-            if sp in TARGET_SPECIES and row["genome_id"] not in seen:
-                seen[row["genome_id"]] = sp
+            if sp not in TARGET_SPECIES or row["genome_id"] in seen:
+                continue
+            if keep is not None and row["genome_id"] not in keep:
+                continue
+            seen[row["genome_id"]] = sp
     return sorted(seen.items())
 
 
@@ -221,6 +270,11 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=0, help="only first N genomes (smoke test)")
     parser.add_argument("--ids", default="", help="comma-separated genome ids (smoke test)")
     parser.add_argument("--out-dir", default=str(DEFAULT_OUT))
+    parser.add_argument(
+        "--labels", default=None,
+        help="labels CSV (genome_id column); keep only its genome_ids, still "
+             "species-filtered, e.g. data/processed/audit_v3/labels_genome_drug.csv",
+    )
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir).expanduser()
@@ -232,7 +286,7 @@ def main() -> int:
         species_map = dict(target_genomes())
         todo = [(g, species_map.get(g, "unknown")) for g in wanted]
     else:
-        todo = target_genomes()
+        todo = target_genomes(args.labels)
         if args.limit:
             todo = todo[: args.limit]
     log("target genomes: %d (workers=%d, out=%s)" % (len(todo), args.workers, out_dir))

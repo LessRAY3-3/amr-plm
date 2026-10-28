@@ -29,6 +29,19 @@ base split's test set verbatim (--base-split, default random, from
 allele cluster with a test genome (moved to excluded). The base npz is
 verified against its contract (labels_sha256 + arrays_sha256) and a
 genome-level partition check before anything is derived.
+genome_dedup95_purged is the whole-genome near-duplicate counterpart: its
+--cluster-tsv members ARE genome_ids (whole-genome MMseqs2 0.95 native TSV)
+and map straight to groups with no variants/allele join. The two purged
+branches are NOT interchangeable: dedup95_purged consumes the allele95 TSV
+(allele_id id space via --variants) while this branch consumes a
+whole-genome TSV (genome_id id space) -- never feed one branch the other's
+TSV (a wrong id space aborts on zero coverage) and never mix clustering
+runs/thresholds across them. Same fair-comparison contract as
+dedup95_purged: --base-split (default random) test_idx and the base excluded
+rows stay verbatim; only train genomes sharing a whole-genome 95% cluster
+with a test genome move to excluded (minimal purge); genomes absent from the
+TSV stay singleton groups on their base side. Zero cluster coverage,
+residual train/test cluster sharing, or a base arrays_sha256 mismatch abort.
 dedup95_balanced is the preferred sensitivity split: whole 95% allele
 clusters stay on one side while a deterministic multi-start greedy + single-
 cluster hill climb (seed 42, 128 restarts) matches the base split's per-
@@ -218,6 +231,26 @@ def connected_allele_groups(variants, clusters, genome_ids):
         else:
             seen[c] = g
     return {g: find(g) for g in covered}
+
+
+def direct_genome_groups(clusters, genome_ids):
+    """Whole-genome 95% cluster TSV -> genome groups (genome_dedup95_purged).
+
+    The native MMseqs2 whole-genome TSV's member and rep IDs ARE genome_ids,
+    so mapping is direct: no variants/allele or inventory join (contrast
+    connected_allele_groups, which maps the allele_id id space). Every
+    member that is a development genome maps to its representative; a
+    representative that is itself a development genome joins its own
+    cluster. Genomes absent from the TSV stay unmapped and become singleton
+    groups downstream. The two id spaces must never be mixed: feeding an
+    allele95 TSV here (or a whole-genome TSV to the allele branches) yields
+    zero coverage and aborts.
+    """
+    groups = {m: r for m, r in clusters.items() if m in genome_ids}
+    for rep in set(clusters.values()):
+        if rep in genome_ids:
+            groups.setdefault(rep, rep)
+    return groups
 
 
 def grouped_sides(genomes, group_of):
@@ -567,6 +600,49 @@ def make_split(name, labels, genomes, args):
         input_hashes = {"base_split": args.base_split, "base_arrays_sha256": str(saved["arrays_sha256"]),
                         "cluster_tsv": sha256_file(args.cluster_tsv), "variants": sha256_file(args.variants),
                         "min_seq_id": 0.95}
+    elif name == "genome_dedup95_purged":
+        # Whole-genome near-duplicate purge: cluster TSV members are genome_ids
+        # (NOT allele_ids) and need no --variants. Never mix its TSV with the
+        # allele-caliber dedup95_purged/dedup95_balanced branches.
+        if args.cluster_tsv is None or not args.cluster_tsv.is_file():
+            raise ValueError("genome_dedup95_purged needs --cluster-tsv native MMseqs "
+                             "0.95 whole-genome output (member/rep are genome_ids)")
+        _, saved, base_parts, gside = load_verified_base(labels, args)
+        group_of = direct_genome_groups(load_cluster_tsv(args.cluster_tsv),
+                                        set(development.genome_id))
+        if not group_of:
+            raise ValueError("genome_dedup95_purged clusters cover no development genome "
+                             "(cluster TSV members are genome_ids, not allele/sequence ids)")
+        test_roots = {group_of[g] for g, s in gside.items() if s == "test" and g in group_of}
+        purged = {g for g, s in gside.items()
+                  if s == "train" and g in group_of and group_of[g] in test_roots}
+        tr, te, ex = [], [], []
+        for i, g in enumerate(development.genome_id):
+            side = gside.get(g)
+            if side == "test":
+                te.append(i)
+            elif side == "train" and g in purged:
+                ex.append(i)
+            elif side == "train":
+                tr.append(i)
+            else:
+                ex.append(i)
+        if not tr or not te:
+            raise ValueError(f"genome_dedup95_purged leaves an empty side: "
+                             f"train={len(tr)} test={len(te)}")
+
+        def _root(g):
+            return group_of.get(g, g)
+
+        # fail closed: no surviving train genome may share a cluster root with test
+        train_roots = {_root(g) for g in development.genome_id.iloc[tr]}
+        side_roots = {_root(g) for g in development.genome_id.iloc[te]}
+        if train_roots & side_roots:
+            raise ValueError("genome_dedup95_purged cross-side cluster sharing survives the purge")
+        sides = {"train": np.array(tr, dtype=int), "test": np.array(te, dtype=int),
+                 "excluded": np.array(ex, dtype=int)}
+        input_hashes = {"base_split": args.base_split, "base_arrays_sha256": str(saved["arrays_sha256"]),
+                        "cluster_tsv": sha256_file(args.cluster_tsv), "min_seq_id": 0.95}
     elif name == "dedup95_balanced":
         if args.cluster_tsv is None or args.variants is None or not args.variants.is_file():
             raise ValueError("dedup95_balanced needs --cluster-tsv native MMseqs 0.95 output and --variants amrfinder CSV")
@@ -648,7 +724,7 @@ def make_split(name, labels, genomes, args):
                 "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
                 "group_key": "cluster_id" if name in
                 {"genome_clonal", "mmseqs2_40", "dedup95", "dedup95_purged",
-                 "dedup95_balanced"} else "genome_id",
+                 "dedup95_balanced", "genome_dedup95_purged"} else "genome_id",
                 "purpose": "clone_generalization" if name == "genome_clonal" else "diagnostic"}
     if name == "random":
         # random is the only split the seed actually builds; only its contract
@@ -681,7 +757,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--variants", type=Path, default=DEFAULT_VARIANTS,
                     help="amrfinder variants CSV (dedup95 allele_id mapping)")
     ap.add_argument("--base-split", default="random",
-                    help="frozen base split name whose test set dedup95_purged keeps")
+                    help="frozen base split name whose test set dedup95_purged / "
+                         "genome_dedup95_purged keep verbatim")
     ap.add_argument("--base-split-dir", type=Path, default=DEFAULT_BASE_SPLIT_DIR)
     ap.add_argument("--allow-unavailable", action="store_true")
     return ap

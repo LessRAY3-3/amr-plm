@@ -52,6 +52,7 @@ SCRIPT_BLOCKLIST = {"torch", "Bio", "requests", "transformers", "h5py"}
 # real load sites: every entry must be loaded by some test, and every loaded
 # file must be an entry (modulo SCRIPT_LOAD_EXEMPT).
 SCRIPTS_UNDER_TEST = {
+    "04_download_assemblies.py",
     "11_ctxm14_dms.py",
     "12_chromosomal_task.py",
     "14_build_labels.py",

@@ -39,6 +39,17 @@ Three layers, all on tmp files only:
    are covered. Old random/mmseqs2_40/dedup95/dedup95_purged tests pin the
    prior behavior unchanged.
 
+5) genome_dedup95_purged (whole-genome near-duplicate purge): the cluster
+   TSV member/rep IDs are genome_ids themselves — no variants/allele join.
+   Base test_idx and base excluded rows stay verbatim; only train genomes
+   sharing a whole-genome 95% cluster with a test genome are purged
+   (minimal loss); genomes absent from the TSV stay singleton groups on
+   their base side. Covers the direct genome_id mapping, test verbatim,
+   minimal purge count, singletons, zero coverage, base arrays_sha256 and
+   cross-side base genome fail-closed, 16 verified_split, determinism, and
+   the allele/whole-genome branches being non-interchangeable (cross-feed
+   aborts); old dedup95_purged contract inputs stay pinned.
+
 CI-light (AGENTS): stdlib at module level; numpy/pandas via importorskip.
 """
 
@@ -868,3 +879,218 @@ def test_dedup95_balanced_preserves_base_excluded(fx, tmp_path: Path):
     assert contract["optimization"]["test_fraction_target"] == pytest.approx(2 / 9)
     assert contract["optimization"]["test_fraction_actual"] == pytest.approx(
         len(bal["test_idx"]) / 9)
+
+
+# --------------------------------------------------- genome_dedup95_purged
+
+
+def _genome_purge_args(fx, base_dir: Path, cluster: Path, out_name: str = "gpurged"):
+    """No --variants: the whole-genome branch maps genome_id members directly."""
+    return ["--labels", str(fx["labels"]), "--out-dir", str(fx["out"].parent / out_name),
+            "--splits", "genome_dedup95_purged", "--cluster-tsv", str(cluster),
+            "--base-split-dir", str(base_dir)]
+
+
+def _craft_genome_cluster(test_g: set, train_g: set, all_g, path: Path, drop=None):
+    """Whole-genome TSV: one shared cluster (test rep + train member), self
+    clusters for the rest, and `drop` genomes omitted (unmapped singletons).
+    Returns the train genome that must be purged."""
+    drop = set() if drop is None else set(drop)
+    shared_rep = sorted(test_g)[0]
+    shared_member = sorted(train_g)[0]
+    lines = [f"{shared_rep}\t{shared_rep}", f"{shared_rep}\t{shared_member}"]
+    for g in sorted(all_g):
+        if g in (shared_rep, shared_member) or g in drop:
+            continue
+        lines.append(f"{g}\t{g}")
+    path.write_text("\n".join(lines) + "\n")
+    return shared_member
+
+
+def test_genome_dedup95_purged_direct_ids_minimal_purge(fx):
+    base_dir = _freeze_random_base(fx)
+    base = _load_npz(base_dir / "random.npz")
+    row_g = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False).genome_id.tolist()
+    test_g = {row_g[r] for r in base["test_idx"].tolist()}
+    train_g = {row_g[r] for r in base["train_idx"].tolist()}
+    drop = sorted(train_g)[1]  # unmapped train singleton (never the shared member)
+    cluster = fx["out"].parent / "genome_cluster.tsv"
+    shared_member = _craft_genome_cluster(test_g, train_g, set(row_g), cluster, drop={drop})
+    shared_rep = sorted(test_g)[0]
+
+    # independent expectation parsed from the raw TSV (never via the script)
+    groups = {}
+    for line in cluster.read_text().splitlines():
+        rep, mem = line.split("\t")
+        groups[mem] = rep
+    expect_purged = {g for g in train_g
+                     if groups.get(g, g) in {groups.get(t, t) for t in test_g}}
+    assert expect_purged == {shared_member}
+    purged_rows = {i for i, g in enumerate(row_g) if g in expect_purged}
+
+    args = _genome_purge_args(fx, base_dir, cluster)
+    assert m15.main(args) == 0
+    out = fx["out"].parent / "gpurged"
+    new = _load_npz(out / "genome_dedup95_purged.npz")
+
+    # test_idx element-wise verbatim; base excluded rows all stay excluded
+    assert np.array_equal(new["test_idx"], base["test_idx"])
+    base_ex = set(base["excluded_idx"].tolist())
+    assert base_ex <= set(new["excluded_idx"].tolist())
+    assert set(new["excluded_idx"].tolist()) == base_ex | purged_rows
+    assert not (base_ex & set(new["train_idx"].tolist()))
+    # minimal purge: exactly the shared-cluster train genome leaves train
+    assert set(new["train_idx"].tolist()) == set(base["train_idx"].tolist()) - purged_rows
+    assert len(new["train_idx"]) == len(base["train_idx"]) - 1
+
+    # direct genome_id mapping; the dropped genome stays a train singleton
+    gids = new["group_ids"].astype(str)
+    assert not (set(gids[new["train_idx"]]) & set(gids[new["test_idx"]]))
+    by_g = dict(zip(row_g, gids, strict=True))
+    assert by_g[shared_member] == shared_rep == by_g[shared_rep]
+    assert by_g[drop] == drop
+    assert drop in {row_g[r] for r in new["train_idx"].tolist()}
+
+    contract = json.loads((out / "genome_dedup95_purged.json").read_text())
+    assert contract["group_key"] == "cluster_id" and contract["purpose"] == "diagnostic"
+    base_contract = json.loads((base_dir / "random.json").read_text())
+    assert contract["inputs"] == {
+        "base_split": "random",
+        "base_arrays_sha256": base_contract["arrays_sha256"],
+        "cluster_tsv": m15.sha256_file(cluster),
+        "min_seq_id": 0.95,
+    }
+    assert m15.main(args) == 0  # frozen compare-before-write
+
+
+def test_genome_dedup95_purged_zero_cluster_coverage_fails_closed(fx, tmp_path: Path):
+    base_dir = _freeze_random_base(fx)
+    bad = tmp_path / "seqid_cluster.tsv"
+    bad.write_text("".join(f"repA\tG{i:02d}|c1|1|300|blaTEM-1\n" for i in range(1, 5)))
+    args = _genome_purge_args(fx, base_dir, bad, out_name="gzc")
+    with pytest.raises(ValueError, match="cover no development genome"):
+        m15.main(args)
+    assert m15.main([*args, "--allow-unavailable"]) == 0
+    report = json.loads((fx["out"].parent / "gzc" / "availability.json").read_text())
+    assert report["splits"]["genome_dedup95_purged"]["status"] == "UNAVAILABLE"
+    assert not (fx["out"].parent / "gzc" / "genome_dedup95_purged.npz").exists()
+
+
+def test_genome_dedup95_purged_base_sha_failure_fails_closed(fx, tmp_path: Path):
+    base_dir = _freeze_random_base(fx)
+    cluster = fx["out"].parent / "genome_self.tsv"
+    cluster.write_text("".join(f"G{i:02d}\tG{i:02d}\n" for i in range(1, 11)))
+    args = _genome_purge_args(fx, base_dir, cluster, out_name="gsha")
+
+    base_npz = base_dir / "random.npz"
+    backup = tmp_path / "random_backup.npz"
+    shutil.copy(base_npz, backup)
+    tampered = _load_npz(base_npz)
+    tampered["group_ids"][0] = "tampered"
+    np.savez(base_npz, **tampered)
+    with pytest.raises(ValueError, match="arrays_sha256 mismatch"):
+        m15.main(args)
+    shutil.copy(backup, base_npz)  # byte-identical restore
+    assert m15.main(args) == 0
+
+
+def test_genome_dedup95_purged_cross_side_base_genome_fails(fx, tmp_path: Path):
+    """A base whose rows place one genome on both sides must abort (fail closed)."""
+    labels = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False)
+    two = pd.concat([labels, labels.assign(drug="meropenem")], ignore_index=True)
+    two_csv = tmp_path / "labels_two_drug.csv"
+    two.to_csv(two_csv, index=False)
+    base_dir = tmp_path / "base_two"
+    assert m15.main(["--labels", str(two_csv), "--out-dir", str(base_dir),
+                     "--splits", "random"]) == 0
+
+    base_npz = base_dir / "random.npz"
+    arr = _load_npz(base_npz)
+    row_g = two.genome_id.tolist()
+    tr = arr["train_idx"].tolist()
+    g = row_g[tr[0]]
+    rows_of_g = [i for i, x in enumerate(row_g) if x == g]
+    assert len(rows_of_g) == 2 and set(rows_of_g) <= set(tr)
+    move = rows_of_g[1]  # same genome, other row -> test: partition intact, sides leak
+    arr["train_idx"] = np.array(sorted(set(tr) - {move}))
+    arr["test_idx"] = np.array(sorted(set(arr["test_idx"].tolist()) | {move}))
+    np.savez(base_npz, **arr)
+    contract_path = base_dir / "random.json"
+    contract = json.loads(contract_path.read_text())
+    contract["arrays_sha256"] = m15.arrays_sha256(arr)  # re-sign: only the guard may fire
+    contract_path.write_text(json.dumps(contract, sort_keys=True, indent=2) + "\n")
+
+    cluster = tmp_path / "genome_self.tsv"
+    cluster.write_text("".join(f"G{i:02d}\tG{i:02d}\n" for i in range(1, 11)))
+    args = ["--labels", str(two_csv), "--out-dir", str(tmp_path / "gxside"),
+            "--splits", "genome_dedup95_purged", "--cluster-tsv", str(cluster),
+            "--base-split-dir", str(base_dir)]
+    with pytest.raises(ValueError, match="genome-consistent"):
+        m15.main(args)
+
+
+def test_genome_dedup95_purged_passes_16_verified_split(fx):
+    base_dir = _freeze_random_base(fx)
+    base = _load_npz(base_dir / "random.npz")
+    row_g = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False).genome_id.tolist()
+    cluster = fx["out"].parent / "genome_cluster.tsv"
+    _craft_genome_cluster({row_g[r] for r in base["test_idx"].tolist()},
+                          {row_g[r] for r in base["train_idx"].tolist()},
+                          set(row_g), cluster)
+    assert m15.main(_genome_purge_args(fx, base_dir, cluster, out_name="gver")) == 0
+
+    labels_df, _ = m15.load_labels(fx["labels"])
+    data, contract = m16.verified_split(
+        fx["out"].parent / "gver" / "genome_dedup95_purged.npz", labels_df,
+        m15.sha256_file(fx["labels"]))
+    assert contract["schema_version"] == 2 and contract["group_key"] == "cluster_id"
+    assert contract["purpose"] == "diagnostic"
+    assert data["train_idx"].size > 0 and data["test_idx"].size > 0
+    m15.validate_arrays(labels_df, data)  # verified_split already ran this; explicit
+
+
+def test_genome_dedup95_purged_deterministic(fx):
+    base_dir = _freeze_random_base(fx)
+    base = _load_npz(base_dir / "random.npz")
+    row_g = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False).genome_id.tolist()
+    cluster = fx["out"].parent / "genome_cluster.tsv"
+    _craft_genome_cluster({row_g[r] for r in base["test_idx"].tolist()},
+                          {row_g[r] for r in base["train_idx"].tolist()},
+                          set(row_g), cluster)
+    assert m15.main(_genome_purge_args(fx, base_dir, cluster, out_name="gdet1")) == 0
+    assert m15.main(_genome_purge_args(fx, base_dir, cluster, out_name="gdet2")) == 0
+    a = _load_npz(fx["out"].parent / "gdet1" / "genome_dedup95_purged.npz")
+    b = _load_npz(fx["out"].parent / "gdet2" / "genome_dedup95_purged.npz")
+    assert all(np.array_equal(a[k], b[k]) for k in a)
+    ca = json.loads((fx["out"].parent / "gdet1" / "genome_dedup95_purged.json").read_text())
+    cb = json.loads((fx["out"].parent / "gdet2" / "genome_dedup95_purged.json").read_text())
+    assert ca == cb  # byte-stable contract
+
+
+def test_genome_branch_and_allele_purged_not_interchangeable(fx):
+    """Old dedup95_purged (allele id space) keeps its exact contract inputs;
+    each branch aborts on the other's TSV id space (zero coverage)."""
+    base_dir = _freeze_random_base(fx)
+    assert m15.main(_purged_args(fx, base_dir, fx["cluster"])) == 0
+    allele = json.loads((fx["out"].parent / "purged" / "dedup95_purged.json").read_text())
+    assert set(allele["inputs"]) == {"base_split", "base_arrays_sha256",
+                                     "cluster_tsv", "variants", "min_seq_id"}
+
+    base = _load_npz(base_dir / "random.npz")
+    row_g = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False).genome_id.tolist()
+    genome_cluster = fx["out"].parent / "genome_cluster.tsv"
+    _craft_genome_cluster({row_g[r] for r in base["test_idx"].tolist()},
+                          {row_g[r] for r in base["train_idx"].tolist()},
+                          set(row_g), genome_cluster)
+    assert m15.main(_genome_purge_args(fx, base_dir, genome_cluster, out_name="gnew")) == 0
+    whole = json.loads((fx["out"].parent / "gnew" / "genome_dedup95_purged.json").read_text())
+    assert set(whole["inputs"]) == {"base_split", "base_arrays_sha256",
+                                    "cluster_tsv", "min_seq_id"}
+    assert "variants" not in whole["inputs"]
+
+    # cross-feed fails closed both ways
+    with pytest.raises(ValueError, match="cover no development genome"):
+        m15.main(_genome_purge_args(fx, base_dir, fx["cluster"], out_name="gxf"))
+    with pytest.raises(ValueError, match="cover no development genome"):
+        m15.main(_purged_args(fx, base_dir, genome_cluster, out_name="axf"))
+    assert m15.ALL_SPLITS == ("random", "genome_clonal", "family", "time")
