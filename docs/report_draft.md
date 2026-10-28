@@ -83,7 +83,12 @@ presence logreg 17 格 AUROC 0.96–0.98；冻结 ESMC-600M 嵌入 ΔCI>0 格数
 7 不确定、rf 3/5/8、xgb 0/2/14；presence logreg 绝对均值 0.962446→0.716999。
 **原 0/17 是历史原切分结果，净化口径下不完全稳健**（出现少量 pLM 正向格，
 如 Kp aztreonam logreg +0.043 [0.040, 0.500]）——**不是"所有切分基线更强"，
-也不是 pLM 全面胜出**；不改 audit_v3/原四折/原门判。
+也不是 pLM 全面胜出**；不改 audit_v3/原四折/原门判。**time 配套
+`dedup95_purged_time`（同日）**：base=time、test 2745 行不变、train
+57919→16241 行、共享簇=0，9 格可评估——净化配对 logreg 3 显著正/5 显著负/
+1 不确定（原 time 对照 1/1/11，**正向格并非完全一致**），presence logreg
+0.944335→0.717021；**原 time 队列继续、不改原 time 折/门判**，原 time
+绝对指标谨慎解释；后续收菜后只对代表性微调格做净化对照。
 
 ### 4.2 研究 B 零样本：真实但蛋白依赖的增量
 
@@ -119,7 +124,8 @@ mean±std，s42-filtered/s43/s44、ddof=1，n_carrier=334；逐 seed 0.1856/0.20
 误判放大数百倍。（历史双 seed 口径 17.96%±3.4pp 留档 `results/ft03/rq5_final.txt`。）
 
 G4 as-executed 口径：五档均跑 random 切分，另 ft03 genome_clonal 救援折同判
-0/19；**family 折 2026-10-27 已收菜**（见下补记）；**time 折尚未跑**，
+0/19；**family 折 2026-10-27 已收菜**（见下补记）；**time 折运行中
+（m3 双工；配套 dedup95_purged_time 净化敏感性已完成）**，
 不构成四切分完整验证；TOST 为
 3-seed、等价界 ±0.01（预注册 10-seed、±0.02）。
 
@@ -131,8 +137,9 @@ n_test=275、3-seed：tier4 fullFT-600M Δ=**+0.183739** [0.112557, 0.256915]
 （AUROC_ft 0.845093 / presence 0.661354）；ft03 multitask Δ=**+0.162610**
 [0.084945, 0.239771]（0.823964 / 0.661354）。两格 CI 全正，是**真实的
 family 外推正向证据**（非异常、非 bug），不得淡化，也**不得外推成 family
-全面翻盘**。random 原 0/39 保留；**time 未跑**——整体 = **random 全阴、
-family 两格正向、time 未跑**，不构成四切分完整验证，**禁止把"所有切分都
+全面翻盘**。random 原 0/39 保留；**time 运行中（原队列 + m3 双工）**——
+整体 = **random 全阴、
+family 两格正向、time 运行中**，不构成四切分完整验证，**禁止把"所有切分都
 基线更强"写成结论**。
 
 ### 4.4 机制解释：案例研究（KPC × CAZ-AVI）
@@ -232,7 +239,7 @@ AMR-pLM 以预注册门与防泄漏切分给出完整答案：**蛋白语言模�
 | G2 嵌入增量 | **未过**（0/17，原切分）→ 主线切研究 B；**dedup95_purged 敏感性（2026-10-28）**：16 格 logreg 3 显著正/6 显著负/7 不确定——原 0/17 净化口径下不完全稳健，不改门判 |
 | G3a 零样本校准 | PASS（8/8；扩面后限定蛋白语境） |
 | G3b KPC-2 全扫描 | 6B 0.758；**未达完整预注册 PASS**（缺 WT-LR 基线与差值 CI，只报点估计） |
-| G4 微调经济学 | **random 五档 0/39**（2026-10-24 收官；+ ft03 genome_clonal 救援）+ **family 两格 superior**（2026-10-27；E. coli ceftazidime logreg，CI 全正；39 格 TOST 0/8/2/6/23）；**time 未跑**——整体 random 全阴、family 两格正向、time 未跑，不称四切分完整验证（`docs/rerun_plan_2026-10-26.md`） |
+| G4 微调经济学 | **random 五档 0/39**（2026-10-24 收官；+ ft03 genome_clonal 救援）+ **family 两格 superior**（2026-10-27；E. coli ceftazidime logreg，CI 全正；39 格 TOST 0/8/2/6/23）；**time 运行中（m3 双工；配套 dedup95_purged_time 净化敏感性已完成）**——整体 random 全阴、family 两格正向、time 运行中，不称四切分完整验证（`docs/rerun_plan_2026-10-26.md`） |
 | G5 生成设计 | **双轨（2026-10-26）**：**GO for exploratory hypothesis generation**（生成线作为低成本探索工具正式保留）；**NO-GO for validated/adopted design**；S181T 仅 candidate, not validated，多模型打分不替代实验 |
 | SAE 可解释性 | 阴性（如实报告） |
 | 案例报告 | 成稿（`docs/case_report_kpc_cazavi.md`） |

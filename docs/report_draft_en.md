@@ -111,7 +111,15 @@ significant-negative / 7 uncertain (rf 3/5/8; xgb 0/2/14); absolute presence
 logreg AUROC falls 0.962446→0.716999. The historical 0/17 is **not fully
 robust** under purging (a few pLM-positive cells appear, e.g. Kp aztreonam
 logreg +0.043 [0.040, 0.500]) — neither "baseline stronger everywhere" nor a
-pLM sweep; original splits and gates are unchanged.
+pLM sweep; original splits and gates are unchanged. A parallel **time-fold**
+purged sensitivity (`dedup95_purged_time`, same day: base=time, test 2745 rows
+unchanged, train 57919→16241 rows, shared clusters = 0) has only **9 evaluable
+cells**: purged logreg 3 significant-positive / 5 significant-negative /
+1 uncertain (original-time comparison 1/1/11 — the positive cells are **not
+fully consistent**, so neither "original time is robust" nor a sweep);
+absolute presence logreg falls 0.944335→0.717021. The original time queue
+keeps running; original time folds/gates are unchanged, and original time
+absolute metrics need cautious interpretation.
 
 **Family-extrapolation fold (added 2026-10-24):** the presence
 baseline collapses (logreg median 0.42; Ec ampicillin 0.048 — unseen genes are
@@ -247,9 +255,11 @@ uncertain / 23 not-evaluable. Both superior cells are E. coli ceftazidime
 Δ=+0.183739 [0.112557, 0.256915] (AUROC_ft 0.845093 vs presence 0.661354);
 ft03 multitask Δ=+0.162610 [0.084945, 0.239771] (0.823964 vs 0.661354) —
 **real family-extrapolation positive evidence, not a bug**, and not a
-family-wide flip. The random-fold 0/39 is retained. **The time fold has not
-been run.** Overall: random all-negative, family two positive cells, time
-pending — no four-split-complete claim, and "the baseline is stronger on
+family-wide flip. The random-fold 0/39 is retained. **The time fold is
+running** (m3 duplex; companion `dedup95_purged_time` purged sensitivity
+completed, 9 evaluable cells — original time absolute metrics need cautious
+interpretation). Overall: random all-negative, family two positive cells, time
+running — no four-split-complete claim, and "the baseline is stronger on
 every split" must not be stated as a conclusion. TOST used 3 seeds and ±0.01
 bounds (pre-registered: 10 seeds, ±0.02).
 
@@ -348,8 +358,9 @@ calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan: 6B 0.758,
 point-estimate reporting only) · G4 fine-tuning economics **random 0/39 five
 tiers** (final 2026-10-24; plus ft03 genome_clonal rescue) **+ family fold
 2026-10-27: two superior cells** (E. coli ceftazidime, logreg, CI entirely
-positive; 39-cell TOST 0/8/2/6/23); **time fold not yet run** — overall
-random all-negative / family two positive cells / time pending; no
+positive; 39-cell TOST 0/8/2/6/23); **time fold running** (m3 duplex; companion
+`dedup95_purged_time` purged sensitivity completed, 9 evaluable cells) — overall
+random all-negative / family two positive cells / time running; no
 four-split-complete claim (docs/rerun_plan_2026-10-26.md) ·
 G5 generative design **dual verdict: GO for exploratory hypothesis generation;
 NO-GO for validated/adopted design** (S181T candidate, not validated;

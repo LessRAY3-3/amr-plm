@@ -1,0 +1,12 @@
+{
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+  "fasta_sha256": null,
+  "sample_unit": "genome_id x drug",
+  "feature_mode": "presence",
+  "threshold": 0.5,
+  "threshold_role": "diagnostic, not clinical",
+  "G2": "NOT_EVALUATED",
+  "n_boot": 10000,
+  "seeds": "42,43,44"
+}

@@ -13,12 +13,15 @@
   `s43|s44/joint_summary_random.csv`
 - **dump** = `results/ft_paired_delta/presence_preds/`（本卷宗配套补产物，见 §6 说明）
 - **panel** = `results/prosst_kpc_panel/scores.csv`
-- **dedup95** = `results/dedup95/`、`data/processed/splits_dedup95_purged/`
+- **dedup95** = `results/dedup95/`、`data/processed/splits_dedup95_purged/`、
+  `results/dedup95_time/`、`data/processed/splits_dedup95_purged_time/`
   （本卷宗不直接引用其数字；**95% 去重敏感性补做注记（2026-10-28）**：
   原 random 0/17 在 `dedup95_purged` 净化口径下不完全稳健——16 格配对
   logreg 3 显著正/6 显著负/7 不确定（rf 3/5/8、xgb 0/2/14），presence
-  logreg 绝对均值 0.962446→0.716999；**不改原门判与本卷宗既有数字**，
-  详见 LOG 2026-10-28）。
+  logreg 绝对均值 0.962446→0.716999；time 配套 `dedup95_purged_time`
+  9 格可评估（净化 logreg 3/5/1，原 time 对照 1/1/11，正向格并非完全
+  一致），presence logreg 0.944335→0.717021；**不改原 time 折/门判与
+  本卷宗既有数字**，详见 LOG 2026-10-28）。
 
 ---
 
@@ -122,7 +125,7 @@ LOG 10-17 原文："D178Y dllr=−0.767，排名 5215/5567（偏低侧）——P
   重拟合 + grouped paired bootstrap B=10,000）。历史 "0/34"（漏计 tier3）与
   "0/29"（tier1/4 未收时）均废止。as-executed：五档跑 random 折（+ ft03
   genome_clonal 救援 0/19）；**family 折 2026-10-27 已收菜（见下）**；
-  **time 折尚未跑**，不称四切分完整验证；
+  **time 折运行中（m3 双工；配套 dedup95_purged_time 已完成）**，不称四切分完整验证；
   TOST = 3-seed、±0.01（预注册 10-seed、±0.02）。
 
 **family 折（2026-10-27 收菜）**：39 格×3 模型分母齐，TOST（±0.01，
@@ -132,8 +135,9 @@ uncertain 6 / not_eval 23（`g4_tost_summary_family.csv` sha256
 n_test=275、3-seed：tier4 fullFT-600M Δ=**+0.183739** [0.112557, 0.256915]
 （AUROC_ft 0.845093 / presence 0.661354）；ft03 multitask Δ=**+0.162610**
 [0.084945, 0.239771]（0.823964 / 0.661354）。CI 全正，**真实 family 外推
-正向证据**（非异常）；random 0/39 保留；**time 未跑**——整体 random 全阴、
-family 两格正向、time 未跑，不称四切分完整验证。
+正向证据**（非异常）；random 0/39 保留；**time 运行中（m3 双工）**——
+整体 random 全阴、
+family 两格正向、time 运行中，不称四切分完整验证。
 
 **RQ5（现行 3-seed 主口径）**：
 - ft03 预测 CAZ-AVI R ∧ meropenem S，携带排除等位基因组中：

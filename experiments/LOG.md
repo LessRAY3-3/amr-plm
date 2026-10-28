@@ -10,6 +10,41 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-28 · dedup95_purged_time 补救敏感性：time 净化切分 + 原/净化 presence·embedding 配对（m4air）
+
+- **问题（P1 time 配套敏感性）**：time 折有 20 个跨侧 95% 簇（test genomes
+  携带共享簇 403/529=76.18%——**携带者占比、非近重复基因组比例**）；在原
+  time 队列继续跑的同时，能否做配套净化敏感性且不碰队列/原折？
+- **切分**：同一 74 簇 TSV（sha `3f59a844…fdf4c5`）生成
+  `data/processed/splits_dedup95_purged_time/`——**base=time，test 2745 行
+  逐元素不变**，train **57919→16241 行**，train/test **共享 95% 簇=0**。
+  **原 time 队列继续、不改输入/不停止**；**family 审计 0 跨侧簇，family
+  两格 superior 不受影响**。
+- **实跑（`results/dedup95_time/`，均 3-seed、B=10,000）**：原 time
+  presence、净化 presence、净化 embedding、净化 paired 全部实际跑完。
+  **只有 9 格可评估**。绝对均值：presence logreg 原 **0.944335 → 净化
+  0.717021**（净化 embedding logreg **0.646060**；rf presence **0.874835→
+  0.630083**、xgb **0.864108→0.499965**）。
+- **净化配对**：logreg **3 显著正 / 5 显著负 / 1 不确定**；rf **4/5/0**；
+  xgb **0/1/8**。**原 time 对照**：logreg **1/1/11**、rf **3/1/9**、
+  xgb **2/0/11**——**正向格并非完全一致，不能声称原 time 结论稳健或
+  全面翻盘**。例（净化）：Kp imipenem logreg Δ=**+0.344262**
+  [0.338983, 0.344262]、Kp ceftazidime logreg **+0.133004**
+  [0.132243, 0.133394]；**CI 形式如实**（含退化/贴边 CI），**不推广为
+  小样本普遍规律**。
+- **口径与后续**：`dedup95_purged_time` 是**配套敏感性**——**不改
+  audit_v3 / 原 time 折 / 当前队列 / 原门判**；**原 time 绝对指标需谨慎
+  解释**。**后续原 time 收菜后**，选代表性微调格做净化对照，**不盲目
+  全五档重跑**；**family 结果不受影响**。
+- **入库**：主 agent force-add `data/processed/splits_dedup95_purged_time/`
+  与 `results/dedup95_time/` 及 sha sidecars。
+- **headline 数字**：dedup95_purged_time 9 格配对——logreg 3 显著正/5 显著负/
+  1 不确定、rf 4/5/0、xgb 0/1/8；presence logreg 绝对均值 0.944335→0.717021。
+  3-seed mean ± std = N/A（Δ+CI 口径，B=10,000）。
+- **commit**：`848d311`
+- **产出机器署名**：m4air（净化 time 切分、原/净化 presence·embedding·paired
+  实跑与文档）。
+
 ## 2026-10-28 · 95% 去重敏感性补做收口：簇审计触发 → dedup95_purged 净化切分 → 16 格配对结果（m4air）
 
 - **问题（P2/数据工程规范 1）**：原 waiver 的 95% 近重复去重能否补做为独立

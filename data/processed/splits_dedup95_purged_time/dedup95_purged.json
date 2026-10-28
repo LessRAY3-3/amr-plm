@@ -1,0 +1,22 @@
+{
+  "arrays_sha256": "00ca1e42f79bb9a40933398c9520b6a8333001c1a07e67c8fe20abf09ed8225d",
+  "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
+  "group_key": "cluster_id",
+  "holdout_policy": "exclude all nonempty holdout_reason",
+  "inputs": {
+    "base_arrays_sha256": "6fc5bb5ef0f9e2840589d40e157cbe191044e37b03d7369c8542a54cb8b5d66f",
+    "base_split": "time",
+    "cluster_tsv": "3f59a8446858f36e7b361615bd741a925949ec815ff3f62e9a56f24536fdf4c5",
+    "min_seq_id": 0.95,
+    "variants": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce"
+  },
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "purpose": "diagnostic",
+  "requested_seed": 42,
+  "sample_unit": "genome_id x drug",
+  "schema_version": 2,
+  "split": "dedup95_purged",
+  "test_fraction": 0.2,
+  "time_cutoff": 2017,
+  "time_test_max": 2023
+}

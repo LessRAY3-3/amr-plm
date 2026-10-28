@@ -1,0 +1,12 @@
+{
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "splits": {
+    "dedup95_purged": {
+      "status": "READY",
+      "train": 16241,
+      "test": 2745,
+      "excluded": 44701
+    }
+  },
+  "benchmark_ready": false
+}

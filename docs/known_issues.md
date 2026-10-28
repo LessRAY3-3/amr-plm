@@ -127,6 +127,17 @@
    实验，无 time 实验结果**；39 格 time 总验收待两机五档 delta 收齐后由
    m4 执行 `experiments/g4_tost_fold.py --fold time`；time 目录/ckpt 独立、
    不覆盖 random/family。
+   **time 净化敏感性已完成（2026-10-28，非待办）**：`dedup95_purged_time`
+   （base=time，test 2745 行逐元素不变，train 57919→16241 行，共享簇=0；
+   time 审计 20 跨侧簇、403/529=76.18% test genomes 携带共享簇）已实跑原/
+   净化 presence、净化 embedding、净化 paired（3-seed、B=10,000）——**9 格
+   可评估**：净化配对 logreg 3 显著正/5 显著负/1 不确定、rf 4/5/0、
+   xgb 0/1/8（原 time 对照 logreg 1/1/11、rf 3/1/9、xgb 2/0/11，**正向格
+   并非完全一致**）；presence logreg 绝对均值原 0.944335→净化 0.717021。
+   **配套敏感性，不改 audit_v3/原 time 折/当前队列/原门判**；原 time 绝对
+   指标需谨慎解释；后续原 time 收菜后只对代表性微调格做净化对照、不盲目
+   全五档重跑；**family 两格 superior 不受影响**（LOG 2026-10-28
+   dedup95_purged_time 条）。
 2. **P0c：G3b WT-LR 基线 + 差值 CI**（需前置：代码今夜派、判定前需确认 WT-LR
    口径）：未执行前 G3b **不得称完整预注册 PASS**。
 3. **29 summary_full producer 仍阻塞**（不应盲派）：`summary_full.csv` 的
