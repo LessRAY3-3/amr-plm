@@ -1,0 +1,461 @@
+"""Whole-genome 95% dedup prep (genome_dedup95_purged) — shell driver only.
+
+experiments/genome_dedup95_prepare.sh runs in a tmp repo layout against a
+fake mmseqs binary (records argv + positionals; honors the real
+easy-linclust contract by writing <prefix>_cluster.tsv, and refuses any
+non-fna entry in its input dir so the fna-symlink staging is pinned) and a
+fake scripts/15_make_splits.py that records its argv — no real MMseqs2, no
+large downloads, stdlib only (CI-light).
+
+Pinned behavior:
+- dry-run is read-only (counts + missing report, zero side effects) but
+  still fails closed on a missing mmseqs binary / labels / manifest;
+- the real run verifies --expected non-empty <genome_id>.fna files that are
+  bijective with the manifest's unique latest-ok ids, labels coverage, and
+  sha256 (full streamed by default; --hash-mode sample strides) BEFORE any
+  mkdir or clustering;
+- easy-linclust is invoked with --min-seq-id 0.95 --cov-mode 1 -c 0.8
+  (threads configurable, default 4) on the staged symlink dir, and publishes
+  genome95_cluster.tsv + genome95_inputs.tsv + provenance (input list,
+  hashes, tool version, parameters) with tmp cleanup via the EXIT trap;
+- the output root is only created when absent; a complete triple is reused
+  for staged --with-split (never overwritten), a partial triple aborts;
+- --with-split calls scripts/15_make_splits.py --splits
+  genome_dedup95_purged --cluster-tsv ... --out-dir ... --base-split ...
+  with PYTHON bypassing conda.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+EXPERIMENTS = REPO / "experiments"
+PREP = "genome_dedup95_prepare.sh"
+BASH = shutil.which("bash")
+assert BASH, "host lacks bash"
+
+LABELS_REL = "data/processed/audit_v3/labels_genome_drug.csv"
+CLUSTER_REL = "data/processed/genome_dedup95/genome95_cluster.tsv"
+INPUTS_REL = "data/processed/genome_dedup95/genome95_inputs.tsv"
+PROV_REL = "data/processed/genome_dedup95/genome95_cluster.provenance.json"
+SPLIT_OUT_REL = "data/processed/splits_genome_dedup95_purged"
+BASE_SPLIT_DIR_REL = "data/processed/splits"
+CANONICAL = "easy-linclust --min-seq-id 0.95 --cov-mode 1 -c 0.8"
+FAKE_CLUSTER = "gA\tgA\ngA\tgB\ngC\tgC\n"
+MMSEQS_REL = "third_party/mmseqs-18-8cc5c/mmseqs/bin/mmseqs"
+
+GENOMES = {
+    "G01": ">c1\nACGTACGTACGT\n",
+    "G02": ">c1\nTTTTGGGGCCCC\n",
+    "G03": ">c1\nAAAACCCCGGGG\n",
+    "G04": ">c1\nGGGGTTTTAAAA\n",
+}
+
+# Fake mmseqs: `version` answers; `easy-linclust in prefix tmp [flags...]`
+# records flags AND positionals, refuses non-fna entries in the input dir
+# (the raw assemblies dir holds manifest.tsv — staging must filter it), and
+# writes the native <prefix>_cluster.tsv like the real tool contract.
+FAKE_MMSEQS = r'''#!/usr/bin/env bash
+if [[ "${1:-}" == "version" ]]; then
+  echo "18.8cc5c-fake"
+  exit 0
+fi
+if [[ "${1:-}" == "easy-linclust" ]]; then
+  in="$2"
+  prefix="$3"
+  tmp="$4"
+  shift 4
+  if [[ -n "${FAKE_MMSEQS_ARGS:-}" ]]; then
+    printf '%s\n' "$@" > "$FAKE_MMSEQS_ARGS"
+  fi
+  if [[ -n "${FAKE_MMSEQS_POS:-}" ]]; then
+    printf '%s\n' "$in" "$prefix" "$tmp" > "$FAKE_MMSEQS_POS"
+  fi
+  if [[ ! -d "$in" ]]; then
+    echo "fake mmseqs: missing input dir $in" >&2
+    exit 2
+  fi
+  for x in "$in"/*; do
+    case "$x" in
+      *.fna) ;;
+      *) echo "fake mmseqs: non-fna entry in input dir: $x" >&2; exit 2 ;;
+    esac
+  done
+  if [[ -z "$(ls -A "$in")" ]]; then
+    echo "fake mmseqs: empty input dir $in" >&2
+    exit 2
+  fi
+  if [[ "${FAKE_MMSEQS_FAIL:-}" == "1" ]]; then
+    echo "fake mmseqs: injected failure" >&2
+    exit 3
+  fi
+  mkdir -p "$tmp"
+  printf 'gA\tgA\ngA\tgB\ngC\tgC\n' > "${prefix}_cluster.tsv"
+  exit 0
+fi
+echo "fake mmseqs: unknown command ${1:-}" >&2
+exit 2
+'''
+
+# Fake script 15 for the --with-split wiring test: records argv, nothing else.
+FAKE_SPLIT_RECORDER = '''import json
+import os
+import sys
+
+with open(os.environ["FAKE_SPLIT_RUNS"], "a") as fh:
+    fh.write(json.dumps(sys.argv[1:]) + "\\n")
+'''
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> tuple[Path, Path]:
+    """(repo_root, assemblies_dir) with the real prep script + fakes."""
+    root = tmp_path / "repo"
+    (root / "experiments").mkdir(parents=True)
+    (root / "scripts").mkdir()
+    (root / "logs").mkdir()
+    (root / "tmproot").mkdir()
+    shutil.copy(EXPERIMENTS / PREP, root / "experiments" / PREP)
+    (root / "scripts" / "15_make_splits.py").write_text(FAKE_SPLIT_RECORDER)
+    labels = root / LABELS_REL
+    labels.parent.mkdir(parents=True, exist_ok=True)
+    labels.write_text(
+        "genome_id,drug,sir\n"
+        "G01,cefotaxime,S\nG02,cefotaxime,R\nG03,cefotaxime,S\nG04,cefotaxime,R\n"
+    )
+    # default --mmseqs path exists inside the tmp repo so the CLI default is
+    # what actually runs; a missing-binary test overrides --mmseqs instead
+    fake = root / MMSEQS_REL
+    fake.parent.mkdir(parents=True)
+    fake.write_text(FAKE_MMSEQS)
+    fake.chmod(0o755)
+    assemblies = tmp_path / "assemblies"
+    assemblies.mkdir()
+    manifest = assemblies / "manifest.tsv"
+    rows = ["genome_id,species,n_contigs,bp,bytes,sha256,status,ts"]
+    for gid, seq in GENOMES.items():
+        body = assemblies / f"{gid}.fna"
+        body.write_text(seq)
+        rows.append(
+            f"{gid},Escherichia coli,1,{len(seq)},{body.stat().st_size},"
+            f"{_sha(body)},ok,2026-10-28T00:00:00"
+        )
+    manifest.write_text("\n".join(rows) + "\n")
+    return root, assemblies
+
+
+def run_prep(root: Path, assemblies: Path, *args: str, **extra) -> subprocess.CompletedProcess:
+    env = os.environ.copy()
+    env.update({
+        "CONDA_DEFAULT_ENV": "test",  # skip the conda activate block
+        "PYTHON": sys.executable,
+        "FAKE_MMSEQS_ARGS": str(root / "logs" / "fake_mmseqs_args.txt"),
+        "FAKE_MMSEQS_POS": str(root / "logs" / "fake_mmseqs_pos.txt"),
+        "FAKE_SPLIT_RUNS": str(root / "logs" / "fake_split_runs.txt"),
+        "TMPDIR": str(root / "tmproot"),
+    })
+    env.update(extra)
+    return subprocess.run(
+        [BASH, str(root / "experiments" / PREP),
+         "--assemblies-dir", str(assemblies), "--expected", "4", *args],
+        cwd=root, env=env, capture_output=True, text=True, timeout=120,
+    )
+
+
+def _args_log(root: Path) -> list[str]:
+    return (root / "logs" / "fake_mmseqs_args.txt").read_text().splitlines()
+
+
+def _assert_no_side_effects(root: Path):
+    assert not (root / "data/processed/genome_dedup95").exists()
+    assert not (root / SPLIT_OUT_REL).exists()
+    assert not list((root / "tmproot").iterdir())
+    assert not (root / "logs" / "fake_mmseqs_args.txt").exists()
+    assert not (root / "logs" / "fake_mmseqs_pos.txt").exists()
+    assert not (root / "logs" / "fake_split_runs.txt").exists()
+
+
+# ---------------------------------------------------------------- preflight
+
+
+def test_dry_run_preflight_zero_side_effects(repo):
+    root, assemblies = repo
+    proc = run_prep(root, assemblies, "--dry-run", "--with-split")
+    assert proc.returncode == 0, proc.stderr
+    assert "DRY RUN" in proc.stdout
+    assert "fna on disk: 4 (expected 4)" in proc.stdout
+    assert "missing: none" in proc.stdout
+    assert CANONICAL in proc.stdout
+    assert "stage 1: would run" in proc.stdout
+    assert "stage 2: would run" in proc.stdout  # --with-split requested
+    assert "18.8cc5c-fake" in proc.stdout  # version preflight ran
+    _assert_no_side_effects(root)
+
+
+def test_dry_run_reports_missing_fna_without_failing(repo):
+    root, assemblies = repo
+    (assemblies / "G04.fna").unlink()
+    proc = run_prep(root, assemblies, "--dry-run")
+    assert proc.returncode == 0, proc.stderr
+    assert "fna on disk: 3 (expected 4)" in proc.stdout
+    assert "MISSING: 1 fna file(s) vs expected" in proc.stdout
+    _assert_no_side_effects(root)
+
+
+def test_missing_binary_labels_manifest_fail_even_dry_run(repo):
+    root, assemblies = repo
+    absent = str(root / "nope" / "mmseqs")
+    for args, setup, needle in (
+        (("--dry-run", "--mmseqs", absent), lambda: None, "mmseqs2 binary unavailable"),
+        (("--mmseqs", absent), lambda: None, "mmseqs2 binary unavailable"),
+        (("--dry-run",), lambda: (root / LABELS_REL).unlink(), "missing or empty labels"),
+        ((), lambda: (root / LABELS_REL).unlink(), "missing or empty labels"),
+        (("--dry-run",), lambda: (assemblies / "manifest.tsv").unlink(),
+         "missing or empty manifest"),
+        ((), lambda: (assemblies / "manifest.tsv").unlink(),
+         "missing or empty manifest"),
+    ):
+        setup()
+        proc = run_prep(root, assemblies, *args)
+        assert proc.returncode != 0, (args, proc.stdout)
+        assert needle in proc.stderr, proc.stderr
+        assert not (root / "data/processed/genome_dedup95").exists()
+        # restore the removed input for the next scenario
+        if not (root / LABELS_REL).exists():
+            (root / LABELS_REL).write_text(
+                "genome_id,drug,sir\n"
+                "G01,cefotaxime,S\nG02,cefotaxime,R\n"
+                "G03,cefotaxime,S\nG04,cefotaxime,R\n"
+            )
+        if not (assemblies / "manifest.tsv").exists():
+            rows = ["genome_id,species,n_contigs,bp,bytes,sha256,status,ts"]
+            for gid, seq in GENOMES.items():
+                body = assemblies / f"{gid}.fna"
+                rows.append(
+                    f"{gid},Escherichia coli,1,{len(seq)},{body.stat().st_size},"
+                    f"{_sha(body)},ok,2026-10-28T00:00:00"
+                )
+            (assemblies / "manifest.tsv").write_text("\n".join(rows) + "\n")
+
+
+# ------------------------------------------------------------- stage 0 gates
+
+
+def test_expected_count_mismatch_fails_closed(repo):
+    root, assemblies = repo
+    proc = run_prep(root, assemblies, "--expected", "5")
+    assert proc.returncode != 0
+    assert "manifest has 4 unique latest-ok genome ids, expected 5" in proc.stderr
+    assert not (root / "data/processed/genome_dedup95").exists()
+    assert not list((root / "tmproot").iterdir())  # trap cleaned the tmpdir
+
+
+def test_missing_fna_fails_closed_before_clustering(repo):
+    root, assemblies = repo
+    (assemblies / "G04.fna").unlink()
+    proc = run_prep(root, assemblies)
+    assert proc.returncode != 0
+    assert "manifest ids without a non-empty <genome_id>.fna" in proc.stderr
+    assert "G04" in proc.stderr
+    assert not (root / "data/processed/genome_dedup95").exists()
+    assert not (root / "logs" / "fake_mmseqs_args.txt").exists()  # mmseqs never ran
+    assert not list((root / "tmproot").iterdir())
+
+
+def test_stray_fna_without_manifest_id_fails_closed(repo):
+    root, assemblies = repo
+    (assemblies / "STRAY.fna").write_text(">x\nACGT\n")
+    proc = run_prep(root, assemblies)
+    assert proc.returncode != 0
+    assert "fna files without a latest-ok manifest id: STRAY" in proc.stderr
+    assert not (root / "data/processed/genome_dedup95").exists()
+    assert not (root / "logs" / "fake_mmseqs_args.txt").exists()
+
+
+def test_labels_without_accepted_assembly_fails_closed(repo):
+    root, assemblies = repo
+    labels = root / LABELS_REL
+    labels.write_text(labels.read_text() + "G05,cefotaxime,S\n")
+    proc = run_prep(root, assemblies)
+    assert proc.returncode != 0
+    assert "labels genome_ids without an accepted assembly: G05" in proc.stderr
+    assert not (root / "data/processed/genome_dedup95").exists()
+
+
+def test_hash_mismatch_fails_closed_before_clustering(repo):
+    root, assemblies = repo
+    (assemblies / "G02.fna").write_text(">c1\nGGGGGGGGGGGG\n")  # manifest stale
+    proc = run_prep(root, assemblies)
+    assert proc.returncode != 0
+    assert "sha256 mismatch vs manifest for G02" in proc.stderr
+    assert not (root / "data/processed/genome_dedup95").exists()
+    assert not (root / "logs" / "fake_mmseqs_args.txt").exists()
+    assert not list((root / "tmproot").iterdir())
+
+
+# ----------------------------------------------------------------- stage 1
+
+
+def test_real_run_params_prefix_staging_and_cleanup(repo):
+    root, assemblies = repo
+    proc = run_prep(root, assemblies)
+    assert proc.returncode == 0, proc.stderr
+    cluster = root / CLUSTER_REL
+    assert cluster.read_text() == FAKE_CLUSTER  # <prefix>_cluster.tsv content
+    # exact canonical params, threads default 4 adjacent to -c
+    args = _args_log(root)
+    i = args.index("--min-seq-id")
+    assert args[i + 1] == "0.95"
+    assert args[i + 2:i + 6] == ["--cov-mode", "1", "-c", "0.8"]
+    assert args[i + 6:i + 8] == ["-threads", "4"]
+    assert CANONICAL in proc.stdout
+    # positionals: staged symlink dir + genome95 prefix + tmp, all cleaned up
+    pos = (root / "logs" / "fake_mmseqs_pos.txt").read_text().splitlines()
+    tmp_root = str(root / "tmproot")
+    assert pos[0].startswith(tmp_root) and pos[0].endswith("/fna_in")
+    assert pos[1].startswith(tmp_root) and pos[1].endswith("/genome95")
+    assert pos[2].startswith(tmp_root)
+    assert not list((root / "tmproot").iterdir())  # EXIT trap cleanup
+
+
+def test_threads_override(repo):
+    root, assemblies = repo
+    proc = run_prep(root, assemblies, "--threads", "2")
+    assert proc.returncode == 0, proc.stderr
+    args = _args_log(root)
+    assert args[args.index("-threads") + 1] == "2"
+
+
+def test_hash_mode_sample_skips_unsampled_files(repo):
+    root, assemblies = repo
+    # sorted ids G01..G04, stride ceil(4/2)=2 -> only G01/G03 hashed;
+    # a tampered G04 therefore survives in sample mode (full mode would abort)
+    (assemblies / "G04.fna").write_text(">c1\nCCCCCCCCCCCC\n")
+    proc = run_prep(root, assemblies, "--hash-mode", "sample", "--sample", "2")
+    assert proc.returncode == 0, proc.stderr
+    prov = json.loads((root / PROV_REL).read_text())
+    assert prov["hash_mode"] == "sample"
+    assert prov["hashes_verified"] == 2
+
+
+def test_provenance_and_inputs_inventory(repo):
+    root, assemblies = repo
+    proc = run_prep(root, assemblies)
+    assert proc.returncode == 0, proc.stderr
+    prov = json.loads((root / PROV_REL).read_text())
+    assert prov["tool"] == "mmseqs" and prov["tool_version"] == "18.8cc5c-fake"
+    assert prov["canonical_command"] == CANONICAL
+    assert prov["min_seq_id"] == 0.95 and prov["cov_mode"] == 1 and prov["coverage"] == 0.8
+    assert prov["threads"] == 4
+    assert prov["expected"] == 4 and prov["n_fna"] == 4
+    assert prov["hash_mode"] == "full" and prov["hashes_verified"] == 4
+    assert prov["inputs"]["manifest"] == {
+        "path": str(assemblies / "manifest.tsv"),
+        "sha256": _sha(assemblies / "manifest.tsv"),
+    }
+    assert prov["inputs"]["labels"] == {
+        "path": LABELS_REL, "sha256": _sha(root / LABELS_REL),
+    }
+    assert prov["inputs"]["fna_list"] == {
+        "path": "genome95_inputs.tsv",
+        "sha256": _sha(root / INPUTS_REL),
+        "n": 4,
+    }
+    assert prov["output"] == {"path": CLUSTER_REL, "sha256": _sha(root / CLUSTER_REL)}
+    # input inventory: sorted genome_ids with bytes + manifest sha256
+    lines = (root / INPUTS_REL).read_text().splitlines()
+    assert lines[0] == "genome_id\tbytes\tsha256"
+    ids = [line.split("\t")[0] for line in lines[1:]]
+    assert ids == ["G01", "G02", "G03", "G04"]
+    g01 = lines[1].split("\t")
+    assert g01[1] == str((assemblies / "G01.fna").stat().st_size)
+    assert g01[2] == _sha(assemblies / "G01.fna")
+
+
+def test_mmseqs_failure_fails_closed_and_cleans_tmp(repo):
+    root, assemblies = repo
+    proc = run_prep(root, assemblies, FAKE_MMSEQS_FAIL="1")
+    assert proc.returncode != 0
+    assert "easy-linclust failed" in proc.stderr
+    assert not (root / CLUSTER_REL).exists()
+    assert not (root / INPUTS_REL).exists()
+    assert not (root / PROV_REL).exists()
+    assert not list((root / "tmproot").iterdir())
+
+
+# ------------------------------------------------- overwrite guards + stage 2
+
+
+def test_refuses_partial_outputs_and_reuses_complete_triple(repo):
+    root, assemblies = repo
+    out = root / "data/processed/genome_dedup95"
+    out.mkdir(parents=True)
+    sentinel = out / "genome95_cluster.tsv"
+    sentinel.write_text("sentinel\n")
+    proc = run_prep(root, assemblies)
+    assert proc.returncode != 0
+    assert "incomplete genome_dedup95 outputs" in proc.stderr
+    assert sentinel.read_text() == "sentinel\n"
+    assert not (root / "logs" / "fake_mmseqs_args.txt").exists()  # mmseqs never ran
+
+    # complete triple -> stage 1 reused, never rewritten, mmseqs never reruns
+    (out / "genome95_inputs.tsv").write_text("sentinel-list\n")
+    (out / "genome95_cluster.provenance.json").write_text('{"sentinel": true}\n')
+    proc = run_prep(root, assemblies, "--with-split")
+    assert proc.returncode == 0, proc.stderr
+    assert "reusing existing" in proc.stdout
+    assert sentinel.read_text() == "sentinel\n"
+    assert (out / "genome95_inputs.tsv").read_text() == "sentinel-list\n"
+    assert (out / "genome95_cluster.provenance.json").read_text() == '{"sentinel": true}\n'
+    assert not (root / "logs" / "fake_mmseqs_args.txt").exists()
+    runs = (root / "logs" / "fake_split_runs.txt").read_text().splitlines()
+    assert len(runs) == 1  # stage 2 still ran against the reused cluster
+
+
+def test_with_split_runs_script15_with_expected_args(repo):
+    root, assemblies = repo
+    proc = run_prep(root, assemblies, "--with-split")
+    assert proc.returncode == 0, proc.stderr
+    runs = (root / "logs" / "fake_split_runs.txt").read_text().splitlines()
+    assert len(runs) == 1
+    # cwd=repo + relative path: only the tmp repo's scripts/15_make_splits.py
+    # exists there, so a recorded run proves the invocation path too.
+    assert json.loads(runs[0]) == [
+        "--labels", LABELS_REL,
+        "--out-dir", SPLIT_OUT_REL,
+        "--splits", "genome_dedup95_purged",
+        "--cluster-tsv", CLUSTER_REL,
+        "--base-split", "random",
+        "--base-split-dir", BASE_SPLIT_DIR_REL,
+    ]
+
+
+def test_base_split_override_recorded(repo):
+    root, assemblies = repo
+    proc = run_prep(root, assemblies, "--with-split", "--base-split", "time")
+    assert proc.returncode == 0, proc.stderr
+    runs = (root / "logs" / "fake_split_runs.txt").read_text().splitlines()
+    argv = json.loads(runs[0])
+    assert argv[argv.index("--base-split") + 1] == "time"
+
+
+def test_dry_run_never_executes_split_or_mmseqs(repo):
+    root, assemblies = repo
+    proc = run_prep(root, assemblies, "--dry-run", "--with-split")
+    assert proc.returncode == 0, proc.stderr
+    assert "stage 2: would run" in proc.stdout
+    assert not (root / "logs" / "fake_split_runs.txt").exists()
+    assert not (root / "logs" / "fake_mmseqs_args.txt").exists()
