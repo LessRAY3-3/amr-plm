@@ -10,6 +10,47 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-28 · 95% 切分策略最终收口：`dedup95_balanced` 为正式 random 敏感性，purged 降为极端压力测试（m4air）
+
+- **问题（P2 收口）**：dedup95 家族（balanced/purged/purged_time）各自定位
+  如何定稿，才能既保留信息又不混淆口径？
+- **最终策略**：**`dedup95_balanced` = 正式 random 敏感性**；**`dedup95_purged`
+  与 `dedup95_purged_time` = 极端压力测试**（仅作边界探针，不作主结果）；
+  **time balanced 不采用**（结构失衡，见下），**原 time 队列继续**；
+  **family 审计 0 跨侧簇，family 两格 superior 不受影响**。
+- **balanced 切分**：确定性优化（128 起点 + 翻转/交换爬山，contract 带
+  `optimization` 字段）。random train/test/excluded = **51017/12670/0** 与
+  base **完全相同**，overall test fraction **0.198942**，train 覆盖 **100%**，
+  train/test **共享 95% 簇=0**，**16 verified_split 通过**。**结构限制**：
+  73% 开发行集中在一个 **9540 基因组巨簇**内，导致 E. coli/Kp cefpodoxime、
+  Kp CAZ-AVI **test=0** 等格缺失——**不能称全 17 格完整验证**。
+- **balanced 基线（`results/dedup95_balanced/`，均 3-seed、B=10,000；
+  15 格可评估）**：presence logreg 均值 **0.751417**、embedding logreg
+  **0.633319**（presence rf **0.705408**/xgb **0.715524**，embedding rf
+  **0.599986**/xgb **0.611097**）。配对：logreg **0 显著正/7 显著负/
+  8 不确定**（mean Δ=**−0.118098**）；rf **3/3/9**（**−0.091563**）；
+  xgb **2/5/8**（**−0.104428**）。正向例：Ec ertapenem rf Δ=**+0.211864**
+  [0.177143, 0.248588]、Ec meropenem xgb **+0.239151** [0.226856, 0.251010]、
+  Ec imipenem rf **+0.039823** [0.026549, 0.054572]。**不挑方向，不写
+  全面翻盘**。
+- **time balanced 不采用**：修复 base excluded 3023 行不回流后仍只有
+  **1839 test**、Kp CAZ-AVI **test=0**、per-cell 巨大偏差——**只作诊断、
+  不用于结果**；`splits_dedup95_balanced_time_excluded_bug` 仅本地旧诊断
+  **不入库**。
+- **与 purged 对比（口径）**：balanced **保留更多训练覆盖**（train 不缩水），
+  但仍显示**绝对性能下降与混合相对结论**——原 G2 random **0/17 是历史原
+  切分结果，在 balanced 下也不是完全稳健**。purged 作为极端压力测试同样
+  保留参考价值，但**不再是引用主口径**。**原四折 / audit_v3 / 当前 time
+  队列 / 原门判均不改**；**绝不写"所有切分基线更强"或"pLM 全面胜出"**。
+- **入库**：主 agent force-add `data/processed/splits_dedup95_balanced/` 与
+  `results/dedup95_balanced/` 及 sha；**time balanced 仅诊断不入库**。
+- **headline 数字**：`dedup95_balanced` 15 格——logreg 0 显著正/7 显著负/
+  8 不确定（mean Δ −0.118098）、rf 3/3/9（−0.091563）、xgb 2/5/8
+  （−0.104428）；presence logreg 均值 0.751417、embedding logreg 0.633319。
+  3-seed mean ± std = N/A（Δ+CI 口径，B=10,000）。
+- **commit**：`06385df`
+- **产出机器署名**：m4air（balanced 切分优化、基线/配对实跑、策略收口与文档）。
+
 ## 2026-10-28 · dedup95_purged_time 补救敏感性：time 净化切分 + 原/净化 presence·embedding 配对（m4air）
 
 - **问题（P1 time 配套敏感性）**：time 折有 20 个跨侧 95% 簇（test genomes

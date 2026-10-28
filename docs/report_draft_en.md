@@ -101,25 +101,27 @@ interpretability; ESM3-open generative design (license snapshotted).
 ### 4.1 Study A — rules are strong in-distribution; embeddings partially rescue family extrapolation
 Presence logreg reaches AUROC 0.96–0.98 on 17 cells (ECE 0.039); frozen ESMC-600M
 embeddings flip 0/17 on the pre-registered splits → G2 failed; main line moved
-to Study B. **dedup95 sensitivity addendum (2026-10-28):** a 95%-allele-cluster
+to Study B. **dedup95 final strategy (2026-10-28):** a 95%-allele-cluster
 audit found 31 clusters shared across train/test on the original random split
 (1937/2701 = 71.71% of test genomes *carry* a shared cluster — carrier
-fraction, not a near-duplicate-genome fraction). On the purged split
-(`dedup95_purged`; train 51017→13806 rows, shared clusters = 0), 16 evaluable
-cells (B=10,000, 3-seed) give logreg 3 significant-positive / 6
-significant-negative / 7 uncertain (rf 3/5/8; xgb 0/2/14); absolute presence
-logreg AUROC falls 0.962446→0.716999. The historical 0/17 is **not fully
-robust** under purging (a few pLM-positive cells appear, e.g. Kp aztreonam
-logreg +0.043 [0.040, 0.500]) — neither "baseline stronger everywhere" nor a
-pLM sweep; original splits and gates are unchanged. A parallel **time-fold**
-purged sensitivity (`dedup95_purged_time`, same day: base=time, test 2745 rows
-unchanged, train 57919→16241 rows, shared clusters = 0) has only **9 evaluable
-cells**: purged logreg 3 significant-positive / 5 significant-negative /
-1 uncertain (original-time comparison 1/1/11 — the positive cells are **not
-fully consistent**, so neither "original time is robust" nor a sweep);
-absolute presence logreg falls 0.944335→0.717021. The original time queue
-keeps running; original time folds/gates are unchanged, and original time
-absolute metrics need cautious interpretation.
+fraction, not a near-duplicate-genome fraction). The **official random
+sensitivity is `dedup95_balanced`**: a deterministic 128-restart flip/swap
+climb keeps train/test/excluded at 51017/12670/0 (identical to base; test
+fraction 0.198942; shared clusters = 0). Of 15 evaluable cells (B=10,000,
+3-seed), logreg gives 0 significant-positive / 7 significant-negative /
+8 uncertain (mean Δ −0.118098; rf 3/3/9; xgb 2/5/8); presence logreg mean
+0.751417 vs embedding 0.633319. Structural limit: 73% of development rows sit
+in one 9,540-genome cluster (E. coli/Kp cefpodoxime and Kp CAZ-AVI have
+test = 0), so this is **not a full 17-cell validation**. The historical 0/17
+is **not fully robust** under balanced either (a few pLM-positive cells
+appear, e.g. Ec meropenem xgb +0.239 [0.227, 0.251]) — neither "baseline
+stronger everywhere" nor a pLM sweep; original splits and gates are unchanged.
+The earlier `dedup95_purged` / `_time` splits (16 and 9 evaluable cells) are
+retained only as **extreme stress tests**, not the citation caliber. A
+time-fold **balanced** variant was **not adopted** (structural imbalance:
+only 1,839 test rows after excluding the 3,023-row holdout, Kp CAZ-AVI
+test = 0); the original time queue keeps running, and original time absolute
+metrics need cautious interpretation.
 
 **Family-extrapolation fold (added 2026-10-24):** the presence
 baseline collapses (logreg median 0.42; Ec ampicillin 0.048 — unseen genes are
@@ -350,9 +352,10 @@ and generative design (S181T) points from explanation to design.
 ## Appendix: decision gates
 G0' weights/license PASS (biohub MIT; ESM3-open license snapshotted) · G1 data
 card 17 PASS / 5 CASE_ONLY · G2 embedding increment FAILED (0/17 on the
-original splits; **dedup95_purged sensitivity 2026-10-28**: 16 cells → logreg
-3 positive / 6 negative / 7 uncertain — 0/17 not fully robust under purging,
-gates unchanged) · G3a zero-shot
+original splits; **dedup95 final strategy 2026-10-28**: official sensitivity =
+`dedup95_balanced` (15 cells → logreg 0 positive / 7 negative / 8 uncertain);
+purged/_time kept only as extreme stress tests — 0/17 not fully robust under
+balanced either, gates unchanged) · G3a zero-shot
 calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan: 6B 0.758,
 **not a full pre-registered PASS** (WT-LR baseline and difference CI not run;
 point-estimate reporting only) · G4 fine-tuning economics **random 0/39 five

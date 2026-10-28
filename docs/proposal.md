@@ -334,7 +334,7 @@ v3 的"MMseqs2 40% 簇切分"并入 protein_family 行；研究 A 不再以蛋�
 | 1 | G3b：面板最优打分器显著高于 one-hot **与同源（家族内 WT-LR）**基线，分组 bootstrap **ΔCI 下界 > 0**（§6 阶段 5） | 只跑 one-hot（Ω-loop / known-decision）与随机基线；**WT-LR 基线未跑、差值 CI 未出** | **不得称完整预注册 PASS**；只报 6B AUROC 0.758（0.461 [0.369, 0.551] 为 ProSST 行，B=10,000）与点估计优势 |
 | 2 | G4：**10-seed 标定 + TOST 等价界 ±0.02**（§6 阶段 6 / 决策门总表） | **3-seed + TOST 等价界 ±0.01**（`scripts/28_g4_tost.py`）；五档 **0/39**（严格翻盘判据 ΔCI_lo>0） | 结论方向不变（无一格可信增益）；引用必须带 as-executed 口径；预注册 10-seed 不追溯补跑 |
 | 3 | G2：最强非 pLM 基线 = **3-mer / 规则工具取强**（RGI / AMRFinderPlus） | **规则工具线未跑**；对照 = presence-logreg/rf/xgb 头 + pooled_kmer 重建基线（`scripts/27_kmer_recon_baseline.py`） | G2 判定（genome_clonal ΔCI_lo>0 格数 0/17，未过）在此对照下成立；"vs 规则工具"字样不得引用 |
-| 4 | 数据工程规范 1：**95% 一致性去近重复**（训练用）+ 40% 建簇（切分用）（§3） | **95% 去重原未执行**（历史 waiver）；**2026-10-28 已补做独立敏感性**（`dedup95_purged`：354 allele→74 簇、random 31 跨侧簇、train 51017→13806 行、共享簇=0；16 格配对 logreg 3 显著正/6 显著负/7 不确定等；time 配套 `dedup95_purged_time` 同日完成，9 格可评估）；40% 建簇未用作切分键（家族隔离由 family 折 TEM/SHV→CTX-M 承担） | **不改 audit_v3/原四折/原门判/当前 time 队列**；原 random 0/17 与原 time 绝对指标在净化口径下不完全稳健、引用带敏感性注记；**绝不写"所有切分基线更强"或"pLM 全面胜出"**（LOG 2026-10-28） |
+| 4 | 数据工程规范 1：**95% 一致性去近重复**（训练用）+ 40% 建簇（切分用）（§3） | **95% 去重原未执行**（历史 waiver）；**2026-10-28 已补做并收口**——正式 random 敏感性 = **`dedup95_balanced`**（354 allele→74 簇、random 31 跨侧簇；balanced train/test/excluded=51017/12670/0 与 base 相同、共享簇=0；15 格配对 logreg 0 显著正/7 显著负/8 不确定等），`dedup95_purged`/`_time` 仅作极端压力测试；time balanced 不采用（结构失衡，原 time 队列继续）；40% 建簇未用作切分键（家族隔离由 family 折 TEM/SHV→CTX-M 承担） | **不改 audit_v3/原四折/原门判/当前 time 队列**；原 random 0/17 在 balanced 下也不完全稳健、引用带敏感性注记；balanced 有结构限制（73% 开发行在巨簇内、部分格 test=0）不能称全 17 格完整验证；**绝不写"所有切分基线更强"或"pLM 全面胜出"**（LOG 2026-10-28） |
 | 5 | 每个主实验跑**全套四切分**（§5 统计规矩） | G4 五档实跑 **random** 折（+ ft03 **genome_clonal 救援折**，0/19 同判）与 **family 折（2026-10-27 收菜：39 格 TOST 0/8/2/6/23，两格 superior）**；**time 折运行中**（m3 双工；配套 `dedup95_purged_time` 净化敏感性已完成） | 收齐并验收前 G4 **不能称四切分完整验证**；整体 = random 全阴、family 两格正向、time 运行中；**禁止把"所有切分都基线更强"写成结论**（family 有两格 CI 全正）；补跑方案 `docs/rerun_plan_2026-10-26.md`（P1），time 收口后回写 |
 | 6 | genome_clonal = BV-BRC `mlst` 序列型，缺失 fallback mash（§5 切分矩阵） | 实际 = **MLST ST-clone split**（物种前缀 ST 克隆组）；mash fallback 未用上；**1,523 个 UNMAPPED 基因组按独立单例组**处理 | 正名不改 artifact key/数组/校验和；**不是 40% identity 隔离**；UNMAPPED 单例稀释克隆集中度，按保守方向解读 |
 | 7 | RQ5 多任务 trade-off 主结果（3-seed 口径） | **已补齐 3-seed 主口径 18.16%±2.42pp**（s42-filtered/s43/s44、ddof=1，n_carrier=334/折；s42 为 joint 口径复算、非重训，`scripts/rv02b_rq5_3seed.py`） | 双 seed 17.96%±3.4pp 降为历史敏感性（`results/ft03/rq5_final.txt` 留档）；实测对照 Kp 0/46 |
@@ -347,13 +347,14 @@ latent 唯一计数 dict4096=993 / dict32768=3099 / dict1024_l1x5=230 /
 dict1024_l1x15=218；旧跨家族 min-q 口径（q=0.018 1 个边缘命中）**仅留历史**。
 **四档原 gate 全未过的科学结论不变**；显著关联计数不得写成 gate 通过或
 临床解释。**G2 rules** 仍属外部实验（另行排期，见 runbook §8.2）；
-**95% 去重敏感性已补做（2026-10-28）**——`dedup95_purged` 16 格配对
-（logreg 3 显著正/6 显著负/7 不确定、rf 3/5/8、xgb 0/2/14；presence
-logreg 绝对均值 0.962446→0.716999）+ time 配套 `dedup95_purged_time`
-（train 57919→16241 行、9 格可评估；净化 logreg 3/5/1，presence logreg
-0.944335→0.717021；**不改原 time 折/当前队列**），原 random 0/17 与原
-time 绝对指标在净化口径下**不完全稳健**、引用需谨慎，**不改原门判**
-（runbook §8.1/§8.1b、LOG 2026-10-28）；
+**95% 去重敏感性已收口（2026-10-28，最终策略）**——正式 random 敏感性 =
+**`dedup95_balanced`**（train 不缩水 51017/12670/0、共享簇=0；15 格配对
+logreg 0 显著正/7 显著负/8 不确定、mean Δ −0.118098，presence logreg 均值
+0.751417 / embedding 0.633319；结构限制：部分格 test=0，不称全 17 格完整
+验证）；`dedup95_purged`（16 格）与 `dedup95_purged_time`（9 格）**仅作极端
+压力测试**；**time balanced 不采用**（结构失衡，原 time 队列继续）。原
+random 0/17 **在 balanced 下也不完全稳健**、引用需谨慎，**不改原门判**
+（runbook §8.1/§8.1b、LOG 2026-10-28 三条）；
 **G4 family（2026-10-27 收菜）** 39 格分母齐、TOST ±0.01/B=10,000：
 equiv 0 / inferior 8 / **superior 2** / uncertain 6 / not_eval 23——两格
 superior 均 E. coli ceftazidime logreg（tier4 Δ=+0.183739 [0.112557,

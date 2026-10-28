@@ -13,15 +13,17 @@
   `s43|s44/joint_summary_random.csv`
 - **dump** = `results/ft_paired_delta/presence_preds/`（本卷宗配套补产物，见 §6 说明）
 - **panel** = `results/prosst_kpc_panel/scores.csv`
-- **dedup95** = `results/dedup95/`、`data/processed/splits_dedup95_purged/`、
+- **dedup95** = `results/dedup95_balanced/`、`data/processed/splits_dedup95_balanced/`、
+  `results/dedup95/`、`data/processed/splits_dedup95_purged/`、
   `results/dedup95_time/`、`data/processed/splits_dedup95_purged_time/`
-  （本卷宗不直接引用其数字；**95% 去重敏感性补做注记（2026-10-28）**：
-  原 random 0/17 在 `dedup95_purged` 净化口径下不完全稳健——16 格配对
-  logreg 3 显著正/6 显著负/7 不确定（rf 3/5/8、xgb 0/2/14），presence
-  logreg 绝对均值 0.962446→0.716999；time 配套 `dedup95_purged_time`
-  9 格可评估（净化 logreg 3/5/1，原 time 对照 1/1/11，正向格并非完全
-  一致），presence logreg 0.944335→0.717021；**不改原 time 折/门判与
-  本卷宗既有数字**，详见 LOG 2026-10-28）。
+  （本卷宗不直接引用其数字；**95% 去重敏感性收口注记（2026-10-28，最终
+  策略）**：正式 random 敏感性 = **`dedup95_balanced`**（train 不缩水
+  51017/12670/0、共享簇=0；15 格配对 logreg 0 显著正/7 显著负/8 不确定、
+  mean Δ −0.118098，presence logreg 0.751417 / embedding 0.633319；结构
+  限制：部分格 test=0，不称全 17 格完整验证）；`dedup95_purged`（16 格）
+  与 `dedup95_purged_time`（9 格）仅作极端压力测试；time balanced 不采用
+  （原 time 队列继续）；**原 random 0/17 在 balanced 下也不完全稳健**；
+  **不改原 time 折/门判与本卷宗既有数字**，详见 LOG 2026-10-28 三条）。
 
 ---
 

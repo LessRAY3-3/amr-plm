@@ -76,18 +76,20 @@ allelic exclusion ON；SAE 可解释性；ESM3-open 生成设计（许可快照�
 presence logreg 17 格 AUROC 0.96–0.98；冻结 ESMC-600M 嵌入 ΔCI>0 格数
 **0/17** → G2 未过，主线切研究 B。
 
-**dedup95 敏感性补记（2026-10-28）**：95% 等位簇审计显示原 random 有 31 个
-跨 train/test 簇（test genomes 携带共享簇 1937/2701=71.71%，口径为携带者
-占比而非近重复基因组占比）；净化切分 `dedup95_purged`（train 51017→13806
-行、共享簇=0）上 16 格配对（B=10,000、3-seed）：logreg 3 显著正/6 显著负/
-7 不确定、rf 3/5/8、xgb 0/2/14；presence logreg 绝对均值 0.962446→0.716999。
-**原 0/17 是历史原切分结果，净化口径下不完全稳健**（出现少量 pLM 正向格，
-如 Kp aztreonam logreg +0.043 [0.040, 0.500]）——**不是"所有切分基线更强"，
-也不是 pLM 全面胜出**；不改 audit_v3/原四折/原门判。**time 配套
-`dedup95_purged_time`（同日）**：base=time、test 2745 行不变、train
-57919→16241 行、共享簇=0，9 格可评估——净化配对 logreg 3 显著正/5 显著负/
-1 不确定（原 time 对照 1/1/11，**正向格并非完全一致**），presence logreg
-0.944335→0.717021；**原 time 队列继续、不改原 time 折/门判**，原 time
+**dedup95 敏感性收口（2026-10-28，最终策略）**：95% 等位簇审计显示原
+random 有 31 个跨 train/test 簇（test genomes 携带共享簇 1937/2701=71.71%，
+口径为携带者占比而非近重复基因组占比）。**正式 random 敏感性 =
+`dedup95_balanced`**——确定性 128 起点爬山优化，train/test/excluded =
+51017/12670/0 与 base 完全相同、共享簇=0；15 格可评估（B=10,000、
+3-seed）：logreg **0 显著正/7 显著负/8 不确定**（mean Δ −0.118098）、
+rf 3/3/9、xgb 2/5/8；presence logreg 均值 **0.751417**、embedding
+**0.633319**。**结构限制**：73% 开发行集中在一个 9540 基因组巨簇内，
+E. coli/Kp cefpodoxime、Kp CAZ-AVI test=0——**不能称全 17 格完整验证**。
+**原 0/17 是历史原切分结果，在 balanced 下也不是完全稳健**（出现少量
+pLM 正向格，如 Ec meropenem xgb +0.239 [0.227, 0.251]）——**不是"所有切分
+基线更强"，也不是 pLM 全面胜出**；不改 audit_v3/原四折/原门判。
+`dedup95_purged`（16 格）与 `dedup95_purged_time`（9 格）**仅作极端压力
+测试**；**time balanced 不采用**（结构失衡，原 time 队列继续），原 time
 绝对指标谨慎解释；后续收菜后只对代表性微调格做净化对照。
 
 ### 4.2 研究 B 零样本：真实但蛋白依赖的增量
@@ -236,7 +238,7 @@ AMR-pLM 以预注册门与防泄漏切分给出完整答案：**蛋白语言模�
 |---|---|
 | G0' 权重许可 | PASS（biohub 全 MIT；ESM3-open 许可快照三代并存） |
 | G1 数据卡 | 17 PASS / 5 CASE_ONLY |
-| G2 嵌入增量 | **未过**（0/17，原切分）→ 主线切研究 B；**dedup95_purged 敏感性（2026-10-28）**：16 格 logreg 3 显著正/6 显著负/7 不确定——原 0/17 净化口径下不完全稳健，不改门判 |
+| G2 嵌入增量 | **未过**（0/17，原切分）→ 主线切研究 B；**dedup95 已收口（2026-10-28）**：正式 = `dedup95_balanced` 15 格 logreg 0/7/8——原 0/17 在 balanced 下不完全稳健，purged 仅压力测试，不改门判 |
 | G3a 零样本校准 | PASS（8/8；扩面后限定蛋白语境） |
 | G3b KPC-2 全扫描 | 6B 0.758；**未达完整预注册 PASS**（缺 WT-LR 基线与差值 CI，只报点估计） |
 | G4 微调经济学 | **random 五档 0/39**（2026-10-24 收官；+ ft03 genome_clonal 救援）+ **family 两格 superior**（2026-10-27；E. coli ceftazidime logreg，CI 全正；39 格 TOST 0/8/2/6/23）；**time 运行中（m3 双工；配套 dedup95_purged_time 净化敏感性已完成）**——整体 random 全阴、family 两格正向、time 运行中，不称四切分完整验证（`docs/rerun_plan_2026-10-26.md`） |

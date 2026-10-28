@@ -1,0 +1,40 @@
+{
+  "arrays_sha256": "a19eaafdea10ec659f56e13af95115222ffc91ad5a5ae658c4e93270817ffc27",
+  "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
+  "group_key": "cluster_id",
+  "holdout_policy": "exclude all nonempty holdout_reason",
+  "inputs": {
+    "base_arrays_sha256": "757c2e7c5840f3e5d60fe514b2355690c9720588d1fcba7535e3da6b20c55e69",
+    "base_split": "random",
+    "cluster_tsv": "3f59a8446858f36e7b361615bd741a925949ec815ff3f62e9a56f24536fdf4c5",
+    "min_seq_id": 0.95,
+    "variants": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce"
+  },
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "optimization": {
+    "algorithm": "greedy_multi_start_flip_swap_climb",
+    "base_split": "random",
+    "cell_count_max_rel_dev": 1.0,
+    "cell_rs_max_abs_dev": 0.8214285714285714,
+    "iterations": 10340,
+    "objective_final": 0.9994931950201056,
+    "objective_initial": 1.4766262772577545,
+    "restarts": 128,
+    "seed": 42,
+    "test_fraction_actual": 0.19894169924788419,
+    "test_fraction_target": 0.19894169924788419,
+    "weights": {
+      "cell_count": 1.0,
+      "cell_rs": 1.0,
+      "overall": 1.0
+    }
+  },
+  "purpose": "diagnostic",
+  "requested_seed": 42,
+  "sample_unit": "genome_id x drug",
+  "schema_version": 2,
+  "split": "dedup95_balanced",
+  "test_fraction": 0.2,
+  "time_cutoff": 2017,
+  "time_test_max": 2023
+}

@@ -277,16 +277,18 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 - **去重与建簇参数**（AGENTS.md 数据工程规范 1）：规范 = 95% 一致性去近重复
   （训练用）+ 40% 一致性建簇（切分用），工具 MMseqs2 linclust（m3max /
   win4070 已装同版 18.8cc5c）。**as-executed：原四折训练未做 95% 去重
-  （历史 waiver）**；**2026-10-28 已补做独立敏感性**（m4air 仓库内
-  `third_party/mmseqs-18-8cc5c`，354 allele→74 簇；`dedup95_purged`
-  净化切分 + 16 格配对，B=10,000、3-seed——logreg 3 显著正/6 显著负/
-  7 不确定、rf 3/5/8、xgb 0/2/14；presence logreg 绝对均值 0.962446→
-  0.716999；runbook §8.1、LOG 2026-10-28）+ time 配套
-  `dedup95_purged_time`（base=time，train 57919→16241 行、共享簇=0，
-  9 格可评估；净化 logreg 3 显著正/5 显著负/1 不确定，presence logreg
-  0.944335→0.717021；原 time 对照正向格并非完全一致；runbook §8.1b）。
-  **不改 audit_v3/原四折/原门判/当前 time 队列**；原 random 0/17 与原
-  time 绝对指标在净化口径下不完全稳健、引用带敏感性注记。40%
+  （历史 waiver）**；**2026-10-28 已补做并收口**（m4air 仓库内
+  `third_party/mmseqs-18-8cc5c`，354 allele→74 簇）。**最终策略**：
+  正式 random 敏感性 = **`dedup95_balanced`**（确定性 128 起点爬山，
+  train/test/excluded=51017/12670/0 与 base 相同、共享簇=0；15 格配对
+  B=10,000、3-seed——logreg 0 显著正/7 显著负/8 不确定（mean Δ −0.118098）、
+  rf 3/3/9、xgb 2/5/8；presence logreg 均值 0.751417 / embedding 0.633319；
+  结构限制：73% 开发行在 9540 基因组巨簇内、部分格 test=0，不称全 17 格
+  完整验证；runbook §8.1）；**`dedup95_purged`（16 格）与
+  `dedup95_purged_time`（9 格）仅作极端压力测试**；**time balanced 不采用**
+  （结构失衡，仅诊断，原 time 队列继续；runbook §8.1b）。
+  **不改 audit_v3/原四折/原门判/当前 time 队列**；原 random 0/17 在
+  balanced 下也不完全稳健、引用带敏感性注记。40%
   建簇亦未用作切分键。
 - **执行红线**：D179Y 等 **Ω-loop 变异全程剔除出训练**（proposal §2；
   Ω-loop/Ser70/SDN motif 等决定簇留给测试与案例研究）。
@@ -382,7 +384,7 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
 | G0' | MIT 权重许可确认 | **通过**（biohub 三仓公开 MIT，见下） |
 | G1 | confirmed-only ≥300 基因组 + R/S≥30 + 克隆 QC | **17 PASS / 5 CASE_ONLY**（CAZ-AVI：Ec 107 / Kp 260 → CASE_ONLY） |
 | G1.5 | 五数字证据（R/S、去克隆单位、top-3 ST、规则基线增量、organism 核验） | **GO**（可检测性 7/7 + 配对期望 ≈1.41M；五数字已出，克隆修正见 LOG 10-15） |
-| G2 | genome_clonal 上冻结嵌入 ΔAUROC vs 最强非 pLM 基线，CI_lo > 0 | **未过（0/17，原切分）**→ 主线切研究 B（as-executed 对照 = presence 头 + pooled_kmer；**规则工具未跑**，见偏差记录；**dedup95_purged + dedup95_purged_time 敏感性 2026-10-28**：净化口径下不完全稳健，不改门判） |
+| G2 | genome_clonal 上冻结嵌入 ΔAUROC vs 最强非 pLM 基线，CI_lo > 0 | **未过（0/17，原切分）**→ 主线切研究 B（as-executed 对照 = presence 头 + pooled_kmer；**规则工具未跑**，见偏差记录；**95% 敏感性 2026-10-28 已收口**：正式 = `dedup95_balanced`（15 格，logreg 0/7/8），purged/_time 仅压力测试——0/17 在 balanced 下不完全稳健，不改门判） |
 | G3a | 4 个 TEM-1 assay per-assay ρ ≥ ESM2-650M 参考 − 0.02 | **PASS（8/8）**（TEM-1 四 assay，ΔSpearman +0.020~+0.056） |
 | G3b | KPC-2 有益集 AUROC 显著高于 one-hot **与 WT-LR** 基线（ΔCI_lo > 0） | **未达完整预注册 PASS**：6B AUROC 0.758 高于 one-hot/随机（点估计），但 **WT-LR 基线与差值 CI 未执行**——只报点估计，不称完整 PASS |
 | G4 | 五档经济学；预注册 = 10-seed + TOST ±0.02 | **random 五档 0/39 翻盘**（as-executed：3-seed + TOST ±0.01）+ **family 两格 superior**（2026-10-27：E. coli ceftazidime logreg，tier4 Δ=+0.1837、ft03 Δ=+0.1626，CI 全正；39 格 TOST 0/8/2/6/23）；**time 运行中（m3 双工；配套 dedup95_purged_time 已完成）**——整体 random 全阴、family 两格正向、time 运行中，**不称四切分完整验证**，见 `docs/rerun_plan_2026-10-26.md`、LOG 2026-10-27/28 |

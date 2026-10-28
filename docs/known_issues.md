@@ -73,19 +73,24 @@
    复核）的"待恢复"边界**关闭**；SAE 显著计数与 family delta 行数/状态
    不变。39 格 family TOST 已出（见下 P1 项）；time 其后已启动（见 P1
    项 time 段）。
-9. **95% 去重敏感性已补做（2026-10-28，m4air）**：仓库内
+9. **95% 去重敏感性已收口（2026-10-28，m4air；最终策略）**：仓库内
    `third_party/mmseqs-18-8cc5c` 对 354 allele 聚 **74 个 95% 簇**
    （cluster sha `3f59a844…fdf4c5`）；审计：random **31 跨侧簇**、test
    genomes 携带共享簇 **1937/2701=71.71%**（**是"携带共享 95% 等位簇的
    基因组"，不是 71.71% 近重复基因组**）、genome_clonal 34 簇、time 20 簇、
-   family 0 簇。**`dedup95_purged`**：test 12670 行逐元素不变，train
-   51017→13806 行（3191 genomes，排除 7610），共享簇=0，16/20
-   verified_split 通过（朴素 test54 split 仅本地诊断不入库）。16 格配对
-   （B=10,000、3-seed；18 行 UNAVAILABLE 不写 0/17）：logreg 3 显著正/
-   6 显著负/7 不确定、rf 3/5/8、xgb 0/2/14；presence logreg 绝对均值
-   0.962446→0.716999。
-   **原 random 等指标在净化口径下不完全稳健，引用需谨慎**；**不改
-   audit_v3/原四折/原门判**，原预注册历史不改（LOG 2026-10-28）。
+   family 0 簇。**最终策略：`dedup95_balanced` = 正式 random 敏感性**——
+   确定性 128 起点爬山优化，train/test/excluded=51017/12670/0 与 base 相同、
+   test fraction 0.198942、train 覆盖 100%、共享簇=0、16 verified_split 通过；
+   15 格可评估（3-seed、B=10,000）：logreg **0 显著正/7 显著负/8 不确定**
+   （mean Δ −0.118098）、rf 3/3/9（−0.091563）、xgb 2/5/8（−0.104428），
+   presence logreg 均值 0.751417 / embedding 0.633319。**结构限制**：73%
+   开发行在一个 9540 基因组巨簇内，E. coli/Kp cefpodoxime、Kp CAZ-AVI
+   test=0——**不能称全 17 格完整验证**。**`dedup95_purged`（16 格）与
+   `dedup95_purged_time`（9 格）降为极端压力测试**，不再是引用主口径。
+   **time balanced 不采用**（修复 excluded 不回流后仍 1839 test、Kp
+   CAZ-AVI test=0、per-cell 巨偏差；仅诊断不入库），**原 time 队列继续**。
+   **原 random 0/17 在 balanced 下也不是完全稳健，引用需谨慎**；**不改
+   audit_v3/原四折/原门判**，原预注册历史不改（LOG 2026-10-28 三条）。
 
 ## 今晚补跑 / 外部待办（未关闭；方案见 `docs/rerun_plan_2026-10-26.md`）
 
@@ -137,7 +142,9 @@
    **配套敏感性，不改 audit_v3/原 time 折/当前队列/原门判**；原 time 绝对
    指标需谨慎解释；后续原 time 收菜后只对代表性微调格做净化对照、不盲目
    全五档重跑；**family 两格 superior 不受影响**（LOG 2026-10-28
-   dedup95_purged_time 条）。
+   dedup95_purged_time 条）。**time balanced 不采用**（修复 excluded 不
+   回流后仍 1839 test、Kp CAZ-AVI test=0、per-cell 巨偏差，仅诊断不入库；
+   见"本轮已修"第 9 条最终策略）。
 2. **P0c：G3b WT-LR 基线 + 差值 CI**（需前置：代码今夜派、判定前需确认 WT-LR
    口径）：未执行前 G3b **不得称完整预注册 PASS**。
 3. **29 summary_full producer 仍阻塞**（不应盲派）：`summary_full.csv` 的

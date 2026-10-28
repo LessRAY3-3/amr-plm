@@ -20,6 +20,8 @@
 > **提速倍数未测、不得宣称 1.4x**；win4070 队列不变），尚无
 > time 实验结果；**time 配套净化敏感性 `dedup95_purged_time` 已完成
 > （2026-10-28，9 格可评估；不改原 time 折/当前队列/原门判，§8.1b）**；
+> **95% 切分策略已收口（§8.1）**：`dedup95_balanced` 为正式 random
+> 敏感性，purged 仅压力测试，time balanced 不采用；
 > random 原 0/39 strict flip 保留。整体 =
 > **random 全阴、family 两格正向、time 运行中（m3 双工）**——**不得称四切分完整验证**，
 > **禁止把"所有切分都基线更强"写成结论**（§5/§10）。SAE pooled-BH **已完成
@@ -277,7 +279,8 @@ win4070 队列 17598/17626/17799 不变），**尚无 time 实验结果**；39 �
 总验收待两机五档 delta 收齐后由 m4 执行 `experiments/g4_tost_fold.py
 --fold time`。**time 净化敏感性已完成（2026-10-28，`dedup95_purged_time`，
 §8.1b）**：配套净化切分+原/净化配对已跑（9 格可评估），**不改原 time 折/
-当前队列/原门判**；原 time 绝对指标谨慎解释；family 两格 superior 不受影响。
+当前队列/原门判**；原 time 绝对指标谨慎解释；**time balanced 不采用**
+（结构失衡，仅诊断）；family 两格 superior 不受影响。
 random 原 **0/39 strict flip 保留**；整体口径 =
 **random 全阴、family 两格正向、time 运行中（m3 双工）**——**不得称四切分完整验证**，
 **禁止把"所有切分都基线更强"写成结论**。**time 结果目录/ckpt 独立，
@@ -514,32 +517,49 @@ VIRAL_ORG 规则直接矛盾；且产物词表与代码词表不同——**该�
 ---
 
 ## 8. P2 — 95% 去重敏感性 / G2 rules 工具基线
-95% 去重敏感性**已完成**（random 净化见 §8.1；time 配套净化见 §8.1b）；
-G2 rules 基线仍**不应盲派**（§8.2）。
+95% 去重敏感性**已收口（最终策略）**：**`dedup95_balanced` = 正式 random
+敏感性**（§8.1）；`dedup95_purged`/`_time` = **极端压力测试**（§8.1/§8.1b）；
+time balanced **不采用**（§8.1b）；G2 rules 基线仍**不应盲派**（§8.2）。
 
-### 8.1 95% 近重复去重敏感性：**已完成（2026-10-28，m4air）**
+### 8.1 95% 近重复去重敏感性：**已收口（2026-10-28，m4air；最终策略）**
 - **执行**：仓库内 `third_party/mmseqs-18-8cc5c`（未改系统）
   `easy-linclust --min-seq-id 0.95 --cov-mode 1 -c 0.8`——354 allele →
   **74 簇**（cluster sha `3f59a844…fdf4c5`）。**簇审计**：random 31 跨侧
   簇（test genomes 携带共享簇 1937/2701=71.71%——口径是"携带共享 95%
   等位簇的基因组"、非近重复基因组占比）、genome_clonal 34、time 20、
   family 0 → 触发敏感性。
-- **净化切分**：朴素 `splits_dedup95/`（test 54 不可用）仅本地诊断不入库；
-  **`splits_dedup95_purged/`**：test 12670 行逐元素不变，train
-  51017→13806 行（3191 genomes、排除 7610），共享簇=0，16/20
-  verified_split 通过。
-- **结果（`results/dedup95/`，B=10,000、3-seed；16 格可评估、18 行
-  UNAVAILABLE）**：logreg 3 显著正/6 显著负/7 不确定；rf 3/5/8；xgb 0/2/14。
-  严格正向例（logreg）：Kp aztreonam +0.043057 [0.040403, 0.500000]、
-  Ec meropenem +0.060817 [0.022727, 0.073395]、Ec imipenem +0.049710
-  [0.014093, 0.070214]。presence logreg 绝对均值 0.962446→0.716999；
-  净化 delta 均值 logreg −0.161555 / rf −0.024495 / xgb −0.028262。
-- **口径红线**：原 G2 random 0/17 为**历史原切分结果**，净化口径下**不完全
-  稳健**；**绝不写"所有切分基线更强"或"pLM 全面胜出"**。不改
-  audit_v3/原四折/原门判；family 两格 superior 不因此删除；time 仍运行。
-  产出口径：waiver 之上的补充敏感性（LOG 2026-10-28）。
+- **最终策略（定位）**：
+  - **`dedup95_balanced` = 正式 random 敏感性**（主引用口径）；
+  - **`dedup95_purged` = 极端压力测试**（train 大幅缩水，仅作边界探针）；
+  - 朴素 `splits_dedup95/`（test 54 不可用）仅本地诊断不入库。
+- **balanced 切分（`splits_dedup95_balanced/`）**：确定性优化——128 起点 +
+  翻转/交换爬山，contract 带 `optimization`。random train/test/excluded =
+  **51017/12670/0** 与 base **完全相同**，overall test fraction
+  **0.198942**，train 覆盖 **100%**，train/test **共享 95% 簇=0**，
+  **16 verified_split 通过**。**结构限制**：73% 开发行集中在一个 **9540
+  基因组巨簇**内，E. coli/Kp cefpodoxime、Kp CAZ-AVI **test=0**——
+  **不能称全 17 格完整验证**。
+- **balanced 结果（`results/dedup95_balanced/`，均 3-seed、B=10,000；
+  15 格可评估）**：presence logreg 均值 **0.751417**、embedding logreg
+  **0.633319**（presence rf **0.705408**/xgb **0.715524**，embedding rf
+  **0.599986**/xgb **0.611097**）。配对：logreg **0 显著正/7 显著负/
+  8 不确定**（mean Δ=**−0.118098**）；rf **3/3/9**（**−0.091563**）；
+  xgb **2/5/8**（**−0.104428**）。正向例：Ec ertapenem rf +0.211864
+  [0.177143, 0.248588]、Ec meropenem xgb +0.239151 [0.226856, 0.251010]、
+  Ec imipenem rf +0.039823 [0.026549, 0.054572]。**不挑方向，不写全面翻盘**。
+- **purged 压力测试（`splits_dedup95_purged/` + `results/dedup95/`，
+  16 格）**：test 12670 行逐元素不变，train 51017→13806 行（排除 7610
+  genomes），共享簇=0——logreg 3 显著正/6 显著负/7 不确定、rf 3/5/8、
+  xgb 0/2/14；presence logreg 绝对均值 0.962446→0.716999。保留为**极端
+  压力测试参考**，不再是引用主口径。
+- **口径红线**：balanced **保留更多训练覆盖**（train 不缩水），但仍显示
+  **绝对性能下降与混合相对结论**——原 G2 random **0/17 是历史原切分结果，
+  在 balanced 下也不是完全稳健**；**绝不写"所有切分基线更强"或"pLM 全面
+  胜出"**。不改 audit_v3/原四折/原门判；family 两格 superior 不因此删除；
+  time 仍运行（time balanced 见 §8.1b，不采用）。产出口径：waiver 之上的
+  补充敏感性（LOG 2026-10-28 三条）。
 
-### 8.1b time 折配套净化敏感性（`dedup95_purged_time`）：**已完成（2026-10-28，m4air）**
+### 8.1b time 折配套净化敏感性（`dedup95_purged_time`）：**已完成（2026-10-28，m4air；定位 = 压力测试）**
 - **切分**：同一 74 簇 TSV 生成 `data/processed/splits_dedup95_purged_time/`
   ——**base=time，test 2745 行逐元素不变**，train **57919→16241 行**，
   train/test **共享 95% 簇=0**。time 审计 **20 跨侧簇**、**403/529=76.18%**
@@ -556,7 +576,12 @@ G2 rules 基线仍**不应盲派**（§8.2）。
   全面翻盘**。例：Kp imipenem logreg +0.344262 [0.338983, 0.344262]、
   Kp ceftazidime logreg +0.133004 [0.132243, 0.133394]；CI 形式如实，
   不推广为小样本普遍规律。
-- **口径**：配套敏感性，**不改 audit_v3/原 time 折/当前队列/原门判**；
+- **time balanced 不采用**：修复 base excluded 3023 行不回流后仍只有
+  **1839 test**、Kp CAZ-AVI **test=0**、per-cell 巨大偏差——**只作诊断、
+  不用于结果**；`splits_dedup95_balanced_time_excluded_bug` 仅本地旧诊断
+  **不入库**。
+- **口径**：`dedup95_purged_time` 定位为**极端压力测试**（与 purged 同级），
+  **不作 time 主结果**；**不改 audit_v3/原 time 折/当前队列/原门判**；
   **原 time 绝对指标需谨慎解释**。**后续原 time 收菜后**，选代表性微调格
   做净化对照，**不盲目全五档重跑**（LOG 2026-10-28）。
 
@@ -584,7 +609,7 @@ G2 rules 基线仍**不应盲派**（§8.2）。
 | P0c 完成 | LOG.md、proposal 附录 B #1、methodology.md G3b 行、README | 依判定改写：ΔCI 齐全则 G3b 可称完整 PASS（带 WT-LR 定义引用）；否则补记仍缺项；baseline 三分命名入表 |
 | P1 family 收口 + time 启动/双工 | **family 已完成；time 双工运行中**（2026-10-27） | LOG 2026-10-27 family 条 + time 启动条 + m3 双工优化条；`g4_tiers_summary.md` family 节（random 节不动）；known_issues P1 改 family 完成/time 双工运行+watcher；README/report*/proposal/methodology/interview/case_report family 注记；结果 force-add |
 | SAE 完成 | LOG.md、known_issues、proposal 附录/methodology/interview/sae_design | pooled-BH 全局显著计数已再生（993/3099/230/218）；min-q 仅留历史；16 文件 force-add |
-| 95% 去重敏感性 | **已完成**（2026-10-28 m4air，含 time 配套） | LOG 2026-10-28 两条；known_issues 项移"本轮已修"+ P1 time 项附净化敏感性已完成；AGENTS/methodology/proposal/interview/README/report* 注记；`dedup95_purged`/`dedup95_purged_time` 等 force-add |
+| 95% 去重敏感性 | **已收口**（2026-10-28 m4air；balanced 正式 + purged 压力测试） | LOG 2026-10-28 三条；known_issues 项收口 + P1 time 项附 time balanced 不采用；AGENTS/methodology/proposal/interview/README/report* 更新为 balanced 主口径；`splits_dedup95_balanced`/`results/dedup95_balanced` 等 force-add |
 | 29 | LOG.md、known_issues、report_draft* 分组段 | summary_full producer 补记、移组清单、29 v2 结论 |
 | P2 | LOG.md、known_issues | 启动即记设计与依赖判定；结果无论正负入 LOG |
 
@@ -605,7 +630,7 @@ ruff+pytest）。
 | P1 G4 family/time | **family 已完成并独立验证**（39 格分母齐；TOST 0/8/2/6/23；两格 superior）；**time 运行中——m3 已切双工**（23:28 CST，worker 63007 + watcher 63529，在飞 s42 未中断、load ~0.45→~1.26、**提速未测不得称 1.4x**；win4070 队列不变） | win4070+m3→m4air | time 总验收待五档 delta 收齐后 m4 跑 `g4_tost_fold --fold time`；不称四切分完整验证 | family 已完成；time 双工运行中 |
 | SAE pooled-BH | **已完成并取回 m4**（q_pooled 校验通过；全局显著 latent 993/3099/230/218） | m3→m4air | 16 文件 force-add；gate 阴性结论不变 | 已完成 |
 | 29 assay→group | **不应盲派** | — | 先恢复权威映射（§7），拿到才写 producer | 视映射获取 |
-| P2 95% 去重 | **已完成**（2026-10-28 m4air：dedup95_purged + time 配套 dedup95_purged_time；不改原门判） | m4air | random 16 格与 time 9 格配对已出（详见 §8.1/§8.1b）；原指标谨慎解读；time 收菜后只对代表性微调格做净化对照 | 已完成 |
+| P2 95% 去重 | **已收口**（2026-10-28 m4air：`dedup95_balanced` 正式 random 敏感性；purged/_time 压力测试；time balanced 不采用；不改原门判） | m4air | balanced 15 格：logreg 0/7/8（mean Δ −0.118）等；原 random 0/17 balanced 下不完全稳健；原指标谨慎解读 | 已完成 |
 | P2 G2 rules | **不应盲派** | win4070/m3max | 等 CARD/RGI 环境+drug-class 映射签核 | 外部实验，另行排期 |
 
 **剩余需人确认的三点**（见 §0 末）：WT-LR 特征口径一行确认；29 权威映射源的获取
