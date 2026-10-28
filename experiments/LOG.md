@@ -10,6 +10,44 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-28 · 全基因组最小损失去重方案入档：assemblies 恢复中，聚类/结果未跑（m4air + win4070）
+
+- **问题（P2 深化）**：等位簇 dedup95 家族有巨簇与覆盖损失，更严谨的
+  最小损失近重复去重该怎么做？
+- **为什么这是损失最小路径**：等位簇 dedup95/balanced/purged 只作
+  **敏感性/压力测试**——**共享 95% 等位 ≠ 全基因组近重复**，**不能把 74
+  个等位簇当全基因组重复**。更严谨口径是按**全基因组近重复**去重：
+  对 assemblies 本身聚 95% 簇，再只把与 test 共享全基因组 95% 簇的 train
+  genome 移出（最小 purge），其余 train 全保留——覆盖损失远小于等位簇
+  purged 的大缩水，也绕开等位巨簇的结构失衡。
+- **现状（仅恢复中，未做聚类/结果）**：
+  - 原 assemblies 已被清理；**win4070 manifest 完整**：**22,866**
+    assemblies、**全部 hash 唯一、无精确重复**；audit_v3 labels 的
+    **13,502** 个 genome 均在 manifest 中；恢复子集约 **66.06 GiB**
+    （不是全量 112.68 GiB）。
+  - `scripts/04_download_assemblies.py` 新增 **`--labels` 子集过滤**
+    （commit **`cb8068e`** 已推送）；win4070 已启动 **4 worker** 恢复
+    （日志 `logs/genome_dedup95_download.log`），**仅恢复 13,502 个**，
+    当前已有 **23 个 fna**；**不占 GPU、不改训练**。
+  - `scripts/15_make_splits.py` 新增 **`genome_dedup95_purged`**：cluster
+    TSV 的 **member/rep 直接是 genome_id**；base test 与 excluded
+    **逐元素不变**，只把与 test 共享全基因组 95% 簇的 train genome 移到
+    excluded，其他 train 全保留；**零映射/数组 sha 失败即 fail-closed**；
+    `group_key=cluster_id`。与等位口径 `dedup95_purged` **明确不可混用**
+    （id 空间不同，喂错 TSV 零覆盖即 abort）。
+  - **MMseqs2 Linux 安装仍在准备；下载尚未完成；未做全基因组聚类或
+    结果——不得写成已跑**。
+- **后续步骤（按序）**：① 恢复完成后核 manifest/hash/文件数；② win4070
+  **CPU** 运行 MMseqs2 95% whole-genome 聚类；③ 构建
+  `genome_dedup95_purged` 并审计**实际 purge 比例**；④ **只有比例合理**
+  才跑 presence/embedding 对照。**family/time 当前队列继续**；等位簇
+  敏感性**保留但不作全基因组结论**。
+- **headline 数字**：N/A（方案/恢复中条目，无新评测数字）。3-seed
+  mean ± std = N/A；paired bootstrap（B=10,000）95% CI = N/A。
+- **commit**：`cb8068e`
+- **产出机器署名**：m4air（方案与脚本入口文档）+ win4070（manifest 核验、
+  `--labels` 子集恢复下载，4 worker）。
+
 ## 2026-10-28 · 95% 切分策略最终收口：`dedup95_balanced` 为正式 random 敏感性，purged 降为极端压力测试（m4air）
 
 - **问题（P2 收口）**：dedup95 家族（balanced/purged/purged_time）各自定位

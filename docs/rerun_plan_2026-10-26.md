@@ -21,7 +21,9 @@
 > time 实验结果；**time 配套净化敏感性 `dedup95_purged_time` 已完成
 > （2026-10-28，9 格可评估；不改原 time 折/当前队列/原门判，§8.1b）**；
 > **95% 切分策略已收口（§8.1）**：`dedup95_balanced` 为正式 random
-> 敏感性，purged 仅压力测试，time balanced 不采用；
+> 敏感性，purged 仅压力测试，time balanced 不采用；**更严谨的全基因组
+> 最小损失方案 `genome_dedup95_purged` 已入档（§8.1c），assemblies
+> 恢复中、聚类/结果未跑**；
 > random 原 0/39 strict flip 保留。整体 =
 > **random 全阴、family 两格正向、time 运行中（m3 双工）**——**不得称四切分完整验证**，
 > **禁止把"所有切分都基线更强"写成结论**（§5/§10）。SAE pooled-BH **已完成
@@ -519,7 +521,9 @@ VIRAL_ORG 规则直接矛盾；且产物词表与代码词表不同——**该�
 ## 8. P2 — 95% 去重敏感性 / G2 rules 工具基线
 95% 去重敏感性**已收口（最终策略）**：**`dedup95_balanced` = 正式 random
 敏感性**（§8.1）；`dedup95_purged`/`_time` = **极端压力测试**（§8.1/§8.1b）；
-time balanced **不采用**（§8.1b）；G2 rules 基线仍**不应盲派**（§8.2）。
+time balanced **不采用**（§8.1b）。**更严谨的全基因组最小损失方案 =
+`genome_dedup95_purged`，恢复/准备中、未跑聚类与结果**（§8.1c）；
+G2 rules 基线仍**不应盲派**（§8.2）。
 
 ### 8.1 95% 近重复去重敏感性：**已收口（2026-10-28，m4air；最终策略）**
 - **执行**：仓库内 `third_party/mmseqs-18-8cc5c`（未改系统）
@@ -585,6 +589,35 @@ time balanced **不采用**（§8.1b）；G2 rules 基线仍**不应盲派**（�
   **原 time 绝对指标需谨慎解释**。**后续原 time 收菜后**，选代表性微调格
   做净化对照，**不盲目全五档重跑**（LOG 2026-10-28）。
 
+### 8.1c 全基因组最小损失去重（`genome_dedup95_purged`）：**方案入档，恢复/准备中（2026-10-28）**
+- **为什么这是损失最小路径**：§8.1/§8.1b 的等位簇 dedup95 家族只作
+  **敏感性/压力测试**——**共享 95% 等位 ≠ 全基因组近重复**，**不能把
+  74 个等位簇当全基因组重复**；且等位 purged 有大缩水、balanced 有巨簇
+  结构限制。更严谨口径是按**全基因组近重复**去重：对 assemblies 本身聚
+  95% 簇，再**只把与 test 共享全基因组 95% 簇的 train genome 移到
+  excluded**（最小 purge），其他 train 全保留——覆盖损失远小于等位
+  purged，也绕开等位巨簇。
+- **现状（仅恢复中，未做聚类/结果）**：原 assemblies 已被清理；
+  **win4070 manifest 完整**：**22,866** assemblies、全部 hash 唯一、无
+  精确重复；audit_v3 labels **13,502** 个 genome 均在 manifest；恢复子集
+  约 **66.06 GiB**（不是全量 112.68 GiB）。`scripts/04_download_assemblies.py`
+  新增 **`--labels` 子集过滤**（commit **`cb8068e`** 已推送）；win4070
+  已启动 **4 worker** 恢复（`logs/genome_dedup95_download.log`），仅恢复
+  13,502 个，当前已有 **23 个 fna**；**不占 GPU、不改训练**。
+  **MMseqs2 Linux 安装仍在准备；下载尚未完成；未做全基因组聚类或结果
+  ——不得写成已跑**。
+- **切分语义（`scripts/15_make_splits.py` 新分支 `genome_dedup95_purged`）**：
+  cluster TSV 的 **member/rep 直接是 genome_id**；base test 与 excluded
+  **逐元素不变**，只把与 test 共享全基因组 95% 簇的 train genome 移到
+  excluded，其他 train 全保留；**零映射/数组 sha 失败即 fail-closed**；
+  `group_key=cluster_id`。与等位口径 `dedup95_purged` **明确不可混用**
+  （id 空间不同：前者 genome_id、后者 allele_id；喂错 TSV 零覆盖即 abort）。
+- **后续步骤（按序，缺一不可）**：① 恢复完成后**核 manifest/hash/文件数**；
+  ② win4070 **CPU** 运行 MMseqs2 95% whole-genome 聚类；③ 构建
+  `genome_dedup95_purged` 并审计**实际 purge 比例**；④ **只有比例合理**
+  才跑 presence/embedding 对照。**family/time 当前队列继续**；等位簇
+  敏感性**保留但不作全基因组结论**（LOG 2026-10-28 全基因组方案条）。
+
 ### 8.2 G2 rules 工具基线（RGI / AMRFinderPlus）
 - **依赖**：CARD/RGI 生产环境（win4070 `~/localDB`）+ AMRFinderPlus+DB（m3max）；
   属外部实验。
@@ -609,7 +642,7 @@ time balanced **不采用**（§8.1b）；G2 rules 基线仍**不应盲派**（�
 | P0c 完成 | LOG.md、proposal 附录 B #1、methodology.md G3b 行、README | 依判定改写：ΔCI 齐全则 G3b 可称完整 PASS（带 WT-LR 定义引用）；否则补记仍缺项；baseline 三分命名入表 |
 | P1 family 收口 + time 启动/双工 | **family 已完成；time 双工运行中**（2026-10-27） | LOG 2026-10-27 family 条 + time 启动条 + m3 双工优化条；`g4_tiers_summary.md` family 节（random 节不动）；known_issues P1 改 family 完成/time 双工运行+watcher；README/report*/proposal/methodology/interview/case_report family 注记；结果 force-add |
 | SAE 完成 | LOG.md、known_issues、proposal 附录/methodology/interview/sae_design | pooled-BH 全局显著计数已再生（993/3099/230/218）；min-q 仅留历史；16 文件 force-add |
-| 95% 去重敏感性 | **已收口**（2026-10-28 m4air；balanced 正式 + purged 压力测试） | LOG 2026-10-28 三条；known_issues 项收口 + P1 time 项附 time balanced 不采用；AGENTS/methodology/proposal/interview/README/report* 更新为 balanced 主口径；`splits_dedup95_balanced`/`results/dedup95_balanced` 等 force-add |
+| 95% 去重敏感性 | **已收口**（2026-10-28 m4air；balanced 正式 + purged 压力测试）+ **全基因组最小损失方案入档**（§8.1c，恢复/准备中） | LOG 2026-10-28 四条；known_issues 项收口 + 恢复待办 + P1 time 项附 time balanced 不采用；AGENTS/methodology/proposal/interview/README/report* 更新为 balanced 主口径；`splits_dedup95_balanced`/`results/dedup95_balanced` 等 force-add |
 | 29 | LOG.md、known_issues、report_draft* 分组段 | summary_full producer 补记、移组清单、29 v2 结论 |
 | P2 | LOG.md、known_issues | 启动即记设计与依赖判定；结果无论正负入 LOG |
 
@@ -630,7 +663,7 @@ ruff+pytest）。
 | P1 G4 family/time | **family 已完成并独立验证**（39 格分母齐；TOST 0/8/2/6/23；两格 superior）；**time 运行中——m3 已切双工**（23:28 CST，worker 63007 + watcher 63529，在飞 s42 未中断、load ~0.45→~1.26、**提速未测不得称 1.4x**；win4070 队列不变） | win4070+m3→m4air | time 总验收待五档 delta 收齐后 m4 跑 `g4_tost_fold --fold time`；不称四切分完整验证 | family 已完成；time 双工运行中 |
 | SAE pooled-BH | **已完成并取回 m4**（q_pooled 校验通过；全局显著 latent 993/3099/230/218） | m3→m4air | 16 文件 force-add；gate 阴性结论不变 | 已完成 |
 | 29 assay→group | **不应盲派** | — | 先恢复权威映射（§7），拿到才写 producer | 视映射获取 |
-| P2 95% 去重 | **已收口**（2026-10-28 m4air：`dedup95_balanced` 正式 random 敏感性；purged/_time 压力测试；time balanced 不采用；不改原门判） | m4air | balanced 15 格：logreg 0/7/8（mean Δ −0.118）等；原 random 0/17 balanced 下不完全稳健；原指标谨慎解读 | 已完成 |
+| P2 95% 去重 | **已收口**（2026-10-28 m4air：`dedup95_balanced` 正式 random 敏感性；purged/_time 压力测试；time balanced 不采用；不改原门判）+ **全基因组最小损失方案入档**（`genome_dedup95_purged` 恢复/准备中，§8.1c——未跑聚类/结果） | m4air+win4070 | balanced 15 格：logreg 0/7/8（mean Δ −0.118）等；原 random 0/17 balanced 下不完全稳健；assemblies 恢复后核 manifest→CPU 聚类→审 purge 比例→才跑对照 | 等位已收口；全基因组进行中 |
 | P2 G2 rules | **不应盲派** | win4070/m3max | 等 CARD/RGI 环境+drug-class 映射签核 | 外部实验，另行排期 |
 
 **剩余需人确认的三点**（见 §0 末）：WT-LR 特征口径一行确认；29 权威映射源的获取

@@ -165,6 +165,23 @@
 7. **文献年份口径**：KPC-2 定向进化集（Dabos et al.，doi:10.1038/s41559-025-
    02804-6）正式卷期年以出版社元数据为准（仓库证据指向 2025，历史文档见 2026
    写法）；不猜、引用带 DOI。
+8. **全基因组最小损失去重：assemblies 恢复中（2026-10-28 起，未跑聚类/结果）**：
+   等位簇 dedup95/balanced/purged 只作敏感性/压力测试（有巨簇与覆盖损失；
+   **共享 95% 等位 ≠ 全基因组近重复**，74 个等位簇不能当全基因组重复）。
+   更严谨最小损失方案 = **`genome_dedup95_purged`**（runbook §8.1c）：原
+   assemblies 已被清理，win4070 manifest 完整（**22,866** assemblies、全部
+   hash 唯一、无精确重复；audit_v3 **13,502** genome 均在内；恢复子集约
+   **66.06 GiB**，非全量 112.68 GiB）；`04_download_assemblies.py --labels`
+   子集过滤（**`cb8068e`**）已在 win4070 以 4 worker 恢复
+   （`logs/genome_dedup95_download.log`，当前 23 个 fna，不占 GPU/不改训练）；
+   `15_make_splits.py` 新分支 `genome_dedup95_purged`（member/rep 即
+   genome_id、base test/excluded 逐元素不变、最小 purge、fail-closed、
+   与等位口径 `dedup95_purged` 不可混用）。**MMseqs2 Linux 安装准备中、
+   下载未完成、全基因组聚类与结果未做——不得写成已跑**。恢复后按序：
+   核 manifest/hash/文件数 → win4070 CPU 全基因组 95% 聚类 → 构建
+   `genome_dedup95_purged` 并审实际 purge 比例 → 比例合理才跑
+   presence/embedding 对照。family/time 队列继续；等位敏感性保留但不作
+   全基因组结论（LOG 2026-10-28）。
 ## 后续研究引子（非当前待办）
 
 - **G5 S181T 体外表型**：当前无湿实验条件，**非当前待办**、不列入今晚/近期
