@@ -8,12 +8,17 @@ fake scripts/15_make_splits.py that records its argv — no real MMseqs2, no
 large downloads, stdlib only (CI-light).
 
 Pinned behavior:
-- dry-run is read-only (counts + missing report, zero side effects) but
-  still fails closed on a missing mmseqs binary / labels / manifest;
-- the real run verifies --expected non-empty <genome_id>.fna files that are
-  bijective with the manifest's unique latest-ok ids, labels coverage, and
-  sha256 (full streamed by default; --hash-mode sample strides) BEFORE any
-  mkdir or clustering;
+- dry-run is read-only (labels/fna/manifest counts + missing/extra report,
+  zero side effects) but still fails closed on a missing mmseqs binary /
+  labels / manifest;
+- the working set is the LABELS genome_id set: --expected must equal its
+  size; every labels id needs a latest-ok manifest row and a non-empty
+  <genome_id>.fna; the on-disk fna set must equal the labels set exactly
+  (extra fna rejected even with an ok manifest row); the manifest may hold
+  extra latest-ok ids from an earlier full download (superset allowed,
+  extra rows without fna are ignored); sha256 (full streamed by default;
+  --hash-mode sample strides) verifies the labels fna against their
+  manifest rows BEFORE any mkdir or clustering;
 - easy-linclust is invoked with --min-seq-id 0.95 --cov-mode 1 -c 0.8
   (threads configurable, default 4) on the staged symlink dir, and publishes
   genome95_cluster.tsv + genome95_inputs.tsv + provenance (input list,
@@ -196,7 +201,7 @@ def test_dry_run_preflight_zero_side_effects(repo):
     proc = run_prep(root, assemblies, "--dry-run", "--with-split")
     assert proc.returncode == 0, proc.stderr
     assert "DRY RUN" in proc.stdout
-    assert "fna on disk: 4 (expected 4)" in proc.stdout
+    assert "fna on disk: 4 (labels 4, expected 4)" in proc.stdout
     assert "missing: none" in proc.stdout
     assert CANONICAL in proc.stdout
     assert "stage 1: would run" in proc.stdout
@@ -210,8 +215,8 @@ def test_dry_run_reports_missing_fna_without_failing(repo):
     (assemblies / "G04.fna").unlink()
     proc = run_prep(root, assemblies, "--dry-run")
     assert proc.returncode == 0, proc.stderr
-    assert "fna on disk: 3 (expected 4)" in proc.stdout
-    assert "MISSING: 1 fna file(s) vs expected" in proc.stdout
+    assert "fna on disk: 3 (labels 4, expected 4)" in proc.stdout
+    assert "MISSING: 1 labels genome_id(s) without fna" in proc.stdout
     _assert_no_side_effects(root)
 
 
@@ -258,7 +263,7 @@ def test_expected_count_mismatch_fails_closed(repo):
     root, assemblies = repo
     proc = run_prep(root, assemblies, "--expected", "5")
     assert proc.returncode != 0
-    assert "manifest has 4 unique latest-ok genome ids, expected 5" in proc.stderr
+    assert "labels have 4 unique genome_ids, expected 5" in proc.stderr
     assert not (root / "data/processed/genome_dedup95").exists()
     assert not list((root / "tmproot").iterdir())  # trap cleaned the tmpdir
 
@@ -268,8 +273,7 @@ def test_missing_fna_fails_closed_before_clustering(repo):
     (assemblies / "G04.fna").unlink()
     proc = run_prep(root, assemblies)
     assert proc.returncode != 0
-    assert "manifest ids without a non-empty <genome_id>.fna" in proc.stderr
-    assert "G04" in proc.stderr
+    assert "labels genome_ids without a non-empty <genome_id>.fna: G04" in proc.stderr
     assert not (root / "data/processed/genome_dedup95").exists()
     assert not (root / "logs" / "fake_mmseqs_args.txt").exists()  # mmseqs never ran
     assert not list((root / "tmproot").iterdir())
@@ -280,19 +284,76 @@ def test_stray_fna_without_manifest_id_fails_closed(repo):
     (assemblies / "STRAY.fna").write_text(">x\nACGT\n")
     proc = run_prep(root, assemblies)
     assert proc.returncode != 0
-    assert "fna files without a latest-ok manifest id: STRAY" in proc.stderr
+    assert "fna files outside the labels set: STRAY" in proc.stderr
     assert not (root / "data/processed/genome_dedup95").exists()
     assert not (root / "logs" / "fake_mmseqs_args.txt").exists()
 
 
-def test_labels_without_accepted_assembly_fails_closed(repo):
+def test_extra_fna_rejected_even_with_ok_manifest_row(repo):
+    """An extra fna WITH a latest-ok manifest row is still clustering pollution."""
+    root, assemblies = repo
+    body = assemblies / "H01.fna"
+    body.write_text(">x\nACGTACGT\n")
+    with (assemblies / "manifest.tsv").open("a") as fh:
+        fh.write(
+            f"H01,Klebsiella pneumoniae,1,9,{body.stat().st_size},"
+            f"{_sha(body)},ok,2026-10-29T00:00:00\n"
+        )
+    proc = run_prep(root, assemblies)
+    assert proc.returncode != 0
+    assert "fna files outside the labels set: H01" in proc.stderr
+    assert not (root / "data/processed/genome_dedup95").exists()
+    assert not (root / "logs" / "fake_mmseqs_args.txt").exists()
+
+
+def test_manifest_superset_extra_history_rows_pass(repo):
+    """The append-only raw manifest may hold extra latest-ok ids (earlier full
+    download) without fna files; the labels subset is what gets accepted."""
+    root, assemblies = repo
+    with (assemblies / "manifest.tsv").open("a") as fh:
+        for k in ("H01", "H02", "H03"):
+            fh.write(
+                f"{k},Escherichia coli,1,9,9,"
+                f"{'0' * 64},ok,2026-10-29T00:00:00\n"
+            )
+    proc = run_prep(root, assemblies)
+    assert proc.returncode == 0, proc.stderr
+    prov = json.loads((root / PROV_REL).read_text())
+    assert prov["n_fna"] == 4  # labels set only
+    assert prov["n_manifest_ok"] == 7  # labels + extra history rows
+    assert prov["hashes_verified"] == 4
+    lines = (root / INPUTS_REL).read_text().splitlines()
+    ids = [line.split("\t")[0] for line in lines[1:]]
+    assert ids == ["G01", "G02", "G03", "G04"]  # H* never inventoried
+
+
+def test_labels_id_missing_manifest_row_fails_closed(repo):
     root, assemblies = repo
     labels = root / LABELS_REL
     labels.write_text(labels.read_text() + "G05,cefotaxime,S\n")
-    proc = run_prep(root, assemblies)
+    # fna present but never recorded in the manifest -> acceptance blocked
+    (assemblies / "G05.fna").write_text(">c1\nACGTACGT\n")
+    proc = run_prep(root, assemblies, "--expected", "5")
     assert proc.returncode != 0
-    assert "labels genome_ids without an accepted assembly: G05" in proc.stderr
+    assert "labels genome_ids without a latest-ok manifest row: G05" in proc.stderr
     assert not (root / "data/processed/genome_dedup95").exists()
+    assert not (root / "logs" / "fake_mmseqs_args.txt").exists()
+
+
+def test_labels_id_manifest_row_without_fna_fails_closed(repo):
+    root, assemblies = repo
+    labels = root / LABELS_REL
+    labels.write_text(labels.read_text() + "G05,cefotaxime,S\n")
+    with (assemblies / "manifest.tsv").open("a") as fh:
+        fh.write(
+            "G05,Escherichia coli,1,9,9,"
+            f"{'0' * 64},ok,2026-10-29T00:00:00\n"
+        )
+    proc = run_prep(root, assemblies, "--expected", "5")
+    assert proc.returncode != 0
+    assert "labels genome_ids without a non-empty <genome_id>.fna: G05" in proc.stderr
+    assert not (root / "data/processed/genome_dedup95").exists()
+    assert not (root / "logs" / "fake_mmseqs_args.txt").exists()
 
 
 def test_hash_mismatch_fails_closed_before_clustering(repo):
@@ -361,6 +422,7 @@ def test_provenance_and_inputs_inventory(repo):
     assert prov["min_seq_id"] == 0.95 and prov["cov_mode"] == 1 and prov["coverage"] == 0.8
     assert prov["threads"] == 4
     assert prov["expected"] == 4 and prov["n_fna"] == 4
+    assert prov["n_manifest_ok"] == 4
     assert prov["hash_mode"] == "full" and prov["hashes_verified"] == 4
     assert prov["inputs"]["manifest"] == {
         "path": str(assemblies / "manifest.tsv"),

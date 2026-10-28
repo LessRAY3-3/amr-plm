@@ -4,10 +4,16 @@
 # is complete and intact, then run MMseqs2 easy-linclust on the genome FASTAs
 # and (opt-in) freeze the genome_dedup95_purged split. Two separable stages,
 # each accepted on its own:
-#   stage 0  fail-closed verification: --expected non-empty <genome_id>.fna
-#            files, filenames bijective with the manifest's unique latest-ok
-#            ids, labels genome_ids all covered, sha256 (default full,
-#            streamed per file) against manifest.tsv.
+#   stage 0  fail-closed verification against the LABELS genome_id set
+#            (the working set; --expected must equal its size, default
+#            13502): every labels id has a latest-ok manifest row and a
+#            non-empty <genome_id>.fna, the on-disk fna set equals the
+#            labels set exactly (extra fna rejected — clustering only the
+#            labels genomes), and sha256 (default full, streamed per file)
+#            matches the manifest row. The manifest is an append-only raw
+#            log and MAY hold extra latest-ok ids from an earlier full
+#            download (e.g. 22866); extra manifest rows without an fna do
+#            not affect acceptance and are never clustered.
 #   stage 1  mmseqs easy-linclust on a tmpdir of fna symlinks (never the raw
 #            dir — it also holds manifest.tsv / .download_done) with
 #            --min-seq-id 0.95 --cov-mode 1 -c 0.8 -threads <N>
@@ -76,7 +82,7 @@ log() { echo "[genome_dedup95] $*"; }
 die() { echo "[genome_dedup95] ERROR: $*" >&2; exit 1; }
 
 usage() {
-  sed -n '2,51p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,57p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -177,23 +183,40 @@ FNA_GLOB=("$ASSEMBLIES_DIR"/*.fna)
 shopt -u nullglob
 N_FNA=${#FNA_GLOB[@]}
 N_OK="$(manifest_ok_rows | wc -l | tr -d ' ')"
-N_LABELED="$(awk -F',' '
-  NR == 1 { for (i = 1; i <= NF; i++) if ($i == "genome_id") g = i; next }
-  g && $g != "" { print $g }
-' "$LABELS" | LC_ALL=C sort -u | wc -l | tr -d ' ')"
+label_ids_stream() {
+  awk -F',' '
+    NR == 1 { for (i = 1; i <= NF; i++) if ($i == "genome_id") g = i; next }
+    g && $g != "" { print $g }
+  ' "$LABELS" | LC_ALL=C sort -u
+}
+fna_ids_stream() {
+  local f base
+  shopt -s nullglob
+  for f in "$ASSEMBLIES_DIR"/*.fna; do
+    base="${f##*/}"
+    printf '%s\n' "${base%.fna}"
+  done
+  shopt -u nullglob
+}
+N_LABELED="$(label_ids_stream | wc -l | tr -d ' ')"
 
 if [[ $DRY_RUN -eq 1 ]]; then
+  N_MISS_FNA="$(LC_ALL=C comm -23 <(label_ids_stream) <(fna_ids_stream) | wc -l | tr -d ' ')"
+  N_EXTRA_FNA="$(LC_ALL=C comm -13 <(label_ids_stream) <(fna_ids_stream) | wc -l | tr -d ' ')"
+  N_MISS_MAN="$(LC_ALL=C comm -23 <(label_ids_stream) <(manifest_ok_rows | cut -f1) | wc -l | tr -d ' ')"
   log "DRY RUN — preflight only, zero side effects"
   log "assemblies: $ASSEMBLIES_DIR"
-  log "fna on disk: $N_FNA (expected $EXPECTED)"
-  log "manifest: $N_OK unique latest-ok genome ids ($MANIFEST)"
+  log "fna on disk: $N_FNA (labels $N_LABELED, expected $EXPECTED)"
+  log "manifest: $N_OK unique latest-ok genome ids (superset allowed, $MANIFEST)"
   log "labels: $N_LABELED unique genome_ids ($LABELS)"
-  if [[ $N_FNA -lt $EXPECTED ]]; then
-    log "MISSING: $((EXPECTED - N_FNA)) fna file(s) vs expected"
-  elif [[ $N_FNA -gt $EXPECTED ]]; then
-    log "EXTRA: $((N_FNA - EXPECTED)) fna file(s) beyond expected"
+  if [[ $N_LABELED -eq $EXPECTED && $N_MISS_FNA -eq 0 && $N_EXTRA_FNA -eq 0 && $N_MISS_MAN -eq 0 ]]; then
+    log "missing: none (labels == fna set, all covered by manifest ok rows)"
   else
-    log "missing: none ($N_FNA == expected)"
+    [[ $N_LABELED -eq $EXPECTED ]] \
+      || log "MISMATCH: labels have $N_LABELED unique genome_ids, expected $EXPECTED"
+    [[ $N_MISS_FNA -eq 0 ]] || log "MISSING: $N_MISS_FNA labels genome_id(s) without fna"
+    [[ $N_EXTRA_FNA -eq 0 ]] || log "EXTRA: $N_EXTRA_FNA fna file(s) outside the labels set"
+    [[ $N_MISS_MAN -eq 0 ]] || log "MISSING: $N_MISS_MAN labels genome_id(s) without a latest-ok manifest row"
   fi
   log "mmseqs: $MMSEQS_RESOLVED (version $MMSEQS_VERSION)"
   log "out-dir: $OUT_DIR (stage 1: $STAGE1)"
@@ -214,35 +237,19 @@ if [[ $DRY_RUN -eq 1 ]]; then
 fi
 
 # ---- stage 0: fail-closed verification (before any mkdir / clustering) -----
+# Working set = the labels genome_id set. The manifest may hold extra
+# latest-ok ids (append-only raw log of a broader download); they are
+# ignored as long as no fna on disk belongs to them (extra fna = pollution
+# of the clustering input -> abort).
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/amr_genome_dedup95_XXXXXX")" || die "mktemp failed"
 cleanup() { rm -rf "$TMP"; }
 trap cleanup EXIT
 
 manifest_ok_rows > "$TMP/ok.tsv"
 N_OK="$(wc -l < "$TMP/ok.tsv" | tr -d ' ')"
-[[ "$N_OK" -eq "$EXPECTED" ]] \
-  || die "manifest has $N_OK unique latest-ok genome ids, expected $EXPECTED"
-
-# filenames must be exactly <genome_id>.fna for the manifest's ok ids, non-empty
-# (loop in the current shell so die() is not trapped in a pipeline subshell)
-: > "$TMP/fna_ids_raw.txt"
-for f in "$ASSEMBLIES_DIR"/*.fna; do
-  base="${f##*/}"
-  id="${base%.fna}"
-  [[ -s "$f" ]] || die "empty or unreadable fna: $f"
-  printf '%s\n' "$id" >> "$TMP/fna_ids_raw.txt"
-done
-LC_ALL=C sort -u "$TMP/fna_ids_raw.txt" > "$TMP/fna_ids.txt"
 LC_ALL=C cut -f1 "$TMP/ok.tsv" > "$TMP/ok_ids.txt"
-STRAY="$(LC_ALL=C comm -13 "$TMP/ok_ids.txt" "$TMP/fna_ids.txt" | head -n 5 | tr '\n' ' ')"
-[[ -z "$STRAY" ]] \
-  || die "fna files without a latest-ok manifest id: $STRAY"
-ABSENT="$(LC_ALL=C comm -23 "$TMP/ok_ids.txt" "$TMP/fna_ids.txt" | head -n 5 | tr '\n' ' ')"
-[[ -z "$ABSENT" ]] \
-  || die "manifest ids without a non-empty <genome_id>.fna: $ABSENT"
 
-# every labels genome_id must have an accepted assembly (stage 2 maps
-# cluster members onto the labels genome_id space)
+# strict labels validation; the unique id set is the acceptance set
 awk -F',' '
   NR == 1 {
     for (i = 1; i <= NF; i++) if ($i == "genome_id") g = i
@@ -258,17 +265,43 @@ awk -F',' '
 ' "$LABELS" > "$TMP/label_ids_raw.txt" \
   || die "labels failed genome_id validation: $LABELS"
 LC_ALL=C sort -u "$TMP/label_ids_raw.txt" > "$TMP/label_ids.txt"
-MISSING_LAB="$(LC_ALL=C comm -23 "$TMP/label_ids.txt" "$TMP/ok_ids.txt" | head -n 5 | tr '\n' ' ')"
-[[ -z "$MISSING_LAB" ]] \
-  || die "labels genome_ids without an accepted assembly: $MISSING_LAB"
+N_LABELED="$(wc -l < "$TMP/label_ids.txt" | tr -d ' ')"
+[[ "$N_LABELED" -eq "$EXPECTED" ]] \
+  || die "labels have $N_LABELED unique genome_ids, expected $EXPECTED"
 
-# sha256 each fna against the manifest (default full, streamed; sample =
-# evenly strided subset) and build the input inventory for provenance.
-# Skipped on a reuse run: the triple was already accepted, only the cheap
-# count/presence/labels checks above re-run.
+# on-disk fna set must equal the labels set exactly (loop in the current
+# shell so die() is not trapped in a pipeline subshell)
+: > "$TMP/fna_ids_raw.txt"
+for f in "$ASSEMBLIES_DIR"/*.fna; do
+  base="${f##*/}"
+  id="${base%.fna}"
+  [[ -s "$f" ]] || die "empty or unreadable fna: $f"
+  printf '%s\n' "$id" >> "$TMP/fna_ids_raw.txt"
+done
+LC_ALL=C sort -u "$TMP/fna_ids_raw.txt" > "$TMP/fna_ids.txt"
+STRAY="$(LC_ALL=C comm -13 "$TMP/label_ids.txt" "$TMP/fna_ids.txt" | head -n 5 | tr '\n' ' ')"
+[[ -z "$STRAY" ]] \
+  || die "fna files outside the labels set: $STRAY"
+ABSENT="$(LC_ALL=C comm -23 "$TMP/label_ids.txt" "$TMP/fna_ids.txt" | head -n 5 | tr '\n' ' ')"
+[[ -z "$ABSENT" ]] \
+  || die "labels genome_ids without a non-empty <genome_id>.fna: $ABSENT"
+
+# every labels id needs a latest-ok manifest row (extra rows are ignored)
+MISSING_MAN="$(LC_ALL=C comm -23 "$TMP/label_ids.txt" "$TMP/ok_ids.txt" | head -n 5 | tr '\n' ' ')"
+[[ -z "$MISSING_MAN" ]] \
+  || die "labels genome_ids without a latest-ok manifest row: $MISSING_MAN"
+
+# sha256 each labels fna against its manifest row (default full, streamed;
+# sample = evenly strided subset) and build the input inventory for
+# provenance. Skipped on a reuse run: the triple was already accepted, only
+# the cheap count/presence/labels checks above re-run.
 if [[ "$STAGE1" == "reuse" ]]; then
   log "stage 0: reusing accepted products; skipping sha256 re-verification"
+  log "stage 0: labels set $N_LABELED fna (manifest has $N_OK latest-ok ids, superset allowed)"
 else
+  TAB=$'\t'
+  LC_ALL=C join -t "$TAB" "$TMP/label_ids.txt" "$TMP/ok.tsv" > "$TMP/label_work.tsv" \
+    || die "failed to join labels ids with manifest rows"
   printf 'genome_id\tbytes\tsha256\n' > "$TMP/inputs.tsv"
   N_VERIFY=0
   if [[ "$HASH_MODE" == "sample" ]]; then
@@ -291,8 +324,8 @@ else
     fi
     printf '%s\t%s\t%s\n' "$gid" "$man_bytes" "$man_sha" >> "$TMP/inputs.tsv"
     i=$((i + 1))
-  done < "$TMP/ok.tsv"
-  log "stage 0: verified $N_OK fna files (sha256 $HASH_MODE, $N_VERIFY hashed) against manifest"
+  done < "$TMP/label_work.tsv"
+  log "stage 0: verified $N_LABELED fna files (sha256 $HASH_MODE, $N_VERIFY hashed) against manifest; manifest has $N_OK latest-ok ids (superset allowed)"
 fi
 
 # ---- stage 1: whole-genome 95% easy-linclust --------------------------------
@@ -311,7 +344,7 @@ else
   mkdir "$TMP/fna_in" || die "cannot create staging dir"
   while IFS= read -r gid; do
     ln -s "$A_DIR/$gid.fna" "$TMP/fna_in/$gid.fna"
-  done < "$TMP/ok_ids.txt"
+  done < "$TMP/label_ids.txt"
   PREFIX="$TMP/genome95"
   log "stage 1: run: $MMSEQS_RESOLVED easy-linclust $TMP/fna_in $PREFIX $TMP/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE -threads $THREADS"
   log "canonical: $CANONICAL"
@@ -344,20 +377,21 @@ else
   "threads": $THREADS,
   "assemblies_dir": "$A_DIR",
   "expected": $EXPECTED,
-  "n_fna": $N_OK,
+  "n_fna": $N_LABELED,
+  "n_manifest_ok": $N_OK,
   "hash_mode": "$HASH_MODE",
   "hashes_verified": $N_VERIFY,
   "inputs": {
     "manifest": {"path": "$MANIFEST", "sha256": "$MAN_SHA"},
     "labels": {"path": "$LABELS", "sha256": "$LAB_SHA"},
-    "fna_list": {"path": "$INPUTS_NAME", "sha256": "$LIST_SHA", "n": $N_OK}
+    "fna_list": {"path": "$INPUTS_NAME", "sha256": "$LIST_SHA", "n": $N_LABELED}
   },
   "output": {"path": "$CLUSTER_TSV", "sha256": "$OUT_SHA"},
   "created_utc": "$CREATED"
 }
 EOF
   log "stage 1: wrote $CLUSTER_TSV (sha256 $OUT_SHA)"
-  log "stage 1: wrote $INPUTS_TSV (n=$N_OK)"
+  log "stage 1: wrote $INPUTS_TSV (n=$N_LABELED)"
   log "stage 1: wrote $PROVENANCE"
 fi
 
