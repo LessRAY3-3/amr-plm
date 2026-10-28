@@ -1,6 +1,6 @@
-"""95% allele/protein-cluster sensitivity prep (dedup95) — driver + split.
+"""95% allele/protein-cluster sensitivity prep (dedup95) — driver + splits.
 
-Two layers, both on tmp files only:
+Three layers, all on tmp files only:
 
 1) experiments/dedup95_prepare.sh runs in a tmp repo layout against a fake
    mmseqs binary (records argv; honors the real easy-linclust contract by
@@ -22,6 +22,13 @@ Two layers, both on tmp files only:
    keeps whole-cluster isolation, and aborts fail-closed on zero allele
    coverage — while mmseqs2_40 stays inventory-based and byte-identical.
    run_mmseqs gains the optional min_seq_id parameter with default 0.4.
+
+3) dedup95_purged (fair-comparison sensitivity): freezes from a verified
+   frozen base split (default random) whose test_idx/excluded_idx stay
+   verbatim; train genomes sharing a 95% allele cluster with any test
+   genome are moved to excluded. The base npz must pass its contract's
+   labels_sha256 + arrays_sha256 and a genome-level partition check; the
+   frozen product must pass scripts/16 verified_split end to end.
 
 CI-light (AGENTS): stdlib at module level; numpy/pandas via importorskip.
 """
@@ -108,6 +115,7 @@ def _load(name: str, filename: str):
 
 
 m15 = _load("dedup95_15", "15_make_splits.py")
+m16 = _load("dedup95_16", "16_kmer_baseline.py")
 
 
 # ---------------------------------------------------------------- shell driver
@@ -473,3 +481,164 @@ def test_run_mmseqs_min_seq_id_default_and_override(tmp_path: Path, monkeypatch)
 
     with pytest.raises(ValueError, match="unavailable"):
         m15.run_mmseqs(fasta, tmp_path / "nope.tsv", mmseqs_bin=str(tmp_path / "absent"))
+
+
+# ---------------------------------------------------------------- dedup95_purged
+
+
+def _freeze_random_base(fx) -> Path:
+    base = fx["out"].parent / "base_splits"
+    assert m15.main(["--labels", str(fx["labels"]), "--out-dir", str(base),
+                     "--splits", "random"]) == 0
+    return base
+
+
+def _load_npz(path: Path) -> dict:
+    with np.load(path, allow_pickle=False) as d:
+        return {k: d[k].copy() for k in d.files}
+
+
+def _craft_purge_cluster(fx, test_g: set, train_g: set, path: Path) -> dict:
+    """TSV where one train genome's allele shares a cluster with a test genome."""
+    var = pd.read_csv(fx["variants"], dtype=str, keep_default_na=False)
+    rows = m15.allele_module().protein_allele_rows(var)
+    allele_of = dict(zip(rows.genome_id, rows.allele_id, strict=True))
+    shared = {allele_of[sorted(test_g)[0]], allele_of[sorted(train_g)[0]]}
+    text = "".join(f"repX\t{a}\n" for a in sorted(shared))
+    text += "".join(f"{a}\t{a}\n" for a in sorted(set(allele_of.values()) - shared))
+    path.write_text(text)
+    return {"var": var, "clusters": m15.load_cluster_tsv(path)}
+
+
+def _purged_args(fx, base_dir: Path, cluster: Path, out_name: str = "purged"):
+    return ["--labels", str(fx["labels"]), "--out-dir", str(fx["out"].parent / out_name),
+            "--splits", "dedup95_purged", "--cluster-tsv", str(cluster),
+            "--variants", str(fx["variants"]), "--base-split-dir", str(base_dir)]
+
+
+def test_dedup95_purged_keeps_test_and_purges_shared_clusters(fx):
+    base_dir = _freeze_random_base(fx)
+    base = _load_npz(base_dir / "random.npz")
+    row_g = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False).genome_id.tolist()
+    test_g = {row_g[r] for r in base["test_idx"].tolist()}
+    train_g = {row_g[r] for r in base["train_idx"].tolist()}
+    cluster = fx["out"].parent / "purge_cluster.tsv"
+    crafted = _craft_purge_cluster(fx, test_g, train_g, cluster)
+
+    # independent purge expectation (never derived from the implementation)
+    groups = m15.connected_allele_groups(crafted["var"], crafted["clusters"], set(row_g))
+    test_roots = {groups[g] for g in test_g if g in groups}
+    expect_purged = {g for g in train_g if g in groups and groups[g] in test_roots}
+    assert expect_purged  # the crafted overlap guarantees at least one purge
+    purged_rows = {r for r, g in enumerate(row_g) if g in expect_purged}
+
+    base_npz = base_dir / "random.npz"
+    base_bytes = base_npz.read_bytes()
+    args = _purged_args(fx, base_dir, cluster)
+    assert m15.main(args) == 0
+    assert base_npz.read_bytes() == base_bytes  # base arrays immutable
+
+    purged = _load_npz(fx["out"].parent / "purged" / "dedup95_purged.npz")
+    assert np.array_equal(purged["test_idx"], base["test_idx"])  # test set verbatim
+    assert set(purged["excluded_idx"].tolist()) \
+        == set(base["excluded_idx"].tolist()) | purged_rows
+    assert set(purged["train_idx"].tolist()) == set(base["train_idx"].tolist()) - purged_rows
+    assert len(purged["train_idx"]) == len(base["train_idx"]) - len(purged_rows)
+
+    # no surviving train genome shares a cluster root with the test genomes
+    train_g2 = {row_g[r] for r in purged["train_idx"].tolist()}
+    assert not ({groups[g] for g in train_g2 if g in groups} & test_roots)
+    # group ids: covered genomes get the canonical root, unmapped stay independent
+    gids = purged["group_ids"].astype(str)
+    assert not (set(gids[purged["train_idx"]]) & set(gids[purged["test_idx"]]))
+    for g, gid in zip(row_g, gids, strict=True):
+        assert gid == (groups[g] if g in groups else g)
+
+    contract = json.loads((fx["out"].parent / "purged" / "dedup95_purged.json").read_text())
+    assert contract["group_key"] == "cluster_id" and contract["purpose"] == "diagnostic"
+    assert contract["labels_sha256"] == m15.sha256_file(fx["labels"])
+    base_contract = json.loads((base_dir / "random.json").read_text())
+    assert contract["inputs"] == {
+        "base_split": "random",
+        "base_arrays_sha256": base_contract["arrays_sha256"],
+        "cluster_tsv": m15.sha256_file(cluster),
+        "variants": m15.sha256_file(fx["variants"]),
+        "min_seq_id": 0.95,
+    }
+    assert m15.main(args) == 0  # frozen compare-before-write
+    # the base random freeze is still intact and re-verifiable afterwards
+    assert m15.main(["--labels", str(fx["labels"]), "--out-dir", str(base_dir),
+                     "--splits", "random"]) == 0
+
+
+def test_dedup95_purged_base_verification_fails_closed(fx, tmp_path: Path):
+    base_dir = _freeze_random_base(fx)
+    args = _purged_args(fx, base_dir, fx["cluster"])
+
+    empty = tmp_path / "empty_dir"
+    empty.mkdir()
+    with pytest.raises(ValueError, match="needs frozen base split"):
+        m15.main([*args, "--base-split", "nope", "--base-split-dir", str(empty)])
+
+    # tampered base arrays (contract not updated) -> arrays_sha256 abort
+    base_npz = base_dir / "random.npz"
+    backup = tmp_path / "random_backup.npz"
+    shutil.copy(base_npz, backup)
+    tampered = _load_npz(base_npz)
+    tampered["group_ids"][0] = "tampered"
+    np.savez(base_npz, **tampered)
+    with pytest.raises(ValueError, match="arrays_sha256 mismatch"):
+        m15.main(args)
+    shutil.copy(backup, base_npz)  # byte-identical restore
+    assert m15.main(args) == 0
+
+    # labels drift vs the frozen base -> contract mismatch abort
+    bad_labels = tmp_path / "labels_bad.csv"
+    lab = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False)
+    lab.loc[0, "sir"] = "R" if lab.loc[0, "sir"] == "S" else "S"
+    lab.to_csv(bad_labels, index=False)
+    with pytest.raises(ValueError, match="base contract does not match"):
+        m15.main(["--labels", str(bad_labels), "--out-dir", str(fx["out"].parent / "badlab"),
+                  "--splits", "dedup95_purged", "--cluster-tsv", str(fx["cluster"]),
+                  "--variants", str(fx["variants"]), "--base-split-dir", str(base_dir)])
+
+
+def test_dedup95_purged_zero_allele_coverage_fails_closed(fx, tmp_path: Path):
+    base_dir = _freeze_random_base(fx)
+    bad = tmp_path / "seqid_cluster.tsv"
+    bad.write_text("".join(f"repA\tG{i:02d}|c1|1|300|blaTEM-1\n" for i in range(1, 5)))
+    args = _purged_args(fx, base_dir, bad, out_name="zc")
+    with pytest.raises(ValueError, match="cover no development genome"):
+        m15.main(args)
+    assert m15.main([*args, "--allow-unavailable"]) == 0
+    report = json.loads((fx["out"].parent / "zc" / "availability.json").read_text())
+    assert report["splits"]["dedup95_purged"]["status"] == "UNAVAILABLE"
+    assert not (fx["out"].parent / "zc" / "dedup95_purged.npz").exists()
+
+
+def test_dedup95_purged_passes_16_verified_split(fx):
+    base_dir = _freeze_random_base(fx)
+    base = _load_npz(base_dir / "random.npz")
+    row_g = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False).genome_id.tolist()
+    cluster = fx["out"].parent / "purge_cluster.tsv"
+    _craft_purge_cluster(fx, {row_g[r] for r in base["test_idx"].tolist()},
+                         {row_g[r] for r in base["train_idx"].tolist()}, cluster)
+    assert m15.main(_purged_args(fx, base_dir, cluster)) == 0
+
+    labels_df, _ = m15.load_labels(fx["labels"])
+    data, contract = m16.verified_split(
+        fx["out"].parent / "purged" / "dedup95_purged.npz", labels_df,
+        m15.sha256_file(fx["labels"]))
+    assert contract["schema_version"] == 2 and contract["group_key"] == "cluster_id"
+    assert data["train_idx"].size > 0 and data["test_idx"].size > 0
+    m15.validate_arrays(labels_df, data)  # verified_split already ran this; explicit
+
+
+def test_dedup95_purged_availability_and_benchmark_untouched(fx):
+    base_dir = _freeze_random_base(fx)
+    assert m15.main(_purged_args(fx, base_dir, fx["cluster"])) == 0
+    report = json.loads((fx["out"].parent / "purged" / "availability.json").read_text())
+    assert set(report["splits"]) == {"dedup95_purged"}
+    assert report["splits"]["dedup95_purged"]["status"] == "READY"
+    assert report["benchmark_ready"] is False
+    assert m15.ALL_SPLITS == ("random", "genome_clonal", "family", "time")

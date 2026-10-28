@@ -188,7 +188,7 @@ fi
 # ---- stage 2 (opt-in): freeze the dedup95 split ----------------------------
 if [[ $WITH_SPLIT -eq 1 ]]; then
   PY="${PYTHON:-python}"
-  if [[ -z "${CONDA_DEFAULT_ENV:-}" ]]; then
+  if [[ -z "${CONDA_DEFAULT_ENV:-}" && -z "${PYTHON:-}" ]]; then
     [[ -f "$HOME/miniforge3/etc/profile.d/conda.sh" ]] \
       || die "--with-split needs python (set PYTHON or CONDA_DEFAULT_ENV; no ~/miniforge3 found)"
     # shellcheck disable=SC1091

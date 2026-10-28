@@ -23,6 +23,12 @@ clustered) joined to the cluster TSV through the same union-find closure;
 contract inputs record min_seq_id=0.95 so a 0.40 TSV can never masquerade
 as the near-duplicate freeze. Zero allele-cluster coverage of the
 development genomes aborts.
+dedup95_purged is the fair-comparison sensitivity split: it keeps a frozen
+base split's test set verbatim (--base-split, default random, from
+--base-split-dir) and drops from that train every genome sharing a 95%
+allele cluster with a test genome (moved to excluded). The base npz is
+verified against its contract (labels_sha256 + arrays_sha256) and a
+genome-level partition check before anything is derived.
 
 Unavailable splits abort by default. --allow-unavailable records their reasons
 for a data-readiness audit; it does not certify a completed benchmark.
@@ -50,6 +56,7 @@ REPO = Path(__file__).resolve().parents[1]
 DEFAULT_LABELS = REPO / "data/processed/audit_v3/labels_genome_drug.csv"
 DEFAULT_VARIANTS = REPO / "data/processed/amrfinder_variants.csv"
 DEFAULT_OUT_DIR = REPO / "data/processed/splits"
+DEFAULT_BASE_SPLIT_DIR = REPO / "data/processed/splits"
 ALL_SPLITS = ("random", "genome_clonal", "family", "time")
 PAIR_COLS = ["genome_id", "species", "families", "collection_year", "holdout_reason"]
 
@@ -329,6 +336,70 @@ def make_split(name, labels, genomes, args):
         input_hashes = {"cluster_tsv": sha256_file(args.cluster_tsv), "variants": sha256_file(args.variants),
                         "min_seq_id": 0.95}
         sides = grouped_sides(development, group_of)
+    elif name == "dedup95_purged":
+        if args.cluster_tsv is None or args.variants is None or not args.variants.is_file():
+            raise ValueError("dedup95_purged needs --cluster-tsv native MMseqs 0.95 output and --variants amrfinder CSV")
+        base_npz = args.base_split_dir / f"{args.base_split}.npz"
+        base_meta = args.base_split_dir / f"{args.base_split}.json"
+        if not base_npz.is_file() or not base_meta.is_file():
+            raise ValueError(f"dedup95_purged needs frozen base split {args.base_split} in {args.base_split_dir}")
+        saved = json.loads(base_meta.read_text())
+        labels_sha = sha256_file(args.labels)
+        if saved.get("split") != args.base_split or saved.get("labels_sha256") != labels_sha:
+            raise ValueError("dedup95_purged base contract does not match --base-split/--labels")
+        with np.load(base_npz, allow_pickle=False) as base:
+            base_arrays = {k: base[k].copy() for k in base.files}
+        if not {"train_idx", "test_idx", "excluded_idx", "labels_sha256"} <= set(base_arrays):
+            raise ValueError("dedup95_purged base arrays incomplete")
+        if str(base_arrays["labels_sha256"]) != labels_sha:
+            raise ValueError("dedup95_purged base npz labels_sha256 mismatch")
+        if saved.get("arrays_sha256") != arrays_sha256(base_arrays):
+            raise ValueError("dedup95_purged base arrays_sha256 mismatch")
+        base_parts = []
+        for key in ("train_idx", "test_idx", "excluded_idx"):
+            arr = np.asarray(base_arrays[key])
+            if arr.ndim != 1 or arr.dtype.kind not in "iu" or ((arr < 0) | (arr >= len(labels))).any():
+                raise ValueError(f"dedup95_purged base invalid array: {key}")
+            if len(set(arr.tolist())) != len(arr):
+                raise ValueError(f"dedup95_purged base duplicate index: {key}")
+            base_parts.append(set(arr.tolist()))
+        if sum(map(len, base_parts)) != len(set().union(*base_parts)) \
+                or len(set().union(*base_parts)) != len(labels):
+            raise ValueError("dedup95_purged base arrays do not partition the labels")
+        if not base_parts[1]:
+            raise ValueError("dedup95_purged base split has an empty test set")
+        gside = {}
+        for side, part in zip(("train", "test", "excluded"), base_parts, strict=True):
+            for r in part:
+                g = labels.genome_id.iloc[r]
+                if gside.setdefault(g, side) != side:
+                    raise ValueError("dedup95_purged base split is not genome-consistent")
+        var = pd.read_csv(args.variants, dtype=str, keep_default_na=False)
+        group_of = connected_allele_groups(var, load_cluster_tsv(args.cluster_tsv), set(development.genome_id))
+        if not group_of:
+            raise ValueError("dedup95_purged allele clusters cover no development genome "
+                             "(variants allele_id vs cluster TSV members)")
+        test_roots = {group_of[g] for g, s in gside.items() if s == "test" and g in group_of}
+        purged = {g for g, s in gside.items()
+                  if s == "train" and g in group_of and group_of[g] in test_roots}
+        tr, te, ex = [], [], []
+        for i, g in enumerate(development.genome_id):
+            side = gside.get(g)
+            if side == "test":
+                te.append(i)
+            elif side == "train" and g in purged:
+                ex.append(i)
+            elif side == "train":
+                tr.append(i)
+            else:
+                ex.append(i)
+        if not tr or not te:
+            raise ValueError(f"dedup95_purged leaves an empty side: train={len(tr)} test={len(te)}")
+        sides = {"train": np.array(tr, dtype=int), "test": np.array(te, dtype=int),
+                 "excluded": np.array(ex, dtype=int)}
+        input_hashes = {"base_split": args.base_split, "base_arrays_sha256": str(saved["arrays_sha256"]),
+                        "cluster_tsv": sha256_file(args.cluster_tsv), "variants": sha256_file(args.variants),
+                        "min_seq_id": 0.95}
     else:
         raise ValueError(f"unknown split {name}")
     assignment = {g: "excluded" for g in genomes.genome_id}
@@ -348,7 +419,8 @@ def make_split(name, labels, genomes, args):
                 "time_test_max": args.time_test_max, "test_fraction": 0.2,
                 "holdout_policy": "exclude all nonempty holdout_reason",
                 "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
-                "group_key": "cluster_id" if name in {"genome_clonal", "mmseqs2_40", "dedup95"} else "genome_id",
+                "group_key": "cluster_id" if name in
+                {"genome_clonal", "mmseqs2_40", "dedup95", "dedup95_purged"} else "genome_id",
                 "purpose": "clone_generalization" if name == "genome_clonal" else "diagnostic"}
     if name == "random":
         # random is the only split the seed actually builds; only its contract
@@ -378,6 +450,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--inventory", type=Path)
     ap.add_argument("--variants", type=Path, default=DEFAULT_VARIANTS,
                     help="amrfinder variants CSV (dedup95 allele_id mapping)")
+    ap.add_argument("--base-split", default="random",
+                    help="frozen base split name whose test set dedup95_purged keeps")
+    ap.add_argument("--base-split-dir", type=Path, default=DEFAULT_BASE_SPLIT_DIR)
     ap.add_argument("--allow-unavailable", action="store_true")
     return ap
 
