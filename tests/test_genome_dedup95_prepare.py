@@ -19,6 +19,11 @@ Pinned behavior:
   extra rows without fna are ignored); sha256 (full streamed by default;
   --hash-mode sample strides) verifies the labels fna against their
   manifest rows BEFORE any mkdir or clustering;
+- the manifest is append-ordered and the fna glob follows locale
+  collation, so every comm/join input stream (manifest id stream, ok_ids,
+  fna ids, labels ids) is explicitly re-sorted with LC_ALL=C sort -u at
+  the use site — an unordered manifest with a superset must still pass,
+  and the fail-closed checks must not be masked;
 - easy-linclust is invoked with --min-seq-id 0.95 --cov-mode 1 -c 0.8
   (threads configurable, default 4) on the staged symlink dir, and publishes
   genome95_cluster.tsv + genome95_inputs.tsv + provenance (input list,
@@ -123,6 +128,26 @@ with open(os.environ["FAKE_SPLIT_RUNS"], "a") as fh:
 
 def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _write_manifest(assemblies: Path, rows: list) -> None:
+    """Rewrite manifest.tsv with rows in the given (possibly shuffled) order.
+
+    rows: iterable of (genome_id, seq_or_None). seq writes the fna too;
+    None records a manifest row WITHOUT an fna (historical superset row).
+    """
+    lines = ["genome_id,species,n_contigs,bp,bytes,sha256,status,ts"]
+    for gid, seq in rows:
+        if seq is not None:
+            body = assemblies / f"{gid}.fna"
+            body.write_text(seq)
+            nbytes, sha = body.stat().st_size, _sha(body)
+        else:
+            nbytes, sha = 9, "0" * 64
+        lines.append(
+            f"{gid},Escherichia coli,1,{len(seq or 'x')},{nbytes},{sha},ok,2026-10-29T00:00:00"
+        )
+    (assemblies / "manifest.tsv").write_text("\n".join(lines) + "\n")
 
 
 @pytest.fixture
@@ -290,15 +315,15 @@ def test_stray_fna_without_manifest_id_fails_closed(repo):
 
 
 def test_extra_fna_rejected_even_with_ok_manifest_row(repo):
-    """An extra fna WITH a latest-ok manifest row is still clustering pollution."""
+    """An extra fna WITH a latest-ok manifest row is still clustering pollution;
+    the manifest rows are written in shuffled order to prove the sortedness
+    fix cannot mask the fail-closed check."""
     root, assemblies = repo
-    body = assemblies / "H01.fna"
-    body.write_text(">x\nACGTACGT\n")
-    with (assemblies / "manifest.tsv").open("a") as fh:
-        fh.write(
-            f"H01,Klebsiella pneumoniae,1,9,{body.stat().st_size},"
-            f"{_sha(body)},ok,2026-10-29T00:00:00\n"
-        )
+    _write_manifest(assemblies, [
+        ("H01", ">x\nACGTACGT\n"),  # extra fna + ok row, placed FIRST
+        ("G03", GENOMES["G03"]), ("G01", GENOMES["G01"]),
+        ("G02", GENOMES["G02"]), ("G04", GENOMES["G04"]),
+    ])
     proc = run_prep(root, assemblies)
     assert proc.returncode != 0
     assert "fna files outside the labels set: H01" in proc.stderr
@@ -333,6 +358,11 @@ def test_labels_id_missing_manifest_row_fails_closed(repo):
     labels.write_text(labels.read_text() + "G05,cefotaxime,S\n")
     # fna present but never recorded in the manifest -> acceptance blocked
     (assemblies / "G05.fna").write_text(">c1\nACGTACGT\n")
+    # shuffled manifest order: the missing-row check must still fire
+    _write_manifest(assemblies, [
+        ("G04", GENOMES["G04"]), ("G01", GENOMES["G01"]),
+        ("G03", GENOMES["G03"]), ("G02", GENOMES["G02"]),
+    ])
     proc = run_prep(root, assemblies, "--expected", "5")
     assert proc.returncode != 0
     assert "labels genome_ids without a latest-ok manifest row: G05" in proc.stderr
@@ -344,16 +374,43 @@ def test_labels_id_manifest_row_without_fna_fails_closed(repo):
     root, assemblies = repo
     labels = root / LABELS_REL
     labels.write_text(labels.read_text() + "G05,cefotaxime,S\n")
-    with (assemblies / "manifest.tsv").open("a") as fh:
-        fh.write(
-            "G05,Escherichia coli,1,9,9,"
-            f"{'0' * 64},ok,2026-10-29T00:00:00\n"
-        )
+    # G05 has a latest-ok manifest row (no fna written); shuffled order
+    _write_manifest(assemblies, [
+        ("G05", None), ("G02", GENOMES["G02"]), ("G04", GENOMES["G04"]),
+        ("G01", GENOMES["G01"]), ("G03", GENOMES["G03"]),
+    ])
     proc = run_prep(root, assemblies, "--expected", "5")
     assert proc.returncode != 0
     assert "labels genome_ids without a non-empty <genome_id>.fna: G05" in proc.stderr
     assert not (root / "data/processed/genome_dedup95").exists()
     assert not (root / "logs" / "fake_mmseqs_args.txt").exists()
+
+
+def test_unordered_manifest_superset_passes(repo):
+    """Regression for `comm: ... not in sorted order` (m3, 2026-10-29): the
+    manifest is append-ordered and the fna glob follows locale collation, so
+    every comm/join input stream must be re-sorted under LC_ALL=C at the use
+    site. A shuffled manifest with extra history rows must pass both the
+    dry-run report and the real acceptance run."""
+    root, assemblies = repo
+    _write_manifest(assemblies, [
+        ("G03", GENOMES["G03"]), ("H01", None), ("G01", GENOMES["G01"]),
+        ("H02", None), ("G04", GENOMES["G04"]), ("G02", GENOMES["G02"]),
+        ("H03", None),
+    ])
+    proc = run_prep(root, assemblies, "--dry-run")
+    assert proc.returncode == 0, proc.stderr
+    assert "not in sorted order" not in proc.stderr
+    assert "manifest: 7 unique latest-ok" in proc.stdout
+    assert "missing: none" in proc.stdout
+    proc = run_prep(root, assemblies)
+    assert proc.returncode == 0, proc.stderr
+    assert "not in sorted order" not in proc.stderr
+    prov = json.loads((root / PROV_REL).read_text())
+    assert prov["n_fna"] == 4 and prov["n_manifest_ok"] == 7
+    ids = [line.split("\t")[0]
+           for line in (root / INPUTS_REL).read_text().splitlines()[1:]]
+    assert ids == ["G01", "G02", "G03", "G04"]
 
 
 def test_hash_mismatch_fails_closed_before_clustering(repo):

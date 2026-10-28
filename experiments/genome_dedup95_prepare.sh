@@ -190,20 +190,23 @@ label_ids_stream() {
   ' "$LABELS" | LC_ALL=C sort -u
 }
 fna_ids_stream() {
+  # glob order follows the CURRENT LOCALE collation, not byte order — always
+  # re-sort under LC_ALL=C so comm's sortedness check (also LC_ALL=C) holds
   local f base
-  shopt -s nullglob
-  for f in "$ASSEMBLIES_DIR"/*.fna; do
-    base="${f##*/}"
-    printf '%s\n' "${base%.fna}"
-  done
-  shopt -u nullglob
+  (
+    shopt -s nullglob
+    for f in "$ASSEMBLIES_DIR"/*.fna; do
+      base="${f##*/}"
+      printf '%s\n' "${base%.fna}"
+    done
+  ) | LC_ALL=C sort -u
 }
 N_LABELED="$(label_ids_stream | wc -l | tr -d ' ')"
 
 if [[ $DRY_RUN -eq 1 ]]; then
   N_MISS_FNA="$(LC_ALL=C comm -23 <(label_ids_stream) <(fna_ids_stream) | wc -l | tr -d ' ')"
   N_EXTRA_FNA="$(LC_ALL=C comm -13 <(label_ids_stream) <(fna_ids_stream) | wc -l | tr -d ' ')"
-  N_MISS_MAN="$(LC_ALL=C comm -23 <(label_ids_stream) <(manifest_ok_rows | cut -f1) | wc -l | tr -d ' ')"
+  N_MISS_MAN="$(LC_ALL=C comm -23 <(label_ids_stream) <(manifest_ok_rows | cut -f1 | LC_ALL=C sort -u) | wc -l | tr -d ' ')"
   log "DRY RUN — preflight only, zero side effects"
   log "assemblies: $ASSEMBLIES_DIR"
   log "fna on disk: $N_FNA (labels $N_LABELED, expected $EXPECTED)"
@@ -245,9 +248,11 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/amr_genome_dedup95_XXXXXX")" || die "mktemp fa
 cleanup() { rm -rf "$TMP"; }
 trap cleanup EXIT
 
-manifest_ok_rows > "$TMP/ok.tsv"
+# ok.tsv / ok_ids.txt are comm/join inputs: re-sort explicitly under
+# LC_ALL=C at the call site (never rely on the producer's order)
+manifest_ok_rows | LC_ALL=C sort -u > "$TMP/ok.tsv"
 N_OK="$(wc -l < "$TMP/ok.tsv" | tr -d ' ')"
-LC_ALL=C cut -f1 "$TMP/ok.tsv" > "$TMP/ok_ids.txt"
+LC_ALL=C cut -f1 "$TMP/ok.tsv" | LC_ALL=C sort -u > "$TMP/ok_ids.txt"
 
 # strict labels validation; the unique id set is the acceptance set
 awk -F',' '
