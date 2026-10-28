@@ -15,6 +15,14 @@ collection_year <= cutoff (--time-cutoff, default 2017, signed boundary)
 versus cutoff+1..2023; missing years stay excluded and an empty side fails.
 mmseqs2_40 is an OPTIONAL protein-homology diagnostic, not clone control;
 genomes connected through any protein cluster are assigned together.
+dedup95 is the 95%-identity allele/protein-cluster sensitivity split
+(prepared by experiments/dedup95_prepare.sh): genome groups come from the
+17b canonical bla protein-allele rows (amrfinder_variants.csv via
+--variants; allele_id is the id space of allele_seqs.fa that gets
+clustered) joined to the cluster TSV through the same union-find closure;
+contract inputs record min_seq_id=0.95 so a 0.40 TSV can never masquerade
+as the near-duplicate freeze. Zero allele-cluster coverage of the
+development genomes aborts.
 
 Unavailable splits abort by default. --allow-unavailable records their reasons
 for a data-readiness audit; it does not certify a completed benchmark.
@@ -25,6 +33,7 @@ splits.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import math
 import shutil
@@ -39,6 +48,7 @@ from amr_contract import sha256_file, arrays_sha256
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_LABELS = REPO / "data/processed/audit_v3/labels_genome_drug.csv"
+DEFAULT_VARIANTS = REPO / "data/processed/amrfinder_variants.csv"
 DEFAULT_OUT_DIR = REPO / "data/processed/splits"
 ALL_SPLITS = ("random", "genome_clonal", "family", "time")
 PAIR_COLS = ["genome_id", "species", "families", "collection_year", "holdout_reason"]
@@ -98,14 +108,14 @@ def load_cluster_tsv(path):
     return clusters
 
 
-def run_mmseqs(fasta, out_tsv, mmseqs_bin="mmseqs", workdir=None):
+def run_mmseqs(fasta, out_tsv, mmseqs_bin="mmseqs", workdir=None, min_seq_id=0.4):
     binary = shutil.which(mmseqs_bin)
     if binary is None:
         raise ValueError(f"mmseqs2 binary unavailable: {mmseqs_bin}")
     with tempfile.TemporaryDirectory(dir=workdir, prefix="amr_mmseqs_") as tmp:
         prefix = Path(tmp) / "clusters"
         subprocess.run([binary, "easy-linclust", str(fasta), str(prefix), str(Path(tmp) / "tmp"),
-                        "--min-seq-id", "0.4", "--cov-mode", "1", "-c", "0.8"], check=True)
+                        "--min-seq-id", str(min_seq_id), "--cov-mode", "1", "-c", "0.8"], check=True)
         # easy-linclust takes an OUTPUT PREFIX, not the TSV filename.
         shutil.copyfile(str(prefix) + "_cluster.tsv", out_tsv)
 
@@ -128,6 +138,55 @@ def connected_genome_groups(inventory, clusters, genome_ids):
             continue
         covered.add(g)
         c = clusters[rec["sequence_id"]]
+        if c in seen:
+            a, b = sorted((find(g), find(seen[c])))
+            parent[b] = a
+        else:
+            seen[c] = g
+    return {g: find(g) for g in covered}
+
+
+_M17 = None
+
+
+def allele_module():
+    """Load 17b_embed_alleles for the shared canonical bla-allele row filter."""
+    global _M17
+    if _M17 is None:
+        path = Path(__file__).resolve().parent / "17b_embed_alleles.py"
+        spec = importlib.util.spec_from_file_location("amr_17b_alleles", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _M17 = module
+    return _M17
+
+
+def connected_allele_groups(variants, clusters, genome_ids):
+    """Transitive closure over 95% allele clusters -> genome groups (dedup95).
+
+    Same union-find semantics as connected_genome_groups, but the membership
+    key is the 17b ``allele_id`` (gene_symbol minus the bla prefix; promoter
+    and POINT rows excluded by protein_allele_rows) from amrfinder_variants
+    --variants: the id space of data/processed/allele_seqs.fa that gets
+    clustered. The inventory sequence_id space never intersects that fasta.
+    """
+    rows = allele_module().protein_allele_rows(variants)
+    parent = {g: g for g in genome_ids}
+
+    def find(g):
+        while parent[g] != g:
+            parent[g] = parent[parent[g]]
+            g = parent[g]
+        return g
+
+    seen = {}
+    covered = set()
+    for rec in rows.to_dict("records"):
+        g = rec["genome_id"]
+        if g not in parent or rec["allele_id"] not in clusters:
+            continue
+        covered.add(g)
+        c = clusters[rec["allele_id"]]
         if c in seen:
             a, b = sorted((find(g), find(seen[c])))
             parent[b] = a
@@ -258,6 +317,18 @@ def make_split(name, labels, genomes, args):
         group_of = connected_genome_groups(inv, load_cluster_tsv(args.cluster_tsv), set(development.genome_id))
         input_hashes = {"cluster_tsv": sha256_file(args.cluster_tsv), "inventory": sha256_file(args.inventory)}
         sides = grouped_sides(development, group_of)
+    elif name == "dedup95":
+        if args.cluster_tsv is None or args.variants is None or not args.variants.is_file():
+            raise ValueError("dedup95 needs --cluster-tsv native MMseqs 0.95 output and --variants amrfinder CSV")
+        var = pd.read_csv(args.variants, dtype=str, keep_default_na=False)
+        group_of = connected_allele_groups(var, load_cluster_tsv(args.cluster_tsv),
+                                            set(development.genome_id))
+        if not group_of:
+            raise ValueError("dedup95 allele clusters cover no development genome "
+                             "(variants allele_id vs cluster TSV members)")
+        input_hashes = {"cluster_tsv": sha256_file(args.cluster_tsv), "variants": sha256_file(args.variants),
+                        "min_seq_id": 0.95}
+        sides = grouped_sides(development, group_of)
     else:
         raise ValueError(f"unknown split {name}")
     assignment = {g: "excluded" for g in genomes.genome_id}
@@ -277,7 +348,7 @@ def make_split(name, labels, genomes, args):
                 "time_test_max": args.time_test_max, "test_fraction": 0.2,
                 "holdout_policy": "exclude all nonempty holdout_reason",
                 "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
-                "group_key": "cluster_id" if name in {"genome_clonal", "mmseqs2_40"} else "genome_id",
+                "group_key": "cluster_id" if name in {"genome_clonal", "mmseqs2_40", "dedup95"} else "genome_id",
                 "purpose": "clone_generalization" if name == "genome_clonal" else "diagnostic"}
     if name == "random":
         # random is the only split the seed actually builds; only its contract
@@ -305,6 +376,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--clone-groups", type=Path)
     ap.add_argument("--cluster-tsv", type=Path)
     ap.add_argument("--inventory", type=Path)
+    ap.add_argument("--variants", type=Path, default=DEFAULT_VARIANTS,
+                    help="amrfinder variants CSV (dedup95 allele_id mapping)")
     ap.add_argument("--allow-unavailable", action="store_true")
     return ap
 
