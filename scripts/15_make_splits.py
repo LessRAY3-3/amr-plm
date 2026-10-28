@@ -29,6 +29,18 @@ base split's test set verbatim (--base-split, default random, from
 allele cluster with a test genome (moved to excluded). The base npz is
 verified against its contract (labels_sha256 + arrays_sha256) and a
 genome-level partition check before anything is derived.
+dedup95_balanced is the preferred sensitivity split: whole 95% allele
+clusters stay on one side while a deterministic multi-start greedy + single-
+cluster hill climb (seed 42, 128 restarts) matches the base split's per-
+(species,drug) test row counts and R/S shares as closely as the cluster
+structure allows — train coverage stays near the base instead of the purged
+shrink. The base split's excluded rows (e.g. time's missing-year genomes)
+stay excluded verbatim; only base train+test rows are allocated, so the
+optimizer can never pull excluded genomes back into train/test. The
+contract records the optimization summary (algorithm, restarts, iterations,
+objective initial/final, weights, test fractions over the allocatable pool,
+max per-cell count/R-S deviations). Non-convergence fails closed; the base
+is verified exactly like dedup95_purged.
 
 Unavailable splits abort by default. --allow-unavailable records their reasons
 for a data-readiness audit; it does not certify a completed benchmark.
@@ -57,6 +69,12 @@ DEFAULT_LABELS = REPO / "data/processed/audit_v3/labels_genome_drug.csv"
 DEFAULT_VARIANTS = REPO / "data/processed/amrfinder_variants.csv"
 DEFAULT_OUT_DIR = REPO / "data/processed/splits"
 DEFAULT_BASE_SPLIT_DIR = REPO / "data/processed/splits"
+# dedup95_balanced optimizer: deterministic, bounded, pure numpy.
+BALANCED_SEED = 42
+BALANCED_RESTARTS = 128
+BALANCED_MAX_STEPS = 5000
+BALANCED_WEIGHTS = {"overall": 1.0, "cell_count": 1.0, "cell_rs": 1.0}
+_BAL_EPS = 1e-12
 ALL_SPLITS = ("random", "genome_clonal", "family", "time")
 PAIR_COLS = ["genome_id", "species", "families", "collection_year", "holdout_reason"]
 
@@ -223,6 +241,189 @@ def grouped_sides(genomes, group_of):
             "excluded": np.array(excluded, dtype=int)}
 
 
+def load_verified_base(labels, args):
+    """Frozen base split for the dedup95 sensitivity splits (fail-closed).
+
+    Verifies the base contract against --labels (labels_sha256), the npz's
+    internal labels_sha256, the contract's arrays_sha256 over the full array
+    set, and that train/test/excluded partition the label rows genome-
+    consistently. Returns (base_arrays, base_contract, partition_sets,
+    genome_side).
+    """
+    base_npz = args.base_split_dir / f"{args.base_split}.npz"
+    base_meta = args.base_split_dir / f"{args.base_split}.json"
+    if not base_npz.is_file() or not base_meta.is_file():
+        raise ValueError(f"dedup95 sensitivity needs frozen base split {args.base_split} in {args.base_split_dir}")
+    saved = json.loads(base_meta.read_text())
+    labels_sha = sha256_file(args.labels)
+    if saved.get("split") != args.base_split or saved.get("labels_sha256") != labels_sha:
+        raise ValueError("dedup95 sensitivity base contract does not match --base-split/--labels")
+    with np.load(base_npz, allow_pickle=False) as base:
+        base_arrays = {k: base[k].copy() for k in base.files}
+    if not {"train_idx", "test_idx", "excluded_idx", "labels_sha256"} <= set(base_arrays):
+        raise ValueError("dedup95 sensitivity base arrays incomplete")
+    if str(base_arrays["labels_sha256"]) != labels_sha:
+        raise ValueError("dedup95 sensitivity base npz labels_sha256 mismatch")
+    if saved.get("arrays_sha256") != arrays_sha256(base_arrays):
+        raise ValueError("dedup95 sensitivity base arrays_sha256 mismatch")
+    base_parts = []
+    for key in ("train_idx", "test_idx", "excluded_idx"):
+        arr = np.asarray(base_arrays[key])
+        if arr.ndim != 1 or arr.dtype.kind not in "iu" or ((arr < 0) | (arr >= len(labels))).any():
+            raise ValueError(f"dedup95 sensitivity base invalid array: {key}")
+        if len(set(arr.tolist())) != len(arr):
+            raise ValueError(f"dedup95 sensitivity base duplicate index: {key}")
+        base_parts.append(set(arr.tolist()))
+    if sum(map(len, base_parts)) != len(set().union(*base_parts)) \
+            or len(set().union(*base_parts)) != len(labels):
+        raise ValueError("dedup95 sensitivity base arrays do not partition the labels")
+    if not base_parts[1]:
+        raise ValueError("dedup95 sensitivity base split has an empty test set")
+    gside = {}
+    for side, part in zip(("train", "test", "excluded"), base_parts, strict=True):
+        for r in part:
+            g = labels.genome_id.iloc[r]
+            if gside.setdefault(g, side) != side:
+                raise ValueError("dedup95 sensitivity base split is not genome-consistent")
+    return base_arrays, saved, base_parts, gside
+
+
+def balanced_objective(test_cn, test_cr, target_n, target_r, weights=None):
+    """Split-quality objective for one or many test-cell count vectors.
+
+    test_cn/test_cr are (n_cells,) or (batch, n_cells) row counts the test
+    side would hold; target_* come from the base split. Three weighted,
+    scale-free terms (weights explainable, default all 1.0):
+      overall    |test rows - base test rows| / base test rows
+      cell_count mean |test_c - base_c| / max(base_c, 1) over all cells
+      cell_rs    mean |R-share(test_c) - R-share(base_c)| over base-positive cells
+    """
+    if weights is None:
+        weights = BALANCED_WEIGHTS
+    cn = np.asarray(test_cn, dtype=np.float64)
+    cr = np.asarray(test_cr, dtype=np.float64)
+    single = cn.ndim == 1
+    if single:
+        cn, cr = cn[None, :], cr[None, :]
+    n_t = np.asarray(target_n, dtype=np.float64)
+    r_t = np.asarray(target_r, dtype=np.float64)
+    total_target = float(n_t.sum())
+    overall = np.abs(cn.sum(axis=1) - total_target) / max(total_target, 1.0)
+    cell_count = (np.abs(cn - n_t) / np.maximum(n_t, 1.0)).mean(axis=1)
+    pos = n_t > 0
+    share = cr / np.maximum(cn, 1.0)
+    rs = np.where(pos, np.abs(share - r_t / np.maximum(n_t, 1.0)), 0.0)
+    cell_rs = rs[:, pos].mean(axis=1) if pos.any() else np.zeros(len(cn))
+    value = (weights["overall"] * overall + weights["cell_count"] * cell_count
+             + weights["cell_rs"] * cell_rs)
+    return float(value[0]) if single else value
+
+
+def _swap_climb(mask, cn, cr, Cmat, Rmat, target_n, target_r, max_passes=100):
+    """Exchange one test cluster for one train cluster while it lowers the
+    objective — fine cell-composition moves the single-flip climb cannot
+    make without disturbing the overall test count. Deterministic scan,
+    bounded refinement (the flip climbs carry the convergence contract)."""
+    n_t = np.asarray(target_n, dtype=np.float64)
+    r_t = np.asarray(target_r, dtype=np.float64)
+    cur = balanced_objective(cn, cr, n_t, r_t)
+    swaps = 0
+    for _ in range(max_passes):
+        improved = False
+        for i in np.flatnonzero(mask):
+            cand_cn = cn[None, :] - Cmat[i] + Cmat
+            cand_cr = cr[None, :] - Rmat[i] + Rmat
+            cand_obj = balanced_objective(cand_cn, cand_cr, n_t, r_t)
+            cand_obj[mask] = np.inf  # partner must currently sit in train
+            j_best = int(np.argmin(cand_obj))
+            if cand_obj[j_best] < cur - _BAL_EPS:
+                mask[i] = False
+                mask[j_best] = True
+                cn, cr = cand_cn[j_best], cand_cr[j_best]
+                cur = float(cand_obj[j_best])
+                swaps += 1
+                improved = True
+                break
+        if not improved:
+            break
+    return mask, cn, cr, cur, swaps
+
+
+def optimize_cluster_split(Cmat, Rmat, target_n, target_r, seed=BALANCED_SEED,
+                           restarts=BALANCED_RESTARTS, max_steps=BALANCED_MAX_STEPS):
+    """Assign whole clusters to test to match the base cell targets.
+
+    Deterministic multi-start (restart 0 = size-descending greedy, the rest =
+    seeded shuffles), each followed by a single-cluster hill climb that only
+    accepts strict improvements; ties resolve to the lowest cluster index.
+    Returns (test_mask, optimization_record). Fails closed when no restart
+    converges to a two-sided assignment.
+    """
+    K, n_cells = Cmat.shape
+    if K < 2:
+        raise ValueError("dedup95_balanced needs at least two allele clusters")
+    if (Cmat.sum(axis=1) == 0).any():
+        raise ValueError("dedup95_balanced empty cluster in Cmat")
+    n_t = np.asarray(target_n, dtype=np.float64)
+    r_t = np.asarray(target_r, dtype=np.float64)
+    sizes = Cmat.sum(axis=1)
+    orders = [np.argsort(-sizes, kind="stable")]
+    for k in range(1, restarts):
+        orders.append(np.random.default_rng(seed + k).permutation(K))
+    best_mask, best_obj = None, np.inf
+    init_obj, total_steps, any_converged = None, 0, False
+    for order in orders:
+        mask = np.zeros(K, dtype=bool)
+        cn = np.zeros(n_cells)
+        cr = np.zeros(n_cells)
+        cur = balanced_objective(cn, cr, n_t, r_t)
+        for k in order:  # constructive pass: join test only when it helps
+            cand = balanced_objective(cn + Cmat[k], cr + Rmat[k], n_t, r_t)
+            if cand < cur - _BAL_EPS:
+                mask[k] = True
+                cn = cn + Cmat[k]
+                cr = cr + Rmat[k]
+                cur = cand
+        if init_obj is None:
+            init_obj = cur
+        steps = 0
+        converged = False
+        while steps < max_steps:
+            sign = np.where(mask[:, None], -1.0, 1.0)
+            cand_cn = cn[None, :] + sign * Cmat
+            cand_cr = cr[None, :] + sign * Rmat
+            cand_obj = balanced_objective(cand_cn, cand_cr, n_t, r_t)
+            k_best = int(np.argmin(cand_obj))
+            if cand_obj[k_best] >= cur - _BAL_EPS:
+                converged = True
+                break
+            cur = float(cand_obj[k_best])
+            mask[k_best] = not mask[k_best]
+            cn, cr = cand_cn[k_best], cand_cr[k_best]
+            steps += 1
+            total_steps += 1
+        any_converged = any_converged or converged
+        if converged and mask.any() and not mask.all() and cur < best_obj:
+            best_mask, best_obj = mask.copy(), cur
+    if not any_converged:
+        raise ValueError("dedup95_balanced optimization did not converge")
+    if best_mask is None:
+        raise ValueError("dedup95_balanced found no two-sided cluster assignment")
+    # Swap-climb the best flip solution for cell composition at fixed overall.
+    cn = (best_mask @ Cmat).astype(np.float64)
+    cr = (best_mask @ Rmat).astype(np.float64)
+    best_mask, _, _, best_obj, swaps = _swap_climb(
+        best_mask.copy(), cn, cr, Cmat, Rmat, n_t, r_t)
+    total_steps += swaps
+    if not best_mask.any() or best_mask.all():
+        raise ValueError("dedup95_balanced swap phase collapsed a side")
+    record = {"algorithm": "greedy_multi_start_flip_swap_climb", "seed": seed,
+              "restarts": restarts, "iterations": total_steps,
+              "objective_initial": init_obj, "objective_final": best_obj,
+              "weights": dict(BALANCED_WEIGHTS)}
+    return best_mask, record
+
+
 def validate_arrays(labels, arrays):
     n = len(labels)
     parts = []
@@ -339,41 +540,7 @@ def make_split(name, labels, genomes, args):
     elif name == "dedup95_purged":
         if args.cluster_tsv is None or args.variants is None or not args.variants.is_file():
             raise ValueError("dedup95_purged needs --cluster-tsv native MMseqs 0.95 output and --variants amrfinder CSV")
-        base_npz = args.base_split_dir / f"{args.base_split}.npz"
-        base_meta = args.base_split_dir / f"{args.base_split}.json"
-        if not base_npz.is_file() or not base_meta.is_file():
-            raise ValueError(f"dedup95_purged needs frozen base split {args.base_split} in {args.base_split_dir}")
-        saved = json.loads(base_meta.read_text())
-        labels_sha = sha256_file(args.labels)
-        if saved.get("split") != args.base_split or saved.get("labels_sha256") != labels_sha:
-            raise ValueError("dedup95_purged base contract does not match --base-split/--labels")
-        with np.load(base_npz, allow_pickle=False) as base:
-            base_arrays = {k: base[k].copy() for k in base.files}
-        if not {"train_idx", "test_idx", "excluded_idx", "labels_sha256"} <= set(base_arrays):
-            raise ValueError("dedup95_purged base arrays incomplete")
-        if str(base_arrays["labels_sha256"]) != labels_sha:
-            raise ValueError("dedup95_purged base npz labels_sha256 mismatch")
-        if saved.get("arrays_sha256") != arrays_sha256(base_arrays):
-            raise ValueError("dedup95_purged base arrays_sha256 mismatch")
-        base_parts = []
-        for key in ("train_idx", "test_idx", "excluded_idx"):
-            arr = np.asarray(base_arrays[key])
-            if arr.ndim != 1 or arr.dtype.kind not in "iu" or ((arr < 0) | (arr >= len(labels))).any():
-                raise ValueError(f"dedup95_purged base invalid array: {key}")
-            if len(set(arr.tolist())) != len(arr):
-                raise ValueError(f"dedup95_purged base duplicate index: {key}")
-            base_parts.append(set(arr.tolist()))
-        if sum(map(len, base_parts)) != len(set().union(*base_parts)) \
-                or len(set().union(*base_parts)) != len(labels):
-            raise ValueError("dedup95_purged base arrays do not partition the labels")
-        if not base_parts[1]:
-            raise ValueError("dedup95_purged base split has an empty test set")
-        gside = {}
-        for side, part in zip(("train", "test", "excluded"), base_parts, strict=True):
-            for r in part:
-                g = labels.genome_id.iloc[r]
-                if gside.setdefault(g, side) != side:
-                    raise ValueError("dedup95_purged base split is not genome-consistent")
+        _, saved, base_parts, gside = load_verified_base(labels, args)
         var = pd.read_csv(args.variants, dtype=str, keep_default_na=False)
         group_of = connected_allele_groups(var, load_cluster_tsv(args.cluster_tsv), set(development.genome_id))
         if not group_of:
@@ -400,6 +567,66 @@ def make_split(name, labels, genomes, args):
         input_hashes = {"base_split": args.base_split, "base_arrays_sha256": str(saved["arrays_sha256"]),
                         "cluster_tsv": sha256_file(args.cluster_tsv), "variants": sha256_file(args.variants),
                         "min_seq_id": 0.95}
+    elif name == "dedup95_balanced":
+        if args.cluster_tsv is None or args.variants is None or not args.variants.is_file():
+            raise ValueError("dedup95_balanced needs --cluster-tsv native MMseqs 0.95 output and --variants amrfinder CSV")
+        _, saved, base_parts, gside = load_verified_base(labels, args)
+        var = pd.read_csv(args.variants, dtype=str, keep_default_na=False)
+        group_of = connected_allele_groups(var, load_cluster_tsv(args.cluster_tsv), set(development.genome_id))
+        if not group_of:
+            raise ValueError("dedup95_balanced allele clusters cover no development genome "
+                             "(variants allele_id vs cluster TSV members)")
+        # Allocation universe = base train+test genomes only; base excluded rows
+        # (e.g. time's missing-year genomes) stay excluded verbatim and can
+        # never be pulled back into train/test to inflate coverage.
+        alloc_genomes = sorted(g for g, s in gside.items() if s in ("train", "test"))
+        alloc_set = set(alloc_genomes)
+        alloc_row = labels.genome_id.isin(alloc_set).to_numpy()
+        cells = sorted(set(zip(labels.species[alloc_row], labels.drug[alloc_row])))
+        cell_ix = {c: j for j, c in enumerate(cells)}
+        row_cell = np.array([cell_ix[(s, d)] for s, d in zip(labels.species, labels.drug)])
+        row_is_r = labels.sir.eq("R").to_numpy()
+        cluster_key = {g: group_of.get(g, g) for g in alloc_genomes}
+        roots = sorted(set(cluster_key.values()))
+        root_ix = {r: i for i, r in enumerate(roots)}
+        cid_of = {g: root_ix[cluster_key[g]] for g in alloc_genomes}
+        dev_cid = np.array([cid_of.get(g, -1) for g in development.genome_id])
+        gcode, uniq = pd.factorize(labels.genome_id)
+        dev_pos = {g: i for i, g in enumerate(development.genome_id)}
+        code_dev = np.array([dev_pos.get(g, -1) for g in uniq])
+        rows = np.flatnonzero(alloc_row)
+        n_cells = len(cells)
+        flat = dev_cid[code_dev[gcode][rows]] * n_cells + row_cell[rows]
+        Cmat = np.bincount(flat, minlength=len(roots) * n_cells).reshape(len(roots), n_cells)
+        Rmat = np.bincount(flat[row_is_r[rows]], minlength=len(roots) * n_cells).reshape(len(roots), n_cells)
+        test_rows = sorted(base_parts[1])
+        n_t = np.bincount(row_cell[test_rows], minlength=n_cells)
+        r_t = np.bincount(row_cell[test_rows][row_is_r[test_rows]], minlength=n_cells)
+        test_mask, opt_record = optimize_cluster_split(Cmat.astype(np.float64),
+                                                        Rmat.astype(np.float64), n_t, r_t)
+        alloc_dev = np.flatnonzero(dev_cid >= 0)
+        is_test = np.zeros(len(development), dtype=bool)
+        is_test[alloc_dev] = test_mask[dev_cid[alloc_dev]]
+        te = np.flatnonzero(is_test)
+        tr = alloc_dev[~is_test[alloc_dev]]
+        ex = np.flatnonzero(dev_cid < 0)  # development genomes base-excluded
+        if not len(te) or not len(tr):
+            raise ValueError(f"dedup95_balanced leaves an empty side: train={len(tr)} test={len(te)}")
+        sides = {"train": tr, "test": te, "excluded": ex}
+        cn_final = test_mask @ Cmat
+        cr_final = test_mask @ Rmat
+        pos = n_t > 0
+        opt_record.update({
+            "base_split": args.base_split,
+            "test_fraction_target": len(test_rows) / len(rows),
+            "test_fraction_actual": float(cn_final.sum()) / len(rows),
+            "cell_count_max_rel_dev": float(np.max(np.abs(cn_final - n_t) / np.maximum(n_t, 1.0))),
+            "cell_rs_max_abs_dev": (float(np.max(np.abs(cr_final[pos] / np.maximum(cn_final[pos], 1.0)
+                                                     - r_t[pos] / n_t[pos]))) if pos.any() else 0.0),
+        })
+        input_hashes = {"base_split": args.base_split, "base_arrays_sha256": str(saved["arrays_sha256"]),
+                        "cluster_tsv": sha256_file(args.cluster_tsv), "variants": sha256_file(args.variants),
+                        "min_seq_id": 0.95}
     else:
         raise ValueError(f"unknown split {name}")
     assignment = {g: "excluded" for g in genomes.genome_id}
@@ -420,7 +647,8 @@ def make_split(name, labels, genomes, args):
                 "holdout_policy": "exclude all nonempty holdout_reason",
                 "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
                 "group_key": "cluster_id" if name in
-                {"genome_clonal", "mmseqs2_40", "dedup95", "dedup95_purged"} else "genome_id",
+                {"genome_clonal", "mmseqs2_40", "dedup95", "dedup95_purged",
+                 "dedup95_balanced"} else "genome_id",
                 "purpose": "clone_generalization" if name == "genome_clonal" else "diagnostic"}
     if name == "random":
         # random is the only split the seed actually builds; only its contract
@@ -433,6 +661,8 @@ def make_split(name, labels, genomes, args):
     if name == "genome_clonal":
         contract["unmapped_singletons"] = n_unmapped
         contract["unmapped_policy"] = "genomes absent from clone groups form singleton groups"
+    if name == "dedup95_balanced":
+        contract["optimization"] = opt_record
     contract["arrays_sha256"] = arrays_sha256(arrays)
     return arrays, index, contract
 

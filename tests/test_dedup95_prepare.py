@@ -30,6 +30,15 @@ Three layers, all on tmp files only:
    labels_sha256 + arrays_sha256 and a genome-level partition check; the
    frozen product must pass scripts/16 verified_split end to end.
 
+4) dedup95_balanced (preferred sensitivity): whole clusters are assigned by
+   a deterministic multi-start flip + swap climb (seed 42, 128 restarts) to
+   match the base split's per-(species,drug) test counts and R/S shares.
+   The fixture's optimizer solution is pinned against an independent
+   brute-force optimum over all 2^K cluster assignments; determinism,
+   base-sha guards, zero-coverage/K<2 fail-closed, and 16 verified_split
+   are covered. Old random/mmseqs2_40/dedup95/dedup95_purged tests pin the
+   prior behavior unchanged.
+
 CI-light (AGENTS): stdlib at module level; numpy/pandas via importorskip.
 """
 
@@ -642,3 +651,220 @@ def test_dedup95_purged_availability_and_benchmark_untouched(fx):
     assert report["splits"]["dedup95_purged"]["status"] == "READY"
     assert report["benchmark_ready"] is False
     assert m15.ALL_SPLITS == ("random", "genome_clonal", "family", "time")
+
+
+# ---------------------------------------------------------------- dedup95_balanced
+
+
+def _balanced_args(fx, base_dir: Path, cluster: Path, out_name: str = "balanced"):
+    return ["--labels", str(fx["labels"]), "--out-dir", str(fx["out"].parent / out_name),
+            "--splits", "dedup95_balanced", "--cluster-tsv", str(cluster),
+            "--variants", str(fx["variants"]), "--base-split-dir", str(base_dir)]
+
+
+def _rebuild_cluster_matrices(fx, cluster: Path):
+    """Test-side rebuild of Cmat/Rmat/cells/groups (independent of the branch)."""
+    labels = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False)
+    var = pd.read_csv(fx["variants"], dtype=str, keep_default_na=False)
+    groups = m15.connected_allele_groups(var, m15.load_cluster_tsv(cluster), set(labels.genome_id))
+    roots = sorted({groups.get(g, g) for g in labels.genome_id})
+    root_ix = {r: i for i, r in enumerate(roots)}
+    cells = sorted(set(zip(labels.species, labels.drug)))
+    cell_ix = {c: j for j, c in enumerate(cells)}
+    Cmat = np.zeros((len(roots), len(cells)))
+    Rmat = np.zeros((len(roots), len(cells)))
+    for row in labels.itertuples():
+        k = root_ix[groups.get(row.genome_id, row.genome_id)]
+        j = cell_ix[(row.species, row.drug)]
+        Cmat[k, j] += 1
+        if row.sir == "R":
+            Rmat[k, j] += 1
+    return labels, Cmat, Rmat, cells, groups
+
+
+def _brute_force_optimum(Cmat, Rmat, n_t, r_t):
+    """Independent optimum over every two-sided cluster assignment (K small)."""
+    best = np.inf
+    for m in range(1, 2 ** len(Cmat) - 1):
+        mask = np.array([(m >> i) & 1 for i in range(len(Cmat))], dtype=bool)
+        obj = m15.balanced_objective(Cmat[mask].sum(axis=0), Rmat[mask].sum(axis=0), n_t, r_t)
+        best = min(best, obj)
+    return best
+
+
+def test_dedup95_balanced_optimal_whole_clusters_and_not_base_copy(fx):
+    base_dir = _freeze_random_base(fx)
+    base = _load_npz(base_dir / "random.npz")
+    labels = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False)
+    row_g = labels.genome_id.tolist()
+    test_g = {row_g[r] for r in base["test_idx"].tolist()}
+    train_g = {row_g[r] for r in base["train_idx"].tolist()}
+    # crafted shared cluster spans the base sides -> balanced test != base test
+    cluster = fx["out"].parent / "purge_cluster.tsv"
+    _craft_purge_cluster(fx, test_g, train_g, cluster)
+
+    labels, Cmat, Rmat, cells, _ = _rebuild_cluster_matrices(fx, cluster)
+    n_cells = len(cells)
+    cell_of = {c: j for j, c in enumerate(cells)}
+    row_cell = np.array([cell_of[(s, d)] for s, d in zip(labels.species, labels.drug)])
+    row_is_r = labels.sir.eq("R").to_numpy()
+    base_test_rows = sorted(base["test_idx"].tolist())
+    n_t = np.bincount(row_cell[base_test_rows], minlength=n_cells)
+    r_t = np.bincount(row_cell[base_test_rows][row_is_r[base_test_rows]], minlength=n_cells)
+    optimum = _brute_force_optimum(Cmat, Rmat, n_t, r_t)
+
+    args = _balanced_args(fx, base_dir, cluster)
+    assert m15.main(args) == 0
+    out = fx["out"].parent / "balanced"
+    bal = _load_npz(out / "dedup95_balanced.npz")
+    contract = json.loads((out / "dedup95_balanced.json").read_text())
+    opt = contract["optimization"]
+
+    # optimality: frozen solution equals the brute-force optimum; never worse
+    # than its own constructive start
+    assert opt["objective_final"] == pytest.approx(optimum, abs=1e-9)
+    assert opt["objective_final"] <= opt["objective_initial"]
+    assert opt["algorithm"] == "greedy_multi_start_flip_swap_climb"
+    assert opt["restarts"] == 128 and opt["seed"] == 42 and opt["iterations"] >= 0
+
+    # whole clusters never span sides
+    idx = pd.read_csv(out / "dedup95_balanced.csv", dtype=str, keep_default_na=False)
+    for cid in idx.group_id.unique():
+        assert idx[idx.group_id == cid].split.nunique() == 1
+    gids = bal["group_ids"].astype(str)
+    assert not (set(gids[bal["train_idx"]]) & set(gids[bal["test_idx"]]))
+
+    # test is not a copy of the base test assignment
+    assert not np.array_equal(bal["test_idx"], base["test_idx"])
+    # train coverage stays near the base (no purged-style shrink)
+    assert len(bal["train_idx"]) + len(bal["test_idx"]) + len(bal["excluded_idx"]) == len(labels)
+    assert len(bal["train_idx"]) > 0.5 * len(base["train_idx"])
+
+    # per-cell deviations match an independent recomputation
+    test_genomes = set(idx[idx.split == "test"].genome_id)
+    in_test = labels.genome_id.isin(test_genomes).to_numpy()
+    cn = np.bincount(row_cell[in_test], minlength=n_cells)
+    cr = np.bincount(row_cell[in_test][row_is_r[in_test]], minlength=n_cells)
+    pos = n_t > 0
+    assert opt["cell_count_max_rel_dev"] == pytest.approx(
+        float(np.max(np.abs(cn - n_t) / np.maximum(n_t, 1.0))))
+    assert opt["cell_rs_max_abs_dev"] == pytest.approx(
+        float(np.max(np.abs(cr[pos] / np.maximum(cn[pos], 1.0) - r_t[pos] / n_t[pos]))))
+    assert opt["test_fraction_target"] == pytest.approx(len(base_test_rows) / len(labels))
+    assert abs(opt["test_fraction_actual"] - opt["test_fraction_target"]) \
+        <= Cmat.sum(axis=1).max() / len(labels)
+
+    base_contract = json.loads((base_dir / "random.json").read_text())
+    assert contract["group_key"] == "cluster_id" and contract["purpose"] == "diagnostic"
+    assert contract["inputs"] == {
+        "base_split": "random",
+        "base_arrays_sha256": base_contract["arrays_sha256"],
+        "cluster_tsv": m15.sha256_file(cluster),
+        "variants": m15.sha256_file(fx["variants"]),
+        "min_seq_id": 0.95,
+    }
+    assert m15.main(args) == 0  # frozen compare-before-write
+
+
+def test_dedup95_balanced_deterministic(fx):
+    base_dir = _freeze_random_base(fx)
+    assert m15.main(_balanced_args(fx, base_dir, fx["cluster"], out_name="bal1")) == 0
+    assert m15.main(_balanced_args(fx, base_dir, fx["cluster"], out_name="bal2")) == 0
+    a = _load_npz(fx["out"].parent / "bal1" / "dedup95_balanced.npz")
+    b = _load_npz(fx["out"].parent / "bal2" / "dedup95_balanced.npz")
+    assert all(np.array_equal(a[k], b[k]) for k in a)
+    ca = json.loads((fx["out"].parent / "bal1" / "dedup95_balanced.json").read_text())
+    cb = json.loads((fx["out"].parent / "bal2" / "dedup95_balanced.json").read_text())
+    assert ca == cb  # byte-stable contract incl. the optimization record
+
+
+def test_dedup95_balanced_fail_closed(fx, tmp_path: Path):
+    base_dir = _freeze_random_base(fx)
+    args = _balanced_args(fx, base_dir, fx["cluster"], out_name="bal_fail")
+
+    base_npz = base_dir / "random.npz"
+    backup = tmp_path / "random_backup.npz"
+    shutil.copy(base_npz, backup)
+    tampered = _load_npz(base_npz)
+    tampered["group_ids"][0] = "tampered"
+    np.savez(base_npz, **tampered)
+    with pytest.raises(ValueError, match="arrays_sha256 mismatch"):
+        m15.main(args)
+    shutil.copy(backup, base_npz)
+
+    bad = tmp_path / "seqid_cluster.tsv"
+    bad.write_text("".join(f"repA\tG{i:02d}|c1|1|300|blaTEM-1\n" for i in range(1, 5)))
+    with pytest.raises(ValueError, match="cover no development genome"):
+        m15.main(_balanced_args(fx, base_dir, bad, out_name="bal_zc"))
+
+    one = tmp_path / "one_cluster.tsv"
+    rows = m15.allele_module().protein_allele_rows(
+        pd.read_csv(fx["variants"], dtype=str, keep_default_na=False))
+    one.write_text("".join(f"repZ\t{a}\n" for a in sorted(set(rows.allele_id))))
+    with pytest.raises(ValueError, match="at least two allele clusters"):
+        m15.main(_balanced_args(fx, base_dir, one, out_name="bal_one"))
+
+
+def test_dedup95_balanced_passes_16_verified_split(fx):
+    base_dir = _freeze_random_base(fx)
+    assert m15.main(_balanced_args(fx, base_dir, fx["cluster"])) == 0
+    labels_df, _ = m15.load_labels(fx["labels"])
+    data, contract = m16.verified_split(
+        fx["out"].parent / "balanced" / "dedup95_balanced.npz", labels_df,
+        m15.sha256_file(fx["labels"]))
+    assert contract["schema_version"] == 2 and contract["group_key"] == "cluster_id"
+    assert "optimization" in contract
+    assert data["train_idx"].size > 0 and data["test_idx"].size > 0
+
+
+def test_dedup95_balanced_preserves_base_excluded(fx, tmp_path: Path):
+    """time-style base: excluded rows (missing year) stay excluded verbatim
+    and never re-enter train/test to inflate coverage."""
+    labels = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False)
+    years = {f"G{i:02d}": "2015" for i in range(1, 8)}
+    years.update({"G08": "2019", "G09": "2019", "G10": ""})  # G10 missing year
+    labels["collection_year"] = labels.genome_id.map(years)
+    gap_labels = tmp_path / "labels_gap.csv"
+    labels.to_csv(gap_labels, index=False)
+
+    base_dir = tmp_path / "base_time"
+    assert m15.main(["--labels", str(gap_labels), "--out-dir", str(base_dir),
+                     "--splits", "time"]) == 0
+    base = _load_npz(base_dir / "time.npz")
+    row_g = labels.genome_id.tolist()
+    assert [row_g[r] for r in base["excluded_idx"].tolist()] == ["G10"]
+    test_g = {row_g[r] for r in base["test_idx"].tolist()}      # G08, G09
+    train_g = {row_g[r] for r in base["train_idx"].tolist()}    # G01..G07
+
+    # crafted shared cluster spans the base train/test sides (G01 with G08)
+    cluster = tmp_path / "purge_cluster.tsv"
+    _craft_purge_cluster(fx, test_g, train_g, cluster)
+    args = ["--labels", str(gap_labels), "--out-dir", str(tmp_path / "balanced_gap"),
+            "--splits", "dedup95_balanced", "--cluster-tsv", str(cluster),
+            "--variants", str(fx["variants"]), "--base-split", "time",
+            "--base-split-dir", str(base_dir)]
+    assert m15.main(args) == 0
+    out = tmp_path / "balanced_gap"
+    bal = _load_npz(out / "dedup95_balanced.npz")
+    contract = json.loads((out / "dedup95_balanced.json").read_text())
+
+    # excluded rows preserved element-wise; never in train/test
+    assert np.array_equal(bal["excluded_idx"], base["excluded_idx"])
+    excluded_rows = set(bal["excluded_idx"].tolist())
+    assert not (excluded_rows & set(bal["train_idx"].tolist()))
+    assert not (excluded_rows & set(bal["test_idx"].tolist()))
+    assert "G10" not in set(row_g[r] for r in bal["train_idx"].tolist())
+    assert "G10" not in set(row_g[r] for r in bal["test_idx"].tolist())
+    # allocation covers exactly the base train+test (alloc) rows
+    assert len(bal["train_idx"]) + len(bal["test_idx"]) == \
+        len(base["train_idx"]) + len(base["test_idx"]) == 9
+
+    # whole clusters never span sides; test is not a copy of the base test
+    idx = pd.read_csv(out / "dedup95_balanced.csv", dtype=str, keep_default_na=False)
+    for cid in idx.group_id.unique():
+        assert idx[idx.group_id == cid].split.nunique() == 1
+    assert not np.array_equal(bal["test_idx"], base["test_idx"])
+    # fractions are computed over the allocatable pool (9 rows), not all rows
+    assert contract["optimization"]["test_fraction_target"] == pytest.approx(2 / 9)
+    assert contract["optimization"]["test_fraction_actual"] == pytest.approx(
+        len(bal["test_idx"]) / 9)
