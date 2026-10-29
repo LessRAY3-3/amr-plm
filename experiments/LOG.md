@@ -10,6 +10,35 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-29 · 全基因组恢复下载完成 + 预检两次 fail-closed 修复；聚类待远端恢复后续跑（m4air）
+
+- **问题（P2 全基因组去重续）**：assemblies 子集恢复是否完成？自动预检
+  fail-closed 是数据缺失还是脚本问题？聚类能否本机续跑？
+- **下载完成（win4070）**：`logs/genome_dedup95_download.log` 于
+  **2026-10-29 02:24:43 CST** 记录 `DONE: ok=13502 failed=0 skipped=0
+  elapsed=372.2 min`——**fna=13,502**、约 **67 GiB**。manifest 有
+  **22,866** latest-ok（**原始下载超集**），**labels 13,502 = 工作集**；
+  预检按 **labels 子集验收**（manifest 超集允许、missing none）。
+- **预检两次 fail-closed（均非数据缺失，已修）**：① 误要求 manifest
+  unique-ok=13502——改为 **labels 子集验收**（commit **`63a2db0`**）；
+  ② manifest/fna IDs 在 comm/join 中**未排序**——改为**显式 C sort**
+  （commit **`a5f26a7`**）。两次都是脚本/验收口径问题，**不是数据缺失**。
+- **全基因组聚类尚未启动，不得写成已完成**。**当前 m4 无法连接
+  m3/win4070，不能远程续跑**；本机可做的代码/测试已收尾。
+- **远端恢复后按序执行**：① `git pull --ff-only origin main`；②
+  `bash experiments/genome_dedup95_prepare.sh --dry-run`；③
+  `nice -n 10 bash experiments/genome_dedup95_prepare.sh --with-split`。
+  **dry-run 应先确认** labels=fna=13502、manifest 超集允许、missing none。
+- **time 队列进度（仅已知时点记录，不是当前实时）**：**2026-10-29 06:40**
+  时点——win4070 **23/33** jobs、m3 **16/30** jobs。**不得写成现在实时
+  进度**。
+- **入库/推送边界**：CI/pre-push 提交状态由**主 agent** 处理——**不得
+  声称 `a5f26a7` 已推送**。
+- **headline 数字**：N/A（下载完成/预检修复条目，无新评测数字）。3-seed
+  mean ± std = N/A；paired bootstrap（B=10,000）95% CI = N/A。
+- **commit**：`a5f26a7`（工作树状态；推送由主 agent 处理）
+- **产出机器署名**：m4air（预检修复与文档；远端续跑待连接恢复）。
+
 ## 2026-10-28 · 全基因组最小损失去重方案入档：assemblies 恢复中，聚类/结果未跑（m4air + win4070）
 
 - **问题（P2 深化）**：等位簇 dedup95 家族有巨簇与覆盖损失，更严谨的
