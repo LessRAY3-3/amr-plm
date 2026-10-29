@@ -87,6 +87,14 @@ if [[ "${1:-}" == "easy-linclust" ]]; then
   if [[ -n "${FAKE_MMSEQS_ARGS:-}" ]]; then
     printf '%s\n' "$@" > "$FAKE_MMSEQS_ARGS"
   fi
+  # real MMseqs2 rejects the single-dash spelling: `Unrecognized parameter
+  # "-threads". Did you mean "--threads"` (m3, 2026-10-29) — pin the fix
+  for a in "$@"; do
+    if [[ "$a" == "-threads" ]]; then
+      echo 'fake mmseqs: Unrecognized parameter "-threads". Did you mean "--threads"' >&2
+      exit 2
+    fi
+  done
   if [[ -n "${FAKE_MMSEQS_POS:-}" ]]; then
     printf '%s\n' "$in" "$prefix" "$tmp" > "$FAKE_MMSEQS_POS"
   fi
@@ -438,7 +446,7 @@ def test_real_run_params_prefix_staging_and_cleanup(repo):
     i = args.index("--min-seq-id")
     assert args[i + 1] == "0.95"
     assert args[i + 2:i + 6] == ["--cov-mode", "1", "-c", "0.8"]
-    assert args[i + 6:i + 8] == ["-threads", "4"]
+    assert args[i + 6:i + 8] == ["--threads", "4"]
     assert CANONICAL in proc.stdout
     # positionals: staged symlink dir + genome95 prefix + tmp, all cleaned up
     pos = (root / "logs" / "fake_mmseqs_pos.txt").read_text().splitlines()
@@ -454,7 +462,7 @@ def test_threads_override(repo):
     proc = run_prep(root, assemblies, "--threads", "2")
     assert proc.returncode == 0, proc.stderr
     args = _args_log(root)
-    assert args[args.index("-threads") + 1] == "2"
+    assert args[args.index("--threads") + 1] == "2"
 
 
 def test_hash_mode_sample_skips_unsampled_files(repo):

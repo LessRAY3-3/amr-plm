@@ -16,7 +16,7 @@
 #            not affect acceptance and are never clustered.
 #   stage 1  mmseqs easy-linclust on a tmpdir of fna symlinks (never the raw
 #            dir — it also holds manifest.tsv / .download_done) with
-#            --min-seq-id 0.95 --cov-mode 1 -c 0.8 -threads <N>
+#            --min-seq-id 0.95 --cov-mode 1 -c 0.8 --threads <N>
 #            -> <out-dir>/genome95_cluster.tsv + genome95_inputs.tsv
 #            (input inventory) + genome95_cluster.provenance.json.
 #   stage 2  scripts/15_make_splits.py --splits genome_dedup95_purged
@@ -226,7 +226,7 @@ if [[ $DRY_RUN -eq 1 ]]; then
   if [[ "$STAGE1" == "reuse" ]]; then
     log "stage 1: would REUSE existing $CLUSTER_TSV (never overwritten)"
   else
-    log "stage 1: would run: $MMSEQS_RESOLVED easy-linclust <tmp>/fna_in <tmp>/genome95 <tmp>/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE -threads $THREADS"
+    log "stage 1: would run: $MMSEQS_RESOLVED easy-linclust <tmp>/fna_in <tmp>/genome95 <tmp>/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE --threads $THREADS"
     log "stage 1: (fna symlinks staged into <tmp>/fna_in; raw dir holds manifest.tsv too)"
     log "canonical: easy-linclust --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE"
     log "stage 1: would produce $CLUSTER_TSV (+ $INPUTS_NAME, $PROV_NAME; hash-mode $HASH_MODE)"
@@ -351,11 +351,11 @@ else
     ln -s "$A_DIR/$gid.fna" "$TMP/fna_in/$gid.fna"
   done < "$TMP/label_ids.txt"
   PREFIX="$TMP/genome95"
-  log "stage 1: run: $MMSEQS_RESOLVED easy-linclust $TMP/fna_in $PREFIX $TMP/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE -threads $THREADS"
+  log "stage 1: run: $MMSEQS_RESOLVED easy-linclust $TMP/fna_in $PREFIX $TMP/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE --threads $THREADS"
   log "canonical: $CANONICAL"
   "$MMSEQS_RESOLVED" easy-linclust "$TMP/fna_in" "$PREFIX" "$TMP/tmp" \
     --min-seq-id "$MIN_SEQ_ID" --cov-mode "$COV_MODE" -c "$COVERAGE" \
-    -threads "$THREADS" \
+    --threads "$THREADS" \
     || die "mmseqs easy-linclust failed"
   # easy-linclust takes an OUTPUT PREFIX; the native TSV is <prefix>_cluster.tsv.
   [[ -s "${PREFIX}_cluster.tsv" ]] || die "mmseqs did not produce ${PREFIX}_cluster.tsv"
@@ -374,7 +374,7 @@ else
   "schema_version": 1,
   "tool": "mmseqs",
   "tool_version": "$MMSEQS_VERSION",
-  "command": "$MMSEQS_RESOLVED easy-linclust $TMP/fna_in $PREFIX $TMP/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE -threads $THREADS",
+  "command": "$MMSEQS_RESOLVED easy-linclust $TMP/fna_in $PREFIX $TMP/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE --threads $THREADS",
   "canonical_command": "$CANONICAL",
   "min_seq_id": $MIN_SEQ_ID,
   "cov_mode": $COV_MODE,
