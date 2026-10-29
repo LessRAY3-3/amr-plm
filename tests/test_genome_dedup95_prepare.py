@@ -1,11 +1,12 @@
 """Whole-genome 95% dedup prep (genome_dedup95_purged) — shell driver only.
 
 experiments/genome_dedup95_prepare.sh runs in a tmp repo layout against a
-fake mmseqs binary (records argv + positionals; honors the real
-easy-linclust contract by writing <prefix>_cluster.tsv, and refuses any
-non-fna entry in its input dir so the fna-symlink staging is pinned) and a
-fake scripts/15_make_splits.py that records its argv — no real MMseqs2, no
-large downloads, stdlib only (CI-light).
+fake mmseqs binary (parses easy-linclust as `<in.fna...> <prefix> <tmp>
+[flags...]`, records the expanded input list + argv, rejects a directory
+input with the real MMseqs2 18 `wrong type (Generic)` message and the
+single-dash `-threads` spelling, and honors the contract by writing
+<prefix>_cluster.tsv) and a fake scripts/15_make_splits.py that records
+its argv — no real MMseqs2, no large downloads, stdlib only (CI-light).
 
 Pinned behavior:
 - dry-run is read-only (labels/fna/manifest counts + missing/extra report,
@@ -25,7 +26,8 @@ Pinned behavior:
   the use site — an unordered manifest with a superset must still pass,
   and the fail-closed checks must not be masked;
 - easy-linclust is invoked with --min-seq-id 0.95 --cov-mode 1 -c 0.8
-  (threads configurable, default 4) on the staged symlink dir, and publishes
+  (threads configurable, default 4) on the EXPANDED <tmp>/fna_in/*.fna
+  file list (MMseqs2 18 rejects a directory input), and publishes
   genome95_cluster.tsv + genome95_inputs.tsv + provenance (input list,
   hashes, tool version, parameters) with tmp cleanup via the EXIT trap;
 - the output root is only created when absent; a complete triple is reused
@@ -70,48 +72,69 @@ GENOMES = {
     "G04": ">c1\nGGGGTTTTAAAA\n",
 }
 
-# Fake mmseqs: `version` answers; `easy-linclust in prefix tmp [flags...]`
-# records flags AND positionals, refuses non-fna entries in the input dir
-# (the raw assemblies dir holds manifest.tsv — staging must filter it), and
-# writes the native <prefix>_cluster.tsv like the real tool contract.
+# Fake mmseqs: `version` answers; `easy-linclust <in.fna...> <prefix> <tmp>
+# [flags...]` parses leading *.fna FILES as inputs (MMseqs2 18 rejects a
+# directory input — `wrong type (Generic)` — so a directory first-arg aborts
+# with the real tool's message), records the expanded input list + prefix +
+# tmp (FAKE_MMSEQS_POS: count, inputs..., prefix, tmp) and the flags
+# (FAKE_MMSEQS_ARGS), rejects non-empty/symlink-broken fna inputs and the
+# single-dash -threads spelling, and writes the native
+# <prefix>_cluster.tsv like the real tool contract.
 FAKE_MMSEQS = r'''#!/usr/bin/env bash
 if [[ "${1:-}" == "version" ]]; then
   echo "18.8cc5c-fake"
   exit 0
 fi
 if [[ "${1:-}" == "easy-linclust" ]]; then
-  in="$2"
-  prefix="$3"
-  tmp="$4"
-  shift 4
-  if [[ -n "${FAKE_MMSEQS_ARGS:-}" ]]; then
-    printf '%s\n' "$@" > "$FAKE_MMSEQS_ARGS"
+  shift
+  # real MMseqs2 18 rejects a directory input outright (m3, 2026-10-29:
+  # `Input database "..." has the wrong type (Generic)`)
+  if [[ -d "${1:-}" ]]; then
+    echo "fake mmseqs: Input database \"$1\" has the wrong type (Generic)" >&2
+    exit 2
   fi
+  inputs=()
+  while [[ $# -gt 0 && "$1" == *.fna ]]; do
+    inputs+=("$1")
+    shift
+  done
+  prefix="${1:-}"
+  tmp="${2:-}"
+  if [[ ${#inputs[@]} -eq 0 || -z "$prefix" || -z "$tmp" ]]; then
+    echo "fake mmseqs: easy-linclust needs <in.fna...> <prefix> <tmp> [flags]" >&2
+    exit 2
+  fi
+  shift 2
+  flags=("$@")
+  if [[ -n "${FAKE_MMSEQS_ARGS:-}" ]]; then
+    printf '%s\n' "${flags[@]}" > "$FAKE_MMSEQS_ARGS"
+  fi
+  if [[ -n "${FAKE_MMSEQS_POS:-}" ]]; then
+    {
+      printf '%s\n' "${#inputs[@]}"
+      printf '%s\n' "${inputs[@]}"
+      printf '%s\n' "$prefix" "$tmp"
+    } > "$FAKE_MMSEQS_POS"
+  fi
+  # every input must be a non-empty fna file (symlinks must resolve)
+  for x in "${inputs[@]}"; do
+    if [[ -d "$x" ]]; then
+      echo "fake mmseqs: directory input $x" >&2
+      exit 2
+    fi
+    if [[ ! -s "$x" ]]; then
+      echo "fake mmseqs: missing or empty input $x" >&2
+      exit 2
+    fi
+  done
   # real MMseqs2 rejects the single-dash spelling: `Unrecognized parameter
   # "-threads". Did you mean "--threads"` (m3, 2026-10-29) — pin the fix
-  for a in "$@"; do
+  for a in "${flags[@]}"; do
     if [[ "$a" == "-threads" ]]; then
       echo 'fake mmseqs: Unrecognized parameter "-threads". Did you mean "--threads"' >&2
       exit 2
     fi
   done
-  if [[ -n "${FAKE_MMSEQS_POS:-}" ]]; then
-    printf '%s\n' "$in" "$prefix" "$tmp" > "$FAKE_MMSEQS_POS"
-  fi
-  if [[ ! -d "$in" ]]; then
-    echo "fake mmseqs: missing input dir $in" >&2
-    exit 2
-  fi
-  for x in "$in"/*; do
-    case "$x" in
-      *.fna) ;;
-      *) echo "fake mmseqs: non-fna entry in input dir: $x" >&2; exit 2 ;;
-    esac
-  done
-  if [[ -z "$(ls -A "$in")" ]]; then
-    echo "fake mmseqs: empty input dir $in" >&2
-    exit 2
-  fi
   if [[ "${FAKE_MMSEQS_FAIL:-}" == "1" ]]; then
     echo "fake mmseqs: injected failure" >&2
     exit 3
@@ -238,6 +261,7 @@ def test_dry_run_preflight_zero_side_effects(repo):
     assert "missing: none" in proc.stdout
     assert CANONICAL in proc.stdout
     assert "stage 1: would run" in proc.stdout
+    assert "<tmp>/fna_in/*.fna" in proc.stdout  # expanded file list, not a dir
     assert "stage 2: would run" in proc.stdout  # --with-split requested
     assert "18.8cc5c-fake" in proc.stdout  # version preflight ran
     _assert_no_side_effects(root)
@@ -448,13 +472,41 @@ def test_real_run_params_prefix_staging_and_cleanup(repo):
     assert args[i + 2:i + 6] == ["--cov-mode", "1", "-c", "0.8"]
     assert args[i + 6:i + 8] == ["--threads", "4"]
     assert CANONICAL in proc.stdout
-    # positionals: staged symlink dir + genome95 prefix + tmp, all cleaned up
-    pos = (root / "logs" / "fake_mmseqs_pos.txt").read_text().splitlines()
+    assert "fna_in/*.fna" in proc.stdout  # expanded file list, not a dir
+    # input contract: expanded staged *.fna file list (never a directory,
+    # never the raw dir), genome95 prefix + tmp under TMPDIR, all cleaned up
+    lines = (root / "logs" / "fake_mmseqs_pos.txt").read_text().splitlines()
     tmp_root = str(root / "tmproot")
-    assert pos[0].startswith(tmp_root) and pos[0].endswith("/fna_in")
-    assert pos[1].startswith(tmp_root) and pos[1].endswith("/genome95")
-    assert pos[2].startswith(tmp_root)
+    n_inputs = int(lines[0])
+    inputs = lines[1:1 + n_inputs]
+    prefix, tmp = lines[1 + n_inputs], lines[2 + n_inputs]
+    assert n_inputs == 4
+    staged = tmp_root + "/amr_genome_dedup95_"  # mktemp -d inside TMPDIR
+    for p in inputs:
+        assert p.startswith(staged) and "/fna_in/" in p and p.endswith(".fna")
+        assert "manifest" not in p and "download_done" not in p
+    assert sorted(p.rsplit("/", 1)[1] for p in inputs) \
+        == [f"{g}.fna" for g in sorted(GENOMES)]
+    assert prefix.startswith(tmp_root) and prefix.endswith("/genome95")
+    assert tmp.startswith(tmp_root)
     assert not list((root / "tmproot").iterdir())  # EXIT trap cleanup
+
+
+def test_fake_mmseqs_rejects_directory_input(tmp_path: Path):
+    """Pins the m3 failure mode: MMseqs2 18 refuses a directory as the
+    easy-linclust input database (`wrong type (Generic)`), so the driver's
+    expanded-file-list contract is enforced by the fake too."""
+    fake = tmp_path / "mmseqs"
+    fake.write_text(FAKE_MMSEQS)
+    fake.chmod(0o755)
+    db = tmp_path / "fna_in"
+    db.mkdir()
+    proc = subprocess.run(
+        [str(fake), "easy-linclust", str(db), str(tmp_path / "out"), str(tmp_path / "tmp")],
+        capture_output=True, text=True, timeout=30,
+    )
+    assert proc.returncode != 0
+    assert "wrong type (Generic)" in proc.stderr
 
 
 def test_threads_override(repo):

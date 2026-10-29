@@ -14,8 +14,10 @@
 #            log and MAY hold extra latest-ok ids from an earlier full
 #            download (e.g. 22866); extra manifest rows without an fna do
 #            not affect acceptance and are never clustered.
-#   stage 1  mmseqs easy-linclust on a tmpdir of fna symlinks (never the raw
-#            dir — it also holds manifest.tsv / .download_done) with
+#   stage 1  mmseqs easy-linclust on the EXPANDED <tmp>/fna_in/*.fna file
+#            list (staged symlinks only — never the raw dir, which also
+#            holds manifest.tsv / .download_done, and never a directory
+#            input, which MMseqs2 18 rejects as wrong type Generic) with
 #            --min-seq-id 0.95 --cov-mode 1 -c 0.8 --threads <N>
 #            -> <out-dir>/genome95_cluster.tsv + genome95_inputs.tsv
 #            (input inventory) + genome95_cluster.provenance.json.
@@ -82,7 +84,7 @@ log() { echo "[genome_dedup95] $*"; }
 die() { echo "[genome_dedup95] ERROR: $*" >&2; exit 1; }
 
 usage() {
-  sed -n '2,57p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,59p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -226,8 +228,8 @@ if [[ $DRY_RUN -eq 1 ]]; then
   if [[ "$STAGE1" == "reuse" ]]; then
     log "stage 1: would REUSE existing $CLUSTER_TSV (never overwritten)"
   else
-    log "stage 1: would run: $MMSEQS_RESOLVED easy-linclust <tmp>/fna_in <tmp>/genome95 <tmp>/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE --threads $THREADS"
-    log "stage 1: (fna symlinks staged into <tmp>/fna_in; raw dir holds manifest.tsv too)"
+    log "stage 1: would run: $MMSEQS_RESOLVED easy-linclust <tmp>/fna_in/*.fna <tmp>/genome95 <tmp>/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE --threads $THREADS"
+    log "stage 1: (staged symlinks expanded as a *.fna file list; raw dir with manifest.tsv is never an input)"
     log "canonical: easy-linclust --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE"
     log "stage 1: would produce $CLUSTER_TSV (+ $INPUTS_NAME, $PROV_NAME; hash-mode $HASH_MODE)"
   fi
@@ -350,10 +352,16 @@ else
   while IFS= read -r gid; do
     ln -s "$A_DIR/$gid.fna" "$TMP/fna_in/$gid.fna"
   done < "$TMP/label_ids.txt"
+  # MMseqs2 18 rejects a directory input ("wrong type (Generic)") — pass the
+  # expanded *.fna file list from the staged symlink dir explicitly
+  shopt -s nullglob
+  STAGED=("$TMP"/fna_in/*.fna)
+  shopt -u nullglob
+  [[ ${#STAGED[@]} -gt 0 ]] || die "staging produced no fna inputs in $TMP/fna_in"
   PREFIX="$TMP/genome95"
-  log "stage 1: run: $MMSEQS_RESOLVED easy-linclust $TMP/fna_in $PREFIX $TMP/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE --threads $THREADS"
+  log "stage 1: run: $MMSEQS_RESOLVED easy-linclust $TMP/fna_in/*.fna (${#STAGED[@]} files) $PREFIX $TMP/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE --threads $THREADS"
   log "canonical: $CANONICAL"
-  "$MMSEQS_RESOLVED" easy-linclust "$TMP/fna_in" "$PREFIX" "$TMP/tmp" \
+  "$MMSEQS_RESOLVED" easy-linclust "${STAGED[@]}" "$PREFIX" "$TMP/tmp" \
     --min-seq-id "$MIN_SEQ_ID" --cov-mode "$COV_MODE" -c "$COVERAGE" \
     --threads "$THREADS" \
     || die "mmseqs easy-linclust failed"
@@ -374,7 +382,7 @@ else
   "schema_version": 1,
   "tool": "mmseqs",
   "tool_version": "$MMSEQS_VERSION",
-  "command": "$MMSEQS_RESOLVED easy-linclust $TMP/fna_in $PREFIX $TMP/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE --threads $THREADS",
+  "command": "$MMSEQS_RESOLVED easy-linclust $TMP/fna_in/*.fna $PREFIX $TMP/tmp --min-seq-id $MIN_SEQ_ID --cov-mode $COV_MODE -c $COVERAGE --threads $THREADS",
   "canonical_command": "$CANONICAL",
   "min_seq_id": $MIN_SEQ_ID,
   "cov_mode": $COV_MODE,
