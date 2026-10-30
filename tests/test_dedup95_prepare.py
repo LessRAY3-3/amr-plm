@@ -53,6 +53,16 @@ Three layers, all on tmp files only:
    non-interchangeable (cross-feed aborts); old dedup95_purged contract
    inputs stay pinned.
 
+6) genome_ani99_grouped (grouped bootstrap at 99% ANI): the verified base
+   partition is kept verbatim -- no purge, no row removed -- and only the
+   99% whole-genome cluster roots land in group_ids (unmapped genomes stay
+   singletons). Covers base element-wise identity, the purpose-gated
+   validate_arrays rule (train/test cluster sharing allowed ONLY when the
+   arrays carry purpose=clustered_bootstrap; absent/other purposes still
+   abort), zero coverage fail-closed, the --min-seq-id 0.99 contract
+   inputs, 16 verified_split with a shared cluster present, and old split
+   artifacts carrying no purpose key under the unchanged strict check.
+
 CI-light (AGENTS): stdlib at module level; numpy/pandas via importorskip.
 """
 
@@ -1218,3 +1228,141 @@ def test_genome_dedup95_purged_contig_accessions_merge_across_contigs(fx):
         "min_seq_id": 0.95,
     }
     assert m15.main(args) == 0  # frozen compare-before-write
+
+
+# ------------------------------------------------------ genome_ani99_grouped
+
+
+def _ani99_args(fx, base_dir: Path, cluster: Path, out_name: str = "ani99", extra=()):
+    """No --variants: the grouped branch maps genome_id/contig members directly."""
+    return ["--labels", str(fx["labels"]), "--out-dir", str(fx["out"].parent / out_name),
+            "--splits", "genome_ani99_grouped", "--cluster-tsv", str(cluster),
+            "--base-split-dir", str(base_dir), *extra]
+
+
+def test_genome_ani99_grouped_base_verbatim_with_cluster_groups(fx):
+    base_dir = _freeze_random_base(fx)
+    base = _load_npz(base_dir / "random.npz")
+    row_g = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False).genome_id.tolist()
+    test_g = {row_g[r] for r in base["test_idx"].tolist()}
+    train_g = {row_g[r] for r in base["train_idx"].tolist()}
+    cluster = fx["out"].parent / "ani99_cluster.tsv"
+    shared = _craft_contig_cluster(test_g, train_g, set(row_g), cluster)  # T/M/N one component
+
+    # the real command's flag shape: --min-seq-id 0.99 recorded in inputs
+    args = _ani99_args(fx, base_dir, cluster, extra=["--min-seq-id", "0.99"])
+    assert m15.main(args) == 0
+    out = fx["out"].parent / "ani99"
+    ani = _load_npz(out / "genome_ani99_grouped.npz")
+
+    # base partition element-wise verbatim — nothing purged, nothing moved
+    assert np.array_equal(ani["train_idx"], base["train_idx"])
+    assert np.array_equal(ani["test_idx"], base["test_idx"])
+    assert np.array_equal(ani["excluded_idx"], base["excluded_idx"])
+
+    # group_ids = 99% cluster roots; unmapped singleton; shared cluster kept
+    gids = ani["group_ids"].astype(str)
+    by_g = dict(zip(row_g, gids, strict=True))
+    t = sorted(test_g)[0]
+    m_, n = sorted(shared)
+    assert by_g[m_] == t == by_g[n] == by_g[t]
+    for g in set(row_g) - shared - {t}:
+        assert by_g[g] == g  # self-cluster root == the genome itself
+    assert set(gids[ani["train_idx"]]) & set(gids[ani["test_idx"]])  # sharing kept
+    assert str(ani["purpose"]) == "clustered_bootstrap"
+
+    contract = json.loads((out / "genome_ani99_grouped.json").read_text())
+    assert contract["group_key"] == "cluster_id"
+    assert contract["purpose"] == "clustered_bootstrap"
+    base_contract = json.loads((base_dir / "random.json").read_text())
+    assert contract["inputs"] == {
+        "base_split": "random",
+        "base_arrays_sha256": base_contract["arrays_sha256"],
+        "cluster_tsv": m15.sha256_file(cluster),
+        "min_seq_id": 0.99,
+    }
+    report = json.loads((out / "availability.json").read_text())
+    assert report["splits"]["genome_ani99_grouped"]["status"] == "READY"
+    assert report["benchmark_ready"] is False
+    assert m15.main(args) == 0  # frozen compare-before-write
+
+
+def test_genome_ani99_grouped_min_seq_id_default_is_099(fx):
+    base_dir = _freeze_random_base(fx)
+    cluster = fx["out"].parent / "ani99_self.tsv"
+    cluster.write_text("".join(f"G{i:02d}\tG{i:02d}\n" for i in range(1, 11)))
+    assert m15.main(_ani99_args(fx, base_dir, cluster, out_name="ani99d")) == 0
+    contract = json.loads(
+        (fx["out"].parent / "ani99d" / "genome_ani99_grouped.json").read_text())
+    assert contract["inputs"]["min_seq_id"] == 0.99  # branch default without the flag
+
+
+def test_validate_arrays_group_sharing_only_for_clustered_bootstrap(fx):
+    labels_df, _ = m15.load_labels(fx["labels"])
+    # row 6 (test) shares cluster c2 with train rows 4-5
+    arrays = {"train_idx": np.arange(6), "test_idx": np.array([6, 7]),
+              "excluded_idx": np.array([8, 9]),
+              "group_ids": np.array(["c0", "c0", "c1", "c1", "c2", "c2",
+                                     "c2", "c3", "c4", "c4"])}
+    with pytest.raises(ValueError, match="group leakage"):
+        m15.validate_arrays(labels_df, arrays)  # absent purpose: strict
+    arrays["purpose"] = np.str_("diagnostic")
+    with pytest.raises(ValueError, match="group leakage"):
+        m15.validate_arrays(labels_df, arrays)  # other purposes stay strict
+    arrays["purpose"] = np.str_("clustered_bootstrap")
+    m15.validate_arrays(labels_df, arrays)  # resampling grouping: allowed
+
+
+def test_genome_ani99_grouped_zero_coverage_fails_closed(fx, tmp_path: Path):
+    base_dir = _freeze_random_base(fx)
+    bad = tmp_path / "seqid_cluster.tsv"
+    bad.write_text("".join(f"repA\tG{i:02d}|c1|1|300|blaTEM-1\n" for i in range(1, 5)))
+    args = _ani99_args(fx, base_dir, bad, out_name="azc")
+    with pytest.raises(ValueError, match="cover no development genome"):
+        m15.main(args)
+    assert m15.main([*args, "--allow-unavailable"]) == 0
+    report = json.loads((fx["out"].parent / "azc" / "availability.json").read_text())
+    assert report["splits"]["genome_ani99_grouped"]["status"] == "UNAVAILABLE"
+    assert not (fx["out"].parent / "azc" / "genome_ani99_grouped.npz").exists()
+
+
+def test_genome_ani99_grouped_passes_16_verified_split(fx):
+    base_dir = _freeze_random_base(fx)
+    base = _load_npz(base_dir / "random.npz")
+    row_g = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False).genome_id.tolist()
+    cluster = fx["out"].parent / "ani99_cluster.tsv"
+    _craft_contig_cluster({row_g[r] for r in base["test_idx"].tolist()},
+                          {row_g[r] for r in base["train_idx"].tolist()},
+                          set(row_g), cluster)
+    assert m15.main(_ani99_args(fx, base_dir, cluster, out_name="aver")) == 0
+
+    labels_df, _ = m15.load_labels(fx["labels"])
+    data, contract = m16.verified_split(
+        fx["out"].parent / "aver" / "genome_ani99_grouped.npz", labels_df,
+        m15.sha256_file(fx["labels"]))
+    assert contract["schema_version"] == 2
+    assert contract["group_key"] == "cluster_id"
+    assert contract["purpose"] == "clustered_bootstrap"
+    assert str(data["purpose"]) == "clustered_bootstrap"
+    # the shared train/test cluster survived verified_split (purpose-gated)
+    gids = data["group_ids"].astype(str)
+    assert set(gids[data["train_idx"]]) & set(gids[data["test_idx"]])
+    assert data["train_idx"].size > 0 and data["test_idx"].size > 0
+
+
+def test_genome_ani99_grouped_leaves_old_artifacts_untouched(fx):
+    """Old splits carry no purpose key and keep the strict group-leakage check."""
+    base_dir = _freeze_random_base(fx)
+    base = _load_npz(base_dir / "random.npz")
+    assert "purpose" not in base
+    row_g = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False).genome_id.tolist()
+    purge_cluster = fx["out"].parent / "purge_cluster.tsv"
+    _craft_purge_cluster(fx, {row_g[r] for r in base["test_idx"].tolist()},
+                         {row_g[r] for r in base["train_idx"].tolist()}, purge_cluster)
+    assert m15.main(_purged_args(fx, base_dir, purge_cluster, out_name="aold")) == 0
+    old = _load_npz(fx["out"].parent / "aold" / "dedup95_purged.npz")
+    assert "purpose" not in old
+    old_contract = json.loads(
+        (fx["out"].parent / "aold" / "dedup95_purged.json").read_text())
+    assert old_contract["purpose"] == "diagnostic"
+    assert m15.ALL_SPLITS == ("random", "genome_clonal", "family", "time")

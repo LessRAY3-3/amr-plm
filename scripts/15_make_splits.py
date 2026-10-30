@@ -49,6 +49,22 @@ threshold is --min-seq-id (default 0.95; the Mash ANI99 prep passes 0.99),
 so a TSV from another threshold can be caught in the contract. Zero cluster
 coverage, residual train/test cluster sharing, or a base arrays_sha256
 mismatch abort.
+genome_ani99_grouped is the grouped-bootstrap companion of the genome
+caliber splits: it freezes the SAME verified base split (--base-split,
+default random) with train/test/excluded kept verbatim -- NO purge, not a
+single row removed or moved -- and only attaches the 99% whole-genome
+cluster roots (direct_genome_groups; genome_id or '.con.' contig-accession
+TSV, e.g. the Mash genome99_cluster.tsv) as group_ids so downstream
+resampling can treat near-identical genomes as one unit. Because the base
+partition is kept, train and test MAY share a cluster here: validate_arrays
+skips its group-leakage abort only when the arrays carry
+purpose=clustered_bootstrap (clusters are a resampling unit, not an
+isolation claim); every other purpose and every pre-existing split keep the
+strict check, and only this branch writes the purpose key into the npz.
+Contract: group_key=cluster_id, purpose=clustered_bootstrap, inputs record
+base_split/base_arrays_sha256/cluster_tsv/min_seq_id (--min-seq-id, default
+0.99 for this branch). Zero cluster coverage or a base arrays_sha256
+mismatch abort.
 dedup95_balanced is the preferred sensitivity split: whole 95% allele
 clusters stay on one side while a deterministic multi-start greedy + single-
 cluster hill climb (seed 42, 128 restarts) matches the base split's per-
@@ -522,7 +538,12 @@ def validate_arrays(labels, arrays):
         group_ids = np.asarray(arrays["group_ids"])
         if len(group_ids) != n:
             raise ValueError("bootstrap group ids do not match labels")
-        if set(group_ids[arrays["train_idx"]]) & set(group_ids[arrays["test_idx"]]):
+        # clustered_bootstrap: the clusters are a resampling unit, not an
+        # isolation claim, so train/test may share one; every other purpose
+        # (or none) keeps the strict leakage abort.
+        purpose = str(arrays["purpose"]) if "purpose" in arrays else ""
+        if purpose != "clustered_bootstrap" and \
+                set(group_ids[arrays["train_idx"]]) & set(group_ids[arrays["test_idx"]]):
             raise ValueError("group leakage between train and test")
 
 
@@ -682,7 +703,43 @@ def make_split(name, labels, genomes, args):
         sides = {"train": np.array(tr, dtype=int), "test": np.array(te, dtype=int),
                  "excluded": np.array(ex, dtype=int)}
         input_hashes = {"base_split": args.base_split, "base_arrays_sha256": str(saved["arrays_sha256"]),
-                        "cluster_tsv": sha256_file(args.cluster_tsv), "min_seq_id": args.min_seq_id}
+                        "cluster_tsv": sha256_file(args.cluster_tsv),
+                        "min_seq_id": 0.95 if args.min_seq_id is None else args.min_seq_id}
+    elif name == "genome_ani99_grouped":
+        # Grouped-bootstrap companion: the verified base partition is kept
+        # verbatim (NO purge) and only the 99% whole-genome cluster roots are
+        # attached as group_ids for cluster-aware resampling. Train/test MAY
+        # share a cluster here — validate_arrays allows it only because the
+        # arrays carry purpose=clustered_bootstrap.
+        if args.cluster_tsv is None or not args.cluster_tsv.is_file():
+            raise ValueError("genome_ani99_grouped needs --cluster-tsv native 0.99 "
+                             "whole-genome output (member/rep are genome_ids "
+                             "or .con. contig accessions)")
+        _, saved, base_parts, gside = load_verified_base(labels, args)
+        group_of = direct_genome_groups(load_cluster_tsv(args.cluster_tsv),
+                                        set(development.genome_id))
+        if not group_of:
+            raise ValueError("genome_ani99_grouped clusters cover no development genome "
+                             "(member/rep are genome_ids or .con. contig accessions, "
+                             "not allele ids)")
+        tr, te, ex = [], [], []
+        for i, g in enumerate(development.genome_id):
+            side = gside.get(g)
+            if side == "test":
+                te.append(i)
+            elif side == "train":
+                tr.append(i)
+            else:
+                ex.append(i)
+        if not tr or not te:
+            raise ValueError(f"genome_ani99_grouped leaves an empty side: "
+                             f"train={len(tr)} test={len(te)}")
+        # base partition kept verbatim — no purge, no reallocation
+        sides = {"train": np.array(tr, dtype=int), "test": np.array(te, dtype=int),
+                 "excluded": np.array(ex, dtype=int)}
+        input_hashes = {"base_split": args.base_split, "base_arrays_sha256": str(saved["arrays_sha256"]),
+                        "cluster_tsv": sha256_file(args.cluster_tsv),
+                        "min_seq_id": 0.99 if args.min_seq_id is None else args.min_seq_id}
     elif name == "dedup95_balanced":
         if args.cluster_tsv is None or args.variants is None or not args.variants.is_file():
             raise ValueError("dedup95_balanced needs --cluster-tsv native MMseqs 0.95 output and --variants amrfinder CSV")
@@ -755,6 +812,10 @@ def make_split(name, labels, genomes, args):
               for side in ("train", "test", "excluded")}
     arrays["group_ids"] = np.array([str(group_of.get(g, g)) for g in labels.genome_id])
     arrays["labels_sha256"] = np.str_(sha256_file(args.labels))
+    if name == "genome_ani99_grouped":
+        # carried in the npz so validate_arrays can tell a resampling
+        # grouping (shared clusters allowed) from an isolation claim
+        arrays["purpose"] = np.str_("clustered_bootstrap")
     validate_arrays(labels, arrays)
     contract = {"schema_version": 2, "split": name, "sample_unit": "genome_id x drug",
                 "labels_sha256": str(arrays["labels_sha256"]), "inputs": input_hashes,
@@ -764,8 +825,11 @@ def make_split(name, labels, genomes, args):
                 "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
                 "group_key": "cluster_id" if name in
                 {"genome_clonal", "mmseqs2_40", "dedup95", "dedup95_purged",
-                 "dedup95_balanced", "genome_dedup95_purged"} else "genome_id",
-                "purpose": "clone_generalization" if name == "genome_clonal" else "diagnostic"}
+                 "dedup95_balanced", "genome_dedup95_purged",
+                 "genome_ani99_grouped"} else "genome_id",
+                "purpose": ("clone_generalization" if name == "genome_clonal"
+                            else "clustered_bootstrap" if name == "genome_ani99_grouped"
+                            else "diagnostic")}
     if name == "random":
         # random is the only split the seed actually builds; only its contract
         # records `seed`.
@@ -800,10 +864,10 @@ def build_parser() -> argparse.ArgumentParser:
                     help="frozen base split name whose test set dedup95_purged / "
                          "genome_dedup95_purged keep verbatim")
     ap.add_argument("--base-split-dir", type=Path, default=DEFAULT_BASE_SPLIT_DIR)
-    ap.add_argument("--min-seq-id", type=float, default=0.95,
-                    help="identity threshold recorded in genome_dedup95_purged "
-                         "contract inputs (0.95 MMseqs default; 0.99 for the "
-                         "Mash ANI99 prep) — only that branch reads it")
+    ap.add_argument("--min-seq-id", type=float, default=None,
+                    help="identity threshold recorded in the genome-caliber "
+                         "contract inputs (defaults: 0.95 genome_dedup95_purged, "
+                         "0.99 genome_ani99_grouped; allele branches ignore it)")
     ap.add_argument("--allow-unavailable", action="store_true")
     return ap
 
