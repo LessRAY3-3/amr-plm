@@ -44,8 +44,11 @@ mix clustering runs/thresholds across them. Same fair-comparison contract as
 dedup95_purged: --base-split (default random) test_idx and the base excluded
 rows stay verbatim; only train genomes sharing a whole-genome 95% cluster
 with a test genome move to excluded (minimal purge); genomes absent from the
-TSV stay singleton groups on their base side. Zero cluster coverage,
-residual train/test cluster sharing, or a base arrays_sha256 mismatch abort.
+TSV stay singleton groups on their base side. The recorded identity
+threshold is --min-seq-id (default 0.95; the Mash ANI99 prep passes 0.99),
+so a TSV from another threshold can be caught in the contract. Zero cluster
+coverage, residual train/test cluster sharing, or a base arrays_sha256
+mismatch abort.
 dedup95_balanced is the preferred sensitivity split: whole 95% allele
 clusters stay on one side while a deterministic multi-start greedy + single-
 cluster hill climb (seed 42, 128 restarts) matches the base split's per-
@@ -679,7 +682,7 @@ def make_split(name, labels, genomes, args):
         sides = {"train": np.array(tr, dtype=int), "test": np.array(te, dtype=int),
                  "excluded": np.array(ex, dtype=int)}
         input_hashes = {"base_split": args.base_split, "base_arrays_sha256": str(saved["arrays_sha256"]),
-                        "cluster_tsv": sha256_file(args.cluster_tsv), "min_seq_id": 0.95}
+                        "cluster_tsv": sha256_file(args.cluster_tsv), "min_seq_id": args.min_seq_id}
     elif name == "dedup95_balanced":
         if args.cluster_tsv is None or args.variants is None or not args.variants.is_file():
             raise ValueError("dedup95_balanced needs --cluster-tsv native MMseqs 0.95 output and --variants amrfinder CSV")
@@ -797,6 +800,10 @@ def build_parser() -> argparse.ArgumentParser:
                     help="frozen base split name whose test set dedup95_purged / "
                          "genome_dedup95_purged keep verbatim")
     ap.add_argument("--base-split-dir", type=Path, default=DEFAULT_BASE_SPLIT_DIR)
+    ap.add_argument("--min-seq-id", type=float, default=0.95,
+                    help="identity threshold recorded in genome_dedup95_purged "
+                         "contract inputs (0.95 MMseqs default; 0.99 for the "
+                         "Mash ANI99 prep) — only that branch reads it")
     ap.add_argument("--allow-unavailable", action="store_true")
     return ap
 

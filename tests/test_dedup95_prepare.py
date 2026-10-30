@@ -1099,6 +1099,39 @@ def test_genome_branch_and_allele_purged_not_interchangeable(fx):
     assert m15.ALL_SPLITS == ("random", "genome_clonal", "family", "time")
 
 
+def test_genome_dedup95_purged_min_seq_id_override(fx):
+    """--min-seq-id (default 0.95) is recorded only in the genome branch's
+    contract inputs — the Mash ANI99 prep passes 0.99; allele branches keep
+    the hardcoded 0.95 and the default genome contract stays unchanged."""
+    base_dir = _freeze_random_base(fx)
+    base = _load_npz(base_dir / "random.npz")
+    row_g = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False).genome_id.tolist()
+    cluster = fx["out"].parent / "genome_cluster.tsv"
+    _craft_genome_cluster({row_g[r] for r in base["test_idx"].tolist()},
+                          {row_g[r] for r in base["train_idx"].tolist()},
+                          set(row_g), cluster)
+
+    args99 = _genome_purge_args(fx, base_dir, cluster, out_name="g99") + ["--min-seq-id", "0.99"]
+    assert m15.main(args99) == 0
+    out = fx["out"].parent / "g99"
+    contract = json.loads((out / "genome_dedup95_purged.json").read_text())
+    assert contract["inputs"]["min_seq_id"] == 0.99
+    assert set(contract["inputs"]) == {"base_split", "base_arrays_sha256",
+                                       "cluster_tsv", "min_seq_id"}
+
+    # still a verified frozen split end to end
+    labels_df, _ = m15.load_labels(fx["labels"])
+    data, _ = m16.verified_split(out / "genome_dedup95_purged.npz", labels_df,
+                                 m15.sha256_file(fx["labels"]))
+    assert data["train_idx"].size > 0 and data["test_idx"].size > 0
+
+    # allele dedup95_purged ignores --min-seq-id: contract keeps 0.95
+    assert m15.main(_purged_args(fx, base_dir, fx["cluster"],
+                                 out_name="ap99") + ["--min-seq-id", "0.99"]) == 0
+    allele = json.loads((fx["out"].parent / "ap99" / "dedup95_purged.json").read_text())
+    assert allele["inputs"]["min_seq_id"] == 0.95
+
+
 def _craft_contig_cluster(test_g: set, train_g: set, all_g, path: Path):
     """BV-BRC contig-accession TSV: two train genomes reach the test rep's
     genome through DIFFERENT contigs of the same genome -- M's first contig
