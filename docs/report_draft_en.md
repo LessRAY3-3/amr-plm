@@ -123,6 +123,21 @@ only 1,839 test rows after excluding the 3,023-row holdout, Kp CAZ-AVI
 test = 0); the original time queue keeps running, and original time absolute
 metrics need cautious interpretation.
 
+**Whole-genome final caliber (2026-10-30):** after the assemblies recovery
+(fna = 13,502), **Mash 2.3** (k=21, sketch 1000, d ≤ 0.01) yields **219
+whole-genome clusters**. The 95% and 99% **purge diagnostics leave only
+train 747 / 915 rows — both are excessive-loss diagnostics, not the main
+path**. The adopted main caliber is **`genome_ani99_grouped`: ANI99
+grouped bootstrap, zero loss** — base random train/test/excluded stay
+**51017/12670/0 with no samples removed**; `group_ids` are ANI99 cluster
+roots and `purpose=clustered_bootstrap`, so CIs resample by near-duplicate
+cluster instead of treating every row as independent. Paired results
+(B=10,000, 3-seed; all 66 rows OK, 22 cells): logreg **2 significant-positive
+/ 6 negative / 14 uncertain** (mean Δ −0.0209216), rf **0/1/21**
+(+0.0041063), xgb **4/1/17** (+0.0157892). The historical 0/17 is **not
+fully robust**, but ANI99 grouped also **does not support "pLM wins
+everywhere"** — original splits/gates are unchanged.
+
 **Family-extrapolation fold (added 2026-10-24):** the presence
 baseline collapses (logreg median 0.42; Ec ampicillin 0.048 — unseen genes are
 all-zero out of vocabulary), while frozen ESMC embeddings **flip 10/24 cells**
@@ -352,10 +367,11 @@ and generative design (S181T) points from explanation to design.
 ## Appendix: decision gates
 G0' weights/license PASS (biohub MIT; ESM3-open license snapshotted) · G1 data
 card 17 PASS / 5 CASE_ONLY · G2 embedding increment FAILED (0/17 on the
-original splits; **dedup95 final strategy 2026-10-28**: official sensitivity =
-`dedup95_balanced` (15 cells → logreg 0 positive / 7 negative / 8 uncertain);
-purged/_time kept only as extreme stress tests — 0/17 not fully robust under
-balanced either, gates unchanged) · G3a zero-shot
+original splits; **dedup95/ANI99 final strategy 2026-10-28/30**: allele
+sensitivity = `dedup95_balanced`; **whole-genome final = `genome_ani99_grouped`
+ANI99 grouped bootstrap zero loss** (219 Mash clusters, 22 cells → logreg
+2/6/14) — 0/17 not fully robust, but ANI99 grouped does not support a pLM
+sweep; gates unchanged) · G3a zero-shot
 calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan: 6B 0.758,
 **not a full pre-registered PASS** (WT-LR baseline and difference CI not run;
 point-estimate reporting only) · G4 fine-tuning economics **random 0/39 five

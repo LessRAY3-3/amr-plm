@@ -289,16 +289,22 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
   （结构失衡，仅诊断，原 time 队列继续；runbook §8.1b）。
   **不改 audit_v3/原四折/原门判/当前 time 队列**；原 random 0/17 在
   balanced 下也不完全稳健、引用带敏感性注记。40%
-  建簇亦未用作切分键。**区分（2026-10-28）**：上述等位簇 dedup95 家族
-  （member/rep 为 allele_id）只作敏感性/压力测试，**不作全基因组结论**
-  ——**共享 95% 等位 ≠ 全基因组近重复**；更严谨的全基因组最小损失方案
-  = **`genome_dedup95_purged`**（`15_make_splits.py` 新分支：cluster TSV
-  member/rep **直接是 genome_id**、base test/excluded 逐元素不变、只把与
-  test 共享全基因组 95% 簇的 train genome 移到 excluded、fail-closed、
-  `group_key=cluster_id`；与等位口径 `dedup95_purged` **不可混用**）。
-  现状：assemblies 恢复中（win4070 `--labels` 子集 13,502、约 66.06 GiB，
-  `cb8068e`），**MMseqs2 Linux 安装准备中、全基因组聚类与结果未跑**
-  （runbook §8.1c、LOG 2026-10-28）。
+  建簇亦未用作切分键。**区分与最终口径（2026-10-28/30）**：上述等位簇
+  dedup95 家族（member/rep 为 allele_id）只作敏感性/压力测试，**不作
+  全基因组结论**——**共享 95% 等位 ≠ 全基因组近重复**。**全基因组最终
+  口径已收口：`genome_ani99_grouped` ANI99 grouped bootstrap 零损失**——
+  13,502 assemblies 经 **Mash 2.3**（k=21、sketch=1000、d≤0.01）得
+  **219 个全基因组簇**；base random train/test/excluded=**51017/12670/0
+  完全不变、未删任何样本**，`group_ids`=99% 簇根、
+  `purpose=clustered_bootstrap`、`group_key=cluster_id`——CI 按近重复簇
+  相关性重采样、不把每行当独立样本。**95% purge 与 99% purge 诊断分别
+  只剩 train 747/915——均为过度损失诊断、不作主方案**。配对
+  （B=10,000、3-seed，66 行全部 OK、22 格）：logreg 2 显著正/6 显著负/
+  14 不确定（mean Δ −0.0209216）、rf 0/1/21（+0.0041063）、xgb 4/1/17
+  （+0.0157892）——原 G2 random 0/17 **不是完全稳健**，但 ANI99 grouped
+  **也不支持"pLM 全面胜出"**。**不改 audit_v3/原四折/原门判/当前 time
+  队列**；family 0 跨侧簇不受影响，time 队列继续（runbook §8.1c、
+  LOG 2026-10-30）。
 - **执行红线**：D179Y 等 **Ω-loop 变异全程剔除出训练**（proposal §2；
   Ω-loop/Ser70/SDN motif 等决定簇留给测试与案例研究）。
   **实现口径（2026-10-25 终审澄清）**：排除表按 **sequential 坐标窗口

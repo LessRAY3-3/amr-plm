@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "tool": "mash",
+  "tool_version": "2.3",
+  "command": "third_party/mash/bin/mash triangle -l data/processed/genome_ani99/genome99_inputs.list -k 21 -s 1000 -p 4 -E -d 0.01",
+  "canonical_command": "triangle -k 21 -s 1000 -E -d 0.01",
+  "kmer": 21,
+  "sketch_size": 1000,
+  "distance_max": 0.01,
+  "threads": 4,
+  "assemblies_dir": "/home/lessray/bvbrc_assemblies",
+  "expected": 13502,
+  "n_fna": 13502,
+  "n_edges": 4751182,
+  "n_components": 219,
+  "inputs": {
+    "labels": {"path": "data/processed/audit_v3/labels_genome_drug.csv", "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"},
+    "fna_list": {"path": "genome99_inputs.list", "sha256": "e6d03067f50fb4f814251aecb31e7d8dc944fcea288f127741e14b704740848b", "n": 13502}
+  },
+  "outputs": {
+    "edges": {"path": "genome99_edges.tsv", "sha256": "fa5576a0a21ed165eb24b4c2d2d31f24d3f4eb93cde8f733d00ba5454b8b6d19"},
+    "cluster": {"path": "genome99_cluster.tsv", "sha256": "9cbd63d58f1447308de3af12dfa081777e379207d22dde5d5575aa471d878872"}
+  },
+  "created_utc": "2026-10-30T13:16:31Z"
+}

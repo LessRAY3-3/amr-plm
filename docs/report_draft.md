@@ -92,6 +92,18 @@ pLM 正向格，如 Ec meropenem xgb +0.239 [0.227, 0.251]）——**不是"所�
 测试**；**time balanced 不采用**（结构失衡，原 time 队列继续），原 time
 绝对指标谨慎解释；后续收菜后只对代表性微调格做净化对照。
 
+**全基因组去重最终口径（2026-10-30）**：assemblies 恢复后（fna=13,502），
+**Mash 2.3**（k=21、sketch=1000、d≤0.01）得 **219 个全基因组簇**；
+**95% purge 与 99% purge 诊断分别只剩 train 747/915——均为过度损失
+诊断、不作主方案**。最终采用 **`genome_ani99_grouped` ANI99 grouped
+bootstrap（零损失）**：base random train/test/excluded = **51017/12670/0
+完全不变、未删任何样本**，`group_ids`=99% 簇根、`purpose=
+clustered_bootstrap`——CI 按近重复簇相关性重采样、不把每行当独立样本。
+配对（B=10,000、3-seed，66 行全部 OK、22 格）：logreg **2 显著正/6 显著负/
+14 不确定**（mean Δ −0.0209216）、rf **0/1/21**（+0.0041063）、xgb
+**4/1/17**（+0.0157892）。**原 0/17 不是完全稳健，但 ANI99 grouped 也
+不支持"pLM 全面胜出"**——不改 audit_v3/原四折/原门判。
+
 ### 4.2 研究 B 零样本：真实但蛋白依赖的增量
 
 | 证据 | 数字 |
@@ -238,7 +250,7 @@ AMR-pLM 以预注册门与防泄漏切分给出完整答案：**蛋白语言模�
 |---|---|
 | G0' 权重许可 | PASS（biohub 全 MIT；ESM3-open 许可快照三代并存） |
 | G1 数据卡 | 17 PASS / 5 CASE_ONLY |
-| G2 嵌入增量 | **未过**（0/17，原切分）→ 主线切研究 B；**dedup95 已收口（2026-10-28）**：正式 = `dedup95_balanced` 15 格 logreg 0/7/8——原 0/17 在 balanced 下不完全稳健，purged 仅压力测试，不改门判 |
+| G2 嵌入增量 | **未过**（0/17，原切分）→ 主线切研究 B；**dedup95/ANI99 已收口（2026-10-28/30）**：等位 = `dedup95_balanced`；**全基因组最终 = `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**（219 簇、22 格 logreg 2/6/14）——原 0/17 非完全稳健但不支持"pLM 全面胜出"，不改门判 |
 | G3a 零样本校准 | PASS（8/8；扩面后限定蛋白语境） |
 | G3b KPC-2 全扫描 | 6B 0.758；**未达完整预注册 PASS**（缺 WT-LR 基线与差值 CI，只报点估计） |
 | G4 微调经济学 | **random 五档 0/39**（2026-10-24 收官；+ ft03 genome_clonal 救援）+ **family 两格 superior**（2026-10-27；E. coli ceftazidime logreg，CI 全正；39 格 TOST 0/8/2/6/23）；**time 运行中（m3 双工；配套 dedup95_purged_time 净化敏感性已完成）**——整体 random 全阴、family 两格正向、time 运行中，不称四切分完整验证（`docs/rerun_plan_2026-10-26.md`） |

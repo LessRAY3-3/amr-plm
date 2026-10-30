@@ -165,31 +165,23 @@
 7. **文献年份口径**：KPC-2 定向进化集（Dabos et al.，doi:10.1038/s41559-025-
    02804-6）正式卷期年以出版社元数据为准（仓库证据指向 2025，历史文档见 2026
    写法）；不猜、引用带 DOI。
-8. **全基因组最小损失去重：下载完成，预检已修，聚类待远端恢复后续跑
-   （2026-10-29）**：等位簇 dedup95/balanced/purged 只作敏感性/压力测试
-   （有巨簇与覆盖损失；**共享 95% 等位 ≠ 全基因组近重复**，74 个等位簇
-   不能当全基因组重复）。更严谨最小损失方案 = **`genome_dedup95_purged`**
-   （runbook §8.1c）。**下载完成**：win4070
-   `logs/genome_dedup95_download.log` 于 **2026-10-29 02:24:43 CST** 记录
-   `DONE: ok=13502 failed=0 skipped=0 elapsed=372.2 min`——**fna=13,502**、
-   约 **67 GiB**；manifest **22,866** latest-ok 为**原始下载超集**，
-   **labels 13,502 = 工作集**（预检按 labels 子集验收、manifest 超集允许、
-   missing none）。**预检两次 fail-closed 均非数据缺失、已修**：① 误要求
-   manifest unique-ok=13502 → 改 labels 子集验收（**`63a2db0`**）；
-   ② manifest/fna IDs 未排序 → 显式 C sort（**`a5f26a7`**）。
-   `15_make_splits.py` 新分支 `genome_dedup95_purged`（member/rep 即
-   genome_id、base test/excluded 逐元素不变、最小 purge、fail-closed、
-   与等位口径 `dedup95_purged` 不可混用）。**全基因组聚类尚未启动——
-   不得写成已完成**。**当前 m4 无法连接 m3/win4070，不能远程续跑**；
-   本机代码/测试已收尾。**远端恢复后按序**：`git pull --ff-only origin
-   main` → `bash experiments/genome_dedup95_prepare.sh --dry-run`（先确认
-   labels=fna=13502、manifest 超集允许、missing none）→
-   `nice -n 10 bash experiments/genome_dedup95_prepare.sh --with-split`；
-   之后审实际 purge 比例，比例合理才跑 presence/embedding 对照。
-   CI/pre-push 提交状态由主 agent 处理——**不得声称 `a5f26a7` 已推送**。
-   time 队列已知时点记录（**2026-10-29 06:40**：win4070 23/33、m3 16/30
-   jobs，**非当前实时**）。family/time 队列继续；等位敏感性保留但不作
-   全基因组结论（LOG 2026-10-28/29）。
+8. **全基因组去重：已完成（2026-10-30，ANI99 grouped bootstrap 零损失
+   收口）**：等位簇 dedup95/balanced/purged 只作敏感性/压力测试（**共享
+   95% 等位 ≠ 全基因组近重复**，74 个等位簇不能当全基因组重复）。
+   assemblies 恢复完成（fna=13,502）后，**95% purge 与 99% purge 诊断
+   分别只剩 train 747 / 915——均为过度损失诊断，不作主方案**。
+   **最终口径 `genome_ani99_grouped`（零损失）**：Mash 2.3（k=21、
+   sketch=1000、d≤0.01）得 **219 个全基因组簇**；base random
+   train/test/excluded=**51017/12670/0 完全不变、未删任何样本**，
+   `group_ids`=99% 簇根、`purpose=clustered_bootstrap`、
+   `group_key=cluster_id`——CI 按近重复簇相关性重采样、不把每行当独立
+   样本。配对（B=10,000、3-seed，66 行全部 OK、22 格）：logreg
+   **2 显著正/6 显著负/14 不确定**（mean Δ −0.0209216）、rf **0/1/21**
+   （+0.0041063）、xgb **4/1/17**（+0.0157892）。**原 G2 random 0/17
+   不是完全稳健，但 ANI99 grouped 也不支持"pLM 全面胜出"**——零损失
+   grouped bootstrap 为主口径、purged 只作诊断；**不改 audit_v3/原四折/
+   原门判/当前 time 队列**。**time 运行中保留**；family 0 跨侧簇不受
+   影响（LOG 2026-10-30）。
 ## 后续研究引子（非当前待办）
 
 - **G5 S181T 体外表型**：当前无湿实验条件，**非当前待办**、不列入今晚/近期

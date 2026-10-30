@@ -43,11 +43,13 @@
   family 家族外推 / time ≤2017|2018–2023）。**as-executed 偏差（2026-10-26）**：
   G4 五档只跑 random（+ ft03 genome_clonal 救援），family/time **尚未跑**
   （补跑方案 `docs/rerun_plan_2026-10-26.md`）——收齐并验收前 G4 不得称四切分
-  完整验证；**95% 近重复去重已于 2026-10-28 补做独立敏感性并收口**
-  （正式 random 敏感性 = `dedup95_balanced`；`dedup95_purged`/`_time` 仅作
-  极端压力测试；不改 audit_v3/原四折/原门判）——原 random 0/17 等
-  指标在 balanced/净化口径下不完全稳健，引用需带敏感性注记。详见
-  `experiments/LOG.md` 2026-10-26 总勘误条与 2026-10-28 dedup95 三条。
+  完整验证；**95% 近重复去重已于 2026-10-28/30 补做并收口**（等位正式
+  random 敏感性 = `dedup95_balanced`；**全基因组最终口径 =
+  `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**，219 Mash 簇、
+  train/test 51017/12670/0 不变；purge 仅诊断；不改 audit_v3/原四折/原门判）
+  ——原 random 0/17 等指标在 balanced/ANI99 grouped 口径下不完全稳健，
+  但 ANI99 grouped 也不支持"pLM 全面胜出"，引用需带敏感性注记。详见
+  `experiments/LOG.md` 2026-10-26 总勘误条与 2026-10-28/30 dedup95 条。
 - ruff line-length 100（select: E4,E7,E9,F）+ pytest slow marker +
   CI 从第 1 天生效；决策门（G0'–G5）结论必落 `experiments/LOG.md`。
   **G 门语义备忘**：G3 拆 G3a（TEM-1 per-assay Spearman vs ESM2 参考 − 0.02）

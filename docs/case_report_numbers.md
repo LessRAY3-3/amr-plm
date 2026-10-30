@@ -13,17 +13,21 @@
   `s43|s44/joint_summary_random.csv`
 - **dump** = `results/ft_paired_delta/presence_preds/`（本卷宗配套补产物，见 §6 说明）
 - **panel** = `results/prosst_kpc_panel/scores.csv`
-- **dedup95** = `results/dedup95_balanced/`、`data/processed/splits_dedup95_balanced/`、
-  `results/dedup95/`、`data/processed/splits_dedup95_purged/`、
-  `results/dedup95_time/`、`data/processed/splits_dedup95_purged_time/`
-  （本卷宗不直接引用其数字；**95% 去重敏感性收口注记（2026-10-28，最终
-  策略）**：正式 random 敏感性 = **`dedup95_balanced`**（train 不缩水
-  51017/12670/0、共享簇=0；15 格配对 logreg 0 显著正/7 显著负/8 不确定、
-  mean Δ −0.118098，presence logreg 0.751417 / embedding 0.633319；结构
-  限制：部分格 test=0，不称全 17 格完整验证）；`dedup95_purged`（16 格）
-  与 `dedup95_purged_time`（9 格）仅作极端压力测试；time balanced 不采用
-  （原 time 队列继续）；**原 random 0/17 在 balanced 下也不完全稳健**；
-  **不改原 time 折/门判与本卷宗既有数字**，详见 LOG 2026-10-28 三条）。
+- **dedup95 / ANI99** = `results/dedup95_balanced/`、
+  `data/processed/splits_dedup95_balanced/`、`results/dedup95/`、
+  `data/processed/splits_dedup95_purged/`、`results/dedup95_time/`、
+  `data/processed/splits_dedup95_purged_time/`、
+  `data/processed/splits_genome_ani99_grouped/`、`results/genome_ani99_grouped/`、
+  `data/processed/genome_ani99/genome99_cluster.tsv`
+  （本卷宗不直接引用其数字；**去重敏感性收口注记（2026-10-28/30，最终
+  策略）**：等位正式 random 敏感性 = **`dedup95_balanced`**（15 格配对
+  logreg 0 显著正/7 显著负/8 不确定）；**全基因组最终口径 =
+  `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**（Mash 2.3 得
+  219 簇、train/test 51017/12670/0 不变、purge 仅诊断 train 747/915；
+  22 格配对 logreg 2/6/14、rf 0/1/21、xgb 4/1/17）；time balanced 不采用
+  （原 time 队列继续）；**原 random 0/17 在两个口径下都不完全稳健、但
+  ANI99 grouped 不支持"pLM 全面胜出"**；**不改原 time 折/门判与本卷宗
+  既有数字**，详见 LOG 2026-10-28/30）。
 
 ---
 

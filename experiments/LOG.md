@@ -10,6 +10,44 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-30 · 全基因组去重最终口径：ANI99 grouped bootstrap 零损失收口（m4air）
+
+- **问题（P2 全基因组去重收口）**：全基因组近重复的最终引用口径如何定，
+  才既消除近重复相关性又不损失样本？
+- **Mash 聚类**：13,502 assemblies 恢复完成后，**Mash 2.3**（k=21、
+  sketch=1000、distance≤0.01）得 **219 个全基因组簇**
+  （`data/processed/genome_ani99/genome99_cluster.tsv`）。原始 **95% purge
+  与 99% purge 分别只剩 train 747 / 915**（相对 base 51017）——**均为
+  过度损失诊断，不作主方案**。
+- **最终方案 `genome_ani99_grouped`（零损失）**：base random 的
+  train/test/excluded = **51017/12670/0 完全不变、未删任何样本**；
+  `group_ids` = 99% 全基因组簇根，`purpose=clustered_bootstrap`、
+  `group_key=cluster_id`——**CI 按近重复簇相关性重采样，不把每行当独立
+  样本**；purge 只作诊断、不作主方案。family 审计 0 跨侧簇**不受影响**，
+  time 队列继续。
+- **配对结果（`results/genome_ani99_grouped/`，B=10,000、3-seed，
+  66 行全部 OK、22 格）**：logreg **2 显著正/6 显著负/14 不确定**
+  （mean Δ=**−0.0209216**）；rf **0/1/21**（**+0.0041063**）；xgb
+  **4/1/17**（**+0.0157892**）。例：Ec CAZ-AVI logreg **+0.238095**
+  [0.166667, 0.444444]、Kp ampicillin logreg **+0.060519**
+  [0.050000, 0.069171]、Ec CAZ-AVI xgb **+0.428571** [0.214286, 0.666667]、
+  Kp ampicillin xgb **+0.010807** [0.003536, 0.016764]。**不要外推为
+  普遍规律**。
+- **结论**：原 G2 random **0/17 不是完全稳健**，但 **ANI99 grouped 也不
+  支持"pLM 全面胜出"**——采用**零损失 grouped bootstrap 为主口径**，
+  purged 只作诊断；**不改 audit_v3/原四折/原门判/当前 time 队列**；
+  **绝不写"所有切分基线更强"或"pLM 全面胜出"**。
+- **入库**：主 agent force-add `data/processed/splits_genome_ani99_grouped/`、
+  `results/genome_ani99_grouped/`、`data/processed/genome_ani99/
+  genome99_cluster.tsv` 与 provenance/inputs.list（**不提交 141MB edges**）
+  及 sha sidecars。
+- **headline 数字**：ANI99 grouped 22 格×3 模型=66 行全 OK——logreg
+  2/6/14（mean Δ −0.0209）、rf 0/1/21（+0.0041）、xgb 4/1/17（+0.0158）；
+  219 个 Mash 簇。3-seed mean ± std = N/A（Δ+CI 口径，B=10,000）。
+- **commit**：`3c18beb`
+- **产出机器署名**：m4air（Mash 聚类、grouped bootstrap 切分与配对实跑、
+  文档收口）。
+
 ## 2026-10-29 · 全基因组恢复下载完成 + 预检两次 fail-closed 修复；聚类待远端恢复后续跑（m4air）
 
 - **问题（P2 全基因组去重续）**：assemblies 子集恢复是否完成？自动预检

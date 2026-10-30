@@ -28,11 +28,14 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
   ≤2017|2018–2023**，`collection_year`）；frozen splits 复现校验失败即 abort；
   3-seed mean±std + paired bootstrap（B=10,000）95% CI；对手 = presence 特征
   （logreg/rf/xgb）、3-mer/pooled_kmer、冻结 ESMC-600M/ESM-2 650M 嵌入。
-  **口径注意**：95% 近重复去重原未执行（历史 waiver），**2026-10-28 已补做
-  并收口**——正式 random 敏感性 = **`dedup95_balanced`**（15 格；logreg
-  0 显著正/7 显著负/8 不确定），`dedup95_purged`/`_time` 仅作极端压力测试，
-  time balanced 不采用（原 time 队列继续）；原 random 0/17 在 balanced 下
-  不完全稳健，有少量 pLM 正向格——引用需带注记，不是全面翻盘；
+  **口径注意**：95% 近重复去重原未执行（历史 waiver），**2026-10-28/30
+  已补做并收口**——等位正式 random 敏感性 = **`dedup95_balanced`**（15 格；
+  logreg 0 显著正/7 显著负/8 不确定），**全基因组最终口径 =
+  `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**（Mash 2.3 得
+  219 簇、train/test 51017/12670/0 不变、purge 仅诊断 train 747/915；
+  22 格 logreg 2/6/14、rf 0/1/21、xgb 4/1/17）；原 random 0/17 在 balanced
+  与 ANI99 grouped 下不完全稳健，但 ANI99 grouped **不支持"pLM 全面胜出"**
+  ——引用需带注记，不是全面翻盘；time balanced 不采用（原 time 队列继续）；
   预注册的
   RGI/AMRFinderPlus **规则工具对照未跑**（as-executed 偏差）——被追问就照直说。
 - **终判怎么答**：主表 1 的核心是 **random 与克隆切分的落差**（"random vs
@@ -171,10 +174,11 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
    单例组处理；时间切分只用采样时间（`collection_year`，不用入库时间）；
    frozen splits 复现校验失败即 abort；主表 1 就是专门暴露 random 虚高的。
    照直说的限制：genome_clonal **不是 40% identity 隔离**（家族隔离由 family
-   折承担）；**95% 近重复去重已补做并收口**（2026-10-28，正式 =
-   `dedup95_balanced`，purged/_time 仅压力测试，time balanced 不采用——
-   原 random 指标在 balanced 下不完全稳健，如实带注记；原 time 队列继续
-   不受影响）。
+   折承担）；**95% 近重复去重已补做并收口**（2026-10-28/30，等位正式 =
+   `dedup95_balanced`，**全基因组最终 = `genome_ani99_grouped` ANI99
+   grouped bootstrap 零损失**、purge 仅诊断——原 random 指标在两个口径下
+   不完全稳健，但 ANI99 grouped 不支持"pLM 全面胜出"，如实带注记；原
+   time 队列继续不受影响）。
 2. **"BV-BRC 标签噪声那么大，你们的数字可信吗？"**
    三条防线：①**来源三级分类 + confirmed-laboratory only**（剔除 11,074 条
    `predicted` 与 20,124 条 `unverified`，audit_v3 留痕；XGBoost 预测行混进来

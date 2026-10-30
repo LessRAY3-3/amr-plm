@@ -21,11 +21,12 @@
 > time 实验结果；**time 配套净化敏感性 `dedup95_purged_time` 已完成
 > （2026-10-28，9 格可评估；不改原 time 折/当前队列/原门判，§8.1b）**；
 > **95% 切分策略已收口（§8.1）**：`dedup95_balanced` 为正式 random
-> 敏感性，purged 仅压力测试，time balanced 不采用；**更严谨的全基因组
-> 最小损失方案 `genome_dedup95_purged` 已入档（§8.1c）**——**2026-10-29：
-> 下载完成**（fna=13,502、~67 GiB，02:24:43 CST DONE）、预检两次
-> fail-closed 已修（`63a2db0`/`a5f26a7`，均非数据缺失），**聚类未启动**；
-> m4 当前连不上 m3/win4070，远端恢复后按 dry-run→prepare 续跑（§8.1c）；
+> 敏感性，purged 仅压力测试，time balanced 不采用；**全基因组去重最终
+> 口径已收口（§8.1c）**：Mash 2.3 ANI99 得 219 簇，`genome_ani99_grouped`
+> **零损失** grouped bootstrap（train/test/excluded 51017/12670/0 不变）；
+> 95%/99% purge 仅过度损失诊断（train 747/915）；22 格 66 行配对 logreg
+> 2/6/14、rf 0/1/21、xgb 4/1/17——原 0/17 非完全稳健但 ANI99 grouped
+> 也不支持"pLM 全面胜出"；
 > random 原 0/39 strict flip 保留。整体 =
 > **random 全阴、family 两格正向、time 运行中（m3 双工）**——**不得称四切分完整验证**，
 > **禁止把"所有切分都基线更强"写成结论**（§5/§10）。SAE pooled-BH **已完成
@@ -523,8 +524,8 @@ VIRAL_ORG 规则直接矛盾；且产物词表与代码词表不同——**该�
 ## 8. P2 — 95% 去重敏感性 / G2 rules 工具基线
 95% 去重敏感性**已收口（最终策略）**：**`dedup95_balanced` = 正式 random
 敏感性**（§8.1）；`dedup95_purged`/`_time` = **极端压力测试**（§8.1/§8.1b）；
-time balanced **不采用**（§8.1b）。**更严谨的全基因组最小损失方案 =
-`genome_dedup95_purged`，下载完成、聚类待远端恢复后续跑**（§8.1c）；
+time balanced **不采用**（§8.1b）。**全基因组去重最终口径 =
+`genome_ani99_grouped` ANI99 grouped bootstrap 零损失，已收口**（§8.1c）；
 G2 rules 基线仍**不应盲派**（§8.2）。
 
 ### 8.1 95% 近重复去重敏感性：**已收口（2026-10-28，m4air；最终策略）**
@@ -591,46 +592,33 @@ G2 rules 基线仍**不应盲派**（§8.2）。
   **原 time 绝对指标需谨慎解释**。**后续原 time 收菜后**，选代表性微调格
   做净化对照，**不盲目全五档重跑**（LOG 2026-10-28）。
 
-### 8.1c 全基因组最小损失去重（`genome_dedup95_purged`）：**下载完成，预检已修，聚类待远端恢复后续跑（2026-10-29）**
-- **为什么这是损失最小路径**：§8.1/§8.1b 的等位簇 dedup95 家族只作
-  **敏感性/压力测试**——**共享 95% 等位 ≠ 全基因组近重复**，**不能把
-  74 个等位簇当全基因组重复**；且等位 purged 有大缩水、balanced 有巨簇
-  结构限制。更严谨口径是按**全基因组近重复**去重：对 assemblies 本身聚
-  95% 簇，再**只把与 test 共享全基因组 95% 簇的 train genome 移到
-  excluded**（最小 purge），其他 train 全保留——覆盖损失远小于等位
-  purged，也绕开等位巨簇。
-- **下载完成（win4070，2026-10-29）**：`logs/genome_dedup95_download.log`
-  于 **2026-10-29 02:24:43 CST** 记录 `DONE: ok=13502 failed=0 skipped=0
-  elapsed=372.2 min`——**fna=13,502**、约 **67 GiB**。manifest 有
-  **22,866** latest-ok（**原始下载超集**）；**labels 13,502 = 工作集**，
-  预检按 **labels 子集验收**（manifest 超集允许、missing none）。
-  `scripts/04_download_assemblies.py --labels` 子集过滤见 `cb8068e`。
-  **不占 GPU、不改训练**。
-- **预检两次 fail-closed（均非数据缺失，已修）**：① 误要求 manifest
-  unique-ok=13502——改为 **labels 子集验收**（commit **`63a2db0`**）；
-  ② manifest/fna IDs 在 comm/join 中未排序——改为**显式 C sort**
-  （commit **`a5f26a7`**）。**全基因组聚类尚未启动，不得写成已完成**。
-- **本机续跑边界（2026-10-29）**：**当前 m4 无法连接 m3/win4070，
-  不能远程续跑**；本机可做的代码/测试已收尾。**远端恢复后按序**：
-  ① `git pull --ff-only origin main`；②
-  `bash experiments/genome_dedup95_prepare.sh --dry-run`；③
-  `nice -n 10 bash experiments/genome_dedup95_prepare.sh --with-split`。
-  **dry-run 应先确认** labels=fna=13502、manifest 超集允许、missing none。
-  CI/pre-push 提交状态由**主 agent** 处理——**不得声称 `a5f26a7` 已推送**。
-- **切分语义（`scripts/15_make_splits.py` 新分支 `genome_dedup95_purged`）**：
-  cluster TSV 的 **member/rep 直接是 genome_id**；base test 与 excluded
-  **逐元素不变**，只把与 test 共享全基因组 95% 簇的 train genome 移到
-  excluded，其他 train 全保留；**零映射/数组 sha 失败即 fail-closed**；
-  `group_key=cluster_id`。与等位口径 `dedup95_purged` **明确不可混用**
-  （id 空间不同：前者 genome_id、后者 allele_id；喂错 TSV 零覆盖即 abort）。
-- **后续步骤（按序，缺一不可；聚类尚未启动）**：① 远端恢复后 pull +
-  dry-run 预检；② win4070 **CPU** 运行 MMseqs2 95% whole-genome 聚类
-  （prepare.sh stage 0+1）；③ 构建 `genome_dedup95_purged` 并审计
-  **实际 purge 比例**（`--with-split`，stage 2）；④ **只有比例合理**
-  才跑 presence/embedding 对照。**family/time 当前队列继续**（已知时点
-  记录：**2026-10-29 06:40** win4070 **23/33** jobs、m3 **16/30** jobs
-  ——**不是当前实时进度**）；等位簇敏感性**保留但不作全基因组结论**
-  （LOG 2026-10-28/29）。
+### 8.1c 全基因组去重最终口径：ANI99 grouped bootstrap 零损失（`genome_ani99_grouped`）：**已收口（2026-10-30）**
+- **演进**：assemblies 恢复（fna=13,502，2026-10-29 DONE）→ MMseqs2 95%
+  purge 诊断（**train 只剩 747**，过度损失）→ Mash 99% purge 诊断
+  （**train 只剩 915**，仍过度损失）——**purge 只作诊断、不作主方案**。
+- **最终方案 `genome_ani99_grouped`（零损失）**：**Mash 2.3**（k=21、
+  sketch=1000、distance≤0.01）对 13,502 assemblies 得 **219 个全基因组
+  簇**（`data/processed/genome_ani99/genome99_cluster.tsv`）；base random
+  train/test/excluded = **51017/12670/0 完全不变、未删任何样本**；
+  `group_ids` = 99% 全基因组簇根，`purpose=clustered_bootstrap`、
+  `group_key=cluster_id`——**CI 按近重复簇相关性重采样，不把每行当独立
+  样本**。
+- **配对结果（`results/genome_ani99_grouped/`，B=10,000、3-seed，
+  66 行全部 OK、22 格）**：logreg **2 显著正/6 显著负/14 不确定**
+  （mean Δ=**−0.0209216**）；rf **0/1/21**（**+0.0041063**）；xgb
+  **4/1/17**（**+0.0157892**）。例：Ec CAZ-AVI logreg +0.238095
+  [0.166667, 0.444444]、Kp ampicillin logreg +0.060519 [0.050000, 0.069171]、
+  Ec CAZ-AVI xgb +0.428571 [0.214286, 0.666667]、Kp ampicillin xgb
+  +0.010807 [0.003536, 0.016764]。**不要外推为普遍规律**。
+- **口径红线**：原 G2 random **0/17 不是完全稳健**，但 **ANI99 grouped
+  也不支持"pLM 全面胜出"**——**零损失 grouped bootstrap 为主口径**，
+  purged 只作诊断；**不改 audit_v3/原四折/原门判/当前 time 队列**；
+  **绝不写"所有切分基线更强"或"pLM 全面胜出"**。family 审计 0 跨侧簇
+  **不受影响**，time 队列继续。
+- **入库**：主 agent force-add `splits_genome_ani99_grouped/`、
+  `results/genome_ani99_grouped/`、`genome_ani99/genome99_cluster.tsv`
+  与 provenance/inputs.list（**不提交 141MB edges**）及 sha sidecars
+  （LOG 2026-10-30）。
 
 ### 8.2 G2 rules 工具基线（RGI / AMRFinderPlus）
 - **依赖**：CARD/RGI 生产环境（win4070 `~/localDB`）+ AMRFinderPlus+DB（m3max）；
@@ -656,7 +644,7 @@ G2 rules 基线仍**不应盲派**（§8.2）。
 | P0c 完成 | LOG.md、proposal 附录 B #1、methodology.md G3b 行、README | 依判定改写：ΔCI 齐全则 G3b 可称完整 PASS（带 WT-LR 定义引用）；否则补记仍缺项；baseline 三分命名入表 |
 | P1 family 收口 + time 启动/双工 | **family 已完成；time 双工运行中**（2026-10-27） | LOG 2026-10-27 family 条 + time 启动条 + m3 双工优化条；`g4_tiers_summary.md` family 节（random 节不动）；known_issues P1 改 family 完成/time 双工运行+watcher；README/report*/proposal/methodology/interview/case_report family 注记；结果 force-add |
 | SAE 完成 | LOG.md、known_issues、proposal 附录/methodology/interview/sae_design | pooled-BH 全局显著计数已再生（993/3099/230/218）；min-q 仅留历史；16 文件 force-add |
-| 95% 去重敏感性 | **已收口**（2026-10-28 m4air；balanced 正式 + purged 压力测试）+ **全基因组最小损失方案**（§8.1c：下载完成、预检已修、聚类待远端恢复） | LOG 2026-10-28 四条 + 2026-10-29 下载完成条；known_issues 项收口 + 恢复项改"下载完成待聚类" + P1 time 项附 time balanced 不采用；AGENTS/methodology/proposal/interview/README/report* 更新为 balanced 主口径；`splits_dedup95_balanced`/`results/dedup95_balanced` 等 force-add |
+| 95% 去重敏感性 | **已收口**（2026-10-28 balanced 正式 + purged 压力测试）+ **全基因组最终口径 ANI99 grouped 零损失**（§8.1c，2026-10-30） | LOG 2026-10-28 四条 + 10-29 下载条 + 10-30 ANI99 收口条；known_issues 全基因组项改已完成；AGENTS/methodology/proposal/interview/README/report* 更新为 ANI99 grouped 主口径；`splits_genome_ani99_grouped`/`results/genome_ani99_grouped`/`genome_ani99/` 等 force-add |
 | 29 | LOG.md、known_issues、report_draft* 分组段 | summary_full producer 补记、移组清单、29 v2 结论 |
 | P2 | LOG.md、known_issues | 启动即记设计与依赖判定；结果无论正负入 LOG |
 
@@ -677,7 +665,7 @@ ruff+pytest）。
 | P1 G4 family/time | **family 已完成并独立验证**（39 格分母齐；TOST 0/8/2/6/23；两格 superior）；**time 运行中——m3 已切双工**（23:28 CST，worker 63007 + watcher 63529，在飞 s42 未中断、load ~0.45→~1.26、**提速未测不得称 1.4x**；win4070 队列不变） | win4070+m3→m4air | time 总验收待五档 delta 收齐后 m4 跑 `g4_tost_fold --fold time`；不称四切分完整验证 | family 已完成；time 双工运行中 |
 | SAE pooled-BH | **已完成并取回 m4**（q_pooled 校验通过；全局显著 latent 993/3099/230/218） | m3→m4air | 16 文件 force-add；gate 阴性结论不变 | 已完成 |
 | 29 assay→group | **不应盲派** | — | 先恢复权威映射（§7），拿到才写 producer | 视映射获取 |
-| P2 95% 去重 | **已收口**（2026-10-28 m4air：`dedup95_balanced` 正式 random 敏感性；purged/_time 压力测试；time balanced 不采用；不改原门判）+ **全基因组最小损失方案**（`genome_dedup95_purged` 下载完成、聚类待远端恢复，§8.1c） | m4air+win4070 | balanced 15 格：logreg 0/7/8（mean Δ −0.118）等；原 random 0/17 balanced 下不完全稳健；远端恢复后 pull→dry-run→prepare，审 purge 比例→才跑对照 | 等位已收口；全基因组待聚类 |
+| P2 95% 去重 | **已收口**：等位 `dedup95_balanced` 正式敏感性；**全基因组最终 = `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**（219 Mash 簇，train/test 51017/12670/0 不变；purge 仅诊断 train 747/915；22 格 logreg 2/6/14、rf 0/1/21、xgb 4/1/17） | m4air | 原 0/17 非完全稳健但 ANI99 grouped 不支持"pLM 全面胜出"；不改原门判；family 0 簇不受影响、time 继续 | 已完成 |
 | P2 G2 rules | **不应盲派** | win4070/m3max | 等 CARD/RGI 环境+drug-class 映射签核 | 外部实验，另行排期 |
 
 **剩余需人确认的三点**（见 §0 末）：WT-LR 特征口径一行确认；29 权威映射源的获取
