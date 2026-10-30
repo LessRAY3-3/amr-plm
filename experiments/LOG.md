@@ -10,6 +10,45 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-30 (夜) · time 折 ANI99 grouped bootstrap 敏感性 + tier4 time 跨机派工（m4air + win4070）
+
+- **问题（P2 全基因组去重收口续）**：time 折的 paired CI 是否同样需要按
+  全基因组簇校正？m3 serial 队列剩余 9 个 tier4 time job 如何提速？
+- **time 折 grouped 口径**：`splits_genome_ani99_grouped_time/`（base time
+  train/test/excluded = **57919/2745/3023 完全不变、零损失**，split 名仍
+  `genome_ani99_grouped`，`purpose=clustered_bootstrap`、group=Mash99 簇）；
+  21 号 paired bootstrap（B=10,000、3-seed、logreg/rf/xgb）→
+  `results/genome_ani99_grouped_time/paired_delta_vs_presence.csv`。
+- **headline 数字**：66 行 = **39 OK / 15 SINGLE_CLASS_TEST /
+  12 UNAVAILABLE_CLASS_COUNTS**（状态与原 time 完全一致，非新缺失）。
+  OK 格（各 13）：logreg **1 正/5 负/7 不确定**（mean Δ=**−0.0875790**）、
+  rf **2/2/9**（**+0.0313474**）、xgb **2/1/10**（**+0.0645338**）。对照原
+  `genome_id` bootstrap（`results/embed_baseline/paired_delta_vs_presence_
+  time.csv`：logreg 1/1/11、rf 3/1/9、xgb 2/0/11）：**点估计最大变动
+  0.0028，但 11 格显著性翻转**——rf Kp aztreonam、rf/xgb Kp ceftriaxone
+  显著正→不确定；logreg/xgb Kp CAZ-AVI、logreg/rf Kp ertapenem、
+  logreg Kp imipenem/meropenem 不确定→显著负；xgb Ec imipenem、
+  rf Kp imipenem 不确定→显著正。CAZ-AVI、Kp imipenem 多格 CI 宽为零
+  （测试集簇过少的低信息格，引用需注明）。
+- **结论**：time 折与 random 同口径——**簇校正主要加宽 CI、边缘显著消失
+  或翻转**；既不支持"pLM 全面胜出"也不支持"所有切分基线更强"，正/负/
+  不确定必须并报。主口径维持 `genome_ani99_grouped` grouped bootstrap
+  敏感性注记，不改 audit_v3/原四折/原门判。
+- **tier4 time 跨机派工（调度，不改超参）**：m3 serial 剩余 9 job（ftt4
+  aztreonam/ceftazidime/ertapenem ×3 seeds，fullFT-600M，约 10h/job）。
+  win4070 CUDA 冒烟通过（**6.9GB/8.2GB 显存**，bf16+梯度检查点+同款
+  `--batch-size 16 --grad-accum 1 --compile` argv，数值路径与 m3 一致
+  （双机纯 PyTorch bf16 + 同款 dynamo fallback））→
+  `experiments/ft_tier4_time_4070_worker.sh`：**4070 跑 ceftazidime×3 +
+  ertapenem×3**（AGENTS 跨机种子级并行许可），逐 seed rsync 到 m3 并打
+  `ft_queue_m3_time_done` marker（marker+metrics 跳过契约防重跑）；
+  **m3 队列继续 aztreonam×3**（顺序自然错开）。4070→m3 直连 SSH 已配，
+  无需 m4 在线。tier4 time 的 ceftazidime/ertapenem seeds **署名 win4070**，
+  aztreonam seeds 署名 m3max。
+- **commit**：`pending (base 55ecd0a)`
+- **产出机器署名**：m4air（切分、bootstrap、文档）+ win4070（派工执行，
+  进行中）。
+
 ## 2026-10-30 · 全基因组去重最终口径：ANI99 grouped bootstrap 零损失收口（m4air）
 
 - **问题（P2 全基因组去重收口）**：全基因组近重复的最终引用口径如何定，

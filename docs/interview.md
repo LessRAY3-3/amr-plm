@@ -33,7 +33,9 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
   logreg 0 显著正/7 显著负/8 不确定），**全基因组最终口径 =
   `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**（Mash 2.3 得
   219 簇、train/test 51017/12670/0 不变、purge 仅诊断 train 747/915；
-  22 格 logreg 2/6/14、rf 0/1/21、xgb 4/1/17）；原 random 0/17 在 balanced
+  22 格 logreg 2/6/14、rf 0/1/21、xgb 4/1/17；time 折同口径（零损失）
+  39 OK 格 logreg 1/5/7、rf 2/2/9、xgb 2/1/10、对原 genome_id bootstrap
+  11 格显著性翻转）；原 random 0/17 在 balanced
   与 ANI99 grouped 下不完全稳健，但 ANI99 grouped **不支持"pLM 全面胜出"**
   ——引用需带注记，不是全面翻盘；time balanced 不采用（原 time 队列继续）；
   预注册的
@@ -177,7 +179,9 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
    折承担）；**95% 近重复去重已补做并收口**（2026-10-28/30，等位正式 =
    `dedup95_balanced`，**全基因组最终 = `genome_ani99_grouped` ANI99
    grouped bootstrap 零损失**、purge 仅诊断——原 random 指标在两个口径下
-   不完全稳健，但 ANI99 grouped 不支持"pLM 全面胜出"，如实带注记；原
+   不完全稳健，但 ANI99 grouped 不支持"pLM 全面胜出"，如实带注记；
+   **time 折同口径 39 OK 格 logreg 1/5/7、rf 2/2/9、xgb 2/1/10、
+   对原 genome_id bootstrap 11 格显著性翻转**；原
    time 队列继续不受影响）。
 2. **"BV-BRC 标签噪声那么大，你们的数字可信吗？"**
    三条防线：①**来源三级分类 + confirmed-laboratory only**（剔除 11,074 条

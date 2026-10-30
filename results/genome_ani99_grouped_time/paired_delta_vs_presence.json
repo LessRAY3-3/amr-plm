@@ -1,0 +1,16 @@
+{
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "features": "/Users/lessray/Desktop/kimi code/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+  "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+  "features_cache_sha256": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+  "features_dim": 1152,
+  "inventory": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+  "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+  "delta_definition": "auroc_embedding - auroc_presence, paired grouped bootstrap",
+  "n_boot": 10000,
+  "seeds": "42,43,44",
+  "splits": "genome_ani99_grouped",
+  "models": "logreg,rf,xgb",
+  "G2_binding_split": "genome_clonal",
+  "presence_note": "presence side re-fit in-run (metrics.csv stores no scores); point estimates reproduce 16_kmer_baseline presence rows up to cross-machine float noise"
+}

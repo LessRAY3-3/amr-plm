@@ -18,13 +18,18 @@
   `data/processed/splits_dedup95_purged/`、`results/dedup95_time/`、
   `data/processed/splits_dedup95_purged_time/`、
   `data/processed/splits_genome_ani99_grouped/`、`results/genome_ani99_grouped/`、
+  `data/processed/splits_genome_ani99_grouped_time/`、
+  `results/genome_ani99_grouped_time/`、
   `data/processed/genome_ani99/genome99_cluster.tsv`
   （本卷宗不直接引用其数字；**去重敏感性收口注记（2026-10-28/30，最终
   策略）**：等位正式 random 敏感性 = **`dedup95_balanced`**（15 格配对
   logreg 0 显著正/7 显著负/8 不确定）；**全基因组最终口径 =
   `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**（Mash 2.3 得
   219 簇、train/test 51017/12670/0 不变、purge 仅诊断 train 747/915；
-  22 格配对 logreg 2/6/14、rf 0/1/21、xgb 4/1/17）；time balanced 不采用
+  22 格配对 logreg 2/6/14、rf 0/1/21、xgb 4/1/17；**time 折同口径
+  （零损失，57919/2745/3023 不变）**：39 OK 格 logreg 1/5/7、rf 2/2/9、
+  xgb 2/1/10，对原 genome_id bootstrap 11 格显著性翻转）；time balanced
+  不采用
   （原 time 队列继续）；**原 random 0/17 在两个口径下都不完全稳健、但
   ANI99 grouped 不支持"pLM 全面胜出"**；**不改原 time 折/门判与本卷宗
   既有数字**，详见 LOG 2026-10-28/30）。

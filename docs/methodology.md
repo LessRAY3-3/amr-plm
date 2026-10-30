@@ -302,7 +302,14 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
   （B=10,000、3-seed，66 行全部 OK、22 格）：logreg 2 显著正/6 显著负/
   14 不确定（mean Δ −0.0209216）、rf 0/1/21（+0.0041063）、xgb 4/1/17
   （+0.0157892）——原 G2 random 0/17 **不是完全稳健**，但 ANI99 grouped
-  **也不支持"pLM 全面胜出"**。**不改 audit_v3/原四折/原门判/当前 time
+  **也不支持"pLM 全面胜出"**。**time 折同口径已跑（2026-10-30 夜）**：
+  `splits_genome_ani99_grouped_time`（base time 57919/2745/3023 完全不变、
+  零损失）；66 行 = 39 OK / 15 SINGLE_CLASS_TEST / 12 UNAVAILABLE_CLASS_
+  COUNTS（状态与原 time 一致），OK 格 logreg 1 正/5 负/7 不确定（mean Δ
+  −0.0875790）、rf 2/2/9（+0.0313474）、xgb 2/1/10（+0.0645338）；对原
+  genome_id bootstrap 点估计最大变动 0.0028 但 **11 格显著性翻转**（簇
+  校正加宽 CI、边缘显著消失或翻转），CAZ-AVI/Kp imipenem 部分格 CI 宽为
+  零（测试集簇过少的低信息格）。**不改 audit_v3/原四折/原门判/当前 time
   队列**；family 0 跨侧簇不受影响，time 队列继续（runbook §8.1c、
   LOG 2026-10-30）。
 - **执行红线**：D179Y 等 **Ω-loop 变异全程剔除出训练**（proposal §2；

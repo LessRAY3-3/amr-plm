@@ -180,7 +180,9 @@
    （+0.0041063）、xgb **4/1/17**（+0.0157892）。**原 G2 random 0/17
    不是完全稳健，但 ANI99 grouped 也不支持"pLM 全面胜出"**——零损失
    grouped bootstrap 为主口径、purged 只作诊断；**不改 audit_v3/原四折/
-   原门判/当前 time 队列**。**time 运行中保留**；family 0 跨侧簇不受
+   原门判/当前 time 队列**。**time 折同口径已跑（零损失，57919/2745/3023
+   不变）**：39 OK 格 logreg 1/5/7、rf 2/2/9、xgb 2/1/10，对原 genome_id
+   bootstrap 11 格显著性翻转；family 0 跨侧簇不受
    影响（LOG 2026-10-30）。
 ## 后续研究引子（非当前待办）
 

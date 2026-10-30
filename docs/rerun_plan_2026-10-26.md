@@ -615,10 +615,23 @@ G2 rules 基线仍**不应盲派**（§8.2）。
   purged 只作诊断；**不改 audit_v3/原四折/原门判/当前 time 队列**；
   **绝不写"所有切分基线更强"或"pLM 全面胜出"**。family 审计 0 跨侧簇
   **不受影响**，time 队列继续。
+- **time 折同口径（2026-10-30 夜补充）**：`splits_genome_ani99_grouped_
+  time/`（base time train/test/excluded = **57919/2745/3023 完全不变**）
+  + `results/genome_ani99_grouped_time/`：66 行 = 39 OK / 15
+  SINGLE_CLASS_TEST / 12 UNAVAILABLE_CLASS_COUNTS（与原 time 状态一致）；
+  OK 格 logreg **1 正/5 负/7 不确定**（mean Δ −0.0875790）、rf **2/2/9**
+  （+0.0313474）、xgb **2/1/10**（+0.0645338）；对原 genome_id bootstrap
+  点估计最大变动 0.0028 但 **11 格显著性翻转**，CAZ-AVI/Kp imipenem
+  部分格 CI 宽为零（低信息格）。
+- **tier4 time 跨机派工（2026-10-30 夜）**：m3 serial 剩余 9 job 由
+  **win4070 CUDA 分担 ceftazidime/ertapenem ×3 seeds**（`experiments/
+  ft_tier4_time_4070_worker.sh`，同款 argv 不改超参，逐 seed 同步 marker
+  防重跑），m3 继续 aztreonam×3；**G4 time 收齐前仍不得称四切分完整验证**。
 - **入库**：主 agent force-add `splits_genome_ani99_grouped/`、
   `results/genome_ani99_grouped/`、`genome_ani99/genome99_cluster.tsv`
   与 provenance/inputs.list（**不提交 141MB edges**）及 sha sidecars
-  （LOG 2026-10-30）。
+  （LOG 2026-10-30）；time 版同规格入库（`splits_genome_ani99_grouped_
+  time/`、`results/genome_ani99_grouped_time/`）。
 
 ### 8.2 G2 rules 工具基线（RGI / AMRFinderPlus）
 - **依赖**：CARD/RGI 生产环境（win4070 `~/localDB`）+ AMRFinderPlus+DB（m3max）；

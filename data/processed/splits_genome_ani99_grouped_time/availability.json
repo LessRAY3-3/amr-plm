@@ -1,0 +1,12 @@
+{
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "splits": {
+    "genome_ani99_grouped": {
+      "status": "READY",
+      "train": 57919,
+      "test": 2745,
+      "excluded": 3023
+    }
+  },
+  "benchmark_ready": false
+}

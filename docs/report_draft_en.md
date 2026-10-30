@@ -134,7 +134,11 @@ roots and `purpose=clustered_bootstrap`, so CIs resample by near-duplicate
 cluster instead of treating every row as independent. Paired results
 (B=10,000, 3-seed; all 66 rows OK, 22 cells): logreg **2 significant-positive
 / 6 negative / 14 uncertain** (mean Δ −0.0209216), rf **0/1/21**
-(+0.0041063), xgb **4/1/17** (+0.0157892). The historical 0/17 is **not
+(+0.0041063), xgb **4/1/17** (+0.0157892). Time fold, same caliber (zero loss, 57919/2745/3023
+unchanged): of 39 OK cells logreg 1 positive / 5 negative / 7 uncertain
+(mean Δ −0.0875790), rf 2/2/9 (+0.0313474), xgb 2/1/10 (+0.0645338), with
+**11 cells flipping significance** vs the genome_id bootstrap (cluster
+correction widens CIs). The historical 0/17 is **not
 fully robust**, but ANI99 grouped also **does not support "pLM wins
 everywhere"** — original splits/gates are unchanged.
 
@@ -370,7 +374,8 @@ card 17 PASS / 5 CASE_ONLY · G2 embedding increment FAILED (0/17 on the
 original splits; **dedup95/ANI99 final strategy 2026-10-28/30**: allele
 sensitivity = `dedup95_balanced`; **whole-genome final = `genome_ani99_grouped`
 ANI99 grouped bootstrap zero loss** (219 Mash clusters, 22 cells → logreg
-2/6/14) — 0/17 not fully robust, but ANI99 grouped does not support a pLM
+2/6/14; time fold, zero loss: 39 OK cells → logreg 1/5/7, rf 2/2/9,
+xgb 2/1/10, 11 significance flips vs genome_id bootstrap) — 0/17 not fully robust, but ANI99 grouped does not support a pLM
 sweep; gates unchanged) · G3a zero-shot
 calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan: 6B 0.758,
 **not a full pre-registered PASS** (WT-LR baseline and difference CI not run;

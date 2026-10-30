@@ -46,7 +46,10 @@
   完整验证；**95% 近重复去重已于 2026-10-28/30 补做并收口**（等位正式
   random 敏感性 = `dedup95_balanced`；**全基因组最终口径 =
   `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**，219 Mash 簇、
-  train/test 51017/12670/0 不变；purge 仅诊断；不改 audit_v3/原四折/原门判）
+  train/test 51017/12670/0 不变；**time 折同口径已跑**（57919/2745/3023
+  不变；39 OK 格 logreg 1正/5负/7不确定、rf 2/2/9、xgb 2/1/10，对原
+  genome_id bootstrap **11 格显著性翻转**）；purge 仅诊断；不改
+  audit_v3/原四折/原门判）
   ——原 random 0/17 等指标在 balanced/ANI99 grouped 口径下不完全稳健，
   但 ANI99 grouped 也不支持"pLM 全面胜出"，引用需带敏感性注记。详见
   `experiments/LOG.md` 2026-10-26 总勘误条与 2026-10-28/30 dedup95 条。
