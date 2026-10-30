@@ -30,13 +30,17 @@ allele cluster with a test genome (moved to excluded). The base npz is
 verified against its contract (labels_sha256 + arrays_sha256) and a
 genome-level partition check before anything is derived.
 genome_dedup95_purged is the whole-genome near-duplicate counterpart: its
---cluster-tsv members ARE genome_ids (whole-genome MMseqs2 0.95 native TSV)
-and map straight to groups with no variants/allele join. The two purged
-branches are NOT interchangeable: dedup95_purged consumes the allele95 TSV
+--cluster-tsv member/rep IDs are genome_ids or BV-BRC contig accessions
+whose genome is the prefix before '.con.' (562.100605.con.0017 ->
+562.100605; ids without '.con.' pass through) and map straight to groups
+with no variants/allele join -- contigs of one genome collapse onto that
+genome before grouping, so several contigs of the same genome merge their
+clusters naturally. The two purged branches are NOT interchangeable:
+dedup95_purged consumes the allele95 TSV
 (allele_id id space via --variants) while this branch consumes a
-whole-genome TSV (genome_id id space) -- never feed one branch the other's
-TSV (a wrong id space aborts on zero coverage) and never mix clustering
-runs/thresholds across them. Same fair-comparison contract as
+whole-genome TSV (genome_id / contig-accession id space) -- never feed one
+branch the other's TSV (a wrong id space aborts on zero coverage) and never
+mix clustering runs/thresholds across them. Same fair-comparison contract as
 dedup95_purged: --base-split (default random) test_idx and the base excluded
 rows stay verbatim; only train genomes sharing a whole-genome 95% cluster
 with a test genome move to excluded (minimal purge); genomes absent from the
@@ -233,24 +237,54 @@ def connected_allele_groups(variants, clusters, genome_ids):
     return {g: find(g) for g in covered}
 
 
+def _contig_genome_id(seq_id):
+    """BV-BRC contig accession -> genome_id (prefix before '.con.')."""
+    return seq_id.split(".con.", 1)[0] if ".con." in seq_id else seq_id
+
+
 def direct_genome_groups(clusters, genome_ids):
     """Whole-genome 95% cluster TSV -> genome groups (genome_dedup95_purged).
 
-    The native MMseqs2 whole-genome TSV's member and rep IDs ARE genome_ids,
-    so mapping is direct: no variants/allele or inventory join (contrast
-    connected_allele_groups, which maps the allele_id id space). Every
-    member that is a development genome maps to its representative; a
-    representative that is itself a development genome joins its own
-    cluster. Genomes absent from the TSV stay unmapped and become singleton
-    groups downstream. The two id spaces must never be mixed: feeding an
-    allele95 TSV here (or a whole-genome TSV to the allele branches) yields
-    zero coverage and aborts.
+    Member/rep IDs are either genome_ids directly or BV-BRC contig
+    accessions whose genome is the prefix before '.con.'
+    ('562.100605.con.0017' -> '562.100605'; ids without '.con.' pass
+    through). Each ID is normalized to its genome first, so several contigs
+    of one genome collapse onto a single genome node and naturally merge
+    the clusters those contigs belong to; the representative's genome
+    becomes the group root that development genomes map onto (rep-rooted
+    union-find). No variants/allele or inventory join is involved (contrast
+    connected_allele_groups, which maps the allele_id id space). Genomes
+    absent from the TSV stay unmapped and become singleton groups
+    downstream. The allele id space must never be mixed in: ids that are
+    neither '.con.' accessions nor development genomes contribute nothing,
+    so an allele95 TSV here still yields zero coverage and aborts.
     """
-    groups = {m: r for m, r in clusters.items() if m in genome_ids}
-    for rep in set(clusters.values()):
-        if rep in genome_ids:
-            groups.setdefault(rep, rep)
-    return groups
+    parent = {}
+
+    def find(x):
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def attach(genome, root):  # rep-rooted: the representative's genome wins
+        a, b = find(genome), find(root)
+        if a != b:
+            parent[a] = b
+
+    covered = set()
+    for member, rep in clusters.items():
+        m_g = _contig_genome_id(member)
+        if m_g not in genome_ids:
+            continue
+        covered.add(m_g)
+        attach(m_g, _contig_genome_id(rep))
+    for rep in clusters.values():  # a development rep joins its own cluster
+        r_g = _contig_genome_id(rep)  # even when the TSV omits its self-line
+        if r_g in genome_ids:
+            covered.add(r_g)
+    return {g: find(g) for g in covered}
 
 
 def grouped_sides(genomes, group_of):
@@ -601,18 +635,21 @@ def make_split(name, labels, genomes, args):
                         "cluster_tsv": sha256_file(args.cluster_tsv), "variants": sha256_file(args.variants),
                         "min_seq_id": 0.95}
     elif name == "genome_dedup95_purged":
-        # Whole-genome near-duplicate purge: cluster TSV members are genome_ids
-        # (NOT allele_ids) and need no --variants. Never mix its TSV with the
+        # Whole-genome near-duplicate purge: cluster TSV member/rep IDs are
+        # genome_ids or BV-BRC contig accessions (see direct_genome_groups),
+        # NOT allele_ids, and need no --variants. Never mix its TSV with the
         # allele-caliber dedup95_purged/dedup95_balanced branches.
         if args.cluster_tsv is None or not args.cluster_tsv.is_file():
             raise ValueError("genome_dedup95_purged needs --cluster-tsv native MMseqs "
-                             "0.95 whole-genome output (member/rep are genome_ids)")
+                             "0.95 whole-genome output (member/rep are genome_ids "
+                             "or .con. contig accessions)")
         _, saved, base_parts, gside = load_verified_base(labels, args)
         group_of = direct_genome_groups(load_cluster_tsv(args.cluster_tsv),
                                         set(development.genome_id))
         if not group_of:
             raise ValueError("genome_dedup95_purged clusters cover no development genome "
-                             "(cluster TSV members are genome_ids, not allele/sequence ids)")
+                             "(member/rep are genome_ids or .con. contig accessions, "
+                             "not allele ids)")
         test_roots = {group_of[g] for g, s in gside.items() if s == "test" and g in group_of}
         purged = {g for g, s in gside.items()
                   if s == "train" and g in group_of and group_of[g] in test_roots}

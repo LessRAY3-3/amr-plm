@@ -40,15 +40,18 @@ Three layers, all on tmp files only:
    prior behavior unchanged.
 
 5) genome_dedup95_purged (whole-genome near-duplicate purge): the cluster
-   TSV member/rep IDs are genome_ids themselves — no variants/allele join.
-   Base test_idx and base excluded rows stay verbatim; only train genomes
-   sharing a whole-genome 95% cluster with a test genome are purged
-   (minimal loss); genomes absent from the TSV stay singleton groups on
-   their base side. Covers the direct genome_id mapping, test verbatim,
-   minimal purge count, singletons, zero coverage, base arrays_sha256 and
-   cross-side base genome fail-closed, 16 verified_split, determinism, and
-   the allele/whole-genome branches being non-interchangeable (cross-feed
-   aborts); old dedup95_purged contract inputs stay pinned.
+   TSV member/rep IDs are genome_ids themselves or BV-BRC contig
+   accessions whose genome is the prefix before '.con.' -- no
+   variants/allele join either way. Base test_idx and base excluded rows
+   stay verbatim; only train genomes sharing a whole-genome 95% cluster
+   with a test genome are purged (minimal loss); genomes absent from the
+   TSV stay singleton groups on their base side. Covers the direct
+   genome_id mapping, the contig-accession path (cross-contig same-genome
+   merge), test verbatim, minimal purge count, singletons, zero coverage,
+   base arrays_sha256 and cross-side base genome fail-closed, 16
+   verified_split, determinism, and the allele/whole-genome branches being
+   non-interchangeable (cross-feed aborts); old dedup95_purged contract
+   inputs stay pinned.
 
 CI-light (AGENTS): stdlib at module level; numpy/pandas via importorskip.
 """
@@ -1094,3 +1097,91 @@ def test_genome_branch_and_allele_purged_not_interchangeable(fx):
     with pytest.raises(ValueError, match="cover no development genome"):
         m15.main(_purged_args(fx, base_dir, genome_cluster, out_name="axf"))
     assert m15.ALL_SPLITS == ("random", "genome_clonal", "family", "time")
+
+
+def _craft_contig_cluster(test_g: set, train_g: set, all_g, path: Path):
+    """BV-BRC contig-accession TSV: two train genomes reach the test rep's
+    genome through DIFFERENT contigs of the same genome -- M's first contig
+    joins T's cluster while M's second contig reps a second cluster that
+    contains N -- so only a genome-level (cross-contig) merge purges both.
+    Returns the train genomes that must be purged."""
+    t = sorted(test_g)[0]
+    m = sorted(train_g)[0]
+    n = sorted(train_g)[1]
+    lines = [
+        f"{t}.con.0001\t{t}.con.0001",  # T's first contig: own cluster
+        f"{t}.con.0002\t{t}.con.0002",  # T's second contig: rep of the shared cluster
+        f"{t}.con.0002\t{m}.con.0001",  # M's first contig joins T's cluster
+        f"{m}.con.0002\t{m}.con.0002",  # M's second contig: rep of its own cluster
+        f"{m}.con.0002\t{n}.con.0001",  # N's contig joins M's second cluster
+    ]
+    for g in sorted(set(all_g) - {t, m, n}):
+        lines.append(f"{g}.con.0001\t{g}.con.0001")
+    path.write_text("\n".join(lines) + "\n")
+    return {m, n}
+
+
+def test_genome_dedup95_purged_contig_accessions_merge_across_contigs(fx):
+    base_dir = _freeze_random_base(fx)
+    base = _load_npz(base_dir / "random.npz")
+    row_g = pd.read_csv(fx["labels"], dtype=str, keep_default_na=False).genome_id.tolist()
+    test_g = {row_g[r] for r in base["test_idx"].tolist()}
+    train_g = {row_g[r] for r in base["train_idx"].tolist()}
+    cluster = fx["out"].parent / "contig_cluster.tsv"
+    expect_purged = _craft_contig_cluster(test_g, train_g, set(row_g), cluster)
+
+    # independent expectation: '.con.' normalization + BFS components
+    edges = {}
+    for line in cluster.read_text().splitlines():
+        rep, mem = line.split("\t")
+        r = rep.split(".con.", 1)[0]
+        m_ = mem.split(".con.", 1)[0]
+        edges.setdefault(m_, set()).add(r)
+        edges.setdefault(r, set()).add(m_)
+    comp_of = {}
+    for start in edges:
+        if start in comp_of:
+            continue
+        stack, members = [start], set()
+        while stack:
+            x = stack.pop()
+            if x not in members:
+                members.add(x)
+                stack.extend(edges.get(x, ()))
+        for x in members:
+            comp_of[x] = min(members)
+    test_comp = {comp_of[g] for g in test_g if g in comp_of}
+    assert {g for g in train_g if comp_of.get(g) in test_comp} == expect_purged
+
+    args = _genome_purge_args(fx, base_dir, cluster)
+    assert m15.main(args) == 0
+    out = fx["out"].parent / "gpurged"
+    new = _load_npz(out / "genome_dedup95_purged.npz")
+
+    # test_idx element-wise verbatim; only the cross-contig genomes purged
+    assert np.array_equal(new["test_idx"], base["test_idx"])
+    purged_rows = {i for i, g in enumerate(row_g) if g in expect_purged}
+    assert len(expect_purged) == 2
+    assert set(new["train_idx"].tolist()) == set(base["train_idx"].tolist()) - purged_rows
+    assert len(new["train_idx"]) == len(base["train_idx"]) - 2
+    assert set(new["excluded_idx"].tolist()) \
+        == set(base["excluded_idx"].tolist()) | purged_rows
+
+    # both contig-bridged train genomes share the test rep genome's root
+    gids = new["group_ids"].astype(str)
+    by_g = dict(zip(row_g, gids, strict=True))
+    t = sorted(test_g)[0]
+    m_, n = sorted(expect_purged)
+    assert by_g[m_] == t == by_g[n] == by_g[t]
+    assert not (set(gids[new["train_idx"]]) & set(gids[new["test_idx"]]))
+
+    contract = json.loads((out / "genome_dedup95_purged.json").read_text())
+    assert contract["group_key"] == "cluster_id" and contract["purpose"] == "diagnostic"
+    base_contract = json.loads((base_dir / "random.json").read_text())
+    assert contract["inputs"] == {
+        "base_split": "random",
+        "base_arrays_sha256": base_contract["arrays_sha256"],
+        "cluster_tsv": m15.sha256_file(cluster),
+        "min_seq_id": 0.95,
+    }
+    assert m15.main(args) == 0  # frozen compare-before-write
