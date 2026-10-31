@@ -1,0 +1,61 @@
+{
+ "generated": "2026-10-31T07:00:40Z",
+ "tools": {
+  "rgi:primary": {
+   "n_cells_ok": 17,
+   "auroc_median": 0.5,
+   "auroc_min": 0.5,
+   "auroc_max": 0.5030581039755352,
+   "n_single_class_test": 0,
+   "delta_vs_presence_logreg": {
+    "n_eval": 17,
+    "n_ci_lo_gt_0": 0,
+    "n_ci_hi_lt_0": 17,
+    "n_equiv": 0,
+    "delta_median": -0.4695329641625745
+   }
+  },
+  "rgi:sens1": {
+   "n_cells_ok": 17,
+   "auroc_median": 0.5,
+   "auroc_min": 0.5,
+   "auroc_max": 0.5030581039755352,
+   "n_single_class_test": 0,
+   "delta_vs_presence_logreg": {
+    "n_eval": 17,
+    "n_ci_lo_gt_0": 0,
+    "n_ci_hi_lt_0": 17,
+    "n_equiv": 0,
+    "delta_median": -0.4695329641625745
+   }
+  },
+  "amrfinderplus:primary": {
+   "n_cells_ok": 17,
+   "auroc_median": 0.8037730243612596,
+   "auroc_min": 0.5,
+   "auroc_max": 0.9936708860759493,
+   "n_single_class_test": 0,
+   "delta_vs_presence_logreg": {
+    "n_eval": 17,
+    "n_ci_lo_gt_0": 0,
+    "n_ci_hi_lt_0": 10,
+    "n_equiv": 7,
+    "delta_median": -0.1664874551971327
+   }
+  },
+  "amrfinderplus:sens1": {
+   "n_cells_ok": 17,
+   "auroc_median": 0.8037730243612596,
+   "auroc_min": 0.5,
+   "auroc_max": 0.9936708860759493,
+   "n_single_class_test": 0,
+   "delta_vs_presence_logreg": {
+    "n_eval": 17,
+    "n_ci_lo_gt_0": 0,
+    "n_ci_hi_lt_0": 10,
+    "n_equiv": 7,
+    "delta_median": -0.1664874551971327
+   }
+  }
+ }
+}

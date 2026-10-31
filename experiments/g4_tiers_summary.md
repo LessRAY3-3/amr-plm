@@ -111,6 +111,30 @@ g4_tost_summary_family.csv` sha256
 **口径边界**：两格 CI 全正，是**真实的 family 外推正向证据**（非异常、非
 bug），不得淡化；也**不得外推为 family 全面翻盘**。random 原 **0/39
 strict flip**（上节）保留。整体 = **random 全阴、family 两格正向、time
-未跑**——**不称四切分完整验证**；**禁止把"所有切分都基线更强"写成结论**。
-time 折未启动、不自动启动。
+0 superior/6 equiv/1 inferior**——**已验收（2026-10-31）：四切分 as-executed
+收口**；
+**禁止把"所有切分都基线更强"写成结论**。
+
+## time 折（2026-10-31 收齐，`results/ft_paired_delta/g4_tost_summary_time.csv`，sha256 `c1af2e2453bb…`）
+
+39 格分母齐（evaluable 28 / not_eval 11），TOST ±0.01、B=10,000：
+
+| 档 | equiv | inferior | superior | uncertain | not_eval |
+|---|---|---|---|---|---|
+| tier1_frozen600m_head | 0 | 0 | 0 | 4 | 1 |
+| tier2_lora600m | 1 | 0 | 0 | 3 | 1 |
+| tier3_fullft300m | 2 | 0 | 0 | 2 | 1 |
+| tier4_fullft600m | 2 | 0 | 0 | 2 | 1 |
+| tier5_multitask (ft03) | 1 | 1 | 0 | 10 | 7 |
+| **合计** | **6** | **1** | **0** | **21** | **11** |
+
+**口径边界**：time 折 **0 格 superior**（与 random 一致），但 **6 格 TOST
+等效、仅 1 格 inferior**——与 family 两格 superior 合看，**既不支持
+"pLM 全面胜出"也不支持"所有切分都基线更强"**。四切分 as-executed 已凑齐
+（random 0/39 + genome_clonal 救援 0/19 + family 2 superior + time
+0 superior/6 equiv/1 inferior），**已验收（2026-10-31）：四切分 as-executed
+收口**（预注册
+10-seed + TOST ±0.02 vs as-executed 3-seed + TOST ±0.01 照旧标注）。
+署名：tier2/3/5 = win4070，tier1/4 = m3max（ceftazidime×3、ertapenem
+s43/s44 由 win4070 分担）。
 

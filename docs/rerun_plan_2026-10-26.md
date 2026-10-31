@@ -28,7 +28,9 @@
 > 2/6/14、rf 0/1/21、xgb 4/1/17——原 0/17 非完全稳健但 ANI99 grouped
 > 也不支持"pLM 全面胜出"；
 > random 原 0/39 strict flip 保留。整体 =
-> **random 全阴、family 两格正向、time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11）**——**不得称四切分完整验证**，
+> **random 全阴、family 两格正向、time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11）**——**已验收（2026-10-31）：四切分 as-executed 收口（random 0/39、
+> genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11；预注册
+> 10-seed+TOST±0.02 vs as-executed 3-seed+TOST±0.01 照旧标注）**，
 > **禁止把"所有切分都基线更强"写成结论**（§5/§10）。SAE pooled-BH **已完成
 > 并取回 m4**：q_pooled 校验通过，全局显著 latent 唯一计数 dict4096=993 /
 > dict32768=3099 / dict1024_l1x5=230 / dict1024_l1x15=218；**四档原 gate
@@ -55,7 +57,8 @@
 
 1. **WT-LR 操作性定义**：全仓库只有"同源（家族内 WT-LR）"字样（`docs/proposal.md`
    阶段 5 判据行），无任何实现或特征清单。§4 给出最小可辩护设计，需用户一行确认
-   （尤其"同源"特征口径）。
+   （尤其"同源"特征口径）。**2026-10-31 状态：已按 §4 建议口径补跑（未逐行
+   确认，歧义声明入脚本 docstring + provenance），结果阴性（ΔCI_lo 全 ≤0）**。
 2. **29 的权威 assay→group 来源**（见 §7，绝不猜分组）。
 3. 机器现状：win4070 上是否仍存 `results/embed_baseline/paired_delta_vs_presence_family_seed8.json`；`models/ft03/seed42/checkpoint.pt` 是否已被 clonal 救援覆盖（只影响 P0b 兜底路径，P0b 已按复算完成、不再依赖）。
 
@@ -67,7 +70,7 @@
 m4air（编排+小脚本+24/28 重算+文档）
   ├─ T0  派 P0a（决策树见 §2）────────────── 立即
   ├─ T0  rv02b_rq5_3seed.py（§3）────────── 已完成
-  ├─ T0  写 g3b_wtlr_delta_ci.py（§4）───── 立即（跑在 m3max 或本机；判定待口径确认）
+  ├─ T0  写 g3b_wtlr_delta_ci.py（§4）───── 已完成（2026-10-31 按 §4 建议口径补跑，阴性：g3b_full_prereg_pass=False）
   ├─ T0  24 FAMILIES 扩展 + g4_tost_fold ── 已完成（§5.0 前置）
   └─ T1  P1 family 队列已派（§5）后值守 merge/24/28
 win4070（GPU 单卡串行；CPU 重活只在空闲时）
@@ -77,7 +80,7 @@ win4070（GPU 单卡串行；CPU 重活只在空闲时）
   ├─ T3  ft02 family×15 → ft02 time×15            （~45–75h）
   └─ 空隙 CPU: SAE pooled-BH（§6；已完成并取回 m4）
 m3max（MPS/CPU）
-  ├─ T0  P0c WT-LR 计算（CPU 分钟级）
+  ├─ T0  P0c WT-LR 计算（CPU 分钟级）────── 已完成（2026-10-31，阴性）
   ├─ T1  tier1 family×15（已启动）→ tier1 time×15          （~15–45h）
   ├─ T2  tier4 family×15 → tier4 time×15（双工）   （~30–90h）
   └─ SAE pooled-BH（§6；已完成——dict4096 建缓存 + 3 档接续收口）
@@ -226,6 +229,12 @@ s43/s44 回归一致；任何断言失败 exit 非 0、无输出文件（原子�
 ---
 
 ## 4. P0c — G3b WT-LR 同源基线 + paired/grouped bootstrap ΔCI（CPU，分钟级）
+> **状态（2026-10-31）：已按本节建议口径补跑（WT-LR 口径未逐行确认，歧义声明
+> 入脚本 docstring + provenance）——阴性**：WT-LR OOF AUROC 0.7372，6B（0.7578）
+> vs WT-LR Δ=+0.0206 [−0.1404, 0.1672]，对 one-hot 两口径 ΔCI_lo 亦 ≤0，
+> `g3b_full_prereg_pass=False`——**G3b 仍不得称完整预注册 PASS**（基线齐、
+> 判定不通过）。见 LOG 2026-10-31 P0c 条。下文为原设计（时点记录）。
+
 需前置：**代码今夜派、判定前需用户确认 WT-LR 口径一行**（"同源（家族内 WT-LR）"全仓库
 无操作性定义；**绝不把 one-hot 位点指示当 WT-LR**——one-hot 两行与 WT-LR 行在
 输出中必须是三个独立 baseline 名）。
@@ -281,12 +290,13 @@ SKIP_JOBS 在飞交接，`aa8920a`/`331bdfc`/`75e0be3`；只 kill 旧 parent
 63007 双路起 s43/s44 无重复训练，load ~0.45→~1.26；新 watcher 63529
 PPID 1 自动续算 tier1/tier4_time delta；**提速倍数未测、不得宣称 1.4x**；
 win4070 队列 17598/17626/17799 不变）。**五档 delta 已齐、`g4_tost_summary_time.csv` 已产出
-（sha256 c1af2e24…）**：39 格 TOST 6/1/0/21/11（0 superior/6 equiv/1 inferior），总验收待用户。**time 净化敏感性已完成（2026-10-28，`dedup95_purged_time`，
+（sha256 c1af2e24…）**：39 格 TOST 6/1/0/21/11（0 superior/6 equiv/1 inferior），**已验收（2026-10-31，四切分 as-executed 收口）**。**time 净化敏感性已完成（2026-10-28，`dedup95_purged_time`，
 §8.1b）**：配套净化切分+原/净化配对已跑（9 格可评估），**不改原 time 折/
 当前队列/原门判**；原 time 绝对指标谨慎解释；**time balanced 不采用**
 （结构失衡，仅诊断）；family 两格 superior 不受影响。
 random 原 **0/39 strict flip 保留**；整体口径 =
-**random 全阴、family 两格正向、time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11）**——**不得称四切分完整验证**，
+**random 全阴、family 两格正向、time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11）**——**已验收（2026-10-31）：四切分 as-executed 收口（random 0/39、
+genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11）**，
 **禁止把"所有切分都基线更强"写成结论**。**time 结果目录/ckpt 独立，
 不覆盖 random/family**。**绝不覆盖 random 结果与 frozen splits**。
 10-seed ±0.02 预注册口径不在本轮扩大（先 family/time）。
@@ -319,7 +329,8 @@ random 原 **0/39 strict flip 保留**；整体口径 =
    1 deselected**、`.venv` **438 passed / 2 skipped / 1 deselected**。
 
 **远端启动顺序（必须按序，缺一不可）——2026-10-27 状态：①②③④均已完成
-（family）；time 折待 family ALL DONE + §5.4 验收后再走同序**：
+（family）；time 折待 family ALL DONE + §5.4 验收后再走同序**（历史时点
+派发记录；time 实际已于 2026-10-31 走完同序并收齐）：
 
 1. **代码同步：已完成**——commit **`4a7a9f9`** 已推送（GitHub CI run
    **40353116635** 绿），win4070/m3（SSH 名）fast-forward 至该提交；fold
@@ -376,6 +387,7 @@ random 全阴、family 两格正向、time 运行中（m3 双工）——不称�
 **39 格×折 fail-closed 验收保留**（§5.4）：每 fold 的 24 产物含全部 39 格
 （tier1-4 各 5 + ft03 19）× 3 presence 模型行、seed 集合 == `42,43,44`；
 `g4_tost_fold` 39 格在场才评 TOST。**收齐并验收前不得称四切分完整验证。**
+（该前置已于 2026-10-31 满足：四切分 as-executed 已验收收口。）
 
 ### 5.1 每档确切命令（模板；5 格 = `Kp meropenem / Kp piperacillin-tazobactam / Ec aztreonam / Ec ceftazidime / Kp ertapenem`，slug 同 `ft_queue.sh`）
 
@@ -633,6 +645,14 @@ G2 rules 基线仍**不应盲派**（§8.2）。
   time/`、`results/genome_ani99_grouped_time/`）。
 
 ### 8.2 G2 rules 工具基线（RGI / AMRFinderPlus）
+> **状态（2026-10-31）：已按本节设计补跑**（`scripts/29b_rules_baseline.py`，
+> 2,676 基因组 / manifest 17 G1 cells，RGI CARD localDB + AMRFinderPlus 双工具，
+> B=10,000 paired delta vs presence logreg）：rgi 中位 AUROC **0.500**（max
+> 0.503；0 正/17 显著负、中位 Δ −0.4695）、amrfinderplus 中位 **0.804**
+> （0 正/10 负/7 等效、中位 Δ −0.1665）、spot-check 48/48 一致——**规则工具
+> 不敌 presence logreg 基线**；阻塞条件只剩 drug-class→主表药映射签核
+> （LOG 2026-10-31 G2 rules 条）。下文为原设计（时点记录）。
+
 - **依赖**：CARD/RGI 生产环境（win4070 `~/localDB`）+ AMRFinderPlus+DB（m3max）；
   属外部实验。
 - 最小设计：新 `scripts/29b_rules_baseline.py`（编号避开冲突）——RGI `main`
@@ -653,8 +673,8 @@ G2 rules 基线仍**不应盲派**（§8.2）。
 | P0a 完成 | `experiments/LOG.md`（newest first） | 8-seed 证据链恢复：sidecar 找回或重跑 hash 对照、rebuild exit 0、10/10/9 复核；`docs/known_issues.md` 8-seed 项改为"sidecar 补齐、rebuild exit 0" |
 | P0b 完成 | 已完成 | LOG 2026-10-26 RQ5 三 seed 条目；README/报告/案例/卷宗/interview/methodology/proposal 附录/known_issues 已切 18.16%±2.42pp 主口径、17.96%±3.4pp 降历史 |
 | kmer schema 再生 | **已完成**（2026-10-27 m4air） | LOG 2026-10-27 条目；known_issues kmer 项移"本轮已修"；canonical 132×38 + legacy30 保留，结果文件由主 agent force-add |
-| P0c 完成 | LOG.md、proposal 附录 B #1、methodology.md G3b 行、README | 依判定改写：ΔCI 齐全则 G3b 可称完整 PASS（带 WT-LR 定义引用）；否则补记仍缺项；baseline 三分命名入表 |
-| P1 family 收口 + time 启动/双工 | **family 已完成；time 双工运行中**（2026-10-27） | LOG 2026-10-27 family 条 + time 启动条 + m3 双工优化条；`g4_tiers_summary.md` family 节（random 节不动）；known_issues P1 改 family 完成/time 双工运行+watcher；README/report*/proposal/methodology/interview/case_report family 注记；结果 force-add |
+| P0c 完成 | **已完成（2026-10-31，判定=不通过）**：LOG.md（2026-10-31 P0c 条）、proposal 附录 B #1、methodology.md G3b 行、README、report*/interview/case_report* 均已按阴性判定改写 | `g3b_full_prereg_pass=False`——**G3b 仍不得称完整预注册 PASS**（基线齐、判定不通过）；baseline 三分命名（onehot_Ω-loop / onehot_known-decision / wt_lr_family_homology）入表 |
+| P1 family 收口 + time 启动/双工 | **family 已完成；time 已收齐（2026-10-31）并随四切分 as-executed 验收** | LOG 2026-10-27 family 条 + time 启动条 + m3 双工优化条；`g4_tiers_summary.md` family 节（random 节不动）；known_issues P1 改 family 完成/time 双工运行+watcher；README/report*/proposal/methodology/interview/case_report family 注记；结果 force-add |
 | SAE 完成 | LOG.md、known_issues、proposal 附录/methodology/interview/sae_design | pooled-BH 全局显著计数已再生（993/3099/230/218）；min-q 仅留历史；16 文件 force-add |
 | 95% 去重敏感性 | **已收口**（2026-10-28 balanced 正式 + purged 压力测试）+ **全基因组最终口径 ANI99 grouped 零损失**（§8.1c，2026-10-30） | LOG 2026-10-28 四条 + 10-29 下载条 + 10-30 ANI99 收口条；known_issues 全基因组项改已完成；AGENTS/methodology/proposal/interview/README/report* 更新为 ANI99 grouped 主口径；`splits_genome_ani99_grouped`/`results/genome_ani99_grouped`/`genome_ani99/` 等 force-add |
 | 29 | LOG.md、known_issues、report_draft* 分组段 | summary_full producer 补记、移组清单、29 v2 结论 |
@@ -673,15 +693,16 @@ ruff+pytest）。
 | P0a sidecar 补回 | **已完成**（"有就用"取回 sidecar，未重跑；rebuild exit 0） | m4air+win4070 | 收口见 §2（24 cells，10/10/9） | 已完成 |
 | P0b RQ5 三 seed | **已完成**（s42 复算非重训） | m4air | 已出 18.16%±2.42pp | 已完成 |
 | kmer 38 列再生 | **已完成**（canonical 132×38；legacy30 保留） | m4air | 结果文件 force-add；与 20 号可拼接 | 已完成 |
-| P0c WT-LR+ΔCI | **需前置**（今夜派代码与计算，判定前确认 WT-LR 口径） | m3/m4air | 写 zs_02b + 跑 | 写 1–2 h，跑分钟级 |
-| P1 G4 family/time | **family 已完成并独立验证**（39 格分母齐；TOST 0/8/2/6/23；两格 superior）；**time 已收齐（2026-10-31）**：39 格 TOST 6/1/0/21/11，0 superior/6 equiv/1 inferior；tier2/3/5=win4070、tier1/4=m3max（ceftazidime×3 与 ertapenem s43/s44 由 win4070 分担） | win4070+m3→m4air | 五档 delta 已齐、`g4_tost_summary_time.csv` 已产出（sha256 c1af2e24…）；总验收待用户；不称四切分完整验证 | family 已完成；time 已收齐（2026-10-31） |
+| P0c WT-LR+ΔCI | **已完成（2026-10-31，阴性）**：按 §4 建议口径跑（WT-LR 口径未逐行确认，歧义入 provenance），ΔCI_lo 全 ≤0，`g3b_full_prereg_pass=False` | m4air | `zs_02b_wtlr_delta_ci.py` 已跑（B=10,000） | 已完成 |
+| P1 G4 family/time | **family 已完成并独立验证**（39 格分母齐；TOST 0/8/2/6/23；两格 superior）；**time 已收齐（2026-10-31）**：39 格 TOST 6/1/0/21/11，0 superior/6 equiv/1 inferior；tier2/3/5=win4070、tier1/4=m3max（ceftazidime×3 与 ertapenem s43/s44 由 win4070 分担） | win4070+m3→m4air | 五档 delta 已齐、`g4_tost_summary_time.csv` 已产出（sha256 c1af2e24…）；**已验收（2026-10-31）：四切分 as-executed 收口** | family 已完成；time 已收齐（2026-10-31） |
 | SAE pooled-BH | **已完成并取回 m4**（q_pooled 校验通过；全局显著 latent 993/3099/230/218） | m3→m4air | 16 文件 force-add；gate 阴性结论不变 | 已完成 |
 | 29 assay→group | **不应盲派** | — | 先恢复权威映射（§7），拿到才写 producer | 视映射获取 |
 | P2 95% 去重 | **已收口**：等位 `dedup95_balanced` 正式敏感性；**全基因组最终 = `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**（219 Mash 簇，train/test 51017/12670/0 不变；purge 仅诊断 train 747/915；22 格 logreg 2/6/14、rf 0/1/21、xgb 4/1/17） | m4air | 原 0/17 非完全稳健但 ANI99 grouped 不支持"pLM 全面胜出"；不改原门判；family 0 簇不受影响、time 继续 | 已完成 |
-| P2 G2 rules | **不应盲派** | win4070/m3max | 等 CARD/RGI 环境+drug-class 映射签核 | 外部实验，另行排期 |
+| P2 G2 rules | **已跑（2026-10-31）**：rgi 中位 AUROC 0.500（0 正/17 显著负）、amrfinderplus 中位 0.804（0 正/10 负/7 等效）——规则工具不敌 presence logreg | win4070/m3max→m4air | `29b_rules_baseline.py` 已跑；drug-class 映射仍待签核（引用带 as-executed + 映射注记） | 已完成（映射签核遗留） |
 
-**剩余需人确认的三点**（见 §0 末）：WT-LR 特征口径一行确认；29 权威映射源的获取
-途径；win4070 上 seed8 sidecar 的存在性。
+**剩余需人确认**（见 §0 末）：29 权威映射源的获取途径；G2 rules 的
+drug-class→主表药映射签核（§8.2 遗留）。WT-LR 特征口径已按 §4 建议口径执行
+（2026-10-31，未逐行确认、歧义入 provenance）；seed8 sidecar 已取回（P0a 收口）。
 
 ---
 

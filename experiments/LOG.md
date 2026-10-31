@@ -10,6 +10,155 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-31 · G2 rules 基线 as-executed：RGI/CARD + AMRFinderPlus 规则线补跑（genome_clonal 17 PASS 格；win4070 + m3max + m4air）
+
+- **问题（G2 规则工具欠账，runbook §8.2 / known_issues #4）**：预注册 G2
+  对照里"3-mer / 规则工具取强"的规则工具线一直未跑；补齐后最强非 pLM
+  基线是谁、G2 判定是否改变？
+- **方法**（新增 `scripts/29b_rules_baseline.py`，as-executed）：
+  - 评测口径 = 21/24 同款：`audit_v3` labels（sha `38a5a4f6…`）× frozen
+    `genome_clonal`（test 2,700；17 PASS 格 test 行 12,626 = 2,676 个
+    unique test 基因组 manifest）；presence 三头（logreg/rf/xgb）按 16
+    同核逐格重训（seed 42/43/44 均值），rules−presence 配对分组 bootstrap
+    B=10,000、BOOT_SEED=42、group=ST-clone `cluster_id`。
+  - **RGI**：win4070，RGI **6.0.8** + CARD **4.0.2**（`card.json` sha
+    `d9a0576e…`；`rgi database -v` 报 4.0.1、`loaded_databases.json` 报
+    4.0.2，两口径并报不择一）；2,676 个 fna 逐基因组 `rgi main -t contig
+    -a DIAMOND --local`（Perfect/Strict 默认），**2,676/2,676 成功、0 失败**
+    （14 workers × 3 threads，~2.8h）。
+  - **AMRFinderPlus**：**复用** win4070 2026-10-10 逐基因组报告（22,866
+    TSV，软件 4.2.7 + DB **2026-08-07.1**）；m3max 同版本同 DB 已核验，
+    并对 12 个基因组（6 Kp ST258 + 6 Ec）重跑 spotcheck → 与 win4070
+    聚合 **48/48 drug-score 完全一致**（跨机可复现）。
+  - **Drug-class 映射**（预注册、只用工具权威字段、不手编）：AMRFinder
+    Class/Subclass token + CARD ARO Drug Class；此版本 RGI `Antibiotic` 列
+    恒空。双变体：primary（窄谱 penam/`BETA-LACTAM`→ampicillin）+
+    sens1（β-lactam 类另映射 pip/tazo）。映射表
+    `results/rules_baseline/drug_class_mapping.csv`（37 行 + sha256
+    sidecar，**待用户签核**；结果引用须带此注记）。
+- **headline 数字**（genome_clonal test、17 PASS 格 AUROC；rules 为确定性
+  分数，3-seed mean±std = N/A）：
+  - **RGI**（primary = sens1）：AUROC 中位 **0.500**（max 0.503）；对
+    presence-logreg Δ 中位 **−0.4695**，**ΔCI_lo>0 = 0/17、ΔCI_hi<0 =
+    17/17**（vs rf 0/17、17/17；vs xgb 0/17、16/17）。机制：2,672–2,674 /
+    2,676 基因组被标 R——marA/CRP/AcrAB 类广谱调控-efflux homolog 模型
+    携带 "penicillin beta-lactam / carbapenem / cephalosporin / monobactam"
+    class 词 → 分数近恒 1；pip/tazo **0/2,676**（CARD 无 pip/tazo class、
+    Antibiotic 列空）→ 恒 0、AUROC 0.5。sens1 对 RGI 无实质影响。
+  - **AMRFinderPlus primary**：AUROC 中位 **0.8038**（0.500–0.9937）；对
+    presence-logreg Δ 中位 **−0.1665**，**0/17 better、10/17 worse、7/17
+    equiv**（vs rf 0/9/8；vs xgb 0/9/8）。碳青霉烯/三代头孢格 0.72–0.99；
+    弱格 aztreonam（Ec 0.537 / Kp 0.500）、pip/tazo（Ec 0.572 / Kp
+    0.500）；sens1 只动 pip/tazo 格（Ec 0.684 / Kp 0.512），其余不变。
+- **结论**：规则线补齐后，**最强非 pLM 基线仍是 presence（logreg，
+  genome_clonal 中位 0.9722）**——AMRFinderPlus 规则线中位 0.804、RGI
+  规则线 ≈0.5，**两工具 0/17 格 CI_lo>0 反超**；G2 判定（ΔCI_lo>0 0/17，
+  未过）不改变，且现在在"含规则工具取强"的完整对照下成立，"vs 规则工具"
+  字样自此可引用（带映射签核注记）。RGI 恒 R 病理 = CARD class 粒度 +
+  广谱调控/efflux 模型"存在≠表型"，是规则工具覆盖性限制的可复现证据；
+  **不作"规则工具必败"泛化**（本结论绑定所声明映射与 Perfect/Strict 默认）。
+- **产物**：`results/rules_baseline/`（manifest + mapping + `preds_{rgi,
+  amrfinderplus}.csv` + `metrics_rules.csv` + `paired_delta_rules_vs_
+  presence.csv` + `headline_summary.json` + `provenance.json` +
+  sha256 sidecars + `spotcheck_m3*`）；win4070 `logs/rules_baseline_rgi*.log`。
+- **commit**：`pending (base acfed8c)`。
+- **产出机器署名**：RGI call + AMRFinder 聚合 = **win4070**；AMRFinder
+  spotcheck = **m3max**；manifest / evaluate / 编排 = **m4air**。
+
+## 2026-10-31 · G4 五档补欠：LoRA-6B stretch 档派工 m3max（调研 + 冒烟 + 启动；训练进行中）（m4air 编排 / m3max 执行）
+
+- **问题（G4 五档经济学欠账）**：methodology 微调五档中 LoRA-6B（stretch）
+  一直未跑；确认 ft_01 原生支持、m3 内存/时长可行后按 tier 合同派工。
+- **调研结论**：`scripts/ft_01_lora_esmc600m.py` **原生支持**
+  `--model esmc-6b`（MODEL_REPOS 三档齐全，docstring 即写明 tier5 stretch
+  = m3max；**无需改造**）。权重：m3 HF 缓存
+  `models--biohub--ESMC-6B` 完整 6 分片（24G）；**win4070 无 6B 权重**
+  （仅 300M/600M），8G 显存也不够 → 按分工归 m3max。
+- **内存/时长冒烟（非正式结果，1 cell Ec aztreonam × seed42 × 1 epoch）**：
+  LoRA 目标 = 80×`attn.out_proj`(nn.Linear) + 240 裸参数
+  （`layernorm_qkv/fc1/fc2` weight，norm gains 除外）；可训参数
+  **26.38M / 6.37B（0.414%）**；梯度检查点包满 80 blocks；
+  **进程峰值 RSS ≈ 22.0 GiB**（64G 统一内存余量充足）、rc=0、
+  1 epoch wall ≈ 1283s（含加载；valid AUROC 0.9251 / test 0.9237——
+  仅内存可行性证据，不入任何表）。产物：
+  `m3:~/amr-plm/logs/ft_lora6b_smoke.log`、`results/ft_lora6b_smoke/`。
+- **派工（不改超参）**：新增 `experiments/ft_queue_m3_lora6b.sh`
+  （语义对齐 `ft_queue_fold_lib.sh` 加固契约：flock/mkdir 锁 + 陈旧锁回收、
+  done-marker 需非空 `metrics_random.csv`、fail-stop、fail-closed merge、
+  ALL DONE 仅在全通过后；独立锁/marker `logs/ft_lora6b.*`）。
+  argv 对齐 tier2 LoRA（ft_queue.sh Phase 2）+ `--model esmc-6b`
+  + 显式 `--exclude-alleles data/processed/study_b_d179y_exclusion.csv`
+  + `--confirm-lora-targets`；**5 G4 cells × seeds 42/43/44、outer-fold=
+  random（默认）**；out=`results/ft_lora6b/<cell>/s<seed>`、
+  ckpt=`models/ft_lora6b`（绝不写 ft01/tier1/tier4 树）。
+  `--dry-run` 全绿后于 **2026-10-31 11:59:36 +0800** 在 m3 nohup 启动：
+  `cd ~/amr-plm && nohup bash experiments/ft_queue_m3_lora6b.sh >
+  logs/ft_lora6b_launch.log 2>&1 &`（driver pid 61228；首 job
+  ftl6b_klebsiella-pneumoniae-meropenem_s42 进行中）。
+- **合同修订（2026-10-31 13:45，用户批准"选项 A"）**：微批重排
+  **batch 4 × accum 4 → batch 16 × accum 1**——**有效批 16 不变**、
+  lr/epoch/patience/seed/数据全不动，仅 kernel 粒度变化（数学等价）；
+  15 job 全部统一新配置（切换时 0 个 seed 完成、无混用），13:45:24
+  以新 argv 重启队列。依据：M3 实测 **GPU-bound**（单 job CPU 仅 4.4%，
+  等 Metal 命令返回），小微批 underutilize GPU，放大微批提利用率。
+  双工实验（两 job 并行）已证伪：6B job 各占 ~20-25G，两 job 令双双
+  stuck 换页（含 wired 滞留 21G 干扰；重启 m3 清净后复测仍 GPU 分抢、
+  无总吞吐增益）——**维持单 worker**；`experiments/ft_lora6b_tail_worker.sh`
+  留档不跑。15 job 串行估时修订为 **约 1.5–4 天**（视微批提速兑现）。
+- **headline 数字**：N/A（训练进行中；收菜后按 3-seed mean±std +
+  paired bootstrap B=10,000 入表，与 tier1–4 同口径）。
+- **遗留/风险**：① 单 job 估时按冒烟外推约 1–4h（小 cell）到 ~15h
+  （meropenem/ceftazidime 大 cell，2891/2363 train），15 job 串行合计
+  **估 2–5 天**——m3 期间勿并行其他 MPS 重活；② 冒烟产物在
+  `results/ft_lora6b_smoke/`（非正式树，引用时勿混入 tier 表）；
+  ③ family/time 折本档未排（先 random 收口再议）；④ 队列脚本未入
+  `test_queue_reliability.py` SCRIPT_NAMES（语义逐条对齐已测的
+  ft_queue_m3.sh，如需 CI 钉住可后续补测）。
+- **commit**：`pending (base acfed8c；队列脚本未提交）`
+- **产出机器署名**：调研/编排/写脚本 = m4air；冒烟与正式训练 = m3max。
+
+## 2026-10-31 · P0c G3b WT-LR 基线 + 位点分组 ΔCI 补跑：ΔCI_lo 全部 ≤ 0，G3b 仍非完整预注册 PASS（m4air）
+
+- **问题（P0c，docs/known_issues.md）**：预注册 G3b 判据要求"KPC-2 有益集
+  AUROC 显著高于 one-hot **与同源（家族内 WT-LR）**基线（分组 bootstrap
+  CI 下界 > 0）"；WT-LR 与 ΔCI 至今未跑——本次补上。
+- **方法**：`scripts/zs_02b_wtlr_delta_ci.py`（新）。WT-LR 操作性定义采用
+  `docs/rerun_plan_2026-10-26.md` §4 **建议口径（as-executed、未逐行确认，
+  依据与歧义声明入脚本 docstring + provenance）**：sklearn
+  LogisticRegression(class_weight=balanced)+StandardScaler，8 特征 =
+  BLOSUM62(wt→mut)、Grantham（1974 公式 + AAindex GRAR740101/02/03 组分，
+  PMID 4843792；对 Dabos Fig.5B 源数据 Grantham 列 37 对交叉验证 36/37
+  一致、唯 I-T（T92I=33）为论文侧异常）、Δcharge/ΔKyte-Doolittle/
+  Δvolume + KPC 家族比对逐位频率/熵（`allele_seqs.fa` 14 条 KPC，QC
+  identity≥0.95 留 12、KPC-115/166 ~60% 剔除；BLDB KPC 行因 Ambler 编号
+  无映射未合成序列）；OOF = GroupKFold(5) 按 sequential_pos、seeds
+  42/43/44 取均值。金标 = 37 有益集（三份 eval_detail label 三方互验 +
+  =script-10 FIG5B unique 集）。统计 = **位点分组 paired bootstrap
+  B=10,000**、seed=20261015（同组重采样共用，单类重采样跳过并计数，
+  10000/10000 有效）。4 打分器 × 3 基线同表。
+- **headline 数字**：**WT-LR OOF AUROC = 0.7372**（onehot_Ω-loop 0.6034 /
+  onehot_known-decision 0.6121）。**esmc-6b（0.7578）对三基线 ΔCI_lo 全部
+  ≤ 0**：vs Ω-loop Δ=**+0.1544 [−0.0300, 0.3197]**；vs known-decision
+  Δ=**+0.1456 [−0.0342, 0.3011]**；vs WT-LR Δ=**+0.0206 [−0.1404,
+  0.1672]**——**均不满足 ΔCI_lo>0**。esm2-650m（0.7055）点估计**低于
+  WT-LR 基线**（Δ=−0.0317 [−0.1975, 0.1194]）；esmc-600m 与 WT-LR 打平
+  （Δ=−0.0028）；prosst-2048 显著**低于**三基线（vs WT-LR Δ=−0.2766
+  [−0.4433, −0.1041]）。对照：zs_02 的非分组 bootstrap 曾给 6B 自身 CI
+  [0.669, 0.837]——**位点分组后 ΔCI 显著变宽**（37 有益集中于 33 个位点，
+  位点重采样方差大），点估计优势不再构成显著优势。
+- **结论（如实，不预写 PASS）**：在采纳口径下 `g3b_full_prereg_pass =
+  **False**`——6B 对 one-hot 与 WT-LR 的 ΔCI_lo 均 ≤ 0，**G3b 仍不得称
+  完整预注册 PASS**；此前文档口径（"点估计 0.758 高于 one-hot/随机"）不变，
+  本次新增的是：加入 WT-LR 基线与位点分组 ΔCI 后，显著性不成立，且 WT-LR
+  基线本身（0.737）与 6B（0.758）点估计接近。此为阴性结果，照实入档。
+- **产出**：`results/g3b_kpc2/g3b_wtlr_delta_ci_B10000.csv`（12 行，sha256
+  **8b7b952c9f06…a93cfe**）+ `.sha256` + `g3b_wtlr_delta_ci_provenance.json`
+  + `.sha256`（不覆盖 zs_02 既有产物）；`tests/test_zs02b_wtlr_delta_ci.py`
+  10 项（`.venv-ci`/`.venv` 均真跑通过）；完整门：ruff 绿、`.venv-ci`
+  581 passed、`.venv` 586 passed。
+- **commit**：`pending (base acfed8c)`
+- **产出机器署名**：m4air。
+
 ## 2026-10-31 · G4 time 折收菜：五档 TOST 39 格分母齐——0 superior / 6 equiv / 1 inferior（m3max + win4070 + m4air）
 
 - **问题（G4 补跑 P1 time 折收口）**：time 折五档 delta + TOST 收齐后，
@@ -60,7 +209,7 @@
   0.0028，但 11 格显著性翻转**——rf Kp aztreonam、rf/xgb Kp ceftriaxone
   显著正→不确定；logreg/xgb Kp CAZ-AVI、logreg/rf Kp ertapenem、
   logreg Kp imipenem/meropenem 不确定→显著负；xgb Ec imipenem、
-  rf Kp imipenem 不确定→显著正。CAZ-AVI、Kp imipenem 多格 CI 宽为零
+  rf Kp meropenem 不确定→显著正。CAZ-AVI、Kp imipenem 多格 CI 宽为零
   （测试集簇过少的低信息格，引用需注明）。
 - **结论**：time 折与 random 同口径——**簇校正主要加宽 CI、边缘显著消失
   或翻转**；既不支持"pLM 全面胜出"也不支持"所有切分基线更强"，正/负/

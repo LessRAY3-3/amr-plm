@@ -68,6 +68,7 @@ SCRIPTS_UNDER_TEST = {
     "24_ft_paired_delta.py",
     "25_sae.py",
     "27_kmer_recon_baseline.py",
+    "29b_rules_baseline.py",
     "30_triage_recipe.py",
     "embed_01_extract_esmc600m.py",
     "embed_02_bla_ablation_matrix.py",
@@ -77,6 +78,7 @@ SCRIPTS_UNDER_TEST = {
     "ft_03_multitask_ordinal.py",
     "zs_01_masked_marginal.py",
     "zs_02_g3_stats.py",
+    "zs_02b_wtlr_delta_ci.py",
 }
 
 # The ONLY sanctioned exemption from SCRIPTS_UNDER_TEST / the rule-4 lazy scan:

@@ -1,0 +1,38 @@
+tool,source_field,source_term,drugs_primary,drugs_sens1,rationale
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",amoxicillin,ampicillin,ampicillin,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",amoxicillin-clavulanic acid,ampicillin,ampicillin,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",ampicillin,ampicillin,ampicillin,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",aztreonam,aztreonam,aztreonam,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",beta-lactam,ampicillin,ampicillin|piperacillin/tazobactam,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",biapenem,ertapenem|imipenem|meropenem,ertapenem|imipenem|meropenem,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",carbapenem,ertapenem|imipenem|meropenem,ertapenem|imipenem|meropenem,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",cefotaxime,cefotaxime,cefotaxime,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",cefpodoxime,cefpodoxime,cefpodoxime,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",ceftazidime,ceftazidime,ceftazidime,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",ceftazidime-avibactam,ceftazidime|ceftazidime/avibactam,ceftazidime|ceftazidime/avibactam,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",ceftriaxone,ceftriaxone,ceftriaxone,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",cephalosporin,cefotaxime|ceftazidime|ceftriaxone,cefotaxime|ceftazidime|ceftriaxone,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",doripenem,ertapenem|imipenem|meropenem,ertapenem|imipenem|meropenem,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",ertapenem,ertapenem|imipenem|meropenem,ertapenem|imipenem|meropenem,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",imipenem,ertapenem|imipenem|meropenem,ertapenem|imipenem|meropenem,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",meropenem,ertapenem|imipenem|meropenem,ertapenem|imipenem|meropenem,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",monobactam,aztreonam,aztreonam,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",panipenem,ertapenem|imipenem|meropenem,ertapenem|imipenem|meropenem,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",piperacillin-tazobactam,piperacillin/tazobactam,piperacillin/tazobactam,declared expansion; unmapped panel drugs stay S
+amrfinderplus,"Class/Subclass token (slash-split, underscore->space)",ticarcillin-clavulanic acid,piperacillin/tazobactam,piperacillin/tazobactam,declared expansion; unmapped panel drugs stay S
+rgi,Drug Class (ARO name),carbapenem,ertapenem|imipenem|meropenem,ertapenem|imipenem|meropenem,CARD class granularity; no generation-specific cephalosporin class
+rgi,Drug Class (ARO name),cephalosporin,cefotaxime|ceftazidime|ceftriaxone,cefotaxime|ceftazidime|ceftriaxone,CARD class granularity; no generation-specific cephalosporin class
+rgi,Drug Class (ARO name),monobactam,aztreonam,aztreonam,CARD class granularity; no generation-specific cephalosporin class
+rgi,Drug Class (ARO name),penicillin beta-lactam,ampicillin,ampicillin|piperacillin/tazobactam,CARD class granularity; no generation-specific cephalosporin class
+rgi,"Antibiotic (ARO name, when populated)",ampicillin,ampicillin,ampicillin,specific-drug evidence
+rgi,"Antibiotic (ARO name, when populated)",aztreonam,aztreonam,aztreonam,specific-drug evidence
+rgi,"Antibiotic (ARO name, when populated)",cefotaxime,cefotaxime,cefotaxime,specific-drug evidence
+rgi,"Antibiotic (ARO name, when populated)",cefpodoxime,cefpodoxime,cefpodoxime,specific-drug evidence
+rgi,"Antibiotic (ARO name, when populated)",ceftazidime,ceftazidime,ceftazidime,specific-drug evidence
+rgi,"Antibiotic (ARO name, when populated)",ceftriaxone,ceftriaxone,ceftriaxone,specific-drug evidence
+rgi,"Antibiotic (ARO name, when populated)",ertapenem,ertapenem,ertapenem,specific-drug evidence
+rgi,"Antibiotic (ARO name, when populated)",imipenem,imipenem,imipenem,specific-drug evidence
+rgi,"Antibiotic (ARO name, when populated)",meropenem,meropenem,meropenem,specific-drug evidence
+rgi,"Antibiotic (ARO name, when populated)",piperacillin,piperacillin/tazobactam,piperacillin/tazobactam,specific-drug evidence
+rgi,"Antibiotic (ARO name, when populated)",piperacillin-tazobactam,piperacillin/tazobactam,piperacillin/tazobactam,specific-drug evidence
+both,row filter,"amrfinder Type==AMR (AMR/POINT/POINT_DISRUPT); rgi Cut_Off in Perfect/Strict (default, no --include_loose)",,,STRESS rows and Loose hits excluded a priori

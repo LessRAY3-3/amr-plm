@@ -1,0 +1,18 @@
+{
+ "created": "2026-10-31T03:31:44Z",
+ "tool": "AMRFinderPlus",
+ "software_version": "4.2.7",
+ "database_version_output": "Software directory: '/home/lessray/miniforge3/envs/amr/bin/'\nSoftware version: 4.2.7\nDatabase directory: '/home/lessray/miniforge3/envs/amr/share/amrfinderplus/data/2026-08-07.1'\nDatabase version: 2026-08-07.1",
+ "reports_dir": "/home/lessray/bvbrc_assemblies/amrfinder",
+ "n_reports_in_dir": 22866,
+ "aggregate_stats": {
+  "n_manifest": 2676,
+  "n_covered": 2676,
+  "n_missing": 0,
+  "missing_sample": [],
+  "unmapped_terms_sample": {}
+ },
+ "preds_sha256": "62dc298b8688c8a8cc8f6f4aec3f69846586ba014a20565c5c5e01871d75d882",
+ "manifest_sha256": "f13e421c325e6afe2ee4b715499e828829ea09c86c7aa826bdbc8de6348df33b",
+ "reports_mtime_newest": 1791631910.3670228
+}

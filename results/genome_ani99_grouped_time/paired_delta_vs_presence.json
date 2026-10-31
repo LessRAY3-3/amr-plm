@@ -10,6 +10,10 @@
   "n_boot": 10000,
   "seeds": "42,43,44",
   "splits": "genome_ani99_grouped",
+  "splits_dir": "data/processed/splits_genome_ani99_grouped_time",
+  "splits_npz_sha256": {
+    "genome_ani99_grouped": "32bcb2dff792ee9a4f111834237e8670d1ac110d51325cd60d2ff344b4355843"
+  },
   "models": "logreg,rf,xgb",
   "G2_binding_split": "genome_clonal",
   "presence_note": "presence side re-fit in-run (metrics.csv stores no scores); point estimates reproduce 16_kmer_baseline presence rows up to cross-machine float noise"

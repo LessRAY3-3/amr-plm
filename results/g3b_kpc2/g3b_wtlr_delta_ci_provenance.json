@@ -1,0 +1,114 @@
+{
+  "created_utc": "2026-10-31T03:53:46.002542+00:00",
+  "script": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/zs_02b_wtlr_delta_ci.py",
+  "n_boot": 10000,
+  "bootstrap_seed": 20261015,
+  "bootstrap_unit": "sequential_pos_grouped (paired; single-class replicates skipped+counted)",
+  "n_total": 5567,
+  "n_beneficial": 37,
+  "label_source": "three-way verified eval_detail label columns; gold == unique Fig.5B set embedded in scripts/10_kpc2_directed_evolution.py",
+  "features": [
+    "blosum62_wt_to_mut",
+    "grantham_formula",
+    "delta_charge",
+    "delta_kd_hydropathy",
+    "delta_grantham_volume",
+    "family_freq_wt",
+    "family_freq_mut",
+    "family_entropy"
+  ],
+  "feature_sources": {
+    "blosum62": "Bio.Align.substitution_matrices BLOSUM62",
+    "grantham_formula": "Grantham 1974 formula + AAindex GRAR740101/02/03 components (PMID 4843792); unscaled d used (LR+StandardScaler scale-invariant)",
+    "delta_kd_hydropathy": "Kyte-Doolittle 1982 mut-wt",
+    "delta_charge": "formal pH-7 charge mut-wt (D/E=-1,K/R=+1,H=+0.1)",
+    "delta_grantham_volume": "GRAR740103 volume mut-wt",
+    "family_homology": "per-position AA frequency + Shannon entropy (bits) over QC-passed KPC alleles from allele_seqs.fa"
+  },
+  "family_alignment": {
+    "n_kpc_input": 14,
+    "n_kept": 12,
+    "kept": [
+      "KPC",
+      "KPC-110",
+      "KPC-12",
+      "KPC-125",
+      "KPC-157",
+      "KPC-2",
+      "KPC-3",
+      "KPC-31",
+      "KPC-4",
+      "KPC-46",
+      "KPC-7",
+      "KPC-8"
+    ],
+    "rejected": [
+      {
+        "name": "KPC-115",
+        "reason": "identity 0.605 < 0.95 over overlap 291",
+        "length": 291
+      },
+      {
+        "name": "KPC-166",
+        "reason": "identity 0.606 < 0.95 over overlap 292",
+        "length": 292
+      }
+    ],
+    "bldb_kpc_rows_seen": 14,
+    "bldb_usage": "not used for sequence synthesis (Ambler numbering; no in-repo mapper)"
+  },
+  "grantham_validation_vs_fig5b": {
+    "n_shared_pairs": 37,
+    "median_paper_over_formula_ratio": 50.83910100067907,
+    "n_outliers_gt_10pct": 1,
+    "outliers": [
+      {
+        "pair": "T92I",
+        "paper": 33.0,
+        "formula": 1.7602,
+        "ratio": 18.748
+      }
+    ],
+    "pass_frac": 0.972972972972973
+  },
+  "wt_lr": {
+    "estimator": "sklearn LogisticRegression(class_weight=balanced, max_iter=5000, lbfgs)",
+    "scaling": "StandardScaler fit per train fold",
+    "cv": "GroupKFold(n_splits=5, shuffle=True) by sequential_pos, seeds (42, 43, 44), OOF proba mean",
+    "oof_auroc": 0.7371756023654759,
+    "definition_tag": "wt_lr_family_homology@rerun_plan_2026-10-26.md#4 (as-executed, unconfirmed)"
+  },
+  "baseline_absolute_auroc": {
+    "onehot_omega_loop": 0.6033991496016812,
+    "onehot_known_decision": 0.6121279507355457,
+    "wt_lr_family_homology": 0.7371756023654759
+  },
+  "interpretation_declaration": "WT-LR = rerun_plan_2026-10-26.md §4 suggested design, as-executed; proposal.md defines G3b only as 'one-hot 编码基线与同源（家族内 WT-LR）' with no operational detail. Original documents unmodified.",
+  "software": {
+    "python": "3.12.14",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scikit_learn": "1.9.1"
+  },
+  "inputs_sha256": {
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esm2-650m__kpc2_eval_detail.csv": "06a5c658cbdc39aef338ff63b72c7d8de11960e9f86dfa62234e83496eee7297",
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esmc-600m__kpc2_eval_detail.csv": "a590d6c04421f5b9d0da42ee78bb299cf07a7dddc360913ae96560620cfe6b14",
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esmc-6b__kpc2_eval_detail.csv": "53b441dd85b2deb57821a9909f19faa0b7afdd63f5d5e80d8f850e88f2b4bfde",
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esm2-650m__kpc2_full_scan.csv": "17df2ad676884fbd8a09a25ef344c34cbc13a4a187b5c6f7c8142c72e8d4ece5",
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esmc-600m__kpc2_full_scan.csv": "09d011a896687333e40d305c0ecf63874a4546943b11458422571aa1a9cdc76f",
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esmc-6b__kpc2_full_scan.csv": "813f4727be34f521d6b406ee83b8f955913cd9806e360cc91537a9d9f4d53b0f",
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/prosst-2048__kpc2_full_scan.csv": "dd5910ef835665dfcf196e17473f484a17935a77790a2fd1da94476a30aeaa1c",
+    "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/allele_seqs.fa": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+    "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/kpc2_directed_evolution_trajectory.csv": "2c6835bbc0ff8818ee6787abd1d84ddc2fb5e87dae500d6b47da8bc26891ff04",
+    "/Users/lessray/Desktop/kimi code/amr-plm/scripts/10_kpc2_directed_evolution.py": "712a0882a6549d3c2d529689134594be8606bb199487d922bbe9e5af3aa64263"
+  },
+  "verdict": {
+    "esmc6b_delta_ci_lo_gt_0_per_baseline": {
+      "onehot_omega_loop": false,
+      "onehot_known_decision": false,
+      "wt_lr_family_homology": false
+    },
+    "g3b_full_prereg_pass_under_adopted_definition": false,
+    "caveat": "WT-LR operational definition is the rerun_plan §4 suggested design (docs/known_issues.md P0c: 口径未逐行确认); a True flag remains conditional on口径 confirmation and does not by itself upgrade any document status."
+  }
+}

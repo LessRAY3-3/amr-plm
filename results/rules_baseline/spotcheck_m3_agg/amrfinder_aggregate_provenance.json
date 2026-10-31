@@ -1,0 +1,18 @@
+{
+ "created": "2026-10-31T03:37:01Z",
+ "tool": "AMRFinderPlus",
+ "software_version": "4.2.7",
+ "database_version_output": "Software directory: '/home/lessray/miniforge3/envs/amr/bin/'\nSoftware version: 4.2.7\nDatabase directory: '/home/lessray/miniforge3/envs/amr/share/amrfinderplus/data/2026-08-07.1'\nDatabase version: 2026-08-07.1",
+ "reports_dir": "results/rules_baseline/spotcheck_m3_win",
+ "n_reports_in_dir": 12,
+ "aggregate_stats": {
+  "n_manifest": 12,
+  "n_covered": 12,
+  "n_missing": 0,
+  "missing_sample": [],
+  "unmapped_terms_sample": {}
+ },
+ "preds_sha256": "b4bcdee0937a9b94d8091aad6e1438d6d477758e0fec22e98fc78f52626cc70b",
+ "manifest_sha256": "dbc4c75da2507c65b98493b874b5cc17c0f3d28dc8745d308a27d1b3dde5cdc5",
+ "reports_mtime_newest": 1793417808.0
+}

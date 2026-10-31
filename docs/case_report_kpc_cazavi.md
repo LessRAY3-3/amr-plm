@@ -59,7 +59,9 @@ KPC-31（D178Y+H272Y）等。
 
 （图 `fig_g3b_scorers.png`。四行 CI 统一 **B=10,000**（ProSST 行经
 `scripts/rv01_prosst_g3b_ci.py` 重算，见附录 B）；预注册的 WT-LR 基线与
-差值 CI 未执行，G3b **不称完整预注册 PASS**。）
+差值 CI **已跑（2026-10-31，阴性**：vs WT-LR OOF 0.7372 Δ=+0.021
+[−0.140, 0.167]，ΔCI_lo≤0），G3b **仍不称完整预注册 PASS**（基线齐、
+判定不通过）。）
 
 ### 3.2 案例变异的多打分器分歧——本案例的核心发现
 
@@ -92,7 +94,7 @@ Kp ceftazidime/avibactam 格（ft03 测试人群 n=49，18R/31S）：
 案例药格上规则工具全胜；五档微调整体严格翻盘 **0/39**（tier1 冻结头 0/5、
 tier2 LoRA-600M 0/5、tier3 fullFT-300M 0/5、tier4 fullFT-600M 0/5、
 tier5 多任务 0/19；as-executed 为 random 折 + ft03 genome_clonal 救援，
-family 已于 2026-10-27、time 已于 2026-10-31 收齐——补跑方案 `docs/rerun_plan_2026-10-26.md`，四切分 as-executed 已凑齐、验收前仍不称四切分完整验证，见附录 B）。
+family 已于 2026-10-27、time 已于 2026-10-31 收齐——补跑方案 `docs/rerun_plan_2026-10-26.md`，**已验收（2026-10-31）：四切分 as-executed 收口**（random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11），见附录 B）。
 G2 时代"frozen 嵌入反超"的 3 格在微调后全部失守。
 
 ### 3.4 trade-off 预警：微调头系统性高估
@@ -130,7 +132,7 @@ AUROC 0.96–0.98，案例药格 0.968。pLM 监督微调在该任务上没有�
 前瞻表述仅对预训练 cutoff 早于边界的 ESM2 成立；ESMC 同源物可能在预训练集，
 G3a Spearman 按上界解读；CAZ-AVI 案例格 n=49 小样本，不进微调主表；
 ProSST 的 G3b CI 已统一 B=10,000；Boltz-2 亲和力头对共价/可水解底物 OOD；
-G3b 缺 WT-LR 基线与差值 CI（不称完整预注册 PASS）；RQ5 为双 seed 辅助口径。
+G3b 的 WT-LR 基线与差值 CI 已补跑（2026-10-31，阴性：Δ=+0.021 [−0.140, 0.167]，ΔCI_lo≤0，仍不称完整预注册 PASS）；RQ5 为双 seed 辅助口径。
 
 ## 5. 结论
 
@@ -160,13 +162,14 @@ pLM 的增量在零样本功能排序（6B 对 DMS 金标准 0.758、对 ESM2 �
   bootstrap B=10,000（24 号脚本）；3-seed mean ± std。G4 as-executed：五档
   只跑 random 折（+ ft03 genome_clonal 救援 0/19），family 已于 2026-10-27、
   time 已于 2026-10-31 收齐
-  （补跑方案 `docs/rerun_plan_2026-10-26.md`）——四切分 as-executed 已凑齐、验收前仍不称四切分完整
-  验证；TOST 为 3-seed、等价界 ±0.01（预注册 10-seed ±0.02）。
+  （补跑方案 `docs/rerun_plan_2026-10-26.md`）——**已验收（2026-10-31）：四切分 as-executed 收口**（random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11）；TOST 为 3-seed、等价界 ±0.01（预注册 10-seed ±0.02）。
 - G3a 指标为 Spearman ρ（非 AUROC）。
 - ProSST G3b 行 CI：**已统一 B=10,000** → 0.461 [0.369, 0.551]
   （`scripts/rv01_prosst_g3b_ci.py`）；B=1000 的旧补算 [0.371, 0.557] 废止。
-  另：预注册 G3b 还要求 WT-LR 基线与差值 CI，**未执行**，故不称完整 PASS
-  （补齐方案见 rerun_plan §4）。
+  另：预注册 G3b 要求的 WT-LR 基线与差值 CI **已补跑（2026-10-31，阴性**：
+  6B vs WT-LR OOF 0.7372 Δ=+0.021 [−0.140, 0.167]，对 one-hot 两口径
+  ΔCI_lo 亦 ≤0，`g3b_full_prereg_pass=False`），故**仍不称完整 PASS**
+  （基线齐、判定不通过；见 rerun_plan §4 状态注记与 LOG 2026-10-31）。
 - RQ5 引用值 **18.16%±2.42pp**（3-seed，s42-filtered/s43/s44、ddof=1，
   n_carrier=334/折；`results/ft03/rq5_3seed/rq5_final_3seed.txt`）。历史口径：
   17.96%±3.4pp（s43/s44 双 seed，`results/ft03/rq5_final.txt` 留档）、

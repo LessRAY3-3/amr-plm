@@ -1,6 +1,6 @@
 # Zero-Shot Early Warning of Novel β-Lactamase Resistance Variants: the Usable Form and the Boundary of Protein Language Models
 
-**AMR-pLM: an honest-benchmark study (working draft 2026-10-24)**
+**AMR-pLM: an honest-benchmark study (working draft 2026-10-24; G4 acceptance caliber aligned 2026-10-31)**
 All numbers traceable to `experiments/LOG.md`, `experiments/g4_tiers_summary.md`,
 and sha256-manifested `results/`.
 
@@ -101,7 +101,12 @@ interpretability; ESM3-open generative design (license snapshotted).
 ### 4.1 Study A — rules are strong in-distribution; embeddings partially rescue family extrapolation
 Presence logreg reaches AUROC 0.96–0.98 on 17 cells (ECE 0.039); frozen ESMC-600M
 embeddings flip 0/17 on the pre-registered splits → G2 failed; main line moved
-to Study B. **dedup95 final strategy (2026-10-28):** a 95%-allele-cluster
+to Study B. The pre-registered rules-tool comparison (RGI + AMRFinderPlus;
+2,676 genomes; B=10,000 paired vs presence logreg) was completed 2026-10-31:
+RGI median AUROC 0.500 (0 positive / 17 significantly negative), AMRFinderPlus
+median 0.804 (0 positive / 10 negative / 7 equivalent) — **rules tools do not
+beat the learned presence logreg baseline on the 17 G1 cells** (not a pLM
+win; embeddings also flipped 0/17). **dedup95 final strategy (2026-10-28):** a 95%-allele-cluster
 audit found 31 clusters shared across train/test on the original random split
 (1937/2701 = 71.71% of test genomes *carry* a shared cluster — carrier
 fraction, not a near-duplicate-genome fraction). The **official random
@@ -281,7 +286,7 @@ collected on 2026-10-31: 39-cell TOST 6/1/0/21/11 (0 superior, 6 equivalent,
 1 inferior)** (m3 duplex; companion `dedup95_purged_time` purged sensitivity
 completed, 9 evaluable cells — original time absolute metrics need cautious
 interpretation). Overall: random all-negative, family two positive cells, time
-0 superior / 6 equivalent / 1 inferior — no four-split-complete claim, and "the baseline is stronger on
+0 superior / 6 equivalent / 1 inferior — **accepted 2026-10-31: four-split as-executed closure** (random 0/39, genome_clonal rescue 0/19, family TOST 0/8/2/6/23, time 6/1/0/21/11; pre-registered 10-seed + TOST ±0.02 vs as-executed 3-seed + TOST ±0.01); and "the baseline is stronger on
 every split" must not be stated as a conclusion. TOST used 3 seeds and ±0.01
 bounds (pre-registered: 10 seeds, ±0.02).
 
@@ -379,14 +384,15 @@ ANI99 grouped bootstrap zero loss** (219 Mash clusters, 22 cells → logreg
 xgb 2/1/10, 11 significance flips vs genome_id bootstrap) — 0/17 not fully robust, but ANI99 grouped does not support a pLM
 sweep; gates unchanged) · G3a zero-shot
 calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan: 6B 0.758,
-**not a full pre-registered PASS** (WT-LR baseline and difference CI not run;
-point-estimate reporting only) · G4 fine-tuning economics **random 0/39 five
+**not a full pre-registered PASS** (WT-LR baseline and difference CI completed
+2026-10-31, negative: 6B vs WT-LR OOF 0.737, Δ=+0.021 [−0.140, 0.167],
+ΔCI_lo ≤ 0 vs all three baselines, `g3b_full_prereg_pass=False` — baselines
+complete, verdict failed) · G4 fine-tuning economics **random 0/39 five
 tiers** (final 2026-10-24; plus ft03 genome_clonal rescue) **+ family fold
 2026-10-27: two superior cells** (E. coli ceftazidime, logreg, CI entirely
 positive; 39-cell TOST 0/8/2/6/23); **time fold collected on 2026-10-31: 39-cell TOST 6/1/0/21/11 (0 superior, 6 equivalent, 1 inferior)** (m3 duplex; companion
 `dedup95_purged_time` purged sensitivity completed, 9 evaluable cells) — overall
-random all-negative / family two positive cells / time 0 superior / 6 equivalent / 1 inferior; no
-four-split-complete claim (docs/rerun_plan_2026-10-26.md) ·
+random all-negative / family two positive cells / time 0 superior / 6 equivalent / 1 inferior; **accepted 2026-10-31: four-split as-executed closure** (random 0/39, genome_clonal rescue 0/19, family TOST 0/8/2/6/23, time 6/1/0/21/11; pre-registered 10-seed + TOST ±0.02 vs as-executed 3-seed + TOST ±0.01) (docs/rerun_plan_2026-10-26.md) ·
 G5 generative design **dual verdict: GO for exploratory hypothesis generation;
 NO-GO for validated/adopted design** (S181T candidate, not validated;
 multi-model scoring does not replace experiments) · SAE negative (reported as such) · case report complete.

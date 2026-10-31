@@ -44,7 +44,8 @@
   G4 五档原只跑 random（+ ft03 genome_clonal 救援）；**family 已于
   2026-10-27 收齐（39 格 TOST 0/8/2/6/23，两格 superior）、time 已于
   2026-10-31 收齐（39 格 TOST 6/1/0/21/11，0 superior/6 equiv/1 inferior）**
-  ——四切分 as-executed 已凑齐，**验收前仍不得称四切分完整验证**（预注册
+  ——**已验收（2026-10-31）：四切分 as-executed 收口（random 0/39、
+  genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11）**（预注册
   10-seed+TOST±0.02 vs as-executed 3-seed+TOST±0.01 差异照旧标注）；
   补跑方案 `docs/rerun_plan_2026-10-26.md`；**95% 近重复去重已于
   2026-10-28/30 补做并收口**（等位正式
@@ -61,7 +62,9 @@
   CI 从第 1 天生效；决策门（G0'–G5）结论必落 `experiments/LOG.md`。
   **G 门语义备忘**：G3 拆 G3a（TEM-1 per-assay Spearman vs ESM2 参考 − 0.02）
   与 G3b（KPC-2 有益集 AUROC vs one-hot **与 WT-LR** 基线、ΔCI_lo>0）——
-  G3b as-executed 缺 WT-LR 与差值 CI，**不得称完整预注册 PASS**。
+  G3b 的 WT-LR 与位点分组 ΔCI 已于 2026-10-31 as-executed 补跑
+  （`zs_02b_wtlr_delta_ci.py`，rerun_plan §4 建议口径、未逐行确认）：
+  6B 对三基线 **ΔCI_lo 全部 ≤ 0**，**G3b 仍不得称完整预注册 PASS**。
 - 阴性结果如实报告，不改口径、不挑 seed。
 
 ## results/ 入库例外（force-track）

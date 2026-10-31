@@ -1,0 +1,88 @@
+{
+ "created": "2026-10-31T06:42:15Z",
+ "machine": "m4air",
+ "split": "genome_clonal",
+ "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+ "split_contract_sha256": "8655a71e55da13cc8331b49333b38864e04f06161369c5ce6cd63b3b77369461",
+ "split_arrays_sha256_check": "548218cc52cad718bb5efebf739d787d94c059f9c53ea7a244acc2cc1247221d",
+ "mapping_sha256": "feb91d78982a980d009d786984cce3232a6203282d9526c72e1be4343bc95d35",
+ "manifest_sha256": "f13e421c325e6afe2ee4b715499e828829ea09c86c7aa826bdbc8de6348df33b",
+ "preds_rgi_sha256": "2c0e9c74d3da999db7a92b2d71a12e9ff085b94406f63c67ffa235e889ca2f58",
+ "preds_amrfinder_sha256": "62dc298b8688c8a8cc8f6f4aec3f69846586ba014a20565c5c5e01871d75d882",
+ "n_boot": 10000,
+ "boot_seed": 42,
+ "seeds": [
+  42,
+  43,
+  44
+ ],
+ "presence_models": [
+  "logreg",
+  "rf",
+  "xgb"
+ ],
+ "script_sha256": "89d21c5549c31ffcf484af4e750cacd885e355020e7abfa1d5847cae6e1171d8",
+ "g2_strongest_presence_head_caliber": "presence logreg (clonal median strongest, 2026-10-15)",
+ "rgi_provenance": {
+  "created": "2026-10-31T06:34:14Z",
+  "tool": "RGI",
+  "rgi_version": "6.0.8",
+  "rgi_database_version": "4.0.1",
+  "card_json_sha256": "d9a0576e6068762b224c9d3b0f6ec76083e3bfd7323e0f73d1584ef8e2ae7c0f",
+  "card_loaded_databases": {
+   "card_json": {
+    "data_version": "4.0.2",
+    "model_type_used": [
+     "homolog",
+     "variant",
+     "rRNA",
+     "overexpression",
+     "knockout"
+    ]
+   },
+   "card_canonical": {
+    "data_version": "N/A",
+    "model_type_used": []
+   },
+   "card_variants": {
+    "data_version": "N/A",
+    "model_type_used": []
+   },
+   "card_kmers": {
+    "kmer_sizes": []
+   }
+  },
+  "cut_offs": [
+   "Perfect",
+   "Strict"
+  ],
+  "aggregate_stats": {
+   "n_manifest": 2676,
+   "n_covered": 2676,
+   "n_missing": 0,
+   "missing_sample": [],
+   "unmapped_terms_sample": {},
+   "missing": []
+  },
+  "preds_sha256": "2c0e9c74d3da999db7a92b2d71a12e9ff085b94406f63c67ffa235e889ca2f58",
+  "manifest_sha256": "f13e421c325e6afe2ee4b715499e828829ea09c86c7aa826bdbc8de6348df33b"
+ },
+ "amrfinder_provenance": {
+  "created": "2026-10-31T03:31:44Z",
+  "tool": "AMRFinderPlus",
+  "software_version": "4.2.7",
+  "database_version_output": "Software directory: '/home/lessray/miniforge3/envs/amr/bin/'\nSoftware version: 4.2.7\nDatabase directory: '/home/lessray/miniforge3/envs/amr/share/amrfinderplus/data/2026-08-07.1'\nDatabase version: 2026-08-07.1",
+  "reports_dir": "/home/lessray/bvbrc_assemblies/amrfinder",
+  "n_reports_in_dir": 22866,
+  "aggregate_stats": {
+   "n_manifest": 2676,
+   "n_covered": 2676,
+   "n_missing": 0,
+   "missing_sample": [],
+   "unmapped_terms_sample": {}
+  },
+  "preds_sha256": "62dc298b8688c8a8cc8f6f4aec3f69846586ba014a20565c5c5e01871d75d882",
+  "manifest_sha256": "f13e421c325e6afe2ee4b715499e828829ea09c86c7aa826bdbc8de6348df33b",
+  "reports_mtime_newest": 1791631910.3670228
+ }
+}

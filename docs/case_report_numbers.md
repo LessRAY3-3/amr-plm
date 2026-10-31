@@ -106,8 +106,11 @@ auroc,ci_lo,ci_hi
 2026-10-26 起**废止**；四行 CI 统一 **B=10,000**（producer
 `scripts/rv01_prosst_g3b_ci.py`）。行键 `masked_marginal_dllr` 沿用原表
 "打分器 dllr 行"语义，ProSST 实为结构 token ΔLLR（非序列 masked-marginal），
-行名只为表格可并。另：预注册 G3b 判据还含 **WT-LR 基线与差值 CI**，均**未执行**，
-故 G3b **不称完整预注册 PASS**（只报点估计优势）。
+行名只为表格可并。另：预注册 G3b 判据含的 **WT-LR 基线与差值 CI 已补跑
+（2026-10-31，阴性）**：WT-LR OOF AUROC 0.7372；6B（0.7578）vs WT-LR
+Δ=**+0.0206 [−0.1404, 0.1672]**，对 onehot_Ω-loop / onehot_known-decision
+两口径 ΔCI_lo 亦 ≤0，`g3b_full_prereg_pass=False`——G3b **仍不称完整预注册
+PASS**（基线齐、判定不通过）。
 
 top-40 富集（位置报告）：esm2 1/40、600m 2/40、6b 3/40（原表）；
 **prosst 0/40（本卷宗补算，未入 v2 表——任务未要求该行）**。
@@ -136,7 +139,7 @@ LOG 10-17 原文："D178Y dllr=−0.767，排名 5215/5567（偏低侧）——P
   重拟合 + grouped paired bootstrap B=10,000）。历史 "0/34"（漏计 tier3）与
   "0/29"（tier1/4 未收时）均废止。as-executed：五档跑 random 折（+ ft03
   genome_clonal 救援 0/19）；**family 折 2026-10-27 已收菜（见下）**；
-  **time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 已完成）**，不称四切分完整验证；
+  **time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 已完成）**——**已验收（2026-10-31）：四切分 as-executed 收口**（random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11；预注册 10-seed+TOST±0.02 vs as-executed 3-seed+TOST±0.01）；
   TOST = 3-seed、±0.01（预注册 10-seed、±0.02）。
 
 **family 折（2026-10-27 收菜）**：39 格×3 模型分母齐，TOST（±0.01，
@@ -148,7 +151,7 @@ n_test=275、3-seed：tier4 fullFT-600M Δ=**+0.183739** [0.112557, 0.256915]
 [0.084945, 0.239771]（0.823964 / 0.661354）。CI 全正，**真实 family 外推
 正向证据**（非异常）；random 0/39 保留；**time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11）**——
 整体 random 全阴、
-family 两格正向、time 0 superior/6 equiv/1 inferior，不称四切分完整验证。
+family 两格正向、time 0 superior/6 equiv/1 inferior，**已验收（2026-10-31）：四切分 as-executed 收口**（random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11）。
 
 **RQ5（现行 3-seed 主口径）**：
 - ft03 预测 CAZ-AVI R ∧ meropenem S，携带排除等位基因组中：

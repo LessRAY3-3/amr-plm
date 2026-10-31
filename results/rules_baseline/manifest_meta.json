@@ -1,0 +1,24 @@
+{
+ "created": "2026-10-31T03:29:52Z",
+ "split": "genome_clonal",
+ "cells": 17,
+ "cell_label_rows": 12626,
+ "test_genomes": 2676,
+ "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+ "g1_sha256": "2685a88c0f30fcc56149461b021ea969c0e069f4908f044ac8c3b510609b573e",
+ "split_csv_sha256": "4e28b488f904989e8bebc3da86fbc3ffb14f4e274c84a650e39f79d316ea7de8",
+ "mapping_rows": 37,
+ "panel_drugs": [
+  "ampicillin",
+  "piperacillin/tazobactam",
+  "cefotaxime",
+  "ceftazidime",
+  "ceftriaxone",
+  "aztreonam",
+  "meropenem",
+  "imipenem",
+  "ertapenem",
+  "cefpodoxime",
+  "ceftazidime/avibactam"
+ ]
+}

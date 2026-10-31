@@ -176,6 +176,11 @@ def main(argv: list[str] | None = None) -> int:
         "n_boot": args.n_boot,
         "seeds": args.seeds,
         "splits": args.splits,
+        "splits_dir": str(args.splits_dir),
+        "splits_npz_sha256": {
+            split: sha256_file(args.splits_dir / (split + ".npz"))
+            for split in args.splits.split(",")
+        },
         "models": args.models,
         "G2_binding_split": "genome_clonal",
         "presence_note": (

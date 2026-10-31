@@ -1,0 +1,9 @@
+{
+ "finished": "2026-10-31T06:32:56Z",
+ "elapsed_s": 9953.1,
+ "n_genomes": 2676,
+ "n_ok": 2529,
+ "n_skip": 147,
+ "n_failed": 0,
+ "failed_sample": {}
+}

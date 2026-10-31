@@ -94,8 +94,8 @@
 
 ## 今晚补跑 / 外部待办（未关闭；方案见 `docs/rerun_plan_2026-10-26.md`）
 
-1. **P1：G4 family/time 五档补跑**（**family 已完成并独立验证；time 已于
-   2026-10-31 收齐**）：**family 收口（2026-10-27）**——五档 delta + 原始 metrics +
+1. **P1：G4 family/time 五档补跑**（**已收口：family 已完成并独立验证；time 已于
+   2026-10-31 收齐并随四切分 as-executed 验收（2026-10-31）**）：**family 收口（2026-10-27）**——五档 delta + 原始 metrics +
    provenance **全 PASS**；**39 格×3 模型分母齐**；`g4_tost_summary_family.csv`
    （sha256 `0e5ac738…ca46de`）TOST ±0.01、B=10,000、95%CI 保守口径：
    equiv **0** / inferior **8** / superior **2** / uncertain **6** /
@@ -108,7 +108,7 @@
    tier1/tier4 各 **15 行**（6 OK + 6 NO_DATA + 3 SCT）、ft03 **57 行**
    （24 OK + 27 SCT + 6 UNAVAILABLE_TRAIN）；远端原始 metrics/provenance
    **已取回并对照**。random 原 0/39 strict flip 保留；整体 **random 全阴、
-   family 两格正向**、time 0 superior/6 equiv/1 inferior（已收齐 2026-10-31），**不得称四切分完整验证**（验收前仍不得称），**禁止把
+   family 两格正向**、time 0 superior/6 equiv/1 inferior（已收齐 2026-10-31），**已验收（2026-10-31）：四切分 as-executed 收口**（random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11；预注册 10-seed+TOST±0.02 vs as-executed 3-seed+TOST±0.01 照旧标注），**禁止把
    "所有切分都基线更强"写成结论**。结果由主 agent force-add（tier1/tier4
    delta+json+sha、五档 merged metrics/preds+sha、
    `g4_tost_summary_family.csv`+sha）。
@@ -130,7 +130,7 @@
    merge → 自动 24 计算 `ft_tier1_time`/`ft_tier4_time`。输入齐全、无其他
    训练并发、SAE 已完成；PID 时点记录。**五档 delta 已齐、
    `g4_tost_summary_time.csv` 已产出（sha256 c1af2e24…）**：39 格 TOST
-   6/1/0/21/11（0 superior/6 equiv/1 inferior），总验收待用户；time 目录/ckpt 独立、
+   6/1/0/21/11（0 superior/6 equiv/1 inferior），**已验收（2026-10-31，四切分 as-executed 收口）**；time 目录/ckpt 独立、
    不覆盖 random/family。
    **time 净化敏感性已完成（2026-10-28，非待办）**：`dedup95_purged_time`
    （base=time，test 2745 行逐元素不变，train 57919→16241 行，共享簇=0；
@@ -145,18 +145,32 @@
    dedup95_purged_time 条）。**time balanced 不采用**（修复 excluded 不
    回流后仍 1839 test、Kp CAZ-AVI test=0、per-cell 巨偏差，仅诊断不入库；
    见"本轮已修"第 9 条最终策略）。
-2. **P0c：G3b WT-LR 基线 + 差值 CI**（需前置：代码今夜派、判定前需确认 WT-LR
-   口径）：未执行前 G3b **不得称完整预注册 PASS**。
+2. **P0c：G3b WT-LR 基线 + 差值 CI**（**已 as-executed 补跑，2026-10-31，
+   m4air**）：`scripts/zs_02b_wtlr_delta_ci.py` 按 rerun_plan §4 建议口径
+   实现（WT-LR 口径仍**未逐行确认**，歧义声明入脚本 docstring +
+   provenance；不改原文档定义）。结果：**WT-LR OOF AUROC 0.7372**；6B
+   （0.7578）对 onehot_Ω-loop / onehot_known-decision / WT-LR 的位点分组
+   paired ΔCI（B=10,000）**CI_lo 全部 ≤ 0**（+0.154 [−0.030, 0.320] /
+   +0.146 [−0.034, 0.301] / +0.021 [−0.140, 0.167]）——`g3b_full_prereg_
+   pass=False`，**G3b 仍不得称完整预注册 PASS**（阴性结果，LOG 2026-10-31
+   P0c 条）。产物 `results/g3b_kpc2/g3b_wtlr_delta_ci_B10000.csv`
+   （sha256 `8b7b952c…a93cfe`）+ provenance json。
 3. **29 summary_full producer 仍阻塞**（不应盲派）：`summary_full.csv` 的
    group 列分组词表/成员自相矛盾（9HIV1/9INFA 被标 `enzyme_microbe`，与
    `zs_05_full_pgym.py` VIRAL_ORG 规则冲突；产物词表与代码词表不同）——
    须先取得**权威 assay→group 映射**（ProteinGym reference file + UniProt
    taxonomy 双源一致），**绝不猜分组**；在此之前**不能称已修**，29 分组结论
    不得引用。
-4. **G2 rules 工具基线未跑**（不应盲派；外部实验）：RGI/AMRFinderPlus rules
-   线无同切分评测；G2 判定（0/17 未过）是在 presence-logreg/rf/xgb +
-   pooled_kmer 对照下成立的。需 CARD/RGI 生产环境 + drug-class 映射签核
-   （runbook §8.2）。
+4. **G2 rules 工具基线（2026-10-31 as-executed 已跑，映射待签核）**：
+   `scripts/29b_rules_baseline.py` 已在 genome_clonal 17 PASS 格补齐规则线
+   （RGI 6.0.8 + CARD 4.0.2 on win4070；AMRFinderPlus 4.2.7 + DB
+   2026-08-07.1 复用 win4070 报告 + m3 12 基因组 spotcheck 48/48 一致）：
+   AMRFinderPlus AUROC 中位 0.804（对 presence-logreg 0/17 反超、10 worse /
+   7 equiv）、RGI ≈0.5（广谱调控-efflux class 词致近恒 R；0/17 反超、
+   17 worse）——**最强非 pLM 仍是 presence，G2 判定（0/17 未过）不变**。
+   遗留：`results/rules_baseline/drug_class_mapping.csv` 的 drug-class→主表
+   药映射**仍待用户签核**（runbook §8.2 阻塞条件只余此项）；引用须带
+   as-executed + 映射注记。详见 LOG 2026-10-31 G2 rules 条。
 5. **嵌套 ft01 结果树（`amr-plm/results/ft01/`，gitignored、未跟踪）**：
    疑似跑错 cwd 的残留树，可能是唯一实验产物——**保留不删**；待人工核对内容
    是否与 `results/ft01` / `results/ft_paired_delta` 重复后归档或删除。

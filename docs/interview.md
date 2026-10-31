@@ -38,8 +38,10 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
   11 格显著性翻转）；原 random 0/17 在 balanced
   与 ANI99 grouped 下不完全稳健，但 ANI99 grouped **不支持"pLM 全面胜出"**
   ——引用需带注记，不是全面翻盘；time balanced 不采用（原 time 队列继续）；
-  预注册的
-  RGI/AMRFinderPlus **规则工具对照未跑**（as-executed 偏差）——被追问就照直说。
+  预注册的 RGI/AMRFinderPlus 规则工具对照**已补跑（2026-10-31）**：rgi
+  中位 AUROC 0.500（0 正/17 显著负）、amrfinderplus 中位 0.804（0 正/10 负/
+  7 等效）——**规则工具不敌 presence logreg 基线**（引用带 as-executed +
+  drug-class 映射注记；不得说成"pLM 胜出"——pLM 嵌入同样 0/17）。
 - **终判怎么答**：主表 1 的核心是 **random 与克隆切分的落差**（"random vs
   clone"时刻，presence 中位 AUROC 0.96–0.98）；G2（genome_clonal 上冻结嵌入
   ΔCI_lo>0 vs 最强非 pLM 基线）**未过：0/17 格** → 主线切研究 B。诚实切分下
@@ -60,8 +62,10 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
 - **终判怎么答**：G3a（TEM-1 per-assay Spearman ≥ ESM2-650M 同题参考 − 0.02）
   **8/8 PASS**（6B−ESM2 ΔSpearman +0.020~+0.056，CI 下界全正）；G3b（KPC-2
   5,567 单突变 vs 37 beneficial）6B AUROC **0.758**，点估计高于 one-hot 与随机
-  ——但预注册的 **WT-LR 基线与差值 CI 未执行**，**不得称完整预注册 PASS**
-  （照直说）。全库扫描（189 assay）三模型平局、逐 assay 异质——"零样本在临床
+  ——预注册的 **WT-LR 基线与差值 CI 已跑（2026-10-31，阴性）**：vs WT-LR
+  （OOF 0.7372）Δ=+0.021 [−0.140, 0.167]，对 one-hot 两口径 ΔCI_lo 亦 ≤0，
+  **g3b_full_prereg_pass=False，仍不得称完整预注册 PASS**（基线齐、判定
+  不通过；照直说）。全库扫描（189 assay）三模型平局、逐 assay 异质——"零样本在临床
   耐药预警的边界"章节按此成文。
 
 ### RQ3 · 冻结嵌入 / LoRA / 全量微调，小数据下谁值得？
@@ -84,7 +88,10 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
   敏感性已完成）**。预注册是 10-seed ±0.02。诚实答案即
   "random 上监督微调无可辩护增量；family 外推有两格正向证据；time 折已收齐
   （2026-10-31：0 superior/6 equiv/1 inferior）"，
-  整体**不称四切分完整验证**，**不要说"所有切分都基线更强"**。
+  整体**已验收（2026-10-31）：四切分 as-executed 收口**（random 0/39、
+  genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11；预注册
+  10-seed+TOST±0.02 vs as-executed 3-seed+TOST±0.01 照旧标注），
+  **不要说"所有切分都基线更强"**。
 
 ### RQ4 · 模型（及 SAE 拆出的单特征）关注的位点是否落在已知耐药决定簇？
 
@@ -250,14 +257,16 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
   2026-10-27 另报**：39 格 TOST 0 等价 / 8 劣 / **2 优** / 6 不确定 /
   23 不可评估，两格优均 E. coli ceftazidime logreg（CI 全正，真实正向
   证据）；**time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 已完成）**。
-  as-executed 边界：random + family 已收菜、time 已收齐（2026-10-31），**不称四切分
-  完整验证**；**禁止说"所有切分都基线更强"**（family 有两格 CI 全正）；
+  as-executed 边界：random + family 已收菜、time 已收齐（2026-10-31），
+  **已验收（2026-10-31）：四切分 as-executed 收口**（random 0/39、
+  genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11）；
+  **禁止说"所有切分都基线更强"**（family 有两格 CI 全正）；
   TOST 3-seed ±0.01（预注册 10-seed ±0.02）。
 - **RQ5 报 18.16%±2.42pp（3-seed 主口径，s42-filtered/s43/s44、ddof=1）**；
   17.96%±3.4pp 为历史双 seed 敏感性参考，17.7±2.4%（fleet）与 18.0±2.4%
   （ddof=0）废止；s42 是 joint 口径复算、不是重训。
 - **ProSST G3b CI 用 B=10,000 [0.369, 0.551]**（0.461）；B=1000 旧值废止。
-- **G3b 不得称完整预注册 PASS**（缺 WT-LR 基线与差值 CI），只报点估计。
+- **G3b 不得称完整预注册 PASS**（2026-10-31 已补 WT-LR 基线与 ΔCI，阴性：vs WT-LR OOF 0.7372 Δ=+0.021 [−0.140, 0.167]，ΔCI_lo≤0——**基线齐、判定不通过**，不再是"缺基线"）。
 - **G5 = GO for exploratory hypothesis generation；NO-GO for validated/adopted
   design**：ESM3 生成线作为低成本探索工具正式保留（可入展望/后续候选生成）；
   S181T 只能说 **"唯一湿实验验证候选（candidate, not validated）"**，不得说
@@ -266,7 +275,8 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
   生物学重复 + 预注册判定阈值（均未做，不虚构）。
 - **决策门状态按 `methodology.md` 的终判表报**（G2 未过 / G3a PASS / G3b 未达
   完整预注册 PASS / G4 random 0/39 + family 两格 superior（time 已收齐
-  2026-10-31：0 superior/6 equiv/1 inferior） /
+  2026-10-31：0 superior/6 equiv/1 inferior；**已验收 2026-10-31：四切分
+  as-executed 收口**） /
   G5 双轨：探索 GO、采纳 NO-GO）。
 - **sha256 只证明字节一致，不证明标签真实**：双机拉取 sha256 一致只说明传输/存储
   无损；标签真实性靠来源三级分类（`confirmed_laboratory` / `predicted` /
@@ -276,3 +286,26 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
 - **CAZ-AVI 严格 lab-only 口径 = Ec 107 / Kp 260 基因组（均 <300）**：按 G1 门
   是**设计内的案例研究药，不进主表**；旧的"Kp CZA 760 达标"（行数/非 lab-only）
   与 "n=292/104"（无可核实定义）均已废止，任何场合不再引用。
+
+## 7. 简历条目块（2026-10-31 G4 验收后收口口径，简历/BD 用）
+
+> 本节是**简历与自我介绍的推荐措辞**（口径与 §2/§6、`methodology.md` 终判表
+> 一致）；旧简历口径"MMseqs2 聚类去近重复"**废止不再使用**——MMseqs2 40%
+> 建簇未用作切分键、95% 去重是事后敏感性，防泄漏的主口径另有其物，照下述写。
+
+- **防泄漏切分体系（原"MMseqs2 聚类去近重复"口径废止）**：**MLST ST-clone
+  分组与切分契约**——四切分（random / genome_clonal = MLST ST-clone split /
+  family 外推 TEM+SHV→CTX-M / time ≤2017|2018–2023）冻结入库、contract 校验、
+  复现失败即 abort；1,523 个 UNMAPPED 基因组按独立单例组保守处理。
+- **近重复校正**：**Mash ANI99 全基因组簇 grouped bootstrap 零损失校正
+  （219 簇）**——Mash 2.3（k=21、sketch 1000、d≤0.01）聚 219 个全基因组簇，
+  CI 按近重复簇重采样；base random train/test 51017/12670/0 零损失不变；
+  原随机切分指标（0/17）在该口径下不完全稳健、但 ANI99 grouped 也不支持
+  "pLM 全面胜出"，引用带敏感性注记。
+- **G4 四切分 as-executed 验证（已验收 2026-10-31）**：**random 0/39、
+  genome_clonal 救援 0/19、family 2 superior（39 格 TOST 0/8/2/6/23）、
+  time 0 superior/6 equiv/1 inferior（39 格 TOST 6/1/0/21/11）**——预注册
+  10-seed+TOST±0.02 vs as-executed 3-seed+TOST±0.01 如实标注；**禁说
+  "所有切分都基线更强"、禁说"pLM 全面胜出"**；family 两格 superior 均为
+  E. coli ceftazidime logreg（CI 全正），如实报为 family 外推正向证据，
+  不外推为 family 全面翻盘。
