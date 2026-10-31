@@ -1,0 +1,15 @@
+{
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "inventory": "/Users/leisirui/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+  "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+  "delta_definition": "auroc_ft - auroc_presence on the ft test population, paired grouped bootstrap",
+  "population_note": "pairing population = ft model's own eval genomes; presence side predicts the same genomes",
+  "n_boot": 10000,
+  "seeds": "42,43,44",
+  "n_seeds": 3,
+  "seed_policy": "preds seed-file set must equal --seeds exactly per cell/split (identity, not count); missing/duplicate seeds fail closed",
+  "models": "logreg,rf,xgb",
+  "splits": "time",
+  "preds_pattern": "results/ft_tier1_time/*/s*/preds_time.csv",
+  "dump_preds": null
+}

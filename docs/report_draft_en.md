@@ -276,11 +276,12 @@ uncertain / 23 not-evaluable. Both superior cells are E. coli ceftazidime
 Δ=+0.183739 [0.112557, 0.256915] (AUROC_ft 0.845093 vs presence 0.661354);
 ft03 multitask Δ=+0.162610 [0.084945, 0.239771] (0.823964 vs 0.661354) —
 **real family-extrapolation positive evidence, not a bug**, and not a
-family-wide flip. The random-fold 0/39 is retained. **The time fold is
-running** (m3 duplex; companion `dedup95_purged_time` purged sensitivity
+family-wide flip. The random-fold 0/39 is retained. **The time fold was
+collected on 2026-10-31: 39-cell TOST 6/1/0/21/11 (0 superior, 6 equivalent,
+1 inferior)** (m3 duplex; companion `dedup95_purged_time` purged sensitivity
 completed, 9 evaluable cells — original time absolute metrics need cautious
 interpretation). Overall: random all-negative, family two positive cells, time
-running — no four-split-complete claim, and "the baseline is stronger on
+0 superior / 6 equivalent / 1 inferior — no four-split-complete claim, and "the baseline is stronger on
 every split" must not be stated as a conclusion. TOST used 3 seeds and ±0.01
 bounds (pre-registered: 10 seeds, ±0.02).
 
@@ -382,9 +383,9 @@ calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan: 6B 0.758,
 point-estimate reporting only) · G4 fine-tuning economics **random 0/39 five
 tiers** (final 2026-10-24; plus ft03 genome_clonal rescue) **+ family fold
 2026-10-27: two superior cells** (E. coli ceftazidime, logreg, CI entirely
-positive; 39-cell TOST 0/8/2/6/23); **time fold running** (m3 duplex; companion
+positive; 39-cell TOST 0/8/2/6/23); **time fold collected on 2026-10-31: 39-cell TOST 6/1/0/21/11 (0 superior, 6 equivalent, 1 inferior)** (m3 duplex; companion
 `dedup95_purged_time` purged sensitivity completed, 9 evaluable cells) — overall
-random all-negative / family two positive cells / time running; no
+random all-negative / family two positive cells / time 0 superior / 6 equivalent / 1 inferior; no
 four-split-complete claim (docs/rerun_plan_2026-10-26.md) ·
 G5 generative design **dual verdict: GO for exploratory hypothesis generation;
 NO-GO for validated/adopted design** (S181T candidate, not validated;

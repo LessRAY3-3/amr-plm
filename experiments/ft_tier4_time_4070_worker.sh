@@ -16,6 +16,9 @@
 #
 # Runs unattended: m4air is not needed for sync (4070 -> m3max direct ssh).
 set -u
+# 2026-10-31: allocator-only fix after ertapenem s42 fragmentation OOM
+# (1.45 GiB reserved-but-unallocated; no argv/hyperparameter change).
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 cd ~/amr-plm || exit 1
 M3="leisirui@leisiruideMacBook-Pro.local"
 PY="$HOME/miniforge3/envs/amr/bin/python"
@@ -37,6 +40,10 @@ sync_seed() {  # $1=slug $2=seed $3=jobname
 
 run_seed() {  # $1=slug $2=seed $3=species $4=drug $5=jobname
   local log="logs/ft_queue_time_$5.log"
+  if ssh -o ConnectTimeout=15 "$M3" "test -f amr-plm/logs/ft_queue_m3_time_done/$5.done" 2>/dev/null; then
+    echo "[worker] SKIP $5 (done marker already on m3) $(date -Iseconds)" >> "$log"
+    return 0
+  fi
   echo "[worker] START $5 $(date -Iseconds)" >> "$log"
   "$PY" scripts/ft_02_fullft_esmc300m.py \
     --seeds "$2" --outer-fold time \

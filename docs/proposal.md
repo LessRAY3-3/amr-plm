@@ -335,7 +335,7 @@ v3 的"MMseqs2 40% 簇切分"并入 protein_family 行；研究 A 不再以蛋�
 | 2 | G4：**10-seed 标定 + TOST 等价界 ±0.02**（§6 阶段 6 / 决策门总表） | **3-seed + TOST 等价界 ±0.01**（`scripts/28_g4_tost.py`）；五档 **0/39**（严格翻盘判据 ΔCI_lo>0） | 结论方向不变（无一格可信增益）；引用必须带 as-executed 口径；预注册 10-seed 不追溯补跑 |
 | 3 | G2：最强非 pLM 基线 = **3-mer / 规则工具取强**（RGI / AMRFinderPlus） | **规则工具线未跑**；对照 = presence-logreg/rf/xgb 头 + pooled_kmer 重建基线（`scripts/27_kmer_recon_baseline.py`） | G2 判定（genome_clonal ΔCI_lo>0 格数 0/17，未过）在此对照下成立；"vs 规则工具"字样不得引用 |
 | 4 | 数据工程规范 1：**95% 一致性去近重复**（训练用）+ 40% 建簇（切分用）（§3） | **95% 去重原未执行**（历史 waiver）；**2026-10-28/30 已补做并收口**——等位正式 random 敏感性 = **`dedup95_balanced`**（balanced train/test/excluded=51017/12670/0 与 base 相同、共享簇=0；15 格配对 logreg 0 显著正/7 显著负/8 不确定等）；**全基因组最终口径 = `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**（Mash 2.3 得 219 簇、train/test 51017/12670/0 不变、purge 仅诊断 train 747/915；22 格配对 logreg 2/6/14、rf 0/21、xgb 4/1/17；time 折同口径（零损失，57919/2745/3023 不变）39 OK 格 logreg 1/5/7、rf 2/2/9、xgb 2/1/10、11 格显著性翻转）；time balanced 不采用（原 time 队列继续）；40% 建簇未用作切分键 | **不改 audit_v3/原四折/原门判/当前 time 队列**；原 random 0/17 在 balanced/ANI99 grouped 下也不完全稳健、但 ANI99 grouped 不支持"pLM 全面胜出"、引用带敏感性注记；**绝不写"所有切分基线更强"或"pLM 全面胜出"**（LOG 2026-10-28/30） |
-| 5 | 每个主实验跑**全套四切分**（§5 统计规矩） | G4 五档实跑 **random** 折（+ ft03 **genome_clonal 救援折**，0/19 同判）与 **family 折（2026-10-27 收菜：39 格 TOST 0/8/2/6/23，两格 superior）**；**time 折运行中**（m3 双工；配套 `dedup95_purged_time` 净化敏感性已完成） | 收齐并验收前 G4 **不能称四切分完整验证**；整体 = random 全阴、family 两格正向、time 运行中；**禁止把"所有切分都基线更强"写成结论**（family 有两格 CI 全正）；补跑方案 `docs/rerun_plan_2026-10-26.md`（P1），time 收口后回写 |
+| 5 | 每个主实验跑**全套四切分**（§5 统计规矩） | G4 五档实跑 **random** 折（+ ft03 **genome_clonal 救援折**，0/19 同判）与 **family 折（2026-10-27 收菜：39 格 TOST 0/8/2/6/23，两格 superior）**；**time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 `dedup95_purged_time` 净化敏感性已完成）** | 四切分 as-executed 已凑齐、验收前 G4 仍不能称四切分完整验证；整体 = random 全阴、family 两格正向、time 0 superior/6 equiv/1 inferior；**禁止把"所有切分都基线更强"写成结论**（family 有两格 CI 全正）；补跑方案 `docs/rerun_plan_2026-10-26.md`（P1），已收口（2026-10-31） |
 | 6 | genome_clonal = BV-BRC `mlst` 序列型，缺失 fallback mash（§5 切分矩阵） | 实际 = **MLST ST-clone split**（物种前缀 ST 克隆组）；mash fallback 未用上；**1,523 个 UNMAPPED 基因组按独立单例组**处理 | 正名不改 artifact key/数组/校验和；**不是 40% identity 隔离**；UNMAPPED 单例稀释克隆集中度，按保守方向解读 |
 | 7 | RQ5 多任务 trade-off 主结果（3-seed 口径） | **已补齐 3-seed 主口径 18.16%±2.42pp**（s42-filtered/s43/s44、ddof=1，n_carrier=334/折；s42 为 joint 口径复算、非重训，`scripts/rv02b_rq5_3seed.py`） | 双 seed 17.96%±3.4pp 降为历史敏感性（`results/ft03/rq5_final.txt` 留档）；实测对照 Kp 0/46 |
 | 8 | 阶段 9 生成设计 → G5 采信 | **G5 双轨（2026-10-26）**：**GO for exploratory hypothesis generation**——ESM3 生成线作为低成本探索工具正式保留（96 生成→13 过闸、S181T 唯一双打分器正向支撑探索用途），可入展望/后续候选生成；**NO-GO for validated/adopted design**——多模型打分不能替代实验，S181T 仅 `candidate, not validated` | 不得写"已验证/已采纳设计/临床可用"；升级 validated 须同载体同宿主 WT 对照、测序确认、CAZ-AVI/ceftazidime/meropenem MIC ≥3 次独立生物学重复 + 预注册判定阈值（均未做，不虚构结果）；许可按 `licenses/ESM3-open.LICENSE` 快照表述（非商用 + "ESM" 命名 + "Built with ESM" 标注；企业/商用另行签约，不作无限制商用断言） |
@@ -367,6 +367,6 @@ equiv 0 / inferior 8 / **superior 2** / uncertain 6 / not_eval 23——两格
 superior 均 E. coli ceftazidime logreg（tier4 Δ=+0.183739 [0.112557,
 0.256915]、ft03 Δ=+0.162610 [0.084945, 0.239771]，n_test=275、3-seed、
 CI 全正），为**真实 family 外推正向证据**（非异常）；random 原 0/39 保留；
-**time 运行中（m3 双工）**——整体 = random 全阴、family 两格正向、
-time 运行中，**维持"非四切分完整验证"**，**禁止把"所有切分都基线更强"写成结论**（runbook §5、
+**time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11）**——整体 = random 全阴、family 两格正向、
+time 0 superior/6 equiv/1 inferior，**维持"非四切分完整验证"**，**禁止把"所有切分都基线更强"写成结论**（runbook §5、
 LOG 2026-10-27）。

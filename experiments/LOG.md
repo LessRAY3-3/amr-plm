@@ -10,6 +10,38 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-10-31 · G4 time 折收菜：五档 TOST 39 格分母齐——0 superior / 6 equiv / 1 inferior（m3max + win4070 + m4air）
+
+- **问题（G4 补跑 P1 time 折收口）**：time 折五档 delta + TOST 收齐后，
+  四切分整体图景是什么？
+- **执行链**：tier1/tier4 time 训练 **30/30 ALL DONE**（m3 serial +
+  win4070 offload；含 1 个边界重复 seed，最终产物取 m3max 版本）→
+  `scripts/24_ft_paired_delta.py --family ft_tier1_time / ft_tier4_time`
+  各 **15 行（12 OK）** → ft01/ft02/ft03_time delta 汇自 win4070 33-job
+  收官既有产物 → `experiments/g4_tost_fold.py --fold time` →
+  `results/ft_paired_delta/g4_tost_summary_time.csv`（39 行，sha256
+  **c1af2e2453bb…**，跨机校验一致）。
+- **headline 数字（TOST ±0.01、B=10,000；顺序 equiv/inferior/superior/
+  uncertain/not_eval）**：evaluable 28 / not_eval 11。tier1 frozen-600M
+  +head **0/0/0/4/1**；tier2 LoRA-600M **1/0/0/3/1**；tier3 fullFT-300M
+  **2/0/0/2/1**；tier4 fullFT-600M **2/0/0/2/1**；tier5 multitask
+  **1/1/0/10/7**；**TOTAL 6/1/0/21/11**。对比 family **0/8/2/6/23**、
+  random **0/39**。3-seed mean ± std = N/A（Δ+TOST 口径）。
+- **结论**：time 折 **0 格 superior**（与 random 一致，不支持"pLM 胜出"），
+  但 **6 格 TOST 等效、仅 1 格 inferior**，family 另有 2 格 superior——
+  **仍禁止写"所有切分都基线更强"或"pLM 全面胜出"**。**四切分 as-executed
+  已收齐**（random 0/39 + genome_clonal 救援 0/19 + family 2 superior +
+  time 0 superior/6 equiv/1 inferior）；**"完整验证"表述待用户验收后定**，
+  预注册（10-seed + TOST ±0.02）与 as-executed（3-seed + TOST ±0.01）
+  差异照旧如实标注。
+- **署名（跨机产物归属）**：tier2/3/5 time 训练与 delta = **win4070**；
+  tier1/tier4 time 训练 = **m3max**（+win4070 承担 ceftazidime×3、
+  ertapenem s43/s44；ertapenem s42 两机各跑一遍、最终产物取 m3max 版）；
+  delta 汇总与 TOST = **m3max**；编排/文档 = **m4air**。OOM 恢复
+  （`expandable_segments`、零超参改动）见 2026-10-30 夜条附记。
+- **commit**：`pending (base d42c29b)`
+- **产出机器署名**：m3max + win4070 + m4air。
+
 ## 2026-10-30 (夜) · time 折 ANI99 grouped bootstrap 敏感性 + tier4 time 跨机派工（m4air + win4070）
 
 - **问题（P2 全基因组去重收口续）**：time 折的 paired CI 是否同样需要按
@@ -45,6 +77,13 @@
   **m3 队列继续 aztreonam×3**（顺序自然错开）。4070→m3 直连 SSH 已配，
   无需 m4 在线。tier4 time 的 ceftazidime/ertapenem seeds **署名 win4070**，
   aztreonam seeds 署名 m3max。
+- **OOM 事件与恢复（2026-10-31 02:57–04:30，win4070）**：ertapenem s42
+  首 epoch CUDA OOM（碎片化：7.46GiB 在用、其中 **1.45GiB reserved-but-
+  unallocated**），worker 按 fail-stop 停机留证。**恢复不改任何超参/argv**：
+  仅加 `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`（纯分配器行为、
+  无数值影响）+ marker 幂等跳过（已同步 seed 不重跑）；04:30 重派后越过
+  原 OOM 点正常训练。若复现 OOM，ertapenem×3 整格交还 m3 队列兜底（无
+  marker 自动接跑）。ceftazidime s42/s43/s44 已完成并同步（署名 win4070）。
 - **commit**：`pending (base 55ecd0a)`
 - **产出机器署名**：m4air（切分、bootstrap、文档）+ win4070（派工执行，
   进行中）。

@@ -80,10 +80,10 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
   6 不确定 / 23 不可评估——两格优均 E. coli ceftazidime logreg（tier4
   Δ=+0.1837 [0.1126, 0.2569]、ft03 Δ=+0.1626 [0.0849, 0.2398]，n_test=275、
   CI 全正），**真实 family 外推正向证据、不是异常**，不得淡化也不得说成
-  family 全面翻盘；**time 运行中（m3 双工；配套 dedup95_purged_time 净化
+  family 全面翻盘；**time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 净化
   敏感性已完成）**。预注册是 10-seed ±0.02。诚实答案即
-  "random 上监督微调无可辩护增量；family 外推有两格正向证据；time 运行中
-  （尚无收菜结果）"，
+  "random 上监督微调无可辩护增量；family 外推有两格正向证据；time 折已收齐
+  （2026-10-31：0 superior/6 equiv/1 inferior）"，
   整体**不称四切分完整验证**，**不要说"所有切分都基线更强"**。
 
 ### RQ4 · 模型（及 SAE 拆出的单特征）关注的位点是否落在已知耐药决定簇？
@@ -249,8 +249,8 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
 - **G4 random 折报 0/39（五档）**，"0/34""0/29"是废止口径；**family 折
   2026-10-27 另报**：39 格 TOST 0 等价 / 8 劣 / **2 优** / 6 不确定 /
   23 不可评估，两格优均 E. coli ceftazidime logreg（CI 全正，真实正向
-  证据）；**time 运行中（m3 双工；配套 dedup95_purged_time 已完成）**。
-  as-executed 边界：random + family 已收菜、time 运行中，**不称四切分
+  证据）；**time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 已完成）**。
+  as-executed 边界：random + family 已收菜、time 已收齐（2026-10-31），**不称四切分
   完整验证**；**禁止说"所有切分都基线更强"**（family 有两格 CI 全正）；
   TOST 3-seed ±0.01（预注册 10-seed ±0.02）。
 - **RQ5 报 18.16%±2.42pp（3-seed 主口径，s42-filtered/s43/s44、ddof=1）**；
@@ -265,7 +265,8 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
   同宿主 WT 对照、测序确认、CAZ-AVI/ceftazidime/meropenem MIC ≥3 次独立
   生物学重复 + 预注册判定阈值（均未做，不虚构）。
 - **决策门状态按 `methodology.md` 的终判表报**（G2 未过 / G3a PASS / G3b 未达
-  完整预注册 PASS / G4 random 0/39 + family 两格 superior（time 运行中） /
+  完整预注册 PASS / G4 random 0/39 + family 两格 superior（time 已收齐
+  2026-10-31：0 superior/6 equiv/1 inferior） /
   G5 双轨：探索 GO、采纳 NO-GO）。
 - **sha256 只证明字节一致，不证明标签真实**：双机拉取 sha256 一致只说明传输/存储
   无损；标签真实性靠来源三级分类（`confirmed_laboratory` / `predicted` /

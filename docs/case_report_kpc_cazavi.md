@@ -92,8 +92,7 @@ Kp ceftazidime/avibactam 格（ft03 测试人群 n=49，18R/31S）：
 案例药格上规则工具全胜；五档微调整体严格翻盘 **0/39**（tier1 冻结头 0/5、
 tier2 LoRA-600M 0/5、tier3 fullFT-300M 0/5、tier4 fullFT-600M 0/5、
 tier5 多任务 0/19；as-executed 为 random 折 + ft03 genome_clonal 救援，
-family/time 尚未跑——补跑方案 `docs/rerun_plan_2026-10-26.md`，收齐并验收前
-不称四切分完整验证，见附录 B）。
+family 已于 2026-10-27、time 已于 2026-10-31 收齐——补跑方案 `docs/rerun_plan_2026-10-26.md`，四切分 as-executed 已凑齐、验收前仍不称四切分完整验证，见附录 B）。
 G2 时代"frozen 嵌入反超"的 3 格在微调后全部失守。
 
 ### 3.4 trade-off 预警：微调头系统性高估
@@ -159,8 +158,9 @@ pLM 的增量在零样本功能排序（6B 对 DMS 金标准 0.758、对 ESM2 �
 
 - 翻盘判据：ΔCI_lo > 0；presence 基线在 ft 测试人群重拟合；grouped paired
   bootstrap B=10,000（24 号脚本）；3-seed mean ± std。G4 as-executed：五档
-  只跑 random 折（+ ft03 genome_clonal 救援 0/19），family/time **尚未跑**
-  （补跑方案 `docs/rerun_plan_2026-10-26.md`）——收齐并验收前不称四切分完整
+  只跑 random 折（+ ft03 genome_clonal 救援 0/19），family 已于 2026-10-27、
+  time 已于 2026-10-31 收齐
+  （补跑方案 `docs/rerun_plan_2026-10-26.md`）——四切分 as-executed 已凑齐、验收前仍不称四切分完整
   验证；TOST 为 3-seed、等价界 ±0.01（预注册 10-seed ±0.02）。
 - G3a 指标为 Spearman ρ（非 AUROC）。
 - ProSST G3b 行 CI：**已统一 B=10,000** → 0.461 [0.369, 0.551]

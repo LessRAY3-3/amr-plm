@@ -28,7 +28,7 @@
 > 2/6/14、rf 0/1/21、xgb 4/1/17——原 0/17 非完全稳健但 ANI99 grouped
 > 也不支持"pLM 全面胜出"；
 > random 原 0/39 strict flip 保留。整体 =
-> **random 全阴、family 两格正向、time 运行中（m3 双工）**——**不得称四切分完整验证**，
+> **random 全阴、family 两格正向、time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11）**——**不得称四切分完整验证**，
 > **禁止把"所有切分都基线更强"写成结论**（§5/§10）。SAE pooled-BH **已完成
 > 并取回 m4**：q_pooled 校验通过，全局显著 latent 唯一计数 dict4096=993 /
 > dict32768=3099 / dict1024_l1x5=230 / dict1024_l1x15=218；**四档原 gate
@@ -263,7 +263,7 @@ python scripts/zs_02b_wtlr_delta_ci.py --n-boot 10000  # m3max 或 m4air
 
 ---
 
-## 5. P1 — G4 family/time 补全（**family 已完成并独立验证；time 已启动运行中**）
+## 5. P1 — G4 family/time 补全（**family 已完成并独立验证；time 已于 2026-10-31 收齐**）
 派发口径（2026-10-27 更新）：**family 折已完成并通过独立验证**
 ——五档 delta + 原始 metrics + provenance **全 PASS**；**39 格×3 模型分母齐**；
 `g4_tost_summary_family.csv`（sha256 `0e5ac738…ca46de`）TOST ±0.01、
@@ -280,14 +280,13 @@ SKIP_JOBS 在飞交接，`aa8920a`/`331bdfc`/`75e0be3`；只 kill 旧 parent
 56489/旧 watcher 56562，在跑 s42 PID 56518 epoch 26/30 未中断；新 worker
 63007 双路起 s43/s44 无重复训练，load ~0.45→~1.26；新 watcher 63529
 PPID 1 自动续算 tier1/tier4_time delta；**提速倍数未测、不得宣称 1.4x**；
-win4070 队列 17598/17626/17799 不变），**尚无 time 实验结果**；39 格 time
-总验收待两机五档 delta 收齐后由 m4 执行 `experiments/g4_tost_fold.py
---fold time`。**time 净化敏感性已完成（2026-10-28，`dedup95_purged_time`，
+win4070 队列 17598/17626/17799 不变）。**五档 delta 已齐、`g4_tost_summary_time.csv` 已产出
+（sha256 c1af2e24…）**：39 格 TOST 6/1/0/21/11（0 superior/6 equiv/1 inferior），总验收待用户。**time 净化敏感性已完成（2026-10-28，`dedup95_purged_time`，
 §8.1b）**：配套净化切分+原/净化配对已跑（9 格可评估），**不改原 time 折/
 当前队列/原门判**；原 time 绝对指标谨慎解释；**time balanced 不采用**
 （结构失衡，仅诊断）；family 两格 superior 不受影响。
 random 原 **0/39 strict flip 保留**；整体口径 =
-**random 全阴、family 两格正向、time 运行中（m3 双工）**——**不得称四切分完整验证**，
+**random 全阴、family 两格正向、time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11）**——**不得称四切分完整验证**，
 **禁止把"所有切分都基线更强"写成结论**。**time 结果目录/ckpt 独立，
 不覆盖 random/family**。**绝不覆盖 random 结果与 frozen splits**。
 10-seed ±0.02 预注册口径不在本轮扩大（先 family/time）。
@@ -675,7 +674,7 @@ ruff+pytest）。
 | P0b RQ5 三 seed | **已完成**（s42 复算非重训） | m4air | 已出 18.16%±2.42pp | 已完成 |
 | kmer 38 列再生 | **已完成**（canonical 132×38；legacy30 保留） | m4air | 结果文件 force-add；与 20 号可拼接 | 已完成 |
 | P0c WT-LR+ΔCI | **需前置**（今夜派代码与计算，判定前确认 WT-LR 口径） | m3/m4air | 写 zs_02b + 跑 | 写 1–2 h，跑分钟级 |
-| P1 G4 family/time | **family 已完成并独立验证**（39 格分母齐；TOST 0/8/2/6/23；两格 superior）；**time 运行中——m3 已切双工**（23:28 CST，worker 63007 + watcher 63529，在飞 s42 未中断、load ~0.45→~1.26、**提速未测不得称 1.4x**；win4070 队列不变） | win4070+m3→m4air | time 总验收待五档 delta 收齐后 m4 跑 `g4_tost_fold --fold time`；不称四切分完整验证 | family 已完成；time 双工运行中 |
+| P1 G4 family/time | **family 已完成并独立验证**（39 格分母齐；TOST 0/8/2/6/23；两格 superior）；**time 已收齐（2026-10-31）**：39 格 TOST 6/1/0/21/11，0 superior/6 equiv/1 inferior；tier2/3/5=win4070、tier1/4=m3max（ceftazidime×3 与 ertapenem s43/s44 由 win4070 分担） | win4070+m3→m4air | 五档 delta 已齐、`g4_tost_summary_time.csv` 已产出（sha256 c1af2e24…）；总验收待用户；不称四切分完整验证 | family 已完成；time 已收齐（2026-10-31） |
 | SAE pooled-BH | **已完成并取回 m4**（q_pooled 校验通过；全局显著 latent 993/3099/230/218） | m3→m4air | 16 文件 force-add；gate 阴性结论不变 | 已完成 |
 | 29 assay→group | **不应盲派** | — | 先恢复权威映射（§7），拿到才写 producer | 视映射获取 |
 | P2 95% 去重 | **已收口**：等位 `dedup95_balanced` 正式敏感性；**全基因组最终 = `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**（219 Mash 簇，train/test 51017/12670/0 不变；purge 仅诊断 train 747/915；22 格 logreg 2/6/14、rf 0/1/21、xgb 4/1/17） | m4air | 原 0/17 非完全稳健但 ANI99 grouped 不支持"pLM 全面胜出"；不改原门判；family 0 簇不受影响、time 继续 | 已完成 |

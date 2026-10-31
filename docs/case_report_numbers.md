@@ -136,7 +136,7 @@ LOG 10-17 原文："D178Y dllr=−0.767，排名 5215/5567（偏低侧）——P
   重拟合 + grouped paired bootstrap B=10,000）。历史 "0/34"（漏计 tier3）与
   "0/29"（tier1/4 未收时）均废止。as-executed：五档跑 random 折（+ ft03
   genome_clonal 救援 0/19）；**family 折 2026-10-27 已收菜（见下）**；
-  **time 折运行中（m3 双工；配套 dedup95_purged_time 已完成）**，不称四切分完整验证；
+  **time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 已完成）**，不称四切分完整验证；
   TOST = 3-seed、±0.01（预注册 10-seed、±0.02）。
 
 **family 折（2026-10-27 收菜）**：39 格×3 模型分母齐，TOST（±0.01，
@@ -146,9 +146,9 @@ uncertain 6 / not_eval 23（`g4_tost_summary_family.csv` sha256
 n_test=275、3-seed：tier4 fullFT-600M Δ=**+0.183739** [0.112557, 0.256915]
 （AUROC_ft 0.845093 / presence 0.661354）；ft03 multitask Δ=**+0.162610**
 [0.084945, 0.239771]（0.823964 / 0.661354）。CI 全正，**真实 family 外推
-正向证据**（非异常）；random 0/39 保留；**time 运行中（m3 双工）**——
+正向证据**（非异常）；random 0/39 保留；**time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11）**——
 整体 random 全阴、
-family 两格正向、time 运行中，不称四切分完整验证。
+family 两格正向、time 0 superior/6 equiv/1 inferior，不称四切分完整验证。
 
 **RQ5（现行 3-seed 主口径）**：
 - ft03 预测 CAZ-AVI R ∧ meropenem S，携带排除等位基因组中：

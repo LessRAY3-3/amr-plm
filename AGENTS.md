@@ -41,9 +41,13 @@
 - **frozen splits** 复现校验失败即 abort，不许静默继续。
 - 每个主实验跑全套四切分（random / **genome_clonal（MLST ST-clone）** /
   family 家族外推 / time ≤2017|2018–2023）。**as-executed 偏差（2026-10-26）**：
-  G4 五档只跑 random（+ ft03 genome_clonal 救援），family/time **尚未跑**
-  （补跑方案 `docs/rerun_plan_2026-10-26.md`）——收齐并验收前 G4 不得称四切分
-  完整验证；**95% 近重复去重已于 2026-10-28/30 补做并收口**（等位正式
+  G4 五档原只跑 random（+ ft03 genome_clonal 救援）；**family 已于
+  2026-10-27 收齐（39 格 TOST 0/8/2/6/23，两格 superior）、time 已于
+  2026-10-31 收齐（39 格 TOST 6/1/0/21/11，0 superior/6 equiv/1 inferior）**
+  ——四切分 as-executed 已凑齐，**验收前仍不得称四切分完整验证**（预注册
+  10-seed+TOST±0.02 vs as-executed 3-seed+TOST±0.01 差异照旧标注）；
+  补跑方案 `docs/rerun_plan_2026-10-26.md`；**95% 近重复去重已于
+  2026-10-28/30 补做并收口**（等位正式
   random 敏感性 = `dedup95_balanced`；**全基因组最终口径 =
   `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**，219 Mash 簇、
   train/test 51017/12670/0 不变；**time 折同口径已跑**（57919/2745/3023

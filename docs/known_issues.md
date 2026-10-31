@@ -94,8 +94,8 @@
 
 ## 今晚补跑 / 外部待办（未关闭；方案见 `docs/rerun_plan_2026-10-26.md`）
 
-1. **P1：G4 family/time 五档补跑**（**family 已完成并独立验证；time 双工
-   运行中**）：**family 收口（2026-10-27）**——五档 delta + 原始 metrics +
+1. **P1：G4 family/time 五档补跑**（**family 已完成并独立验证；time 已于
+   2026-10-31 收齐**）：**family 收口（2026-10-27）**——五档 delta + 原始 metrics +
    provenance **全 PASS**；**39 格×3 模型分母齐**；`g4_tost_summary_family.csv`
    （sha256 `0e5ac738…ca46de`）TOST ±0.01、B=10,000、95%CI 保守口径：
    equiv **0** / inferior **8** / superior **2** / uncertain **6** /
@@ -108,7 +108,7 @@
    tier1/tier4 各 **15 行**（6 OK + 6 NO_DATA + 3 SCT）、ft03 **57 行**
    （24 OK + 27 SCT + 6 UNAVAILABLE_TRAIN）；远端原始 metrics/provenance
    **已取回并对照**。random 原 0/39 strict flip 保留；整体 **random 全阴、
-   family 两格正向**，**不得称四切分完整验证**（time 收口前），**禁止把
+   family 两格正向**、time 0 superior/6 equiv/1 inferior（已收齐 2026-10-31），**不得称四切分完整验证**（验收前仍不得称），**禁止把
    "所有切分都基线更强"写成结论**。结果由主 agent force-add（tier1/tier4
    delta+json+sha、五档 merged metrics/preds+sha、
    `g4_tost_summary_family.csv`+sha）。
@@ -128,9 +128,9 @@
    （1.4x 仅为历史 tier4 双工证据）。新 watcher PID **63529**（PPID 1）：
    等 s42 自然完成 → 核对 metrics 非空 → 补 done marker → 必要时重跑
    merge → 自动 24 计算 `ft_tier1_time`/`ft_tier4_time`。输入齐全、无其他
-   训练并发、SAE 已完成；PID 时点记录。**time 五档仍未完成、不启动其他
-   实验，无 time 实验结果**；39 格 time 总验收待两机五档 delta 收齐后由
-   m4 执行 `experiments/g4_tost_fold.py --fold time`；time 目录/ckpt 独立、
+   训练并发、SAE 已完成；PID 时点记录。**五档 delta 已齐、
+   `g4_tost_summary_time.csv` 已产出（sha256 c1af2e24…）**：39 格 TOST
+   6/1/0/21/11（0 superior/6 equiv/1 inferior），总验收待用户；time 目录/ckpt 独立、
    不覆盖 random/family。
    **time 净化敏感性已完成（2026-10-28，非待办）**：`dedup95_purged_time`
    （base=time，test 2745 行逐元素不变，train 57919→16241 行，共享簇=0；
@@ -140,7 +140,7 @@
    xgb 0/1/8（原 time 对照 logreg 1/1/11、rf 3/1/9、xgb 2/0/11，**正向格
    并非完全一致**）；presence logreg 绝对均值原 0.944335→净化 0.717021。
    **配套敏感性，不改 audit_v3/原 time 折/当前队列/原门判**；原 time 绝对
-   指标需谨慎解释；后续原 time 收菜后只对代表性微调格做净化对照、不盲目
+   指标需谨慎解释；原 time 已收菜（2026-10-31），后续只对代表性微调格做净化对照、不盲目
    全五档重跑；**family 两格 superior 不受影响**（LOG 2026-10-28
    dedup95_purged_time 条）。**time balanced 不采用**（修复 excluded 不
    回流后仍 1839 test、Kp CAZ-AVI test=0、per-cell 巨偏差，仅诊断不入库；
