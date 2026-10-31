@@ -105,6 +105,16 @@
   stuck 换页（含 wired 滞留 21G 干扰；重启 m3 清净后复测仍 GPU 分抢、
   无总吞吐增益）——**维持单 worker**；`experiments/ft_lora6b_tail_worker.sh`
   留档不跑。15 job 串行估时修订为 **约 1.5–4 天**（视微批提速兑现）。
+- **修订终判（2026-10-31 22:21，回退 4×4）**：batch-16 实测**内存代价
+  大于收益**——单 job 至 epoch-1 完成时 MPS 峰值 26.63G + CPU 侧
+  "other allocations" 24.24G（加载探针证明 hub 加载器干净、训练循环
+  无张量滞留，判定为 MPS 驱动层碎片随步数累积）→ 19:06:46 OOM
+  fail-stop 留证（`MPS backend out of memory ... max allowed: 51.84
+  GiB`）。水位线修复（HIGH=1.0/LOW=0.7）已把无限换页卡死转为干净
+  OOM，保留。**处置：回退 tier2 原始合同 batch 4 × accum 4**（micro
+  批更小 → 激活驻留与碎片显著下降，MPS 峰值预计 ~18G < 预算 27.6G；
+  同时消掉 batch-16 的 padding 膨胀嫌疑），22:21:32 重启队列。有效批
+  16、lr/epoch/patience/seed/数据自始至终未变。
 - **headline 数字**：N/A（训练进行中；收菜后按 3-seed mean±std +
   paired bootstrap B=10,000 入表，与 tier1–4 同口径）。
 - **遗留/风险**：① 单 job 估时按冒烟外推约 1–4h（小 cell）到 ~15h

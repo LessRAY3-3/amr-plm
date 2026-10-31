@@ -280,7 +280,6 @@ for cell in "${FT01_CELLS[@]}"; do
       --seeds "$seed" \
       --species "$sp" --drugs "$dr" \
       --model esmc-6b \
-      --batch-size 16 --grad-accum 1 \
       --exclude-alleles "$EXCL" --confirm-lora-targets \
       --out-dir "results/ft_lora6b/$slug/s$seed" \
       --ckpt-dir "models/ft_lora6b"

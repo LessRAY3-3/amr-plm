@@ -35,7 +35,6 @@ run_job() {  # $1=jobname $2=slug $3=seed $4=species $5=drug
     --seeds "$seed" \
     --species "$sp" --drugs "$dr" \
     --model esmc-6b \
-    --batch-size 16 --grad-accum 1 \
     --exclude-alleles "$EXCL" --confirm-lora-targets \
     --out-dir "$out" \
     --ckpt-dir "models/ft_lora6b" >> "$log" 2>&1
