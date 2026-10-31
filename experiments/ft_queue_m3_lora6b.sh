@@ -71,6 +71,12 @@ if [ "$DRY_RUN" = 1 ]; then
   done
 fi
 EXCL="data/processed/study_b_d179y_exclusion.csv"
+# 2026-10-31: cap the MPS allocator at 1x RAM. The default high watermark
+# (1.7x) let the LoRA-6B job balloon to 65G and thrash in swap without ever
+# finishing an epoch. LOW must stay below HIGH (both are required).
+# Infrastructure-only knob — no numerics change.
+export PYTORCH_MPS_HIGH_WATERMARK_RATIO=1.0
+export PYTORCH_MPS_LOW_WATERMARK_RATIO=0.7
 LOGDIR="logs"
 MARKDIR="$LOGDIR/ft_lora6b_done"
 if [ "$DRY_RUN" != 1 ]; then

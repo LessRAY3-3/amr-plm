@@ -16,6 +16,9 @@ set -u
 cd ~/amr-plm || exit 1
 PY="$HOME/miniforge3/envs/amr/bin/python"
 EXCL="data/processed/study_b_d179y_exclusion.csv"
+# 2026-10-31: cap the MPS allocator at 1x RAM (same infra fix as the queue).
+export PYTORCH_MPS_HIGH_WATERMARK_RATIO=1.0
+export PYTORCH_MPS_LOW_WATERMARK_RATIO=0.7
 MARKDIR="logs/ft_lora6b_done"
 ARTIFACT_NAME="metrics_random.csv"
 
