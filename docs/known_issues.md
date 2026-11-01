@@ -155,12 +155,16 @@
    pass=False`，**G3b 仍不得称完整预注册 PASS**（阴性结果，LOG 2026-10-31
    P0c 条）。产物 `results/g3b_kpc2/g3b_wtlr_delta_ci_B10000.csv`
    （sha256 `8b7b952c…a93cfe`）+ provenance json。
-3. **29 summary_full producer 仍阻塞**（不应盲派）：`summary_full.csv` 的
-   group 列分组词表/成员自相矛盾（9HIV1/9INFA 被标 `enzyme_microbe`，与
-   `zs_05_full_pgym.py` VIRAL_ORG 规则冲突；产物词表与代码词表不同）——
-   须先取得**权威 assay→group 映射**（ProteinGym reference file + UniProt
-   taxonomy 双源一致），**绝不猜分组**；在此之前**不能称已修**，29 分组结论
-   不得引用。
+3. **29 summary_full producer：已收口（2026-11-01，v2 落盘）**：旧
+   `summary_full.csv` 的 group 列 15 个 assay 分组错误（9HIV1/9INFA 等被标
+   `enzyme_microbe`，与 `zs_05_full_pgym.py` VIRAL_ORG 规则冲突）——已按
+   **代码词表**（enzyme_amr/human_other）由 `experiments/zs05_summary_full_
+   producer.py` fail-closed 重建 `summary_full_v2.csv`（21 格 + 4 Spearman
+   门全中），下游 `29_zs_library_tost` 已切 v2 重跑（`library_tie_tost_v2`/
+   `group_headline_v2`；三 scope 判定方向零翻转，均 uncertain；human_other
+   CI90 下界 +0.000077→−0.000668 跨零，如实标注软化）。**旧产物保留仅供
+   对照，对外引用一律用 *_v2**；旧 `summary_full.csv` 的 15 格错分组不再
+   被任何结论继承。
 4. **G2 rules 工具基线（2026-10-31 as-executed 已跑，映射待签核）**：
    `scripts/29b_rules_baseline.py` 已在 genome_clonal 17 PASS 格补齐规则线
    （RGI 6.0.8 + CARD 4.0.2 on win4070；AMRFinderPlus 4.2.7 + DB

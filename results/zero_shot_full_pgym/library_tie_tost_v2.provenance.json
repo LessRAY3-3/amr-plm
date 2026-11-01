@@ -1,0 +1,118 @@
+{
+  "script": "scripts/29_zs_library_tost.py",
+  "generated_at": "2026-11-01T02:09:01.718996+00:00",
+  "lineage_note": "input produced by experiments/zs05_summary_full_producer.py --allow-numeric-drift --write-v2; see summary_full_v2.provenance.json for its input sha256s and the 15-assay group-migration difference matrix vs the historical summary_full.csv",
+  "inputs": [
+    {
+      "role": "per-assay summary (v2, code vocab)",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_full_pgym/summary_full_v2.csv",
+      "sha256": "6cafb6a1319742aaede0294d4274718c4fe3411883fd8a8e726e6ef314f1bf5a"
+    },
+    {
+      "role": "group rule (zs_05 _group_of)",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/zs_05_full_pgym.py",
+      "sha256": "581e439d7bab7b8aa9fb073ac6d814a5ba9387e3bf2ecc735671535df7961239"
+    }
+  ],
+  "rule": {
+    "function": "scripts/zs_05_full_pgym.py::_group_of",
+    "vocabulary": [
+      "enzyme_amr",
+      "human_other"
+    ],
+    "membership": "METAZOAN_ORG ∪ VIRAL_ORG -> human_other, else enzyme_amr",
+    "verified_against_input_group_column": true
+  },
+  "config": {
+    "n_boot": 10000,
+    "boot_seed": 42,
+    "delta_margin": 0.01,
+    "scopes": [
+      "all",
+      "enzyme_amr",
+      "human_other"
+    ],
+    "expected_assays": 189
+  },
+  "group_counts": {
+    "human_other": 105,
+    "enzyme_amr": 84
+  },
+  "results": [
+    {
+      "scope": "all",
+      "n_assays": 189,
+      "median_delta": 0.0060615582956666,
+      "mean_delta": -0.004274541264070547,
+      "win_rate_delta_gt_0": 0.5555555555555556,
+      "ci90_lo": -0.0006683056839119,
+      "ci90_hi": 0.011275270936905,
+      "tost_verdict_90": "uncertain",
+      "ci95_lo": -0.002654227154533,
+      "ci95_hi": 0.0151035487860596,
+      "tost_verdict_95": "uncertain",
+      "n_boot": 10000,
+      "boot_seed": 42,
+      "margin": 0.01
+    },
+    {
+      "scope": "enzyme_amr",
+      "n_assays": 84,
+      "median_delta": 0.0046351480352505,
+      "mean_delta": -0.0022813416609688214,
+      "win_rate_delta_gt_0": 0.5357142857142857,
+      "ci90_lo": -0.0081210638987675,
+      "ci90_hi": 0.0120837208305707,
+      "tost_verdict_90": "uncertain",
+      "ci95_lo": -0.0099408040634831,
+      "ci95_hi": 0.0156573356461642,
+      "tost_verdict_95": "uncertain",
+      "n_boot": 10000,
+      "boot_seed": 42,
+      "margin": 0.01
+    },
+    {
+      "scope": "human_other",
+      "n_assays": 105,
+      "median_delta": 0.006883677854112,
+      "mean_delta": -0.005869100946551929,
+      "win_rate_delta_gt_0": 0.5714285714285714,
+      "ci90_lo": -0.0006683056839119,
+      "ci90_hi": 0.0187102888442417,
+      "tost_verdict_90": "uncertain",
+      "ci95_lo": -0.0052090894600257,
+      "ci95_hi": 0.0212109322282876,
+      "tost_verdict_95": "uncertain",
+      "n_boot": 10000,
+      "boot_seed": 42,
+      "margin": 0.01
+    }
+  ],
+  "historical_references_read_only": [
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_full_pgym/summary_full.csv",
+      "present": true,
+      "sha256": "d3570d72559bfe1d425c770f5b1619bb76cbb7e936363a35924e87014d99b28a"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_full_pgym/library_tie_tost.csv",
+      "present": true,
+      "sha256": "997d9817ee8a7277e2aa8b1d84bb715b5ff89288c8c9098be442aacdf3fd43b6"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_full_pgym/group_headline.csv",
+      "present": true,
+      "sha256": "94828089b205910f1f61f07141d1cc54317e30cf5f9209631dda903075eb3bcd"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_full_pgym/library_tie_tost_v2.csv",
+      "sha256": "51f3063530368034d1ed7df854a2946ebfa406647f9365198c411897ee21584d"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_full_pgym/group_headline_v2.csv",
+      "sha256": "59a97b7bb901052e8f0999dcd0afe023e8871858d91f569006ba59b645a858e9"
+    }
+  ]
+}

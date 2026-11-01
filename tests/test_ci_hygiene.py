@@ -68,6 +68,7 @@ SCRIPTS_UNDER_TEST = {
     "24_ft_paired_delta.py",
     "25_sae.py",
     "27_kmer_recon_baseline.py",
+    "29_zs_library_tost.py",
     "29b_rules_baseline.py",
     "30_triage_recipe.py",
     "embed_01_extract_esmc600m.py",
@@ -148,6 +149,15 @@ RULE6_ARTIFACT_LOADS = {
     ("test_prosst_score.py", "test_quantizer_smoke_wt_pdb"): {
         "artifacts": ["results/structures_kpc_panel/KPC-2.pdb"],
         "regen": "scripts/22_structures_kpc_panel.py",
+    },
+    ("test_29_zs_library_tost.py", "test_real_v2_artifact_scope_run_if_present"): {
+        "artifacts": [
+            "results/zero_shot_full_pgym/summary_full_v2.csv",
+            "results/zero_shot_full_pgym/library_tie_tost.csv",
+        ],
+        "regen": ("experiments/zs05_summary_full_producer.py --allow-numeric-drift "
+                  "--write-v2 then scripts/29_zs_library_tost.py"),
+        "via": "cli-defaults",
     },
 }
 

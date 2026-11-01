@@ -10,6 +10,31 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-11-01 · 29 号 summary_full v2 落盘 + 分组结论重跑收口（m4air）
+
+- **问题（29 号遗留）**：`summary_full.csv` 无 producer 且 group 列 15 个
+  assay 分组错误（病毒/CHICK 误标 enzyme_microbe），下游 29 分组 scope
+  结论继承错分组（known_issues #3）。
+- **方法**：`experiments/zs05_summary_full_producer.py --allow-numeric-drift
+  --write-v2`（fail-closed：21 格 + 4 Spearman 门全中；15 处 group 迁移按
+  `scripts/zs_05_full_pgym.py` 代码词表修正为 enzyme_amr/human_other；旧
+  参照 sha 落盘前后核对未动）→ `scripts/29_zs_library_tost.py` 切 v2 输入、
+  scopes 改代码词表（运行时 import `_group_of` 对 189 行逐行复核，不一致
+  即 exit 2）→ 重跑 `library_tie_tost_v2` / `group_headline_v2`。
+- **headline 数字**：**判定方向零翻转**（三 scope 90%/95% 双口径均
+  uncertain）；all scope 逐位不变（不变量校验）；enzyme_amr（n=84）median
+  **0.004635**、win_rate 0.5357（略升）；human_other（n=105）median
+  **0.006884**、win_rate 0.5714，**CI90 下界 +0.000077→−0.000668 跨零
+  （如实报：向软化）**。21 格 + 4 Spearman 复算全中（pooled ρ=−0.2211
+  p=0.336、family −0.9048/0.002、time −0.3204/0.286、family-OOV
+  −0.0714/0.867）。数值列存在 ≤1e-16 序列化漂移（295/567 格，显式放行），
+  位级引用以 v2 为准。
+- **入库**：v2 三件套 + sha256 sidecar + provenance（含差异矩阵、输入 sha、
+  旧参照 sha 证未动）；`tests/test_29_zs_library_tost.py` 11 项 + 白名单；
+  旧产物保留仅供对照，**对外引用一律 *_v2**。
+- **commit**：`pending (base c60ad58)`
+- **产出机器署名**：m4air。
+
 ## 2026-10-31 · G2 rules 基线 as-executed：RGI/CARD + AMRFinderPlus 规则线补跑（genome_clonal 17 PASS 格；win4070 + m3max + m4air）
 
 - **问题（G2 规则工具欠账，runbook §8.2 / known_issues #4）**：预注册 G2

@@ -1,0 +1,4 @@
+scope,n_assays,median_delta,mean_delta,win_rate_delta_gt_0,ci90_lo,ci90_hi,tost_verdict_90,ci95_lo,ci95_hi,tost_verdict_95,n_boot,boot_seed,margin
+all,189,0.006062,-0.004275,0.555556,-0.000668,0.011275,uncertain,-0.002654,0.015104,uncertain,10000,42,0.01
+enzyme_amr,84,0.004635,-0.002281,0.535714,-0.008121,0.012084,uncertain,-0.009941,0.015657,uncertain,10000,42,0.01
+human_other,105,0.006884,-0.005869,0.571429,-0.000668,0.018710,uncertain,-0.005209,0.021211,uncertain,10000,42,0.01

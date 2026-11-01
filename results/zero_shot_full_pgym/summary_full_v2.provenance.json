@@ -1,0 +1,2328 @@
+{
+  "script": "experiments/zs05_summary_full_producer.py",
+  "generated_at": "2026-11-01T02:04:41.245623+00:00",
+  "inputs": [
+    {
+      "role": "merged_rhos(summary_6b_merged)",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_full_pgym/summary_6b_merged.csv",
+      "sha256": "113d1697ac07469c257876da3560c76e72172096f48c8d80df8ded195e2b7d14"
+    },
+    {
+      "role": "group_rule(zs_05 _group_of)",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/zs_05_full_pgym.py",
+      "sha256": "581e439d7bab7b8aa9fb073ac6d814a5ba9387e3bf2ecc735671535df7961239"
+    }
+  ],
+  "rule": {
+    "function": "scripts/zs_05_full_pgym.py::_group_of",
+    "vocabulary": [
+      "enzyme_amr",
+      "human_other"
+    ],
+    "membership": "METAZOAN_ORG ∪ VIRAL_ORG -> human_other, else enzyme_amr",
+    "adjudication": "code vocabulary/membership is authoritative; the historical summary_full.csv group column has no producer and mislabels all viral assays as enzyme_microbe"
+  },
+  "denominators": {
+    "n_assays": 189,
+    "group_counts": {
+      "human_other": 105,
+      "enzyme_amr": 84
+    },
+    "expected_assays": 189
+  },
+  "cross_split_gate": {
+    "status": "pass",
+    "denominators": {
+      "family_ok_cells": 8,
+      "time_ok_cells": 13,
+      "total_rows": 21
+    },
+    "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+    "seeds": {
+      "family": "42,43,44",
+      "time": "42,43,44"
+    },
+    "n_boot": {
+      "family": 10000,
+      "time": 10000
+    },
+    "computed": {
+      "pooled_delta_vs_presence": {
+        "n": 21,
+        "rho": -0.22106650680937723,
+        "p": 0.33554361603215316
+      },
+      "family_delta_vs_presence": {
+        "n": 8,
+        "rho": -0.9047619047619048,
+        "p": 0.00200827550542947
+      },
+      "time_delta_vs_presence": {
+        "n": 13,
+        "rho": -0.3204468796637013,
+        "p": 0.285770342065712
+      },
+      "family_delta_vs_oov": {
+        "n": 8,
+        "rho": -0.07142857142857144,
+        "p": 0.8665262706759087
+      }
+    },
+    "documented": {
+      "pooled_delta_vs_presence": {
+        "rho": -0.2211,
+        "p": 0.336
+      },
+      "family_delta_vs_presence": {
+        "rho": -0.9048,
+        "p": 0.002
+      },
+      "time_delta_vs_presence": {
+        "rho": -0.3204,
+        "p": 0.286
+      },
+      "family_delta_vs_oov": {
+        "rho": -0.0714,
+        "p": 0.867
+      }
+    },
+    "inputs": [
+      {
+        "role": "family_metrics(logreg,OK)",
+        "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embed_baseline/paired_delta_vs_presence_family.csv",
+        "sha256": "8b6c30ddaf9420a9e9a8059e04a476dee58a96d5f019c58ab533107355b8bb19"
+      },
+      {
+        "role": "time_metrics(logreg,OK)",
+        "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embed_baseline/paired_delta_vs_presence_time.csv",
+        "sha256": "3c804faeada4c155c43b9315c1444beace0dc87dc1bd4bbdb61d95f78a1a05bf"
+      },
+      {
+        "role": "family_oov_cells",
+        "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embed_baseline/family_mechanism_cells.csv",
+        "sha256": "3993246d27300f267b6d329fc102301d74dd273eb15cc41cdf4886c0164b479c"
+      },
+      {
+        "role": "family_metrics_provenance",
+        "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embed_baseline/paired_delta_vs_presence_family.json",
+        "sha256": "f1df8e7786f3ea5f22c13a0f5a69f9b08476e02a32af5a6191f6cfbc3ec06039"
+      },
+      {
+        "role": "time_metrics_provenance",
+        "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embed_baseline/paired_delta_vs_presence_time.json",
+        "sha256": "bbb4a737c15f14f9b15c99a27f9b843393344ba2e246b6f7e18291502d413a44"
+      }
+    ]
+  },
+  "reference_comparison": {
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_full_pgym/summary_full.csv",
+    "sha256": "d3570d72559bfe1d425c770f5b1619bb76cbb7e936363a35924e87014d99b28a",
+    "n_rows_reference": 189,
+    "n_rows_rebuild": 189,
+    "missing_in_rebuild": [],
+    "extra_in_rebuild": [],
+    "numeric_bit_identical": false,
+    "numeric_mismatches": [
+      {
+        "assay": "A0A192B1T2_9HIV1_Haddox_2018",
+        "column": "rho_esm2",
+        "reference": "0.07864583820289288",
+        "rebuild": "0.0786458382028928",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "A0A1I9GEU1_NEIME_Kennouche_2019",
+        "column": "rho_esm2",
+        "reference": "0.029852034064689174",
+        "rebuild": "0.0298520340646891",
+        "abs_diff": 7.28583859910259e-17
+      },
+      {
+        "assay": "A0A1I9GEU1_NEIME_Kennouche_2019",
+        "column": "rho_600m",
+        "reference": "0.05181366529142495",
+        "rebuild": "0.0518136652914249",
+        "abs_diff": 4.85722573273506e-17
+      },
+      {
+        "assay": "A0A1I9GEU1_NEIME_Kennouche_2019",
+        "column": "delta",
+        "reference": "0.021961631226735775",
+        "rebuild": "0.0219616312267357",
+        "abs_diff": 7.632783294297951e-17
+      },
+      {
+        "assay": "A0A247D711_LISMN_Stadelmann_2021",
+        "column": "rho_esm2",
+        "reference": "0.06493406172330331",
+        "rebuild": "0.0649340617233033",
+        "abs_diff": 1.3877787807814457e-17
+      },
+      {
+        "assay": "A0A247D711_LISMN_Stadelmann_2021",
+        "column": "rho_600m",
+        "reference": "0.11238282638037993",
+        "rebuild": "0.1123828263803799",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "A0A247D711_LISMN_Stadelmann_2021",
+        "column": "delta",
+        "reference": "0.04744876465707662",
+        "rebuild": "0.0474487646570766",
+        "abs_diff": 2.0816681711721685e-17
+      },
+      {
+        "assay": "A0A2Z5U3Z0_9INFA_Doud_2016",
+        "column": "rho_600m",
+        "reference": "0.05695354876104747",
+        "rebuild": "0.0569535487610474",
+        "abs_diff": 6.938893903907228e-17
+      },
+      {
+        "assay": "A0A2Z5U3Z0_9INFA_Doud_2016",
+        "column": "delta",
+        "reference": "-0.44892629027002623",
+        "rebuild": "-0.4489262902700262",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "A0A2Z5U3Z0_9INFA_Wu_2014",
+        "column": "rho_esm2",
+        "reference": "0.46271429887750765",
+        "rebuild": "0.4627142988775076",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "A0A2Z5U3Z0_9INFA_Wu_2014",
+        "column": "rho_600m",
+        "reference": "0.08836107272203214",
+        "rebuild": "0.0883610727220321",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "A4D664_9INFA_Soh_2019",
+        "column": "rho_esm2",
+        "reference": "0.14842510251602575",
+        "rebuild": "0.1484251025160257",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "A4D664_9INFA_Soh_2019",
+        "column": "rho_600m",
+        "reference": "0.040339197718986204",
+        "rebuild": "0.0403391977189862",
+        "abs_diff": 6.938893903907228e-18
+      },
+      {
+        "assay": "A4D664_9INFA_Soh_2019",
+        "column": "delta",
+        "reference": "-0.10808590479703956",
+        "rebuild": "-0.1080859047970395",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "A4_HUMAN_Seuma_2022",
+        "column": "rho_esm2",
+        "reference": "0.49652029994364766",
+        "rebuild": "0.4965202999436476",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "A4_HUMAN_Seuma_2022",
+        "column": "delta",
+        "reference": "0.03221990531560015",
+        "rebuild": "0.0322199053156001",
+        "abs_diff": 4.85722573273506e-17
+      },
+      {
+        "assay": "ACE2_HUMAN_Chan_2020",
+        "column": "rho_esm2",
+        "reference": "0.22548860798166978",
+        "rebuild": "0.2254886079816697",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "ACE2_HUMAN_Chan_2020",
+        "column": "rho_600m",
+        "reference": "0.28381816840017215",
+        "rebuild": "0.2838181684001721",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "ACE2_HUMAN_Chan_2020",
+        "column": "delta",
+        "reference": "0.058329560418502374",
+        "rebuild": "0.0583295604185023",
+        "abs_diff": 7.632783294297951e-17
+      },
+      {
+        "assay": "ADRB2_HUMAN_Jones_2020",
+        "column": "rho_esm2",
+        "reference": "0.49266691491695364",
+        "rebuild": "0.4926669149169536",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "ADRB2_HUMAN_Jones_2020",
+        "column": "delta",
+        "reference": "0.05622621752228468",
+        "rebuild": "0.0562262175222846",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "AICDA_HUMAN_Gajula_2014_3cycles",
+        "column": "delta",
+        "reference": "-0.05180425988402698",
+        "rebuild": "-0.0518042598840269",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "AMFR_HUMAN_Tsuboyama_2023_4G3O",
+        "column": "delta",
+        "reference": "0.01871028884424175",
+        "rebuild": "0.0187102888442417",
+        "abs_diff": 5.204170427930421e-17
+      },
+      {
+        "assay": "AMIE_PSEAE_Wrenbeck_2017",
+        "column": "delta",
+        "reference": "-0.05745768849200922",
+        "rebuild": "-0.0574576884920092",
+        "abs_diff": 2.0816681711721685e-17
+      },
+      {
+        "assay": "ANCSZ_Hobbs_2022",
+        "column": "delta",
+        "reference": "-0.04881783847856902",
+        "rebuild": "-0.048817838478569",
+        "abs_diff": 2.0816681711721685e-17
+      },
+      {
+        "assay": "ARGR_ECOLI_Tsuboyama_2023_1AOY",
+        "column": "delta",
+        "reference": "0.042134116129956545",
+        "rebuild": "0.0421341161299565",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "B2L11_HUMAN_Dutta_2010_binding-Mcl-1",
+        "column": "rho_esm2",
+        "reference": "0.27393860647705176",
+        "rebuild": "0.2739386064770517",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "B2L11_HUMAN_Dutta_2010_binding-Mcl-1",
+        "column": "rho_600m",
+        "reference": "0.04681667246360102",
+        "rebuild": "0.046816672463601",
+        "abs_diff": 2.0816681711721685e-17
+      },
+      {
+        "assay": "B2L11_HUMAN_Dutta_2010_binding-Mcl-1",
+        "column": "delta",
+        "reference": "-0.22712193401345074",
+        "rebuild": "-0.2271219340134507",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "BBC1_YEAST_Tsuboyama_2023_1TG0",
+        "column": "delta",
+        "reference": "-0.036929872520942375",
+        "rebuild": "-0.0369298725209423",
+        "abs_diff": 7.632783294297951e-17
+      },
+      {
+        "assay": "BCHB_CHLTE_Tsuboyama_2023_2KRU",
+        "column": "delta",
+        "reference": "-0.019139388506178412",
+        "rebuild": "-0.0191393885061784",
+        "abs_diff": 1.0408340855860843e-17
+      },
+      {
+        "assay": "C6KNH7_9INFA_Lee_2018",
+        "column": "rho_600m",
+        "reference": "-0.00946442544618683",
+        "rebuild": "-0.0094644254461868",
+        "abs_diff": 3.122502256758253e-17
+      },
+      {
+        "assay": "CALM1_HUMAN_Weile_2017",
+        "column": "rho_esm2",
+        "reference": "0.21191204334106928",
+        "rebuild": "0.2119120433410692",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "CALM1_HUMAN_Weile_2017",
+        "column": "rho_600m",
+        "reference": "0.25026690916779193",
+        "rebuild": "0.2502669091677919",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "CALM1_HUMAN_Weile_2017",
+        "column": "delta",
+        "reference": "0.03835486582672265",
+        "rebuild": "0.0383548658267226",
+        "abs_diff": 4.85722573273506e-17
+      },
+      {
+        "assay": "CAPSD_AAV2S_Sinai_2021",
+        "column": "rho_esm2",
+        "reference": "0.20774722541247176",
+        "rebuild": "0.2077472254124717",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "CAPSD_AAV2S_Sinai_2021",
+        "column": "rho_600m",
+        "reference": "0.23128722979554897",
+        "rebuild": "0.2312872297955489",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "CAPSD_AAV2S_Sinai_2021",
+        "column": "delta",
+        "reference": "0.023540004383077212",
+        "rebuild": "0.0235400043830772",
+        "abs_diff": 1.0408340855860843e-17
+      },
+      {
+        "assay": "CASP3_HUMAN_Roychowdhury_2020",
+        "column": "delta",
+        "reference": "0.023346420552636693",
+        "rebuild": "0.0233464205526366",
+        "abs_diff": 9.367506770274758e-17
+      },
+      {
+        "assay": "CASP7_HUMAN_Roychowdhury_2020",
+        "column": "delta",
+        "reference": "0.03804501690107909",
+        "rebuild": "0.038045016901079",
+        "abs_diff": 9.020562075079397e-17
+      },
+      {
+        "assay": "CATR_CHLRE_Tsuboyama_2023_2AMI",
+        "column": "rho_600m",
+        "reference": "0.31388545571963994",
+        "rebuild": "0.3138854557196399",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "CATR_CHLRE_Tsuboyama_2023_2AMI",
+        "column": "delta",
+        "reference": "-0.07840619382472463",
+        "rebuild": "-0.0784061938247246",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "CBPA2_HUMAN_Tsuboyama_2023_1O6X",
+        "column": "rho_esm2",
+        "reference": "0.48916463874199073",
+        "rebuild": "0.4891646387419907",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "CBPA2_HUMAN_Tsuboyama_2023_1O6X",
+        "column": "delta",
+        "reference": "-0.046463505972203556",
+        "rebuild": "-0.0464635059722035",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "CBS_HUMAN_Sun_2020",
+        "column": "delta",
+        "reference": "0.05105164878331009",
+        "rebuild": "0.05105164878331",
+        "abs_diff": 9.020562075079397e-17
+      },
+      {
+        "assay": "CBX4_HUMAN_Tsuboyama_2023_2K28",
+        "column": "delta",
+        "reference": "-0.11555848715853578",
+        "rebuild": "-0.1155584871585357",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "CCDB_ECOLI_Adkar_2012",
+        "column": "rho_esm2",
+        "reference": "0.46288558814720665",
+        "rebuild": "0.4628855881472066",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "CCDB_ECOLI_Adkar_2012",
+        "column": "delta",
+        "reference": "0.008089745988979324",
+        "rebuild": "0.0080897459889793",
+        "abs_diff": 2.42861286636753e-17
+      },
+      {
+        "assay": "CCDB_ECOLI_Tripathi_2016",
+        "column": "delta",
+        "reference": "0.024471428164027476",
+        "rebuild": "0.0244714281640274",
+        "abs_diff": 7.632783294297951e-17
+      },
+      {
+        "assay": "CCR5_HUMAN_Gill_2023",
+        "column": "rho_600m",
+        "reference": "0.35266662606079874",
+        "rebuild": "0.3526666260607987",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "CCR5_HUMAN_Gill_2023",
+        "column": "delta",
+        "reference": "0.004621348487375221",
+        "rebuild": "0.0046213484873752",
+        "abs_diff": 2.0816681711721685e-17
+      },
+      {
+        "assay": "CD19_HUMAN_Klesmith_2019_FMC_singles",
+        "column": "rho_esm2",
+        "reference": "0.04961287025649261",
+        "rebuild": "0.0496128702564926",
+        "abs_diff": 6.938893903907228e-18
+      },
+      {
+        "assay": "CD19_HUMAN_Klesmith_2019_FMC_singles",
+        "column": "rho_600m",
+        "reference": "0.056496548110604644",
+        "rebuild": "0.0564965481106046",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "CD19_HUMAN_Klesmith_2019_FMC_singles",
+        "column": "delta",
+        "reference": "0.006883677854112036",
+        "rebuild": "0.006883677854112",
+        "abs_diff": 3.5561831257524545e-17
+      },
+      {
+        "assay": "CP2C9_HUMAN_Amorosi_2021_abundance",
+        "column": "delta",
+        "reference": "-0.04094085602869957",
+        "rebuild": "-0.0409408560286995",
+        "abs_diff": 6.938893903907228e-17
+      },
+      {
+        "assay": "CSN4_MOUSE_Tsuboyama_2023_1UFM",
+        "column": "rho_esm2",
+        "reference": "0.34554847188936205",
+        "rebuild": "0.345548471889362",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "CSN4_MOUSE_Tsuboyama_2023_1UFM",
+        "column": "rho_600m",
+        "reference": "0.47304961957023034",
+        "rebuild": "0.4730496195702303",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "CUE1_YEAST_Tsuboyama_2023_2MYX",
+        "column": "delta",
+        "reference": "-0.006778778291697707",
+        "rebuild": "-0.0067787782916977",
+        "abs_diff": 6.938893903907228e-18
+      },
+      {
+        "assay": "D7PM05_CLYGR_Somermeyer_2022",
+        "column": "rho_esm2",
+        "reference": "-0.014463200065351857",
+        "rebuild": "-0.0144632000653518",
+        "abs_diff": 5.724587470723463e-17
+      },
+      {
+        "assay": "D7PM05_CLYGR_Somermeyer_2022",
+        "column": "rho_600m",
+        "reference": "-0.015260090730747789",
+        "rebuild": "-0.0152600907307477",
+        "abs_diff": 8.847089727481716e-17
+      },
+      {
+        "assay": "D7PM05_CLYGR_Somermeyer_2022",
+        "column": "delta",
+        "reference": "-0.0007968906653959325",
+        "rebuild": "-0.0007968906653959",
+        "abs_diff": 3.252606517456513e-17
+      },
+      {
+        "assay": "DLG4_HUMAN_Faure_2021",
+        "column": "rho_esm2",
+        "reference": "0.48885039116191714",
+        "rebuild": "0.4888503911619171",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "DLG4_HUMAN_Faure_2021",
+        "column": "rho_600m",
+        "reference": "0.41223845412107807",
+        "rebuild": "0.412238454121078",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "DLG4_HUMAN_Faure_2021",
+        "column": "delta",
+        "reference": "-0.07661193704083907",
+        "rebuild": "-0.076611937040839",
+        "abs_diff": 6.938893903907228e-17
+      },
+      {
+        "assay": "DLG4_RAT_McLaughlin_2012",
+        "column": "delta",
+        "reference": "0.0025724085862952606",
+        "rebuild": "0.0025724085862952",
+        "abs_diff": 6.071532165918825e-17
+      },
+      {
+        "assay": "DN7A_SACS2_Tsuboyama_2023_1JIC",
+        "column": "rho_600m",
+        "reference": "0.30596271330812774",
+        "rebuild": "0.3059627133081277",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "DN7A_SACS2_Tsuboyama_2023_1JIC",
+        "column": "delta",
+        "reference": "-0.030165419287833173",
+        "rebuild": "-0.0301654192878331",
+        "abs_diff": 7.28583859910259e-17
+      },
+      {
+        "assay": "DNJA1_HUMAN_Tsuboyama_2023_2LO1",
+        "column": "rho_600m",
+        "reference": "0.36848258776060155",
+        "rebuild": "0.3684825877606015",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "DNJA1_HUMAN_Tsuboyama_2023_2LO1",
+        "column": "delta",
+        "reference": "-0.24810202338993886",
+        "rebuild": "-0.2481020233899388",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "DOCK1_MOUSE_Tsuboyama_2023_2M0Y",
+        "column": "delta",
+        "reference": "0.08175131426813387",
+        "rebuild": "0.0817513142681338",
+        "abs_diff": 6.938893903907228e-17
+      },
+      {
+        "assay": "DYR_ECOLI_Nguyen_2023",
+        "column": "delta",
+        "reference": "-0.024816258033975247",
+        "rebuild": "-0.0248162580339752",
+        "abs_diff": 4.85722573273506e-17
+      },
+      {
+        "assay": "ENVZ_ECOLI_Ghose_2023",
+        "column": "rho_esm2",
+        "reference": "0.17092923287509135",
+        "rebuild": "0.1709292328750913",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "ENVZ_ECOLI_Ghose_2023",
+        "column": "rho_600m",
+        "reference": "0.16134597990008998",
+        "rebuild": "0.1613459799000899",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "ENVZ_ECOLI_Ghose_2023",
+        "column": "delta",
+        "reference": "-0.009583252975001372",
+        "rebuild": "-0.0095832529750013",
+        "abs_diff": 7.112366251504909e-17
+      },
+      {
+        "assay": "ENV_HV1B9_DuenasDecamp_2016",
+        "column": "rho_esm2",
+        "reference": "0.01137138817334417",
+        "rebuild": "0.0113713881733441",
+        "abs_diff": 6.938893903907228e-17
+      },
+      {
+        "assay": "ENV_HV1B9_DuenasDecamp_2016",
+        "column": "rho_600m",
+        "reference": "0.40234951766995347",
+        "rebuild": "0.4023495176699534",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "ENV_HV1BR_Haddox_2016",
+        "column": "rho_esm2",
+        "reference": "0.04478273400136718",
+        "rebuild": "0.0447827340013671",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "ENV_HV1BR_Haddox_2016",
+        "column": "rho_600m",
+        "reference": "0.31712905554278903",
+        "rebuild": "0.317129055542789",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "ENV_HV1BR_Haddox_2016",
+        "column": "delta",
+        "reference": "0.27234632154142185",
+        "rebuild": "0.2723463215414218",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "EPHB2_HUMAN_Tsuboyama_2023_1F0M",
+        "column": "delta",
+        "reference": "-0.05543777850199827",
+        "rebuild": "-0.0554377785019982",
+        "abs_diff": 6.938893903907228e-17
+      },
+      {
+        "assay": "ESTA_BACSU_Nutschel_2020",
+        "column": "rho_600m",
+        "reference": "0.31565333389607003",
+        "rebuild": "0.31565333389607",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "ESTA_BACSU_Nutschel_2020",
+        "column": "delta",
+        "reference": "0.016211122506268827",
+        "rebuild": "0.0162111225062688",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "F7YBW8_MESOW_Aakre_2015",
+        "column": "rho_esm2",
+        "reference": "0.34248118132594374",
+        "rebuild": "0.3424811813259437",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "F7YBW8_MESOW_Aakre_2015",
+        "column": "rho_600m",
+        "reference": "0.46680105652063775",
+        "rebuild": "0.4668010565206377",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "F7YBW8_MESOW_Aakre_2015",
+        "column": "delta",
+        "reference": "0.12431987519469401",
+        "rebuild": "0.124319875194694",
+        "abs_diff": 1.3877787807814457e-17
+      },
+      {
+        "assay": "F7YBW8_MESOW_Ding_2023",
+        "column": "rho_600m",
+        "reference": "0.34017138496200056",
+        "rebuild": "0.3401713849620005",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "F7YBW8_MESOW_Ding_2023",
+        "column": "delta",
+        "reference": "0.07328905576588157",
+        "rebuild": "0.0732890557658815",
+        "abs_diff": 6.938893903907228e-17
+      },
+      {
+        "assay": "FKBP3_HUMAN_Tsuboyama_2023_2KFV",
+        "column": "rho_esm2",
+        "reference": "0.18525795825328178",
+        "rebuild": "0.1852579582532817",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "FKBP3_HUMAN_Tsuboyama_2023_2KFV",
+        "column": "delta",
+        "reference": "-0.025116957797388595",
+        "rebuild": "-0.0251169577973885",
+        "abs_diff": 9.367506770274758e-17
+      },
+      {
+        "assay": "GAL4_YEAST_Kitzman_2015",
+        "column": "delta",
+        "reference": "-0.11634923997879554",
+        "rebuild": "-0.1163492399787955",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "GCN4_YEAST_Staller_2018",
+        "column": "delta",
+        "reference": "0.08861559265362084",
+        "rebuild": "0.0886155926536208",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "GDIA_HUMAN_Silverstein_2021",
+        "column": "rho_esm2",
+        "reference": "0.39881640326295825",
+        "rebuild": "0.3988164032629582",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "GDIA_HUMAN_Silverstein_2021",
+        "column": "rho_600m",
+        "reference": "0.47134806292667414",
+        "rebuild": "0.4713480629266741",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "GDIA_HUMAN_Silverstein_2021",
+        "column": "delta",
+        "reference": "0.07253165966371589",
+        "rebuild": "0.0725316596637158",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "GFP_AEQVI_Sarkisyan_2016",
+        "column": "rho_esm2",
+        "reference": "0.05230553639933462",
+        "rebuild": "0.0523055363993346",
+        "abs_diff": 2.0816681711721685e-17
+      },
+      {
+        "assay": "GFP_AEQVI_Sarkisyan_2016",
+        "column": "rho_600m",
+        "reference": "0.06438925722990534",
+        "rebuild": "0.0643892572299053",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "GFP_AEQVI_Sarkisyan_2016",
+        "column": "delta",
+        "reference": "0.012083720830570716",
+        "rebuild": "0.0120837208305707",
+        "abs_diff": 1.5612511283791264e-17
+      },
+      {
+        "assay": "GLPA_HUMAN_Elazar_2016",
+        "column": "delta",
+        "reference": "0.05352300476234245",
+        "rebuild": "0.0535230047623424",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "GRB2_HUMAN_Faure_2021",
+        "column": "delta",
+        "reference": "-0.10816529312452339",
+        "rebuild": "-0.1081652931245233",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "HCP_LAMBD_Tsuboyama_2023_2L6Q",
+        "column": "delta",
+        "reference": "-0.008055709528653199",
+        "rebuild": "-0.0080557095286531",
+        "abs_diff": 9.8879238130678e-17
+      },
+      {
+        "assay": "HECD1_HUMAN_Tsuboyama_2023_3DKM",
+        "column": "delta",
+        "reference": "0.10128252135391114",
+        "rebuild": "0.1012825213539111",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "HEM3_HUMAN_Loggerenberg_2023",
+        "column": "rho_600m",
+        "reference": "0.40002682748230806",
+        "rebuild": "0.400026827482308",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "HEM3_HUMAN_Loggerenberg_2023",
+        "column": "delta",
+        "reference": "0.006964203045372264",
+        "rebuild": "0.0069642030453722",
+        "abs_diff": 6.331740687315346e-17
+      },
+      {
+        "assay": "HIS7_YEAST_Pokusaeva_2019",
+        "column": "rho_esm2",
+        "reference": "0.02407013125992246",
+        "rebuild": "0.0240701312599224",
+        "abs_diff": 5.898059818321144e-17
+      },
+      {
+        "assay": "HIS7_YEAST_Pokusaeva_2019",
+        "column": "rho_600m",
+        "reference": "0.030751961439918377",
+        "rebuild": "0.0307519614399183",
+        "abs_diff": 7.632783294297951e-17
+      },
+      {
+        "assay": "HIS7_YEAST_Pokusaeva_2019",
+        "column": "delta",
+        "reference": "0.006681830179995917",
+        "rebuild": "0.0066818301799959",
+        "abs_diff": 1.734723475976807e-17
+      },
+      {
+        "assay": "HSP82_YEAST_Cote-Hammarlof_2020_growth-H2O2",
+        "column": "rho_600m",
+        "reference": "0.41431446801300875",
+        "rebuild": "0.4143144680130087",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "HSP82_YEAST_Cote-Hammarlof_2020_growth-H2O2",
+        "column": "delta",
+        "reference": "0.15577643829633214",
+        "rebuild": "0.1557764382963321",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "HSP82_YEAST_Flynn_2019",
+        "column": "rho_600m",
+        "reference": "0.38722614062597077",
+        "rebuild": "0.3872261406259707",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "HSP82_YEAST_Flynn_2019",
+        "column": "delta",
+        "reference": "0.10466094643336288",
+        "rebuild": "0.1046609464333628",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "HSP82_YEAST_Mishra_2016",
+        "column": "rho_600m",
+        "reference": "0.47967920472114295",
+        "rebuild": "0.4796792047211429",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "HSP82_YEAST_Mishra_2016",
+        "column": "delta",
+        "reference": "0.01970213347391303",
+        "rebuild": "0.019702133473913",
+        "abs_diff": 3.122502256758253e-17
+      },
+      {
+        "assay": "HXK4_HUMAN_Gersing_2022_activity",
+        "column": "delta",
+        "reference": "0.00367230723820422",
+        "rebuild": "0.0036723072382042",
+        "abs_diff": 1.9949319973733282e-17
+      },
+      {
+        "assay": "HXK4_HUMAN_Gersing_2023_abundance",
+        "column": "rho_600m",
+        "reference": "0.39625887078262584",
+        "rebuild": "0.3962588707826258",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "HXK4_HUMAN_Gersing_2023_abundance",
+        "column": "delta",
+        "reference": "0.02951911657149875",
+        "rebuild": "0.0295191165714987",
+        "abs_diff": 4.85722573273506e-17
+      },
+      {
+        "assay": "I6TAH8_I68A0_Doud_2015",
+        "column": "rho_esm2",
+        "reference": "0.020752337677959577",
+        "rebuild": "0.0207523376779595",
+        "abs_diff": 7.632783294297951e-17
+      },
+      {
+        "assay": "I6TAH8_I68A0_Doud_2015",
+        "column": "rho_600m",
+        "reference": "0.026444593550004773",
+        "rebuild": "0.0264445935500047",
+        "abs_diff": 7.28583859910259e-17
+      },
+      {
+        "assay": "I6TAH8_I68A0_Doud_2015",
+        "column": "delta",
+        "reference": "0.005692255872045197",
+        "rebuild": "0.0056922558720451",
+        "abs_diff": 9.627715291671279e-17
+      },
+      {
+        "assay": "IF1_ECOLI_Kelsic_2016",
+        "column": "delta",
+        "reference": "-0.012160838762236392",
+        "rebuild": "-0.0121608387622363",
+        "abs_diff": 9.194034422677078e-17
+      },
+      {
+        "assay": "ILF3_HUMAN_Tsuboyama_2023_2L33",
+        "column": "delta",
+        "reference": "0.09973011248709218",
+        "rebuild": "0.0997301124870921",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "ISDH_STAAW_Tsuboyama_2023_2LHR",
+        "column": "rho_esm2",
+        "reference": "0.29230059238050754",
+        "rebuild": "0.2923005923805075",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "ISDH_STAAW_Tsuboyama_2023_2LHR",
+        "column": "delta",
+        "reference": "0.002239585462778748",
+        "rebuild": "0.0022395854627787",
+        "abs_diff": 4.8138576458356397e-17
+      },
+      {
+        "assay": "KCNE1_HUMAN_Muhammad_2023_expression",
+        "column": "rho_esm2",
+        "reference": "0.10536831172292532",
+        "rebuild": "0.1053683117229253",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "KCNE1_HUMAN_Muhammad_2023_expression",
+        "column": "rho_600m",
+        "reference": "0.07490538431940402",
+        "rebuild": "0.074905384319404",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "KCNE1_HUMAN_Muhammad_2023_function",
+        "column": "delta",
+        "reference": "0.041078158734748293",
+        "rebuild": "0.0410781587347482",
+        "abs_diff": 9.020562075079397e-17
+      },
+      {
+        "assay": "KCNJ2_MOUSE_Coyote-Maestas_2022_function",
+        "column": "rho_esm2",
+        "reference": "0.38170800045459297",
+        "rebuild": "0.3817080004545929",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "KCNJ2_MOUSE_Coyote-Maestas_2022_function",
+        "column": "rho_600m",
+        "reference": "0.38253018111378145",
+        "rebuild": "0.3825301811137814",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "KCNJ2_MOUSE_Coyote-Maestas_2022_function",
+        "column": "delta",
+        "reference": "0.0008221806591884873",
+        "rebuild": "0.0008221806591884",
+        "abs_diff": 8.727827488508311e-17
+      },
+      {
+        "assay": "KCNJ2_MOUSE_Coyote-Maestas_2022_surface",
+        "column": "rho_esm2",
+        "reference": "0.35214646951039236",
+        "rebuild": "0.3521464695103923",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "KCNJ2_MOUSE_Coyote-Maestas_2022_surface",
+        "column": "delta",
+        "reference": "-0.04246559971543484",
+        "rebuild": "-0.0424655997154348",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "LGK_LIPST_Klesmith_2015",
+        "column": "rho_600m",
+        "reference": "0.41025431866798134",
+        "rebuild": "0.4102543186679813",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "LGK_LIPST_Klesmith_2015",
+        "column": "delta",
+        "reference": "-0.10463596720498114",
+        "rebuild": "-0.1046359672049811",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "LYAM1_HUMAN_Elazar_2016",
+        "column": "delta",
+        "reference": "0.04096877679706018",
+        "rebuild": "0.0409687767970601",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "MAFG_MOUSE_Tsuboyama_2023_1K1V",
+        "column": "delta",
+        "reference": "0.05642239915975422",
+        "rebuild": "0.0564223991597542",
+        "abs_diff": 2.0816681711721685e-17
+      },
+      {
+        "assay": "MBD11_ARATH_Tsuboyama_2023_6ACV",
+        "column": "delta",
+        "reference": "-0.03942417736750514",
+        "rebuild": "-0.0394241773675051",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "MET_HUMAN_Estevam_2023",
+        "column": "delta",
+        "reference": "0.008543117139833467",
+        "rebuild": "0.0085431171398334",
+        "abs_diff": 6.765421556309548e-17
+      },
+      {
+        "assay": "MK01_HUMAN_Brenan_2016",
+        "column": "rho_esm2",
+        "reference": "0.17752488899290259",
+        "rebuild": "0.1775248889929025",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "MK01_HUMAN_Brenan_2016",
+        "column": "rho_600m",
+        "reference": "0.15847731250851124",
+        "rebuild": "0.1584773125085112",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "MK01_HUMAN_Brenan_2016",
+        "column": "delta",
+        "reference": "-0.019047576484391343",
+        "rebuild": "-0.0190475764843913",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "MSH2_HUMAN_Jia_2020",
+        "column": "delta",
+        "reference": "0.050736787059057153",
+        "rebuild": "0.0507367870590571",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "MTHR_HUMAN_Weile_2021",
+        "column": "rho_esm2",
+        "reference": "0.34825574423501054",
+        "rebuild": "0.3482557442350105",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "MTHR_HUMAN_Weile_2021",
+        "column": "delta",
+        "reference": "-0.022325496830652325",
+        "rebuild": "-0.0223254968306523",
+        "abs_diff": 2.42861286636753e-17
+      },
+      {
+        "assay": "MYO3_YEAST_Tsuboyama_2023_2BTT",
+        "column": "delta",
+        "reference": "0.04356796887411818",
+        "rebuild": "0.0435679688741181",
+        "abs_diff": 7.632783294297951e-17
+      },
+      {
+        "assay": "NCAP_I34A1_Doud_2015",
+        "column": "rho_esm2",
+        "reference": "0.027714295006624996",
+        "rebuild": "0.0277142950066249",
+        "abs_diff": 9.71445146547012e-17
+      },
+      {
+        "assay": "NCAP_I34A1_Doud_2015",
+        "column": "rho_600m",
+        "reference": "0.027724438972150784",
+        "rebuild": "0.0277244389721507",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "NCAP_I34A1_Doud_2015",
+        "column": "delta",
+        "reference": "1.0143965525788445e-05",
+        "rebuild": "1.0143965525788444e-05",
+        "abs_diff": 1.6940658945086007e-21
+      },
+      {
+        "assay": "NRAM_I33A0_Jiang_2016",
+        "column": "rho_esm2",
+        "reference": "0.16328014531526058",
+        "rebuild": "0.1632801453152605",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "NRAM_I33A0_Jiang_2016",
+        "column": "rho_600m",
+        "reference": "-0.08258755442336815",
+        "rebuild": "-0.0825875544233681",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "NRAM_I33A0_Jiang_2016",
+        "column": "delta",
+        "reference": "-0.24586769973862874",
+        "rebuild": "-0.2458676997386287",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "NUD15_HUMAN_Suiter_2020",
+        "column": "delta",
+        "reference": "0.12462268007933108",
+        "rebuild": "0.124622680079331",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "NUSA_ECOLI_Tsuboyama_2023_1WCL",
+        "column": "delta",
+        "reference": "-0.010937996475558875",
+        "rebuild": "-0.0109379964755588",
+        "abs_diff": 7.45931094670027e-17
+      },
+      {
+        "assay": "NUSG_MYCTU_Tsuboyama_2023_2MI6",
+        "column": "delta",
+        "reference": "-0.06239517675812345",
+        "rebuild": "-0.0623951767581234",
+        "abs_diff": 4.85722573273506e-17
+      },
+      {
+        "assay": "OBSCN_HUMAN_Tsuboyama_2023_1V1C",
+        "column": "delta",
+        "reference": "0.07370478640165845",
+        "rebuild": "0.0737047864016584",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "ODP2_GEOSE_Tsuboyama_2023_1W4G",
+        "column": "delta",
+        "reference": "-0.04871877287938986",
+        "rebuild": "-0.0487187728793898",
+        "abs_diff": 6.245004513516506e-17
+      },
+      {
+        "assay": "OPSD_HUMAN_Wan_2019",
+        "column": "delta",
+        "reference": "-0.08870778704226118",
+        "rebuild": "-0.0887077870422611",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "OTC_HUMAN_Lo_2023",
+        "column": "delta",
+        "reference": "0.05056171929395159",
+        "rebuild": "0.0505617192939515",
+        "abs_diff": 9.020562075079397e-17
+      },
+      {
+        "assay": "OTU7A_HUMAN_Tsuboyama_2023_2L2D",
+        "column": "rho_esm2",
+        "reference": "0.32217514114220647",
+        "rebuild": "0.3221751411422064",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "OXDA_RHOTO_Vanella_2023_activity",
+        "column": "rho_600m",
+        "reference": "0.37779505829759363",
+        "rebuild": "0.3777950582975936",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "OXDA_RHOTO_Vanella_2023_activity",
+        "column": "delta",
+        "reference": "0.008144009251045858",
+        "rebuild": "0.0081440092510458",
+        "abs_diff": 5.898059818321144e-17
+      },
+      {
+        "assay": "OXDA_RHOTO_Vanella_2023_expression",
+        "column": "delta",
+        "reference": "0.03422996231961373",
+        "rebuild": "0.0342299623196137",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "P53_HUMAN_Giacomelli_2018_Null_Etoposide",
+        "column": "rho_esm2",
+        "reference": "0.43157346481202086",
+        "rebuild": "0.4315734648120208",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "P53_HUMAN_Giacomelli_2018_Null_Etoposide",
+        "column": "rho_600m",
+        "reference": "0.46020875139482115",
+        "rebuild": "0.4602087513948211",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "P53_HUMAN_Giacomelli_2018_Null_Etoposide",
+        "column": "delta",
+        "reference": "0.02863528658280029",
+        "rebuild": "0.0286352865828002",
+        "abs_diff": 9.020562075079397e-17
+      },
+      {
+        "assay": "P53_HUMAN_Giacomelli_2018_Null_Nutlin",
+        "column": "delta",
+        "reference": "0.03519926040274762",
+        "rebuild": "0.0351992604027476",
+        "abs_diff": 2.0816681711721685e-17
+      },
+      {
+        "assay": "P53_HUMAN_Giacomelli_2018_WT_Nutlin",
+        "column": "rho_600m",
+        "reference": "0.47822836986487105",
+        "rebuild": "0.478228369864871",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "P53_HUMAN_Giacomelli_2018_WT_Nutlin",
+        "column": "delta",
+        "reference": "0.07840601118017326",
+        "rebuild": "0.0784060111801732",
+        "abs_diff": 6.938893903907228e-17
+      },
+      {
+        "assay": "P53_HUMAN_Kotler_2018",
+        "column": "delta",
+        "reference": "0.018497241289521016",
+        "rebuild": "0.018497241289521",
+        "abs_diff": 1.734723475976807e-17
+      },
+      {
+        "assay": "P84126_THETH_Chan_2017",
+        "column": "delta",
+        "reference": "0.034744521365168035",
+        "rebuild": "0.034744521365168",
+        "abs_diff": 3.469446951953614e-17
+      },
+      {
+        "assay": "PABP_YEAST_Melamed_2013",
+        "column": "delta",
+        "reference": "0.06883438020479404",
+        "rebuild": "0.068834380204794",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "PAI1_HUMAN_Huttinger_2021",
+        "column": "delta",
+        "reference": "0.020040728136420105",
+        "rebuild": "0.0200407281364201",
+        "abs_diff": 3.469446951953614e-18
+      },
+      {
+        "assay": "PA_I34A1_Wu_2015",
+        "column": "rho_esm2",
+        "reference": "0.038078099832651924",
+        "rebuild": "0.0380780998326519",
+        "abs_diff": 2.0816681711721685e-17
+      },
+      {
+        "assay": "PA_I34A1_Wu_2015",
+        "column": "rho_600m",
+        "reference": "0.02287820917838488",
+        "rebuild": "0.0228782091783848",
+        "abs_diff": 7.979727989493313e-17
+      },
+      {
+        "assay": "PA_I34A1_Wu_2015",
+        "column": "delta",
+        "reference": "-0.015199890654267044",
+        "rebuild": "-0.015199890654267",
+        "abs_diff": 4.336808689942018e-17
+      },
+      {
+        "assay": "PHOT_CHLRE_Chen_2023",
+        "column": "delta",
+        "reference": "0.011149122631457065",
+        "rebuild": "0.011149122631457",
+        "abs_diff": 6.418476861114186e-17
+      },
+      {
+        "assay": "PIN1_HUMAN_Tsuboyama_2023_1I6C",
+        "column": "delta",
+        "reference": "-0.02029803170140132",
+        "rebuild": "-0.0202980317014013",
+        "abs_diff": 2.0816681711721685e-17
+      },
+      {
+        "assay": "PITX2_HUMAN_Tsuboyama_2023_2L7M",
+        "column": "rho_600m",
+        "reference": "0.38111514598974777",
+        "rebuild": "0.3811151459897477",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "PKN1_HUMAN_Tsuboyama_2023_1URF",
+        "column": "delta",
+        "reference": "0.06596512771569152",
+        "rebuild": "0.0659651277156915",
+        "abs_diff": 1.3877787807814457e-17
+      },
+      {
+        "assay": "POLG_DEN26_Suphatrakul_2023",
+        "column": "rho_esm2",
+        "reference": "0.15231364633341846",
+        "rebuild": "0.1523136463334184",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "POLG_DEN26_Suphatrakul_2023",
+        "column": "rho_600m",
+        "reference": "0.06569700160342995",
+        "rebuild": "0.0656970016034299",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "POLG_PESV_Tsuboyama_2023_2MXD",
+        "column": "rho_esm2",
+        "reference": "0.09551374521169533",
+        "rebuild": "0.0955137452116953",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "POLG_PESV_Tsuboyama_2023_2MXD",
+        "column": "rho_600m",
+        "reference": "0.11061729399775497",
+        "rebuild": "0.1106172939977549",
+        "abs_diff": 6.938893903907228e-17
+      },
+      {
+        "assay": "POLG_PESV_Tsuboyama_2023_2MXD",
+        "column": "delta",
+        "reference": "0.015103548786059642",
+        "rebuild": "0.0151035487860596",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "PPARG_HUMAN_Majithia_2016",
+        "column": "delta",
+        "reference": "0.04043511175487868",
+        "rebuild": "0.0404351117548786",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "PPM1D_HUMAN_Miller_2022",
+        "column": "delta",
+        "reference": "0.015851252554186956",
+        "rebuild": "0.0158512525541869",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "PR40A_HUMAN_Tsuboyama_2023_1UZC",
+        "column": "delta",
+        "reference": "-0.08396352579468669",
+        "rebuild": "-0.0839635257946866",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "PRKN_HUMAN_Clausen_2023",
+        "column": "delta",
+        "reference": "0.08553276181321245",
+        "rebuild": "0.0855327618132124",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "PSAE_PICP2_Tsuboyama_2023_1PSE",
+        "column": "delta",
+        "reference": "-0.20155847108857539",
+        "rebuild": "-0.2015584710885753",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "PTEN_HUMAN_Matreyek_2021",
+        "column": "rho_600m",
+        "reference": "0.45620447627038946",
+        "rebuild": "0.4562044762703894",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "PTEN_HUMAN_Matreyek_2021",
+        "column": "delta",
+        "reference": "-0.009200059766813928",
+        "rebuild": "-0.0092000597668139",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "PTEN_HUMAN_Mighell_2018",
+        "column": "delta",
+        "reference": "0.025598470304204035",
+        "rebuild": "0.025598470304204",
+        "abs_diff": 3.469446951953614e-17
+      },
+      {
+        "assay": "Q2N0S5_9HIV1_Haddox_2018",
+        "column": "rho_esm2",
+        "reference": "0.043603809946332506",
+        "rebuild": "0.0436038099463325",
+        "abs_diff": 6.938893903907228e-18
+      },
+      {
+        "assay": "Q53Z42_HUMAN_McShan_2019_binding-TAPBPR",
+        "column": "rho_600m",
+        "reference": "0.33204193694799766",
+        "rebuild": "0.3320419369479976",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "Q53Z42_HUMAN_McShan_2019_binding-TAPBPR",
+        "column": "delta",
+        "reference": "0.0037724813359944487",
+        "rebuild": "0.0037724813359944",
+        "abs_diff": 4.85722573273506e-17
+      },
+      {
+        "assay": "Q53Z42_HUMAN_McShan_2019_expression",
+        "column": "delta",
+        "reference": "-0.02165943755598021",
+        "rebuild": "-0.0216594375559802",
+        "abs_diff": 1.0408340855860843e-17
+      },
+      {
+        "assay": "Q59976_STRSQ_Romero_2015",
+        "column": "delta",
+        "reference": "0.08541797245074023",
+        "rebuild": "0.0854179724507402",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "Q6WV12_9MAXI_Somermeyer_2022",
+        "column": "rho_600m",
+        "reference": "0.012834923118566096",
+        "rebuild": "0.012834923118566",
+        "abs_diff": 9.540979117872439e-17
+      },
+      {
+        "assay": "Q6WV12_9MAXI_Somermeyer_2022",
+        "column": "delta",
+        "reference": "-0.022643611087277204",
+        "rebuild": "-0.0226436110872772",
+        "abs_diff": 3.469446951953614e-18
+      },
+      {
+        "assay": "Q837P4_ENTFA_Meier_2023",
+        "column": "delta",
+        "reference": "0.009636977318455808",
+        "rebuild": "0.0096369773184558",
+        "abs_diff": 8.673617379884035e-18
+      },
+      {
+        "assay": "Q837P5_ENTFA_Meier_2023",
+        "column": "rho_esm2",
+        "reference": "0.37383163000919506",
+        "rebuild": "0.373831630009195",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "Q837P5_ENTFA_Meier_2023",
+        "column": "delta",
+        "reference": "-0.010298355151964977",
+        "rebuild": "-0.0102983551519649",
+        "abs_diff": 7.806255641895632e-17
+      },
+      {
+        "assay": "Q8WTC7_9CNID_Somermeyer_2022",
+        "column": "rho_esm2",
+        "reference": "-0.03344381374093778",
+        "rebuild": "-0.0334438137409377",
+        "abs_diff": 7.632783294297951e-17
+      },
+      {
+        "assay": "Q8WTC7_9CNID_Somermeyer_2022",
+        "column": "rho_600m",
+        "reference": "-0.04156487763970536",
+        "rebuild": "-0.0415648776397053",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "Q8WTC7_9CNID_Somermeyer_2022",
+        "column": "delta",
+        "reference": "-0.008121063898767579",
+        "rebuild": "-0.0081210638987675",
+        "abs_diff": 7.979727989493313e-17
+      },
+      {
+        "assay": "R1AB_SARS2_Flynn_2022",
+        "column": "rho_esm2",
+        "reference": "0.10493472351207092",
+        "rebuild": "0.1049347235120709",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "R1AB_SARS2_Flynn_2022",
+        "column": "rho_600m",
+        "reference": "0.011507011151663802",
+        "rebuild": "0.0115070111516638",
+        "abs_diff": 1.734723475976807e-18
+      },
+      {
+        "assay": "R1AB_SARS2_Flynn_2022",
+        "column": "delta",
+        "reference": "-0.09342771236040712",
+        "rebuild": "-0.0934277123604071",
+        "abs_diff": 1.3877787807814457e-17
+      },
+      {
+        "assay": "RAD_ANTMA_Tsuboyama_2023_2CJJ",
+        "column": "delta",
+        "reference": "-0.045809370569779406",
+        "rebuild": "-0.0458093705697794",
+        "abs_diff": 6.938893903907228e-18
+      },
+      {
+        "assay": "RAF1_HUMAN_Zinkus-Boltz_2019",
+        "column": "rho_esm2",
+        "reference": "0.47574911451493074",
+        "rebuild": "0.4757491145149307",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "RAF1_HUMAN_Zinkus-Boltz_2019",
+        "column": "rho_600m",
+        "reference": "0.45294557864324825",
+        "rebuild": "0.4529455786432482",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "RAF1_HUMAN_Zinkus-Boltz_2019",
+        "column": "delta",
+        "reference": "-0.02280353587168249",
+        "rebuild": "-0.0228035358716824",
+        "abs_diff": 9.020562075079397e-17
+      },
+      {
+        "assay": "RASK_HUMAN_Weng_2022_abundance",
+        "column": "rho_esm2",
+        "reference": "0.15798902097314899",
+        "rebuild": "0.1579890209731489",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "RASK_HUMAN_Weng_2022_abundance",
+        "column": "rho_600m",
+        "reference": "0.056196841528239505",
+        "rebuild": "0.0561968415282395",
+        "abs_diff": 6.938893903907228e-18
+      },
+      {
+        "assay": "RASK_HUMAN_Weng_2022_abundance",
+        "column": "delta",
+        "reference": "-0.10179217944490948",
+        "rebuild": "-0.1017921794449094",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "RASK_HUMAN_Weng_2022_binding-DARPin_K55",
+        "column": "delta",
+        "reference": "-0.05828838788384083",
+        "rebuild": "-0.0582883878838408",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "RBP1_HUMAN_Tsuboyama_2023_2KWH",
+        "column": "delta",
+        "reference": "-0.0027861587546592625",
+        "rebuild": "-0.0027861587546592",
+        "abs_diff": 6.245004513516506e-17
+      },
+      {
+        "assay": "RCD1_ARATH_Tsuboyama_2023_5OAO",
+        "column": "rho_esm2",
+        "reference": "0.46981596412170545",
+        "rebuild": "0.4698159641217054",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "RCD1_ARATH_Tsuboyama_2023_5OAO",
+        "column": "delta",
+        "reference": "0.017764469090783164",
+        "rebuild": "0.0177644690907831",
+        "abs_diff": 6.245004513516506e-17
+      },
+      {
+        "assay": "RCRO_LAMBD_Tsuboyama_2023_1ORC",
+        "column": "rho_esm2",
+        "reference": "0.49919543611690426",
+        "rebuild": "0.4991954361169042",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "RCRO_LAMBD_Tsuboyama_2023_1ORC",
+        "column": "rho_600m",
+        "reference": "0.48408480312677643",
+        "rebuild": "0.4840848031267764",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "RCRO_LAMBD_Tsuboyama_2023_1ORC",
+        "column": "delta",
+        "reference": "-0.015110632990127826",
+        "rebuild": "-0.0151106329901278",
+        "abs_diff": 2.6020852139652106e-17
+      },
+      {
+        "assay": "RD23A_HUMAN_Tsuboyama_2023_1IFY",
+        "column": "delta",
+        "reference": "-0.051191111972339776",
+        "rebuild": "-0.0511911119723397",
+        "abs_diff": 7.632783294297951e-17
+      },
+      {
+        "assay": "RDRP_I33A0_Li_2023",
+        "column": "rho_esm2",
+        "reference": "0.32137555556520625",
+        "rebuild": "0.3213755555652062",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "RDRP_I33A0_Li_2023",
+        "column": "rho_600m",
+        "reference": "0.07958426810191506",
+        "rebuild": "0.079584268101915",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "REV_HV1H2_Fernandes_2016",
+        "column": "rho_esm2",
+        "reference": "0.23693657809119187",
+        "rebuild": "0.2369365780911918",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "REV_HV1H2_Fernandes_2016",
+        "column": "delta",
+        "reference": "0.15454130702965366",
+        "rebuild": "0.1545413070296536",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "RFAH_ECOLI_Tsuboyama_2023_2LCL",
+        "column": "delta",
+        "reference": "0.04864213962241981",
+        "rebuild": "0.0486421396224198",
+        "abs_diff": 1.3877787807814457e-17
+      },
+      {
+        "assay": "RL20_AQUAE_Tsuboyama_2023_1GYZ",
+        "column": "rho_600m",
+        "reference": "0.37025441457773334",
+        "rebuild": "0.3702544145777333",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "RL20_AQUAE_Tsuboyama_2023_1GYZ",
+        "column": "delta",
+        "reference": "-0.04208488782045877",
+        "rebuild": "-0.0420848878204587",
+        "abs_diff": 6.938893903907228e-17
+      },
+      {
+        "assay": "RL40A_YEAST_Roscoe_2013",
+        "column": "rho_600m",
+        "reference": "0.42413476898621255",
+        "rebuild": "0.4241347689862125",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "RL40A_YEAST_Roscoe_2013",
+        "column": "delta",
+        "reference": "-0.17305527375441437",
+        "rebuild": "-0.1730552737544143",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "RL40A_YEAST_Roscoe_2014",
+        "column": "rho_600m",
+        "reference": "0.29253688744272216",
+        "rebuild": "0.2925368874427221",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "RNC_ECOLI_Weeks_2023",
+        "column": "delta",
+        "reference": "0.03085394496063809",
+        "rebuild": "0.030853944960638",
+        "abs_diff": 9.020562075079397e-17
+      },
+      {
+        "assay": "RPC1_BP434_Tsuboyama_2023_1R69",
+        "column": "delta",
+        "reference": "0.026709677385693076",
+        "rebuild": "0.026709677385693",
+        "abs_diff": 7.632783294297951e-17
+      },
+      {
+        "assay": "RPC1_LAMBD_Li_2019_high-expression",
+        "column": "delta",
+        "reference": "0.019544076413736677",
+        "rebuild": "0.0195440764137366",
+        "abs_diff": 7.632783294297951e-17
+      },
+      {
+        "assay": "RPC1_LAMBD_Li_2019_low-expression",
+        "column": "delta",
+        "reference": "0.04588096231483385",
+        "rebuild": "0.0458809623148338",
+        "abs_diff": 4.85722573273506e-17
+      },
+      {
+        "assay": "S22A1_HUMAN_Yee_2023_abundance",
+        "column": "delta",
+        "reference": "-0.00520908946002574",
+        "rebuild": "-0.0052090894600257",
+        "abs_diff": 3.9898639947466563e-17
+      },
+      {
+        "assay": "S22A1_HUMAN_Yee_2023_activity",
+        "column": "delta",
+        "reference": "-0.01698679238501466",
+        "rebuild": "-0.0169867923850146",
+        "abs_diff": 5.898059818321144e-17
+      },
+      {
+        "assay": "SAV1_MOUSE_Tsuboyama_2023_2YSB",
+        "column": "delta",
+        "reference": "0.056080461266597936",
+        "rebuild": "0.0560804612665979",
+        "abs_diff": 3.469446951953614e-17
+      },
+      {
+        "assay": "SBI_STAAM_Tsuboyama_2023_2JVG",
+        "column": "delta",
+        "reference": "0.0035780401984559784",
+        "rebuild": "0.0035780401984559",
+        "abs_diff": 7.849623728795052e-17
+      },
+      {
+        "assay": "SC6A4_HUMAN_Young_2021",
+        "column": "delta",
+        "reference": "0.016794495605345405",
+        "rebuild": "0.0167944956053454",
+        "abs_diff": 6.938893903907228e-18
+      },
+      {
+        "assay": "SCIN_STAAR_Tsuboyama_2023_2QFF",
+        "column": "delta",
+        "reference": "-0.025301146784861672",
+        "rebuild": "-0.0253011467848616",
+        "abs_diff": 7.28583859910259e-17
+      },
+      {
+        "assay": "SERC_HUMAN_Xie_2023",
+        "column": "delta",
+        "reference": "0.026779091926390386",
+        "rebuild": "0.0267790919263903",
+        "abs_diff": 8.673617379884035e-17
+      },
+      {
+        "assay": "SHOC2_HUMAN_Kwon_2022",
+        "column": "rho_esm2",
+        "reference": "0.42621258232741044",
+        "rebuild": "0.4262125823274104",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "SHOC2_HUMAN_Kwon_2022",
+        "column": "rho_600m",
+        "reference": "0.29545975474125125",
+        "rebuild": "0.2954597547412512",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "SOX30_HUMAN_Tsuboyama_2023_7JJK",
+        "column": "rho_600m",
+        "reference": "0.24848551787483023",
+        "rebuild": "0.2484855178748302",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "SOX30_HUMAN_Tsuboyama_2023_7JJK",
+        "column": "delta",
+        "reference": "-0.07118752752240479",
+        "rebuild": "-0.0711875275224047",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "SPA_STAAU_Tsuboyama_2023_1LP1",
+        "column": "delta",
+        "reference": "0.007741108872286795",
+        "rebuild": "0.0077411088722867",
+        "abs_diff": 9.454242944073599e-17
+      },
+      {
+        "assay": "SPG1_STRSG_Olson_2014",
+        "column": "rho_600m",
+        "reference": "0.27100966114279285",
+        "rebuild": "0.2710096611427928",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "SPG1_STRSG_Olson_2014",
+        "column": "delta",
+        "reference": "-0.002654227154533062",
+        "rebuild": "-0.002654227154533",
+        "abs_diff": 6.201636426617085e-17
+      },
+      {
+        "assay": "SPG1_STRSG_Wu_2016",
+        "column": "delta",
+        "reference": "0.032821624389372306",
+        "rebuild": "0.0328216243893723",
+        "abs_diff": 6.938893903907228e-18
+      },
+      {
+        "assay": "SPG2_STRSG_Tsuboyama_2023_5UBS",
+        "column": "rho_600m",
+        "reference": "0.21576979098976695",
+        "rebuild": "0.2157697909897669",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "SPG2_STRSG_Tsuboyama_2023_5UBS",
+        "column": "delta",
+        "reference": "-0.017315626467335143",
+        "rebuild": "-0.0173156264673351",
+        "abs_diff": 4.5102810375396984e-17
+      },
+      {
+        "assay": "SPTN1_CHICK_Tsuboyama_2023_1TUD",
+        "column": "delta",
+        "reference": "0.008949556685971527",
+        "rebuild": "0.0089495566859715",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "SQSTM_MOUSE_Tsuboyama_2023_2RRU",
+        "column": "delta",
+        "reference": "-0.04540048374032235",
+        "rebuild": "-0.0454004837403223",
+        "abs_diff": 4.85722573273506e-17
+      },
+      {
+        "assay": "SR43C_ARATH_Tsuboyama_2023_2N88",
+        "column": "delta",
+        "reference": "0.09823924388218841",
+        "rebuild": "0.0982392438821884",
+        "abs_diff": 1.3877787807814457e-17
+      },
+      {
+        "assay": "SRBS1_HUMAN_Tsuboyama_2023_2O2W",
+        "column": "delta",
+        "reference": "0.02612063533507536",
+        "rebuild": "0.0261206353350753",
+        "abs_diff": 5.898059818321144e-17
+      },
+      {
+        "assay": "SRC_HUMAN_Ahler_2019",
+        "column": "delta",
+        "reference": "-0.018467767835609994",
+        "rebuild": "-0.0184677678356099",
+        "abs_diff": 9.367506770274758e-17
+      },
+      {
+        "assay": "SRC_HUMAN_Chakraborty_2023_binding-DAS_25uM",
+        "column": "rho_esm2",
+        "reference": "0.46375144689442904",
+        "rebuild": "0.463751446894429",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "SRC_HUMAN_Chakraborty_2023_binding-DAS_25uM",
+        "column": "rho_600m",
+        "reference": "0.46308314121051714",
+        "rebuild": "0.4630831412105171",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "SRC_HUMAN_Chakraborty_2023_binding-DAS_25uM",
+        "column": "delta",
+        "reference": "-0.0006683056839119073",
+        "rebuild": "-0.0006683056839119",
+        "abs_diff": 7.26415455565288e-18
+      },
+      {
+        "assay": "SRC_HUMAN_Nguyen_2022",
+        "column": "rho_esm2",
+        "reference": "0.47008619570342697",
+        "rebuild": "0.4700861957034269",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "SRC_HUMAN_Nguyen_2022",
+        "column": "delta",
+        "reference": "-0.012187672895101143",
+        "rebuild": "-0.0121876728951011",
+        "abs_diff": 4.336808689942018e-17
+      },
+      {
+        "assay": "SUMO1_HUMAN_Weile_2017",
+        "column": "rho_600m",
+        "reference": "0.37305316155448603",
+        "rebuild": "0.373053161554486",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "SUMO1_HUMAN_Weile_2017",
+        "column": "delta",
+        "reference": "-0.13653254586128855",
+        "rebuild": "-0.1365325458612885",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "SYUA_HUMAN_Newberry_2020",
+        "column": "rho_esm2",
+        "reference": "0.13751858476187298",
+        "rebuild": "0.1375185847618729",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "SYUA_HUMAN_Newberry_2020",
+        "column": "rho_600m",
+        "reference": "0.18473879784354028",
+        "rebuild": "0.1847387978435402",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "SYUA_HUMAN_Newberry_2020",
+        "column": "delta",
+        "reference": "0.047220213081667295",
+        "rebuild": "0.0472202130816672",
+        "abs_diff": 9.71445146547012e-17
+      },
+      {
+        "assay": "TADBP_HUMAN_Bolognesi_2019",
+        "column": "rho_esm2",
+        "reference": "-0.12004767943211805",
+        "rebuild": "-0.120047679432118",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "TADBP_HUMAN_Bolognesi_2019",
+        "column": "delta",
+        "reference": "0.20540040470939536",
+        "rebuild": "0.2054004047093953",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "TAT_HV1BR_Fernandes_2016",
+        "column": "rho_esm2",
+        "reference": "0.01744648513177067",
+        "rebuild": "0.0174464851317706",
+        "abs_diff": 6.938893903907228e-17
+      },
+      {
+        "assay": "TAT_HV1BR_Fernandes_2016",
+        "column": "rho_600m",
+        "reference": "-0.03256952973654667",
+        "rebuild": "-0.0325695297365466",
+        "abs_diff": 6.938893903907228e-17
+      },
+      {
+        "assay": "TAT_HV1BR_Fernandes_2016",
+        "column": "delta",
+        "reference": "-0.05001601486831734",
+        "rebuild": "-0.0500160148683173",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "TCRG1_MOUSE_Tsuboyama_2023_1E0L",
+        "column": "delta",
+        "reference": "0.023210321832440095",
+        "rebuild": "0.02321032183244",
+        "abs_diff": 9.367506770274758e-17
+      },
+      {
+        "assay": "THO1_YEAST_Tsuboyama_2023_2WQG",
+        "column": "rho_esm2",
+        "reference": "0.41156245005993924",
+        "rebuild": "0.4115624500599392",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "TNKS2_HUMAN_Tsuboyama_2023_5JRT",
+        "column": "delta",
+        "reference": "0.00606155829566668",
+        "rebuild": "0.0060615582956666",
+        "abs_diff": 8.066464163292153e-17
+      },
+      {
+        "assay": "TPK1_HUMAN_Weile_2017",
+        "column": "rho_esm2",
+        "reference": "0.33785135279771056",
+        "rebuild": "0.3378513527977105",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "TPK1_HUMAN_Weile_2017",
+        "column": "rho_600m",
+        "reference": "0.30367201469172683",
+        "rebuild": "0.3036720146917268",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "TPK1_HUMAN_Weile_2017",
+        "column": "delta",
+        "reference": "-0.034179338105983725",
+        "rebuild": "-0.0341793381059837",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "TPOR_HUMAN_Bridgford_2020",
+        "column": "rho_esm2",
+        "reference": "0.28951002772154066",
+        "rebuild": "0.2895100277215406",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "TPOR_HUMAN_Bridgford_2020",
+        "column": "rho_600m",
+        "reference": "0.30078529865844567",
+        "rebuild": "0.3007852986584456",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "TPOR_HUMAN_Bridgford_2020",
+        "column": "delta",
+        "reference": "0.011275270936905002",
+        "rebuild": "0.011275270936905",
+        "abs_diff": 1.734723475976807e-18
+      },
+      {
+        "assay": "TRPC_SACS2_Chan_2017",
+        "column": "delta",
+        "reference": "0.02081019040769183",
+        "rebuild": "0.0208101904076918",
+        "abs_diff": 3.122502256758253e-17
+      },
+      {
+        "assay": "TRPC_THEMA_Chan_2017",
+        "column": "delta",
+        "reference": "0.05716230192284083",
+        "rebuild": "0.0571623019228408",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "UBC9_HUMAN_Weile_2017",
+        "column": "rho_esm2",
+        "reference": "0.47217313112234394",
+        "rebuild": "0.4721731311223439",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "UBC9_HUMAN_Weile_2017",
+        "column": "delta",
+        "reference": "0.021210932228287682",
+        "rebuild": "0.0212109322282876",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "UBE4B_HUMAN_Tsuboyama_2023_3L1X",
+        "column": "delta",
+        "reference": "0.03913271076743363",
+        "rebuild": "0.0391327107674336",
+        "abs_diff": 3.469446951953614e-17
+      },
+      {
+        "assay": "UBR5_HUMAN_Tsuboyama_2023_1I2T",
+        "column": "delta",
+        "reference": "0.16739934622875496",
+        "rebuild": "0.1673993462287549",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "VG08_BPP22_Tsuboyama_2023_2GP8",
+        "column": "delta",
+        "reference": "-0.08009896170792274",
+        "rebuild": "-0.0800989617079227",
+        "abs_diff": 4.163336342344337e-17
+      },
+      {
+        "assay": "VILI_CHICK_Tsuboyama_2023_1YU5",
+        "column": "delta",
+        "reference": "-0.040427297401835816",
+        "rebuild": "-0.0404272974018358",
+        "abs_diff": 1.3877787807814457e-17
+      },
+      {
+        "assay": "VKOR1_HUMAN_Chiasson_2020_abundance",
+        "column": "delta",
+        "reference": "-0.03444807459169702",
+        "rebuild": "-0.034448074591697",
+        "abs_diff": 2.0816681711721685e-17
+      },
+      {
+        "assay": "VKOR1_HUMAN_Chiasson_2020_activity",
+        "column": "delta",
+        "reference": "0.005414489436430914",
+        "rebuild": "0.0054144894364309",
+        "abs_diff": 1.3877787807814457e-17
+      },
+      {
+        "assay": "YAIA_ECOLI_Tsuboyama_2023_2KVT",
+        "column": "delta",
+        "reference": "0.06470787849988968",
+        "rebuild": "0.0647078784998896",
+        "abs_diff": 8.326672684688674e-17
+      },
+      {
+        "assay": "YAP1_HUMAN_Araya_2012",
+        "column": "rho_600m",
+        "reference": "0.43361583083284844",
+        "rebuild": "0.4336158308328484",
+        "abs_diff": 5.551115123125783e-17
+      },
+      {
+        "assay": "YAP1_HUMAN_Araya_2012",
+        "column": "delta",
+        "reference": "-0.15628729516348333",
+        "rebuild": "-0.1562872951634833",
+        "abs_diff": 2.7755575615628914e-17
+      },
+      {
+        "assay": "YNZC_BACSU_Tsuboyama_2023_2JVD",
+        "column": "delta",
+        "reference": "-0.21012083647952706",
+        "rebuild": "-0.210120836479527",
+        "abs_diff": 5.551115123125783e-17
+      }
+    ],
+    "numeric_drift": {
+      "n_cells_compared": 567,
+      "n_cells_differing": 295,
+      "max_abs_diff": 9.8879238130678e-17,
+      "max_rel_diff": 1.0615461931594078e-13,
+      "within_serialization_envelope": true
+    },
+    "group_vocab_mismatches": 189,
+    "group_membership_mismatches": [
+      {
+        "assay": "A0A192B1T2_9HIV1_Haddox_2018",
+        "reference_group": "enzyme_microbe",
+        "rebuild_group": "human_other",
+        "org_code": "9HIV1",
+        "in_viral_org": true,
+        "in_metazoan_org": false
+      },
+      {
+        "assay": "A0A2Z5U3Z0_9INFA_Doud_2016",
+        "reference_group": "enzyme_microbe",
+        "rebuild_group": "human_other",
+        "org_code": "9INFA",
+        "in_viral_org": true,
+        "in_metazoan_org": false
+      },
+      {
+        "assay": "A0A2Z5U3Z0_9INFA_Wu_2014",
+        "reference_group": "enzyme_microbe",
+        "rebuild_group": "human_other",
+        "org_code": "9INFA",
+        "in_viral_org": true,
+        "in_metazoan_org": false
+      },
+      {
+        "assay": "A4D664_9INFA_Soh_2019",
+        "reference_group": "enzyme_microbe",
+        "rebuild_group": "human_other",
+        "org_code": "9INFA",
+        "in_viral_org": true,
+        "in_metazoan_org": false
+      },
+      {
+        "assay": "C6KNH7_9INFA_Lee_2018",
+        "reference_group": "enzyme_microbe",
+        "rebuild_group": "human_other",
+        "org_code": "9INFA",
+        "in_viral_org": true,
+        "in_metazoan_org": false
+      },
+      {
+        "assay": "CAPSD_AAV2S_Sinai_2021",
+        "reference_group": "enzyme_microbe",
+        "rebuild_group": "human_other",
+        "org_code": "AAV2S",
+        "in_viral_org": true,
+        "in_metazoan_org": false
+      },
+      {
+        "assay": "MBD11_ARATH_Tsuboyama_2023_6ACV",
+        "reference_group": "human_viral",
+        "rebuild_group": "enzyme_amr",
+        "org_code": "ARATH",
+        "in_viral_org": false,
+        "in_metazoan_org": false
+      },
+      {
+        "assay": "Q2N0S5_9HIV1_Haddox_2018",
+        "reference_group": "enzyme_microbe",
+        "rebuild_group": "human_other",
+        "org_code": "9HIV1",
+        "in_viral_org": true,
+        "in_metazoan_org": false
+      },
+      {
+        "assay": "R1AB_SARS2_Flynn_2022",
+        "reference_group": "enzyme_microbe",
+        "rebuild_group": "human_other",
+        "org_code": "SARS2",
+        "in_viral_org": true,
+        "in_metazoan_org": false
+      },
+      {
+        "assay": "RCD1_ARATH_Tsuboyama_2023_5OAO",
+        "reference_group": "human_viral",
+        "rebuild_group": "enzyme_amr",
+        "org_code": "ARATH",
+        "in_viral_org": false,
+        "in_metazoan_org": false
+      },
+      {
+        "assay": "REV_HV1H2_Fernandes_2016",
+        "reference_group": "enzyme_microbe",
+        "rebuild_group": "human_other",
+        "org_code": "HV1H2",
+        "in_viral_org": true,
+        "in_metazoan_org": false
+      },
+      {
+        "assay": "SPTN1_CHICK_Tsuboyama_2023_1TUD",
+        "reference_group": "enzyme_microbe",
+        "rebuild_group": "human_other",
+        "org_code": "CHICK",
+        "in_viral_org": false,
+        "in_metazoan_org": true
+      },
+      {
+        "assay": "SR43C_ARATH_Tsuboyama_2023_2N88",
+        "reference_group": "human_viral",
+        "rebuild_group": "enzyme_amr",
+        "org_code": "ARATH",
+        "in_viral_org": false,
+        "in_metazoan_org": false
+      },
+      {
+        "assay": "VILI_CHICK_Tsuboyama_2023_1YU5",
+        "reference_group": "enzyme_microbe",
+        "rebuild_group": "human_other",
+        "org_code": "CHICK",
+        "in_viral_org": false,
+        "in_metazoan_org": true
+      },
+      {
+        "assay": "VRPI_BPT7_Tsuboyama_2023_2WNM",
+        "reference_group": "enzyme_microbe",
+        "rebuild_group": "human_other",
+        "org_code": "BPT7",
+        "in_viral_org": true,
+        "in_metazoan_org": false
+      }
+    ],
+    "within_tolerance": false
+  },
+  "output": {
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_full_pgym/summary_full_v2.csv",
+    "sha256": "6cafb6a1319742aaede0294d4274718c4fe3411883fd8a8e726e6ef314f1bf5a"
+  }
+}
