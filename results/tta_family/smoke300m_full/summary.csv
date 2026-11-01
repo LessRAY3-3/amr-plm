@@ -1,0 +1,10 @@
+split,species,drug,n_train,n_test,n_train_R,n_test_R,n_test_S,bootstrap_unit,labels_sha256,seeds,n_boot,model,variant,auroc,status
+family,Escherichia coli,piperacillin/tazobactam,2091,302,131,2,300,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,42,100,logreg,presence,0.145,OK
+family,Escherichia coli,piperacillin/tazobactam,2091,302,131,2,300,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,42,100,logreg,embedding_control,0.9591666666666666,OK
+family,Escherichia coli,piperacillin/tazobactam,2091,302,131,2,300,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,42,100,logreg,embedding_adapted,0.9591666666666666,OK
+family,Escherichia coli,ertapenem,224,75,1,2,73,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,42,100,logreg,presence,0.2705479452054795,OK
+family,Escherichia coli,ertapenem,224,75,1,2,73,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,42,100,logreg,embedding_control,0.7534246575342466,OK
+family,Escherichia coli,ertapenem,224,75,1,2,73,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,42,100,logreg,embedding_adapted,0.7534246575342466,OK
+family,Escherichia coli,ceftazidime,2337,275,58,169,106,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,42,100,xgb,presence,0.4949201741654572,OK
+family,Escherichia coli,ceftazidime,2337,275,58,169,106,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,42,100,xgb,embedding_control,0.3007145249525511,OK
+family,Escherichia coli,ceftazidime,2337,275,58,169,106,genome_id,38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e,42,100,xgb,embedding_adapted,0.732164787317182,OK

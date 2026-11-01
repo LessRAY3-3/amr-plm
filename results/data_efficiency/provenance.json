@@ -1,0 +1,32 @@
+{
+  "script": "scripts/31_data_efficiency.py",
+  "script_sha256": "a50a2960ce0750f953a57bc325a2e45ba4d6e126cee0432104b70e0a2398ffc8",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "splits": "family,random",
+  "splits_dir": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits",
+  "splits_npz_sha256": {
+    "family": "8dc1dee21c2e68a5d76f796c012ae33838dc9baf3e05933cea9a00e0b44303ac",
+    "random": "58ff9761191af4e96b05fe59eafdf744da147a71feb8e8f07dcc68826a5188fe"
+  },
+  "splits_arrays_sha256": {
+    "family": "dd5d981dbb389cc011e362a8bbe7daf34514440ce52edd81f8bf704e56996d77",
+    "random": "757c2e7c5840f3e5d60fe514b2355690c9720588d1fcba7535e3da6b20c55e69"
+  },
+  "inventory": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+  "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+  "features": "/Users/lessray/Desktop/kimi code/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+  "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+  "features_cache_sha256": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+  "features_dim": 1152,
+  "models": "logreg,rf,xgb",
+  "seeds": "42,43,44",
+  "fractions": "0.05,0.1,0.25,0.5,1",
+  "drugs": "ALL",
+  "subsample_policy": "stratified nested prefixes of one per-class permutation per (split, species, drug, seed); round-half-up per class; both classes must keep >=1 row else UNAVAILABLE_SUBSAMPLE; fraction=1.0 = full train in original order",
+  "presence_fit": "DictVectorizer fit on the subsample of each (cell, fraction, seed)",
+  "embedding_fill": "zero vector for genomes absent from the cache (20_embed_baseline)",
+  "test_policy": "frozen split test_idx, never subsampled",
+  "bootstrap": "none; uncertainty = 3-seed mean\u00b1std of complete-case cell-macro values",
+  "delta_definition": "auroc_embedding - auroc_presence, paired on identical subsample",
+  "G2_binding_split": "genome_clonal (not evaluated here)"
+}

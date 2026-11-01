@@ -10,6 +10,57 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-11-01 (夜) · A2 stacking 晚融合：两判据仍不成立，融合路线关闭（win4070 canonical + m4air）
+
+- **问题**：A 路朴素拼接失败后，晚融合（OOF stacking）能否保住 family
+  救援且不掉 random/time？
+- **方法**：`scripts/fusion_05_stacking.py`——第一层 presence/embedding
+  两族 base 模型 **OOF 概率**（StratifiedGroupKFold 5 折、组=合同
+  group_key、fold seed 42），第二层 stacking_lr / stacking_wavg（只看
+  OOF 不看测试集）；对照 = presence / embedding / 朴素 concat（in-run
+  同 fit）。评测在 **win4070**（rf canonical 机，7992s 全量），fail-
+  closed：OOF 单类格标 OOF_FAILED 计丢失不进分子。
+- **headline 数字**：五臂 AUROC 中位（random 51 格 stack_lr 0.980 vs
+  presence 0.976，12 胜/1 负；clonal 0.970 vs 0.960，14/0；family 18
+  可评格 0.541 vs 0.492，3/4；time 36 格 0.986 vs 0.975，9/0）。
+  **判据 1（family 救援保持）不成立**：R=10/24 与 A 路同集，stacking 仅
+  保 **3/10**，4 格显著回退，3 个 R 格因 n_train_R=1 无法 OOF（fail-
+  closed 计丢失）；**判据 2（random/time 不掉点）不成立**：random 1 格
+  显著回退（aztreonam/rf −0.007 [−0.017,−0.000]），time 3 格 OOF_FAILED。
+- **结论**：晚融合没有改变 A 路的失败结构——**融合路线（朴素拼接/晚
+  融合）关闭**；family 极稀疏格（n_train_R=1）是任何 OOF 型融合的结构
+  性禁区。
+- **commit**：`pending (base 5fe0159)`
+- **产出机器署名**：win4070（canonical 评测）+ m4air（开发/冒烟）。
+
+## 2026-11-01 (晚) · 救援系列受控证据 + TTA 阴性：era-matched 成立、TTA 不成立（m4air + win4070）
+
+- **问题**：① B 路"救援=基因新颖性"是 post-hoc 边界证据，缺受控对照；
+  ② E 路 TTA/转导式自适应能否叠加提升家族外推救援。
+- **B2 era-matched 分层外推（m4air，受控证据成立）**：新切分
+  `data/processed/splits_era_matched/`（15 号契约四件套+sidecar）：
+  `family_era_matched`（train = pure TEM/SHV ∩ 年份 [2003,2017] 逐年 cap
+  匹配，year-TVD **0.45→0.09**；test = pure CTX-M 同窗口）+
+  `family_era_double_new`（对照被共携带稀释，仅方向性）。结果：**时间轴
+  压掉后家族新颖性仍触发救援**——logreg **2/7 格翻转**（ertapenem
+  **Δ+0.397 [0.199, 0.570]**、pip-tazo **Δ+0.544 [0.169, 0.903]**，正是
+  原 family 折塌方-救援两格，幅度收窄、方向与显著性保留）；era 对照臂
+  （time 折，家族全见过）照旧不救援。**"救援=基因新颖性而非分布漂移"
+  从 post-hoc 升级为两轴独立操纵的受控证据**。限制：单一 held-out 家族
+  （CTX-M）、非盲态预注册、多重比较未校正（报告如实标注）。
+- **E2 TTA 正式跑（win4070，阴性）**：esmc-600m（产出救援的同一
+  backbone）双臂正式跑（LoRA-MLM 100 步，loss 1.039→0.527 确实学会）：
+  **TTA 假设不成立**——24 OK 格 **0 显著改善 / 5 显著恶化**（CAZ×xgb
+  **−0.544**、mero×rf −0.325 等）、8 格 Δ 精确 0，mean Δ −0.097；
+  B 路 3 个 zs 救援格**零叠加增益**；full-MLM 佐证臂（20 步）连 MLM 都
+  没学会（loss 平坦 1.078→1.086）且零收益——**排除"LoRA 容量不足"解释**，
+  失败点在语料仅 12 条同源序列/mean-pool 表示对小步 MLM 不敏感。防泄漏
+  复核：`sir_column_read=false`、train/test 等位交集 0、control 臂逐格
+  精确复现 canonical。**6B 版降优先级不跑**（600M 阴性）。
+- **headline 数字**：B2 2/7 翻转（CI 全正）；E2 0/24 正 / 5/24 负。
+- **commit**：`pending (base 5fe0159)`
+- **产出机器署名**：m4air（B2）+ win4070（E2）。
+
 ## 2026-11-01 (下午) · 遗留清理四项收口：嵌套残留树删除、排序 tie 确定化、文献年份归一、12 号交叉验证（m4air + m3max）
 
 - **问题（known_issues 遗留）**：⑤ 嵌套 `amr-plm/results/ft01/` 残留树

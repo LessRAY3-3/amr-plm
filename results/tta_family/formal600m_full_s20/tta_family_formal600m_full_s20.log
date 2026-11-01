@@ -1,0 +1,81 @@
+[skip] corpus.fa exists (resume; --force to redo)
+[data] corpus sequences=12 (unique test alleles=13) test genomes=421
+ESMC: Transformer Engine is not installed; falling back to pure-PyTorch LayerNorm+Linear / LayerNorm+MLP. Outputs will differ numerically - measured on the unnormalized residual stream (before the final LayerNorm), ~O(10) max-diff in fp32 and ~O(100) in bf16; after the final LayerNorm these shrink to a few ULP and perplexity stays within rounding noise. Install with `pip install transformer-engine[pytorch]` to enable fused fp32-reduction LayerNorm.
+ESMC: neither xformers nor flash-attn is installed; falling back to PyTorch ``F.scaled_dot_product_attention``. The attention reduction order in bf16 differs from a fused kernel by ~1 bf16 ULP per attention block; compounded across the 80-block stack this reaches ~O(100) max-diff on the unnormalized residual stream. Install an xformers build matching your PyTorch and CUDA versions for a fused attention kernel.
+ESMC: flash-attn rotary kernel not installed; falling back to pure-PyTorch RoPE. For faster GPU inference run `pip install flash-attn`.
+[model] esmc-600m -> biohub/ESMC-600M device=cuda dtype=torch.bfloat16 load=1.1s
+[skip] allele_embeddings_control.npz exists (resume; --force to redo)
+[adapt] step 1/20 loss=1.0781 masked=189
+[adapt] step 3/20 loss=1.1094 masked=190
+[adapt] step 5/20 loss=0.9922 masked=171
+[adapt] step 7/20 loss=1.0391 masked=167
+[adapt] step 9/20 loss=0.8750 masked=190
+[adapt] step 11/20 loss=1.0625 masked=163
+[adapt] step 13/20 loss=0.9766 masked=160
+[adapt] step 15/20 loss=0.9023 masked=187
+[adapt] step 17/20 loss=0.9609 masked=173
+[adapt] step 19/20 loss=0.8711 masked=166
+[adapt] step 20/20 loss=1.0859 masked=168
+[embed] 16/354
+[embed] 32/354
+[embed] 48/354
+[embed] 64/354
+[embed] 80/354
+[embed] 96/354
+[embed] 112/354
+[embed] 128/354
+[embed] 144/354
+[embed] 160/354
+[embed] 176/354
+[embed] 192/354
+[embed] 208/354
+[embed] 224/354
+[embed] 240/354
+[embed] 256/354
+[embed] 272/354
+[embed] 288/354
+[embed] 304/354
+[embed] 320/354
+[embed] 336/354
+[embed] 352/354
+[embed] 354/354
+[embed] adapted cache -> allele_embeddings_adapted.npz (354, 1152) (4.9s)
+[eval] re-exec in a fresh interpreter (torch/xgb separation): /home/lessray/amr-plm/experiments/tta_family_adapt.py --model esmc-600m ... --phase eval
+[eval] Escherichia coli/ampicillin xlogreg: control=0.1290 adapted=0.1290 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/ampicillin xrf: control=0.2560 adapted=0.7440 delta=+0.4881 [+0.4263, +0.5498]
+[eval] Escherichia coli/ampicillin xxgb: control=0.5000 adapted=0.8056 delta=+0.3056 [+0.2758, +0.3353]
+[eval] Escherichia coli/aztreonam xlogreg: control=0.3636 adapted=0.3636 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/aztreonam xrf: control=0.4055 adapted=0.7564 delta=+0.3509 [+0.0608, +0.6222]
+[eval] Escherichia coli/aztreonam xxgb: control=0.4018 adapted=0.7018 delta=+0.3000 [-0.0128, +0.5960]
+[eval] Escherichia coli/cefotaxime xlogreg: control=0.4186 adapted=0.4175 delta=-0.0011 [-0.0051, +0.0000]
+[eval] Escherichia coli/cefotaxime xrf: control=0.6272 adapted=0.3873 delta=-0.2399 [-0.4884, +0.0066]
+[eval] Escherichia coli/cefotaxime xxgb: control=0.6284 adapted=0.6678 delta=+0.0394 [-0.0033, +0.0831]
+[eval] Escherichia coli/ceftazidime xlogreg: control=0.3533 adapted=0.3533 delta=-0.0001 [-0.0025, +0.0024]
+[eval] Escherichia coli/ceftazidime xrf: control=0.3259 adapted=0.3631 delta=+0.0372 [+0.0031, +0.0772]
+[eval] Escherichia coli/ceftazidime xxgb: control=0.7828 adapted=0.8041 delta=+0.0213 [-0.0198, +0.0604]
+[eval] Escherichia coli/ceftriaxone xlogreg: control=0.5281 adapted=0.5281 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/ceftriaxone xrf: control=0.6044 adapted=0.5763 delta=-0.0281 [-0.1182, +0.0518]
+[eval] Escherichia coli/ceftriaxone xxgb: control=0.5000 adapted=0.5000 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/ertapenem xlogreg: control=0.7534 adapted=0.7534 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/ertapenem xrf: control=0.7192 adapted=0.7432 delta=+0.0240 [+0.0000, +0.0694]
+[eval] Escherichia coli/ertapenem xxgb: control=0.5000 adapted=0.5000 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/meropenem xlogreg: control=0.3237 adapted=0.3237 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/meropenem xrf: control=0.6525 adapted=0.0661 delta=-0.5864 [-0.6441, -0.5288]
+[eval] Escherichia coli/meropenem xxgb: control=0.5000 adapted=0.5000 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/piperacillin/tazobactam xlogreg: control=0.9592 adapted=0.9592 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/piperacillin/tazobactam xrf: control=0.7575 adapted=0.0458 delta=-0.7117 [-0.8571, -0.5548]
+[eval] Escherichia coli/piperacillin/tazobactam xxgb: control=0.9183 adapted=0.6992 delta=-0.2192 [-0.3522, -0.1030]
+[eval] Klebsiella pneumoniae/ampicillin xlogreg: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ampicillin xrf: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ampicillin xxgb: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ceftazidime xlogreg: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ceftazidime xrf: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ceftazidime xxgb: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ceftriaxone xlogreg: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ceftriaxone xrf: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ceftriaxone xxgb: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/meropenem xlogreg: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/meropenem xrf: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/meropenem xxgb: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] wrote 180 summary rows and 60 delta rows to /home/lessray/amr-plm/results/tta_family/formal600m_full_s20
+[done] provenance -> /home/lessray/amr-plm/results/tta_family/formal600m_full_s20/provenance.json sha256=c6d9ca9d3ffd

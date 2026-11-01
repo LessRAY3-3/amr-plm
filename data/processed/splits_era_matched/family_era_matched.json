@@ -1,0 +1,77 @@
+{
+  "arrays_sha256": "79e4bf9a00f3c0e23b75dda21b2cfef527472d85ceaf3a7f4aa547161430570e",
+  "era_window": [
+    2003,
+    2017
+  ],
+  "era_window_policy": "intersection of both candidates' non-missing collection-year ranges; missing years excluded",
+  "family_policy": "pure TEM/SHV train vs pure CTX-M test; exclude co-carriers (frozen family criterion)",
+  "group_key": "genome_id",
+  "holdout_policy": "exclude all nonempty holdout_reason",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "per_year_counts": {
+    "test": {
+      "2003": 1,
+      "2004": 2,
+      "2005": 1,
+      "2006": 5,
+      "2007": 1,
+      "2008": 7,
+      "2009": 8,
+      "2010": 3,
+      "2011": 19,
+      "2012": 6,
+      "2013": 29,
+      "2014": 21,
+      "2015": 231,
+      "2016": 32,
+      "2017": 51
+    },
+    "train_candidate_in_window": {
+      "2003": 82,
+      "2004": 80,
+      "2005": 180,
+      "2006": 97,
+      "2007": 124,
+      "2008": 152,
+      "2009": 316,
+      "2010": 146,
+      "2011": 162,
+      "2012": 183,
+      "2013": 332,
+      "2014": 383,
+      "2015": 761,
+      "2016": 181,
+      "2017": 199
+    },
+    "train_final": {
+      "2003": 5,
+      "2004": 10,
+      "2005": 5,
+      "2006": 25,
+      "2007": 5,
+      "2008": 35,
+      "2009": 40,
+      "2010": 15,
+      "2011": 95,
+      "2012": 30,
+      "2013": 145,
+      "2014": 105,
+      "2015": 761,
+      "2016": 160,
+      "2017": 199
+    }
+  },
+  "purpose": "era_matched_family_extrapolation",
+  "requested_seed": 42,
+  "sample_unit": "genome_id x drug",
+  "schema_version": 2,
+  "split": "family_era_matched",
+  "test_fraction_genomes": 0.03088431343504666,
+  "year_cap_policy": "per-year train cap = ceil(ratio x n_test(year)); within-year selection = genome_id ascending",
+  "year_cap_ratio": 5.0,
+  "year_tvd": {
+    "train_candidate_vs_test": 0.41522377124943033,
+    "train_final_vs_test": 0.08910302950300313
+  }
+}

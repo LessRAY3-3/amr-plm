@@ -1,0 +1,331 @@
+{
+  "generated_by": "experiments/era_matched_eval.py",
+  "generated_at": "2026-11-01T07:42:01.207725+00:00",
+  "post_hoc": false,
+  "controlled_experiment": "2-axis matrix: family novelty vs era drift; new splits + stored control arms",
+  "inputs": {
+    "labels": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+      "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "inventory": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+    },
+    "features": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+      "sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+      "cache_sha256": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+      "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "family_delta": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embed_baseline/paired_delta_vs_presence_family.csv",
+      "sha256": "8b6c30ddaf9420a9e9a8059e04a476dee58a96d5f019c58ab533107355b8bb19"
+    },
+    "time_delta": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embed_baseline/paired_delta_vs_presence_time.csv",
+      "sha256": "3c804faeada4c155c43b9315c1444beace0dc87dc1bd4bbdb61d95f78a1a05bf"
+    },
+    "g4_time_tost": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/ft_paired_delta/g4_tost_summary_time.csv",
+      "sha256": "c1af2e2453bb469850de5121f30131723ebd2853853fe99b9d16cf78311174ce"
+    },
+    "new_splits": {
+      "family_era_matched": {
+        "npz": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_era_matched/family_era_matched.npz",
+        "npz_sha256": "927b21114a16951a7653d9e92a0408c9e119cf15752ea9d67abaab7e57efa139",
+        "json_sha256": "d6af66c2a20fe149b417dbcf0f8e21c7a7c26b9b038dc779adf8fbbc0ea73a8a"
+      },
+      "family_era_double_new": {
+        "npz": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_era_matched/family_era_double_new.npz",
+        "npz_sha256": "7a9e59b06ec0cc8e99de50513765cc0cbc7cd372059e58cf133a72b5a69525e2",
+        "json_sha256": "2b4538e2b7586fed4113b43897e4d412d51c37ccfc1347404ece8270001748f7"
+      }
+    }
+  },
+  "protocol": {
+    "protocol": "21_g2_paired_delta (cell_rows reused verbatim)",
+    "delta_definition": "auroc_embedding - auroc_presence, paired grouped bootstrap",
+    "n_boot": 10000,
+    "seeds": "42,43,44",
+    "models": "logreg,rf,xgb",
+    "primary_model": "logreg",
+    "bootstrap_unit": "group_ids from frozen split (paired, BOOT_SEED 42)",
+    "presence": "per-cell DictVectorizer on feature_records (16/21 identical)",
+    "embedding": "genome_features_esmc600m.npz lookup, zero-fill for unseen",
+    "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+    "features": "/Users/lessray/Desktop/kimi code/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+    "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+    "new_splits": {
+      "family_era_matched": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_era_matched/family_era_matched.npz",
+      "family_era_double_new": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_era_matched/family_era_double_new.npz"
+    },
+    "new_splits_npz_sha256": {
+      "family_era_matched": "927b21114a16951a7653d9e92a0408c9e119cf15752ea9d67abaab7e57efa139",
+      "family_era_double_new": "7a9e59b06ec0cc8e99de50513765cc0cbc7cd372059e58cf133a72b5a69525e2"
+    }
+  },
+  "headline_checks": {
+    "family_ok_rows": {
+      "expected": 24,
+      "actual": 24,
+      "ok": true
+    },
+    "family_flips": {
+      "expected": 10,
+      "actual": 10,
+      "ok": true
+    },
+    "pip_tazo_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "pip_tazo_presence": {
+      "expected": 0.145,
+      "actual": 0.145,
+      "ok": true
+    },
+    "pip_tazo_embedding": {
+      "expected": 0.959,
+      "actual": 0.959,
+      "ok": true
+    },
+    "time_ok_rows": {
+      "expected": 39,
+      "actual": 39,
+      "ok": true
+    },
+    "time_flips": {
+      "expected": 6,
+      "actual": 6,
+      "ok": true
+    },
+    "g4_time_superior": {
+      "expected": 0,
+      "actual": 0,
+      "ok": true
+    },
+    "g4_time_equiv": {
+      "expected": 6,
+      "actual": 6,
+      "ok": true
+    },
+    "g4_time_inferior": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    }
+  },
+  "split_summaries": {
+    "family_era_matched": {
+      "status": "READY",
+      "train": 6540,
+      "test": 1685,
+      "excluded": 55462,
+      "n_train_candidate": 3852,
+      "n_test_candidate": 421,
+      "n_train_final": 1635,
+      "n_test_final": 417,
+      "era_window": [
+        2003,
+        2017
+      ],
+      "year_tvd_final": 0.08910302950300313
+    },
+    "family_era_double_new": {
+      "status": "READY",
+      "train": 14748,
+      "test": 812,
+      "excluded": 48127,
+      "n_train_final": 3570,
+      "n_test_final": 187,
+      "n_test_pure": 0,
+      "train_year_max": 2017,
+      "test_year_min": 2018
+    }
+  },
+  "arm_summaries": {
+    "family_stored": [
+      {
+        "model": "logreg",
+        "n_ok_rows": 8,
+        "n_flips": 3,
+        "median_delta": -0.07655624036979965,
+        "median_presence": 0.42023882896764253,
+        "min_delta": -0.3643736017897092,
+        "max_delta": 0.8141666666666666
+      },
+      {
+        "model": "rf",
+        "n_ok_rows": 8,
+        "n_flips": 4,
+        "median_delta": 0.1312810564291062,
+        "median_presence": 0.48609848484848484,
+        "min_delta": -0.2421011499385955,
+        "max_delta": 0.3698630136986301
+      },
+      {
+        "model": "xgb",
+        "n_ok_rows": 8,
+        "n_flips": 3,
+        "median_delta": 0.0050200803212851,
+        "median_presence": 0.4974600870827286,
+        "min_delta": -0.1581818181818182,
+        "max_delta": 0.4875
+      }
+    ],
+    "time_stored": [
+      {
+        "model": "logreg",
+        "n_ok_rows": 13,
+        "n_flips": 1,
+        "median_delta": -0.007188181637914,
+        "median_presence": 0.9830409356725146,
+        "min_delta": -0.8007246376811594,
+        "max_delta": 0.1407766990291262
+      },
+      {
+        "model": "rf",
+        "n_ok_rows": 13,
+        "n_flips": 3,
+        "median_delta": 0.004093567251462,
+        "median_presence": 0.934490306441526,
+        "min_delta": -0.1003236245954692,
+        "max_delta": 0.25
+      },
+      {
+        "model": "xgb",
+        "n_ok_rows": 13,
+        "n_flips": 2,
+        "median_delta": 0.0053728070175438,
+        "median_presence": 0.9544321957112656,
+        "min_delta": -0.0416666666666667,
+        "max_delta": 0.5507246376811594
+      }
+    ],
+    "family_era_matched": [
+      {
+        "model": "logreg",
+        "n_ok_rows": 7,
+        "n_flips": 2,
+        "median_delta": -0.13545454545454544,
+        "median_presence": 0.44375,
+        "min_delta": -0.3733221476510067,
+        "max_delta": 0.5441666666666667
+      },
+      {
+        "model": "rf",
+        "n_ok_rows": 7,
+        "n_flips": 2,
+        "median_delta": -0.012588088201864078,
+        "median_presence": 0.509090909090909,
+        "min_delta": -0.5548098434004474,
+        "max_delta": 0.4833333333333333
+      },
+      {
+        "model": "xgb",
+        "n_ok_rows": 7,
+        "n_flips": 3,
+        "median_delta": 0.15461847389558236,
+        "median_presence": 0.5367981359399864,
+        "min_delta": -0.19491051454138703,
+        "max_delta": 0.4791666666666667
+      }
+    ],
+    "family_era_double_new": [
+      {
+        "model": "logreg",
+        "n_ok_rows": 9,
+        "n_flips": 3,
+        "median_delta": 0.0,
+        "median_presence": 0.35333333333333333,
+        "min_delta": -0.26190476190476186,
+        "max_delta": 0.6686046511627907
+      },
+      {
+        "model": "rf",
+        "n_ok_rows": 9,
+        "n_flips": 2,
+        "median_delta": -0.04545454545454547,
+        "median_presence": 0.5133333333333333,
+        "min_delta": -0.4343607305936073,
+        "max_delta": 0.33063427800269907
+      },
+      {
+        "model": "xgb",
+        "n_ok_rows": 9,
+        "n_flips": 4,
+        "median_delta": 0.08441558441558442,
+        "median_presence": 0.16666666666666666,
+        "min_delta": -0.5553306342780027,
+        "max_delta": 0.9047619047619048
+      }
+    ]
+  },
+  "era_quality": [
+    {
+      "split": "family",
+      "n_train_rows": 16543,
+      "n_test_rows": 1701,
+      "year_tvd": 0.4475374441825849,
+      "train_year_min": 1996,
+      "train_year_max": 2022,
+      "test_year_min": 2003,
+      "test_year_max": 2017,
+      "frac_test_mass_in_train_support": 1.0,
+      "frac_train_mass_in_test_support": 0.9100215517241379,
+      "n_train_missing_year": 140,
+      "n_test_missing_year": 4
+    },
+    {
+      "split": "family_era_matched",
+      "n_train_rows": 6540,
+      "n_test_rows": 1685,
+      "year_tvd": 0.08910302950300313,
+      "train_year_min": 2003,
+      "train_year_max": 2017,
+      "test_year_min": 2003,
+      "test_year_max": 2017,
+      "frac_test_mass_in_train_support": 1.0,
+      "frac_train_mass_in_test_support": 1.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    },
+    {
+      "split": "time",
+      "n_train_rows": 57919,
+      "n_test_rows": 2745,
+      "year_tvd": 0.9999999999999999,
+      "train_year_min": 1970,
+      "train_year_max": 2017,
+      "test_year_min": 2018,
+      "test_year_max": 2022,
+      "frac_test_mass_in_train_support": 0.0,
+      "frac_train_mass_in_test_support": 0.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    },
+    {
+      "split": "family_era_double_new",
+      "n_train_rows": 14748,
+      "n_test_rows": 812,
+      "year_tvd": 1.0,
+      "train_year_min": 1996,
+      "train_year_max": 2017,
+      "test_year_min": 2018,
+      "test_year_max": 2021,
+      "frac_test_mass_in_train_support": 0.0,
+      "frac_train_mass_in_test_support": 0.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    }
+  ],
+  "outputs": {
+    "paired_delta_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/era_matched/paired_delta_era_matched.csv",
+    "era_quality_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/era_matched/era_matching_quality.csv",
+    "census_json": "/Users/lessray/Desktop/kimi code/amr-plm/results/era_matched/novelty_census.json",
+    "figure": "/Users/lessray/Desktop/kimi code/amr-plm/results/era_matched/fig_era_matched_matrix.png",
+    "report": "/Users/lessray/Desktop/kimi code/amr-plm/results/era_matched/era_matched.md"
+  }
+}

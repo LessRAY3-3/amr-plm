@@ -1,0 +1,230 @@
+{
+  "generated_by": "experiments/rescue_decomposition.py",
+  "generated_at": "2026-11-01T04:38:53.188895+00:00",
+  "post_hoc": true,
+  "inputs": {
+    "labels": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+      "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "inventory": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+    },
+    "features": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+      "sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+      "cache_sha256": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+      "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "family_split": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits/family.npz",
+      "sha256": "8dc1dee21c2e68a5d76f796c012ae33838dc9baf3e05933cea9a00e0b44303ac"
+    },
+    "time_split": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits/time.npz",
+      "sha256": "7fa9c207d5cb7129497c53490b48f94716de172999f3fdfc1e5066ebc6083673"
+    },
+    "family_delta_csv": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embed_baseline/paired_delta_vs_presence_family.csv",
+      "sha256": "8b6c30ddaf9420a9e9a8059e04a476dee58a96d5f019c58ab533107355b8bb19"
+    },
+    "time_delta_csv": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embed_baseline/paired_delta_vs_presence_time.csv",
+      "sha256": "3c804faeada4c155c43b9315c1444beace0dc87dc1bd4bbdb61d95f78a1a05bf"
+    },
+    "g4_time_tost_csv": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/ft_paired_delta/g4_tost_summary_time.csv",
+      "sha256": "c1af2e2453bb469850de5121f30131723ebd2853853fe99b9d16cf78311174ce"
+    }
+  },
+  "protocol": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "n_boot": 10000,
+    "models": [
+      "logreg",
+      "rf",
+      "xgb"
+    ],
+    "bootstrap_unit": "group_ids from frozen split (paired, seed 42)",
+    "presence": "per-cell DictVectorizer on feature_records (16/21 identical)",
+    "embedding": "genome_features_esmc600m.npz lookup, zero-fill for unseen",
+    "oov_definition": "feature key absent from the cell train vocabulary",
+    "novel_family_definition": "OOV gene family has no member in the cell train vocabulary",
+    "rescue_class": "rescued_flip = subset ΔCI_lo>0; collapse_to_rescue = presence<=0.5 and embedding>0.8",
+    "auroc_repro_tolerance": 1e-09
+  },
+  "headline_checks": {
+    "family_ok_rows": {
+      "expected": 24,
+      "actual": 24,
+      "ok": true
+    },
+    "family_flips": {
+      "expected": 10,
+      "actual": 10,
+      "ok": true
+    },
+    "family_rf_median_delta": {
+      "expected": 0.131,
+      "actual": 0.131,
+      "ok": true
+    },
+    "family_logreg_presence_median": {
+      "expected": 0.42,
+      "actual": 0.42,
+      "ok": true
+    },
+    "pip_tazo_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "pip_tazo_presence": {
+      "expected": 0.145,
+      "actual": 0.145,
+      "ok": true
+    },
+    "pip_tazo_embedding": {
+      "expected": 0.959,
+      "actual": 0.959,
+      "ok": true
+    },
+    "family_delta_definition_max_diff": {
+      "expected": 0.0,
+      "actual": 0.0,
+      "ok": true
+    },
+    "time_ok_rows": {
+      "expected": 39,
+      "actual": 39,
+      "ok": true
+    },
+    "time_flips": {
+      "expected": 6,
+      "actual": 6,
+      "ok": true
+    },
+    "time_delta_definition_max_diff": {
+      "expected": 0.0,
+      "actual": 0.0,
+      "ok": true
+    },
+    "g4_time_superior": {
+      "expected": 0,
+      "actual": 0,
+      "ok": true
+    },
+    "g4_time_equiv": {
+      "expected": 6,
+      "actual": 6,
+      "ok": true
+    },
+    "g4_time_inferior": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    }
+  },
+  "score_reproduction": {
+    "Escherichia coli|ampicillin|logreg": "exact",
+    "Escherichia coli|ampicillin|rf": "exact",
+    "Escherichia coli|ampicillin|xgb": "exact",
+    "Escherichia coli|aztreonam|logreg": "exact",
+    "Escherichia coli|aztreonam|rf": "drift(dpres=0.00e+00,demb=4.73e-02)",
+    "Escherichia coli|aztreonam|xgb": "exact",
+    "Escherichia coli|cefotaxime|logreg": "exact",
+    "Escherichia coli|cefotaxime|rf": "drift(dpres=0.00e+00,demb=1.83e-01)",
+    "Escherichia coli|cefotaxime|xgb": "exact",
+    "Escherichia coli|ceftazidime|logreg": "exact",
+    "Escherichia coli|ceftazidime|rf": "drift(dpres=0.00e+00,demb=2.64e-01)",
+    "Escherichia coli|ceftazidime|xgb": "exact",
+    "Escherichia coli|ceftriaxone|logreg": "exact",
+    "Escherichia coli|ceftriaxone|rf": "exact",
+    "Escherichia coli|ceftriaxone|xgb": "exact",
+    "Escherichia coli|ertapenem|logreg": "exact",
+    "Escherichia coli|ertapenem|rf": "exact",
+    "Escherichia coli|ertapenem|xgb": "exact",
+    "Escherichia coli|meropenem|logreg": "exact",
+    "Escherichia coli|meropenem|rf": "exact",
+    "Escherichia coli|meropenem|xgb": "exact",
+    "Escherichia coli|piperacillin/tazobactam|logreg": "exact",
+    "Escherichia coli|piperacillin/tazobactam|rf": "exact",
+    "Escherichia coli|piperacillin/tazobactam|xgb": "exact"
+  },
+  "split_novelty_census": {
+    "family": {
+      "n_train_genomes": 16543,
+      "n_test_genomes": 1701,
+      "train_vocab_keys": 460,
+      "train_families": 31,
+      "test_frac_any_oov": 1.0,
+      "test_n_genomes_novel_family_oov": 1701,
+      "test_frac_novel_family_oov": 1.0,
+      "novel_family_oov_keys": {
+        "bla_protein:blaCTX-M-15": 755,
+        "bla_protein:blaCTX-M-27": 424,
+        "bla_protein:blaCTX-M-14": 227,
+        "bla_protein:blaCTX-M-1": 116,
+        "bla_protein:blaCTX-M-55": 99,
+        "bla_protein:blaCTX-M": 57,
+        "bla_protein:blaCTX-M-8": 6,
+        "bla_protein:blaCTX-M-19": 5,
+        "bla_protein:blaCTX-M-32": 5,
+        "bla_protein:blaCTX-M-191": 4,
+        "bla_protein:blaCTX-M-65": 4,
+        "bla_protein:blaCTX-M-2": 3,
+        "bla_protein:blaCTX-M-189": 1
+      },
+      "oov_family_carry_counts": {
+        "CTX-M": 1706,
+        "CHR:nfsB": 57,
+        "CHR:cirA": 52,
+        "CHR:acrR": 36,
+        "CHR:nfsA": 8,
+        "CHR:marR": 6,
+        "CHR:ompF": 6,
+        "CHR:parE": 6,
+        "CHR:pmrB": 5
+      }
+    },
+    "time": {
+      "n_train_genomes": 57919,
+      "n_test_genomes": 2745,
+      "train_vocab_keys": 1115,
+      "train_families": 60,
+      "test_frac_any_oov": 0.1628415300546448,
+      "test_n_genomes_novel_family_oov": 24,
+      "test_frac_novel_family_oov": 0.008743169398907104,
+      "novel_family_oov_keys": {
+        "bla_protein:blaSFO-1": 24
+      },
+      "oov_family_carry_counts": {
+        "CHR:ompK35": 213,
+        "CHR:cirA": 70,
+        "OKP-A": 28,
+        "CHR:nfsB": 26,
+        "SFO": 24,
+        "CHR:acrR": 21,
+        "OKP-B": 21,
+        "CMY": 20,
+        "CHR:ramR": 18,
+        "CHR:oqxR": 14,
+        "SHV": 14,
+        "LEN": 7,
+        "DHA": 5,
+        "CHR:nfsA": 4,
+        "CHR:ompF": 4
+      }
+    }
+  },
+  "outputs": {
+    "family_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_decomposition/family_rescue_by_oov_family.csv",
+    "time_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_decomposition/time_oov_novelty_anatomy.csv",
+    "report": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_decomposition/rescue_decomposition.md"
+  }
+}

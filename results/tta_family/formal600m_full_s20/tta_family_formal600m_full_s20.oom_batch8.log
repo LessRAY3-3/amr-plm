@@ -1,0 +1,91 @@
+[data] corpus sequences=12 (unique test alleles=13) test genomes=421
+ESMC: Transformer Engine is not installed; falling back to pure-PyTorch LayerNorm+Linear / LayerNorm+MLP. Outputs will differ numerically - measured on the unnormalized residual stream (before the final LayerNorm), ~O(10) max-diff in fp32 and ~O(100) in bf16; after the final LayerNorm these shrink to a few ULP and perplexity stays within rounding noise. Install with `pip install transformer-engine[pytorch]` to enable fused fp32-reduction LayerNorm.
+ESMC: neither xformers nor flash-attn is installed; falling back to PyTorch ``F.scaled_dot_product_attention``. The attention reduction order in bf16 differs from a fused kernel by ~1 bf16 ULP per attention block; compounded across the 80-block stack this reaches ~O(100) max-diff on the unnormalized residual stream. Install an xformers build matching your PyTorch and CUDA versions for a fused attention kernel.
+ESMC: flash-attn rotary kernel not installed; falling back to pure-PyTorch RoPE. For faster GPU inference run `pip install flash-attn`.
+[model] esmc-600m -> biohub/ESMC-600M device=cuda dtype=torch.bfloat16 load=1.1s
+[embed] 16/354
+[embed] 32/354
+[embed] 48/354
+[embed] 64/354
+[embed] 80/354
+[embed] 96/354
+[embed] 112/354
+[embed] 128/354
+[embed] 144/354
+[embed] 160/354
+[embed] 176/354
+[embed] 192/354
+[embed] 208/354
+[embed] 224/354
+[embed] 240/354
+[embed] 256/354
+[embed] 272/354
+[embed] 288/354
+[embed] 304/354
+[embed] 320/354
+[embed] 336/354
+[embed] 352/354
+[embed] 354/354
+[embed] control cache -> allele_embeddings_control.npz (354, 1152) (4.9s)
+[adapt] step 1/20 loss=1.0391 masked=352
+[W1101 15:12:42.481707173 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 14680064 bytes (free: 7536640, total: 8184725504).
+[W1101 15:12:42.482711475 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 14680064 bytes (free: 7536640, total: 8184725504).
+Traceback (most recent call last):
+  File "/home/lessray/amr-plm/experiments/tta_family_adapt.py", line 1108, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/lessray/amr-plm/experiments/tta_family_adapt.py", line 1071, in main
+    provenance.update(phase_adapt_embed(args, out_dir, corpus_fa))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/amr-plm/experiments/tta_family_adapt.py", line 712, in phase_adapt_embed
+    **adapt_mlm(
+      ^^^^^^^^^^
+  File "/home/lessray/amr-plm/experiments/tta_family_adapt.py", line 515, in adapt_mlm
+    out = head(input_ids=input_ids, attention_mask=attn, labels=labels,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/miniforge3/envs/amr/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/miniforge3/envs/amr/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/esm/esm/models/esmc/model.py", line 632, in forward
+    encoder_outputs = self.esmc(
+                      ^^^^^^^^^^
+  File "/home/lessray/miniforge3/envs/amr/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/miniforge3/envs/amr/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/esm/esm/models/esmc/model.py", line 524, in forward
+    last_hidden_state, prenorm, collected, attentions = self.transformer(
+                                                        ^^^^^^^^^^^^^^^^^
+  File "/home/lessray/miniforge3/envs/amr/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/miniforge3/envs/amr/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/esm/esm/models/esmc/layers.py", line 737, in forward
+    x, attn_weights = block(x, sequence_id, output_attentions=output_attentions)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/miniforge3/envs/amr/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/miniforge3/envs/amr/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/esm/esm/models/esmc/layers.py", line 629, in forward
+    x = x + self.ffn(x) / self.scaling_factor
+            ^^^^^^^^^^^
+  File "/home/lessray/miniforge3/envs/amr/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/miniforge3/envs/amr/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/lessray/esm/esm/models/esmc/layers.py", line 269, in forward
+    x = F.silu(x1) * x2
+        ~~~~~~~~~~~^~~~
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 14.00 MiB. GPU 0 has a total capacity of 7.62 GiB of which 7.19 MiB is free. Including non-PyTorch memory, this process has 7.59 GiB memory in use. Of the allocated memory 6.99 GiB is allocated by PyTorch, and 450.15 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

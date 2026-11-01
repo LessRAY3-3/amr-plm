@@ -1,0 +1,31 @@
+{
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "splits": {
+    "family_era_matched": {
+      "status": "READY",
+      "train": 6540,
+      "test": 1685,
+      "excluded": 55462,
+      "n_train_candidate": 3852,
+      "n_test_candidate": 421,
+      "n_train_final": 1635,
+      "n_test_final": 417,
+      "era_window": [
+        2003,
+        2017
+      ],
+      "year_tvd_final": 0.08910302950300313
+    },
+    "family_era_double_new": {
+      "status": "READY",
+      "train": 14748,
+      "test": 812,
+      "excluded": 48127,
+      "n_train_final": 3570,
+      "n_test_final": 187,
+      "n_test_pure": 0,
+      "train_year_max": 2017,
+      "test_year_min": 2018
+    }
+  }
+}

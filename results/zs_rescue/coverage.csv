@@ -1,0 +1,11 @@
+product,model,scope,n_rows,needed_covered,needed_total,path
+g3b_kpc2 KPC-2 full scan (esmc-6b),esmc-6b,KPC-2 WT single-mutant scan,5567,0,92,/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esmc-6b__kpc2_full_scan.csv
+g3b_kpc2 KPC-2 full scan (esmc-600m),esmc-600m,KPC-2 WT single-mutant scan,5567,0,92,/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esmc-600m__kpc2_full_scan.csv
+g3b_kpc2 KPC-2 full scan (esm2-650m),esm2-650m,KPC-2 WT single-mutant scan,5567,0,92,/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esm2-650m__kpc2_full_scan.csv
+"zero_shot_tem1_calibration (esmc-6b,4 assays)",esmc-6b,TEM-1/BLAT ProteinGym assays,15764,0,92,/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_tem1_calibration
+"zero_shot_tem1_calibration (esm2-650m,4 assays)",esm2-650m,TEM-1/BLAT ProteinGym assays,15764,0,92,/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_tem1_calibration
+"zero_shot_extended (esmc-6b,8 assays)",esmc-6b,non-AMR ProteinGym DMS,28829,0,92,/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_extended
+zero_shot_full_pgym summary,mixed,ProteinGym leaderboard,189,0,92,/Users/lessray/Desktop/kimi code/amr-plm/results/zero_shot_full_pgym/summary_6b_merged.csv
+fusion_features allele_dllr_600m,esmc-600m,joint ΔLLR all 354 library alleles,354,92,92,/Users/lessray/Desktop/kimi code/amr-plm/results/fusion_features/allele_dllr_600m.csv
+zs_rescue allele_dllr_esmc-6b,esmc-6b,joint ΔLLR needed alleles,92,92,92,/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue/allele_dllr_esmc-6b.csv
+zs_rescue allele_dllr_esm2-650m,esm2-650m,joint ΔLLR needed alleles,92,92,92,/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue/allele_dllr_esm2-650m.csv

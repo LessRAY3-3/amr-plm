@@ -1,0 +1,104 @@
+[skip] corpus.fa exists (resume; --force to redo)
+[data] corpus sequences=12 (unique test alleles=13) test genomes=421
+ESMC: Transformer Engine is not installed; falling back to pure-PyTorch LayerNorm+Linear / LayerNorm+MLP. Outputs will differ numerically - measured on the unnormalized residual stream (before the final LayerNorm), ~O(10) max-diff in fp32 and ~O(100) in bf16; after the final LayerNorm these shrink to a few ULP and perplexity stays within rounding noise. Install with `pip install transformer-engine[pytorch]` to enable fused fp32-reduction LayerNorm.
+ESMC: neither xformers nor flash-attn is installed; falling back to PyTorch ``F.scaled_dot_product_attention``. The attention reduction order in bf16 differs from a fused kernel by ~1 bf16 ULP per attention block; compounded across the 80-block stack this reaches ~O(100) max-diff on the unnormalized residual stream. Install an xformers build matching your PyTorch and CUDA versions for a fused attention kernel.
+ESMC: flash-attn rotary kernel not installed; falling back to pure-PyTorch RoPE. For faster GPU inference run `pip install flash-attn`.
+[model] esmc-600m -> biohub/ESMC-600M device=cuda dtype=torch.bfloat16 load=3.0s
+[embed] 16/354
+[embed] 32/354
+[embed] 48/354
+[embed] 64/354
+[embed] 80/354
+[embed] 96/354
+[embed] 112/354
+[embed] 128/354
+[embed] 144/354
+[embed] 160/354
+[embed] 176/354
+[embed] 192/354
+[embed] 208/354
+[embed] 224/354
+[embed] 240/354
+[embed] 256/354
+[embed] 272/354
+[embed] 288/354
+[embed] 304/354
+[embed] 320/354
+[embed] 336/354
+[embed] 352/354
+[embed] 354/354
+[embed] control cache -> allele_embeddings_control.npz (354, 1152) (5.1s)
+[adapt] step 1/100 loss=1.0391 masked=352
+[adapt] step 11/100 loss=0.9336 masked=385
+[adapt] step 21/100 loss=1.1250 masked=342
+[adapt] step 31/100 loss=0.8750 masked=331
+[adapt] step 41/100 loss=0.8203 masked=370
+[adapt] step 51/100 loss=0.7930 masked=362
+[adapt] step 61/100 loss=0.7109 masked=380
+[adapt] step 71/100 loss=0.7070 masked=349
+[adapt] step 81/100 loss=0.5156 masked=349
+[adapt] step 91/100 loss=0.4922 masked=381
+[adapt] step 100/100 loss=0.5273 masked=347
+[embed] 16/354
+[embed] 32/354
+[embed] 48/354
+[embed] 64/354
+[embed] 80/354
+[embed] 96/354
+[embed] 112/354
+[embed] 128/354
+[embed] 144/354
+[embed] 160/354
+[embed] 176/354
+[embed] 192/354
+[embed] 208/354
+[embed] 224/354
+[embed] 240/354
+[embed] 256/354
+[embed] 272/354
+[embed] 288/354
+[embed] 304/354
+[embed] 320/354
+[embed] 336/354
+[embed] 352/354
+[embed] 354/354
+[embed] adapted cache -> allele_embeddings_adapted.npz (354, 1152) (5.3s)
+[eval] re-exec in a fresh interpreter (torch/xgb separation): /home/lessray/amr-plm/experiments/tta_family_adapt.py --model esmc-600m ... --phase eval
+[eval] Escherichia coli/ampicillin xlogreg: control=0.1290 adapted=0.1290 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/ampicillin xrf: control=0.2560 adapted=0.1290 delta=-0.1270 [-0.1677, -0.0873]
+[eval] Escherichia coli/ampicillin xxgb: control=0.5000 adapted=0.1925 delta=-0.3075 [-0.3373, -0.2778]
+[eval] Escherichia coli/aztreonam xlogreg: control=0.3636 adapted=0.3636 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/aztreonam xrf: control=0.4055 adapted=0.2527 delta=-0.1527 [-0.3529, +0.0400]
+[eval] Escherichia coli/aztreonam xxgb: control=0.4018 adapted=0.3336 delta=-0.0682 [-0.2238, +0.0796]
+[eval] Escherichia coli/cefotaxime xlogreg: control=0.4186 adapted=0.4175 delta=-0.0011 [-0.0051, +0.0000]
+[eval] Escherichia coli/cefotaxime xrf: control=0.6272 adapted=0.6110 delta=-0.0162 [-0.3528, +0.3079]
+[eval] Escherichia coli/cefotaxime xxgb: control=0.6284 adapted=0.4804 delta=-0.1479 [-0.4950, +0.0380]
+[eval] Escherichia coli/ceftazidime xlogreg: control=0.3533 adapted=0.3585 delta=+0.0052 [-0.0059, +0.0238]
+[eval] Escherichia coli/ceftazidime xrf: control=0.3259 adapted=0.3136 delta=-0.0123 [-0.0666, +0.0447]
+[eval] Escherichia coli/ceftazidime xxgb: control=0.7828 adapted=0.2388 delta=-0.5440 [-0.6448, -0.4378]
+[eval] Escherichia coli/ceftriaxone xlogreg: control=0.5281 adapted=0.5201 delta=-0.0080 [-0.0353, +0.0000]
+[eval] Escherichia coli/ceftriaxone xrf: control=0.6044 adapted=0.4357 delta=-0.1687 [-0.5476, +0.4706]
+[eval] Escherichia coli/ceftriaxone xxgb: control=0.5000 adapted=0.5000 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/ertapenem xlogreg: control=0.7534 adapted=0.7534 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/ertapenem xrf: control=0.7192 adapted=0.7534 delta=+0.0342 [+0.0000, +0.0946]
+[eval] Escherichia coli/ertapenem xxgb: control=0.5000 adapted=0.5000 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/meropenem xlogreg: control=0.3237 adapted=0.3237 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/meropenem xrf: control=0.6525 adapted=0.3271 delta=-0.3254 [-0.4237, -0.2271]
+[eval] Escherichia coli/meropenem xxgb: control=0.5000 adapted=0.5000 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/piperacillin/tazobactam xlogreg: control=0.9592 adapted=0.9592 delta=+0.0000 [+0.0000, +0.0000]
+[eval] Escherichia coli/piperacillin/tazobactam xrf: control=0.7575 adapted=0.5225 delta=-0.2350 [-0.5116, +0.0067]
+[eval] Escherichia coli/piperacillin/tazobactam xxgb: control=0.9183 adapted=0.6733 delta=-0.2450 [-0.2947, -0.1976]
+[eval] Klebsiella pneumoniae/ampicillin xlogreg: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ampicillin xrf: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ampicillin xxgb: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ceftazidime xlogreg: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ceftazidime xrf: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ceftazidime xxgb: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ceftriaxone xlogreg: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ceftriaxone xrf: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/ceftriaxone xxgb: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/meropenem xlogreg: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/meropenem xrf: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] Klebsiella pneumoniae/meropenem xxgb: control=nan adapted=nan delta=+nan [+nan, +nan]
+[eval] wrote 180 summary rows and 60 delta rows to /home/lessray/amr-plm/results/tta_family/formal600m_lora
+[done] provenance -> /home/lessray/amr-plm/results/tta_family/formal600m_lora/provenance.json sha256=37c4f498132b

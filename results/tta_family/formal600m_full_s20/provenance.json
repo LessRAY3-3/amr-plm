@@ -1,0 +1,143 @@
+{
+  "adapt": {
+    "adapt_mode": "full",
+    "batch_size": 4,
+    "corpus_sequences_used": 12,
+    "lora_wrapped_modules": 0,
+    "loss_curve": [
+      1.078125,
+      1.2265625,
+      1.109375,
+      1.0859375,
+      0.9921875,
+      0.96484375,
+      1.0390625,
+      0.875,
+      0.875,
+      1.1171875,
+      1.0625,
+      0.91796875,
+      0.9765625,
+      0.8984375,
+      0.90234375,
+      1.1875,
+      0.9609375,
+      1.03125,
+      0.87109375,
+      1.0859375
+    ],
+    "loss_first": 1.078125,
+    "loss_last": 1.0859375,
+    "lr": 1e-05,
+    "mask_policy": "100% <mask> replacement of selected positions (no 80/10/10 decoy schedule; design value)",
+    "mask_rate": 0.15,
+    "mlm_seed": 42,
+    "n_masked_positions_total": 3464,
+    "skipped": false,
+    "steps": 20,
+    "trainable_params": 575036992,
+    "wall_s": 5.1,
+    "weight_decay": 0.01
+  },
+  "allow_6b": false,
+  "anti_leakage": {
+    "adaptation_corpus": "family-fold test-side protein-allele sequences (unlabeled; build_adaptation_corpus never sees the labels frame)",
+    "adaptation_uses_labels": false,
+    "control_arm": "identical pipeline with zero adaptation steps (unadapted backbone embeddings)",
+    "sir_read_scope": "eval phase only (train fit + test scoring)"
+  },
+  "control_arm_note": "presence features are fit once per cell and reused across variants (adaptation cannot change them)",
+  "corpus": {
+    "adaptation_input": "unlabeled test-side protein-allele sequences only",
+    "corpus_allele_ids": [
+      "CTX-M",
+      "CTX-M-1",
+      "CTX-M-14",
+      "CTX-M-189",
+      "CTX-M-19",
+      "CTX-M-191",
+      "CTX-M-2",
+      "CTX-M-27",
+      "CTX-M-32",
+      "CTX-M-55",
+      "CTX-M-65",
+      "CTX-M-8"
+    ],
+    "corpus_sequence_sha256": "e4d4923f99e72408b570fa6acaa51fb28b2a63245b4e9af17e244ab79d2440c5",
+    "corpus_subsampled": false,
+    "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
+    "fasta_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+    "group_key": "genome_id",
+    "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+    "n_allele_ids_shared_across_sides": 0,
+    "n_corpus_sequences": 12,
+    "n_test_allele_rows": 422,
+    "n_test_genomes": 421,
+    "n_train_unique_alleles": 79,
+    "n_unique_sequences": 12,
+    "n_unique_test_allele_ids": 13,
+    "sequence_length_max": 291,
+    "sequence_length_min": 291,
+    "sir_column_read": false,
+    "split_npz_sha256": "8dc1dee21c2e68a5d76f796c012ae33838dc9baf3e05933cea9a00e0b44303ac",
+    "variants_sha256": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce"
+  },
+  "device": "cuda",
+  "eval": {
+    "cells": "all",
+    "models": "logreg,rf,xgb",
+    "n_boot": 10000,
+    "n_delta_rows": 60,
+    "n_summary_rows": 180,
+    "paired_delta_csv_sha256": "a8fc0741735e09546a23d1279b71c47125a34d1f18b880f9517cccf2547fd0fc",
+    "seeds": "42,43,44",
+    "summary_csv_sha256": "ff3ba98336c129e319769b12c673965636ede69ab77446d6938d8d1d845d931b",
+    "win_cells": false
+  },
+  "experiment": "tta_family_adapt (stage-E transductive rescue)",
+  "git_commit": "8dc9d25",
+  "hyperparameters": {
+    "adapt_mode": "full",
+    "adapt_steps": 20,
+    "batch_size": 4,
+    "lora_alpha": 16,
+    "lora_rank": 8,
+    "lr": 1e-05,
+    "lr_is_design_value": true,
+    "mask_policy": "100% <mask> replacement of selected positions (no 80/10/10 decoy schedule; design value)",
+    "mlm_mask_rate": 0.15,
+    "mlm_seed": 42,
+    "note": "all adaptation hyperparameters are design values (\u8bbe\u8ba1\u503c); no tuning against family test labels",
+    "weight_decay": 0.01
+  },
+  "inputs": {
+    "fasta": {
+      "path": "/home/lessray/amr-plm/data/processed/allele_seqs.fa",
+      "sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026"
+    },
+    "inventory": {
+      "path": "/home/lessray/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+    },
+    "labels": {
+      "path": "/home/lessray/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+      "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "split_npz": {
+      "path": "/home/lessray/amr-plm/data/processed/splits/family.npz",
+      "sha256": "8dc1dee21c2e68a5d76f796c012ae33838dc9baf3e05933cea9a00e0b44303ac"
+    },
+    "variants": {
+      "path": "/home/lessray/amr-plm/data/processed/amrfinder_variants.csv",
+      "sha256": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce"
+    }
+  },
+  "model": "esmc-600m",
+  "model_repo": "biohub/ESMC-600M",
+  "out_dir": "/home/lessray/amr-plm/results/tta_family/formal600m_full_s20",
+  "phases": [
+    "eval"
+  ],
+  "run_name": "formal600m_full_s20",
+  "split": "family"
+}

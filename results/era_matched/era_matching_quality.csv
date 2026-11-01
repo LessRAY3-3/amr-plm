@@ -1,0 +1,5 @@
+split,n_train_rows,n_test_rows,year_tvd,train_year_min,train_year_max,test_year_min,test_year_max,frac_test_mass_in_train_support,frac_train_mass_in_test_support,n_train_missing_year,n_test_missing_year
+family,16543,1701,0.4475374441825849,1996,2022,2003,2017,1.0,0.9100215517241379,140,4
+family_era_matched,6540,1685,0.08910302950300313,2003,2017,2003,2017,1.0,1.0,0,0
+time,57919,2745,0.9999999999999999,1970,2017,2018,2022,0.0,0.0,0,0
+family_era_double_new,14748,812,1.0,1996,2017,2018,2021,0.0,0.0,0,0

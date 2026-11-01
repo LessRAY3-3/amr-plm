@@ -1,0 +1,157 @@
+{
+  "adapt": {
+    "adapt_mode": "lora",
+    "batch_size": 2,
+    "corpus_sequences_used": 12,
+    "lora_targets": [
+      "esmc.transformer.blocks.0.attn.out_proj",
+      "esmc.transformer.blocks.1.attn.out_proj",
+      "esmc.transformer.blocks.10.attn.out_proj",
+      "esmc.transformer.blocks.11.attn.out_proj",
+      "esmc.transformer.blocks.12.attn.out_proj",
+      "esmc.transformer.blocks.13.attn.out_proj",
+      "esmc.transformer.blocks.14.attn.out_proj",
+      "esmc.transformer.blocks.15.attn.out_proj",
+      "esmc.transformer.blocks.16.attn.out_proj",
+      "esmc.transformer.blocks.17.attn.out_proj",
+      "esmc.transformer.blocks.18.attn.out_proj",
+      "esmc.transformer.blocks.19.attn.out_proj",
+      "esmc.transformer.blocks.2.attn.out_proj",
+      "esmc.transformer.blocks.20.attn.out_proj",
+      "esmc.transformer.blocks.21.attn.out_proj",
+      "esmc.transformer.blocks.22.attn.out_proj",
+      "esmc.transformer.blocks.23.attn.out_proj",
+      "esmc.transformer.blocks.24.attn.out_proj",
+      "esmc.transformer.blocks.25.attn.out_proj",
+      "esmc.transformer.blocks.26.attn.out_proj",
+      "esmc.transformer.blocks.27.attn.out_proj",
+      "esmc.transformer.blocks.28.attn.out_proj",
+      "esmc.transformer.blocks.29.attn.out_proj",
+      "esmc.transformer.blocks.3.attn.out_proj",
+      "esmc.transformer.blocks.4.attn.out_proj",
+      "esmc.transformer.blocks.5.attn.out_proj",
+      "esmc.transformer.blocks.6.attn.out_proj",
+      "esmc.transformer.blocks.7.attn.out_proj",
+      "esmc.transformer.blocks.8.attn.out_proj",
+      "esmc.transformer.blocks.9.attn.out_proj"
+    ],
+    "lora_wrapped_modules": 30,
+    "loss_curve": [
+      1.046875,
+      1.265625
+    ],
+    "loss_first": 1.046875,
+    "loss_last": 1.265625,
+    "lr": 0.0001,
+    "mask_policy": "100% <mask> replacement of selected positions (no 80/10/10 decoy schedule; design value)",
+    "mask_rate": 0.15,
+    "mlm_seed": 42,
+    "n_masked_positions_total": 189,
+    "skipped": false,
+    "steps": 2,
+    "trainable_params": 460800,
+    "wall_s": 1.9,
+    "weight_decay": 0.01
+  },
+  "allow_6b": false,
+  "anti_leakage": {
+    "adaptation_corpus": "family-fold test-side protein-allele sequences (unlabeled; build_adaptation_corpus never sees the labels frame)",
+    "adaptation_uses_labels": false,
+    "control_arm": "identical pipeline with zero adaptation steps (unadapted backbone embeddings)",
+    "sir_read_scope": "eval phase only (train fit + test scoring)"
+  },
+  "control_arm_note": "presence features are fit once per cell and reused across variants (adaptation cannot change them)",
+  "corpus": {
+    "adaptation_input": "unlabeled test-side protein-allele sequences only",
+    "corpus_allele_ids": [
+      "CTX-M",
+      "CTX-M-1",
+      "CTX-M-14",
+      "CTX-M-189",
+      "CTX-M-19",
+      "CTX-M-191",
+      "CTX-M-2",
+      "CTX-M-27",
+      "CTX-M-32",
+      "CTX-M-55",
+      "CTX-M-65",
+      "CTX-M-8"
+    ],
+    "corpus_sequence_sha256": "e4d4923f99e72408b570fa6acaa51fb28b2a63245b4e9af17e244ab79d2440c5",
+    "corpus_subsampled": false,
+    "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
+    "fasta_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+    "group_key": "genome_id",
+    "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+    "n_allele_ids_shared_across_sides": 0,
+    "n_corpus_sequences": 12,
+    "n_test_allele_rows": 422,
+    "n_test_genomes": 421,
+    "n_train_unique_alleles": 79,
+    "n_unique_sequences": 12,
+    "n_unique_test_allele_ids": 13,
+    "sequence_length_max": 291,
+    "sequence_length_min": 291,
+    "sir_column_read": false,
+    "split_npz_sha256": "8dc1dee21c2e68a5d76f796c012ae33838dc9baf3e05933cea9a00e0b44303ac",
+    "variants_sha256": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce"
+  },
+  "device": "mps",
+  "eval": {
+    "cells": "all",
+    "models": "logreg,xgb",
+    "n_boot": 200,
+    "n_delta_rows": 3,
+    "n_summary_rows": 9,
+    "paired_delta_csv_sha256": "530210390cf7db2cb983e7a0285b6a6f6aabbbdbd1411c15c6154a2014c4580c",
+    "seeds": "42",
+    "summary_csv_sha256": "e860bd16b8ab87afa580403449fb993c191bd25bdf857a0ffb606bdda9750bf8",
+    "win_cells": true
+  },
+  "experiment": "tta_family_adapt (stage-E transductive rescue)",
+  "git_commit": "5fe0159",
+  "hyperparameters": {
+    "adapt_mode": "lora",
+    "adapt_steps": 2,
+    "batch_size": 2,
+    "lora_alpha": 16,
+    "lora_rank": 8,
+    "lr": 0.0001,
+    "lr_is_design_value": true,
+    "mask_policy": "100% <mask> replacement of selected positions (no 80/10/10 decoy schedule; design value)",
+    "mlm_mask_rate": 0.15,
+    "mlm_seed": 42,
+    "note": "all adaptation hyperparameters are design values (\u8bbe\u8ba1\u503c); no tuning against family test labels",
+    "weight_decay": 0.01
+  },
+  "inputs": {
+    "fasta": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/allele_seqs.fa",
+      "sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026"
+    },
+    "inventory": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+    },
+    "labels": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+      "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "split_npz": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits/family.npz",
+      "sha256": "8dc1dee21c2e68a5d76f796c012ae33838dc9baf3e05933cea9a00e0b44303ac"
+    },
+    "variants": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/amrfinder_variants.csv",
+      "sha256": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce"
+    }
+  },
+  "model": "esmc-300m",
+  "model_repo": "biohub/ESMC-300M",
+  "out_dir": "/Users/lessray/Desktop/kimi code/amr-plm/results/tta_family/smoke300m_lora",
+  "phases": [
+    "eval"
+  ],
+  "run_name": "smoke300m_lora",
+  "split": "family"
+}

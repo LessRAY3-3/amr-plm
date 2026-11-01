@@ -1,0 +1,19 @@
+{
+  "model": "esm2-650m",
+  "device": "mps",
+  "dtype": "bfloat16",
+  "method": "joint_masked_marginal_multi_mutant",
+  "contract": "zs_01_masked_marginal log-softmax \u0394LLR; fusion_01 jobs references",
+  "needed_alleles_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue/needed_alleles.csv",
+  "needed_alleles_sha256": "680b69f40b99b97001e785b39cf561e6a4aed2277c1caddc70971c16c6e55704",
+  "jobs_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/fusion_features/allele_dllr_jobs.csv",
+  "jobs_sha256": "2cd8f9bae0eaeaec1106180ec64e01d2ef80bf2549e2caf1c9454f26d846d7e2",
+  "fasta": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/allele_seqs.fa",
+  "fasta_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+  "n_alleles": 92,
+  "n_mutations": 159,
+  "n_indel_columns_unscored": 16,
+  "wall_s": 79.2,
+  "machine": "bogon",
+  "python": "3.12.14"
+}

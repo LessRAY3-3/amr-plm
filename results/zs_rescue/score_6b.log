@@ -1,0 +1,13 @@
+[esmc-6b] loaded in 44.3s mask_id=32
+[esmc-6b] scorer ready on cpu (48.8s)
+[10/92] CTX-M-32 vs CTX-M-1: n=1 dllr=-3.3438 (769s elapsed)
+[20/92] SHV-116 vs SHV-1: n=1 dllr=-3.0625 (1285s elapsed)
+[30/92] SHV-164 vs SHV-1: n=1 dllr=-4.4375 (1833s elapsed)
+[40/92] SHV-25 vs SHV-1: n=3 dllr=1.9245 (2380s elapsed)
+[50/92] SHV-37 vs SHV-1: n=4 dllr=1.6478 (2798s elapsed)
+[60/92] SHV-65 vs SHV-1: n=1 dllr=-2.6094 (3327s elapsed)
+[70/92] TEM-1 vs TEM-1: n=0 dllr=0.0000 (3803s elapsed)
+[80/92] TEM-30 vs TEM-1: n=1 dllr=-6.2656 (4297s elapsed)
+[90/92] TEM-70 vs TEM-1: n=1 dllr=-4.0312 (4639s elapsed)
+[92/92] TEM-9 vs TEM-1: n=4 dllr=-7.2624 (4772s elapsed)
+[done] results/zs_rescue/allele_dllr_esmc-6b.csv (92 alleles, 159 mutations)

@@ -1,0 +1,21 @@
+{
+  "arrays_sha256": "bbec68bbe23947c323eb379f0e801d9b5331659775ccfd36916cdc23adc52f86",
+  "era_policy": "train collection_year <= 2017, test collection_year >= 2018, missing years excluded (strict temporal extrapolation)",
+  "family_policy": "train = pure TEM/SHV (co-carriers excluded); test = any CTX-M carrier (co-carriages RETAINED: pure CTX-M has 0 post-2017 genomes, so this arm is a diluted family-OOV contrast, never a clean holdout)",
+  "group_key": "genome_id",
+  "holdout_policy": "exclude all nonempty holdout_reason",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "purpose": "family_and_era_extrapolation",
+  "requested_seed": 42,
+  "sample_unit": "genome_id x drug",
+  "schema_version": 2,
+  "split": "family_era_double_new",
+  "test_co_carrier_genomes": 187,
+  "test_fraction_genomes": 0.01384980002962524,
+  "test_pure_ctxm_genomes": 0,
+  "test_year_min": 2018,
+  "train_year_max": 2017,
+  "year_tvd": {
+    "train_vs_test": 1.0
+  }
+}

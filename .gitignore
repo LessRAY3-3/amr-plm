@@ -33,6 +33,9 @@ release/
 # 由 scripts/15_make_splits.py 从已入库 CSV 确定性重建）
 !data/processed/splits/*.npz
 
+# B2 era-matched 受控实验切分（scripts/32_era_matched_splits.py，~6MB，同契约风格）
+!data/processed/splits_era_matched/*.npz
+
 # 系统垃圾
 .DS_Store
 
