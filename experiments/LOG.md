@@ -10,6 +10,36 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-11-01 (下午) · 遗留清理四项收口：嵌套残留树删除、排序 tie 确定化、文献年份归一、12 号交叉验证（m4air + m3max）
+
+- **问题（known_issues 遗留）**：⑤ 嵌套 `amr-plm/results/ft01/` 残留树
+  待人工核对；⑥ 12 号全量 main() 需 amrfinder 机器交叉验证；⑦ Dabos 文献
+  年份口径；遗留小事 time_mechanism_oov 排序 tie。
+- **① 嵌套残留树（m4air）**：33 文件逐 sha256 对比权威树 `results/ft01/`
+  ——**33/33 IDENTICAL、0 独有文件**（早期中断 run 的陈旧子集，权威树
+  另有 17 个文件），未被 git 跟踪 → 已删除整棵嵌套目录，权威树未动。
+- **② time_mechanism_oov 排序 tie（m4air）**：成因 = `Counter.most_common`
+  平票按哈希序（§4 R 等位 top 第 6 位 OXA-181/SFO-1 随 PYTHONHASHSEED
+  翻转）。修复：`top_n_counts`（−count, key 升序）替换全部 4 处展示位 +
+  `argsort(kind="stable")`；**数值零差异**（仅一处平票确定化：test_S_
+  single_allele 的 TEM-1→DHA，count=1 平票取 key 升序），双 hash seed
+  重生成逐字节一致；回归测试 `tests/test_time_mechanism_oov.py`。
+- **③ 文献年份归一（m4air）**：Dabos et al.（doi:10.1038/s41559-025-
+  02804-6）卷期年 = **2025**，living docs 7 处归一并补 DOI（proposal/
+  literature_audit/methodology/data README/figure caption/known_issues）；
+  LOG 历史条目按惯例不改写。
+- **④ 12 号全量 main() 交叉验证（m3max CPU 搭车）**：amrfinder 4.2.7 +
+  DB 2026-08-07.1 全量复跑 ~5s（nice -10、≤4 线程，未触碰 LoRA-6B 训练）；
+  catalog/report 与仓库参照、m3 参照**三方逐字节一致**（catalog sha
+  `02e57038…` = 1,567 行/578 组合、7/7 可检测性 PASS；report sha
+  `666f18c1…` = E[p=0.2] 合计 1,260,928、G1.5=GO）——"报告段已等价
+  重生成"被全量复跑逐位证实，staging 留档 `results/chromosomal_rerun12_
+  20261101/`（带 SHA256SUMS，未覆盖任何原路径）。
+- **headline 数字**：见上（比对口径，无新评测数字）；3-seed mean ± std =
+  N/A；paired bootstrap 95% CI = N/A。
+- **commit**：`pending (base 8bb1fac)`
+- **产出机器署名**：m4air（①②③）+ m3max（④）。
+
 ## 2026-11-01 · 29 号 summary_full v2 落盘 + 分组结论重跑收口（m4air）
 
 - **问题（29 号遗留）**：`summary_full.csv` 无 producer 且 group 列 15 个

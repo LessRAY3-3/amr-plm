@@ -71,7 +71,7 @@
 | BV-BRC（PATRIC） | 基因组级 AMR 表型（MIC + S/I/R），大肠杆菌/肺炎克雷伯菌等 | **研究 A 主监督数据集**（样本 = genome × drug，`confirmed_laboratory` only） | BV-BRC API / FTP 批量拉取（p3 CLI） |
 | BLDB（bldb.eu） | β-内酰胺酶专门库：TEM/SHV/CTX-M/KPC 的 curated 突变-表型、Ambler 编号；**无批量导出/API** | 机制验证金标准（研究 B） | **脚本化抓取三家族页面**（HTML 解析 + 缓存）；失败降级手工整理 ~50 个关键临床变异 |
 | ProteinGym | TEM-1 DMS（Firnberg 2014 多药浓度梯度、Stiffler 2015；Judge 2024 双突变；2025 饱和图谱） | 零样本校准主面板（研究 B） | proteingym.org / HuggingFace |
-| DMS 扩面 | **无 KPC-2 CZA 全基因 DMS**；可得 KPC-2 定向进化集（Nat Ecol Evol 2026，CAZ 选择下 40 个有益替换 / 18 条轨迹，补充材料）、CTX-M-14 活性位点 DMS（Commun Biol 2023，~323 突变、3 种选择压力，脚本需邮件索取） | 零样本验证面板扩面（研究 B） | 文献补充材料 / 作者索取；**OXA-48 无 DMS，明确不覆盖** |
+| DMS 扩面 | **无 KPC-2 CZA 全基因 DMS**；可得 KPC-2 定向进化集（Nat Ecol Evol 2025，doi:10.1038/s41559-025-02804-6，CAZ 选择下 40 个有益替换 / 18 条轨迹，补充材料）、CTX-M-14 活性位点 DMS（Commun Biol 2023，~323 突变、3 种选择压力，脚本需邮件索取） | 零样本验证面板扩面（研究 B） | 文献补充材料 / 作者索取；**OXA-48 无 DMS，明确不覆盖** |
 | 临床变异面板 | BLDB 收录 + NCBI refgene KPC 清单 + 文献 MIC 报道（D179Y 等） | 零样本半定量验证 + Phase 4 案例（研究 B） | 脚本整理 + 2024–2026 文献精读（领域优势环节） |
 
 **标签来源三级分类（v4 核心纪律，对账：audit_v3 `data_audit.json`）**：
@@ -339,7 +339,7 @@ v3 的"MMseqs2 40% 簇切分"并入 protein_family 行；研究 A 不再以蛋�
 | 6 | genome_clonal = BV-BRC `mlst` 序列型，缺失 fallback mash（§5 切分矩阵） | 实际 = **MLST ST-clone split**（物种前缀 ST 克隆组）；mash fallback 未用上；**1,523 个 UNMAPPED 基因组按独立单例组**处理 | 正名不改 artifact key/数组/校验和；**不是 40% identity 隔离**；UNMAPPED 单例稀释克隆集中度，按保守方向解读 |
 | 7 | RQ5 多任务 trade-off 主结果（3-seed 口径） | **已补齐 3-seed 主口径 18.16%±2.42pp**（s42-filtered/s43/s44、ddof=1，n_carrier=334/折；s42 为 joint 口径复算、非重训，`scripts/rv02b_rq5_3seed.py`） | 双 seed 17.96%±3.4pp 降为历史敏感性（`results/ft03/rq5_final.txt` 留档）；实测对照 Kp 0/46 |
 | 8 | 阶段 9 生成设计 → G5 采信 | **G5 双轨（2026-10-26）**：**GO for exploratory hypothesis generation**——ESM3 生成线作为低成本探索工具正式保留（96 生成→13 过闸、S181T 唯一双打分器正向支撑探索用途），可入展望/后续候选生成；**NO-GO for validated/adopted design**——多模型打分不能替代实验，S181T 仅 `candidate, not validated` | 不得写"已验证/已采纳设计/临床可用"；升级 validated 须同载体同宿主 WT 对照、测序确认、CAZ-AVI/ceftazidime/meropenem MIC ≥3 次独立生物学重复 + 预注册判定阈值（均未做，不虚构结果）；许可按 `licenses/ESM3-open.LICENSE` 快照表述（非商用 + "ESM" 命名 + "Built with ESM" 标注；企业/商用另行签约，不作无限制商用断言） |
-| 9 | 附录/§3 数据资产行 "KPC-2 定向进化集（Nat Ecol Evol 2026…）" 的年份写法 | 仓库内证据（DOI 号段 `s41559-025-02804-6`、素材文件名 `41559_2025_2804_*`）指向 **2025**；正式卷期年以出版社元数据为准 | 正文历史行不改（预注册历史）；引用时带 DOI，年份不确定处不猜、不强行定年 |
+| 9 | 附录/§3 数据资产行 "KPC-2 定向进化集（Nat Ecol Evol 2026…）" 的年份写法 | 仓库内证据（DOI 号段 `s41559-025-02804-6`、素材文件名 `41559_2025_2804_*`）指向 **2025**；正式卷期年以出版社元数据为准 | **已归一为 2025（2026-11-01，living docs）**：§3 数据资产行与全仓 docs/*.md 引用统一写 Nat Ecol Evol 2025 + DOI `10.1038/s41559-025-02804-6`；`experiments/LOG.md` 历史条目（2026-10-10 当时写 2026）不改写 |
 
 **另记（SAE/统计口径，2026-10-27 收口）**：SAE 显著 latent 计数已切换为
 pooled family×latent BH 全局 FDR 口径（**已再生**，runbook §6）——全局显著

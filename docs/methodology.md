@@ -116,10 +116,11 @@
   **`data/processed/kpc2_directed_evolution_trajectory.csv`**，2026-10-26 由
   数据链批改名、避免与 raw 金标撞名；raw 37 行有益金标 =
   **`data/raw/kpc2/kpc2_directed_evolution.csv`**，路径不变）：
-  Dabos et al. *Nat Ecol Evol*（doi:10.1038/s41559-025-02804-6，PMID 40739338；
-  **年份口径**：仓库内 DOI 号段 `s41559-025-` 与素材文件名 `41559_2025_2804_*`
-  均指向 2025，历史文档另见 2026 写法系在线/卷期年混用——不强行定年，正式
-  年份以出版社元数据为准，引用时带上 DOI）
+  Dabos et al. *Nat Ecol Evol* 2025（doi:10.1038/s41559-025-02804-6，PMID 40739338；
+  **年份口径已归一为 2025（2026-11-01）**：正式卷期年以出版社元数据为准 = 2025，
+  与 DOI 号段 `s41559-025-` 及素材文件名 `41559_2025_2804_*` 一致；历史文档
+  （含 `experiments/LOG.md` 当时条目）另见的 2026 写法系在线/卷期年混用，
+  不改写历史日志；引用一律带 DOI）
   SI `MOESM1` + Source Data `MOESM4` + KPC-2 CDS（KF724506）。Supp. Table 2 是**位图
   无文本层** → Vision OCR + 人工读图转录 18 线×4 轮 61 个有数据格，脚本每次运行拿
   CDS 重校验每格（参考碱基、密码子效应、与印刷 aa 列一致）。76 行 = 61 格×新发 aa

@@ -35,7 +35,7 @@
 | `processed/bvbrc_ast_stats.csv` | BV-BRC Data API（`https://www.bv-brc.org/api/genome_amr/` + `/genome/`，RQL，公开只读） | 2026-10-10 | API v1.9.3 / 快照 2026-10-10 | `scripts/03_bvbrc_pull.py` | `2ca4a2825448155ab928ce313fe15bad65a7e440b972bbe4e11e8d881b1cf613` |
 | `processed/bvbrc_ast_raw.csv` | 同上（AST 明细 join `genome` core 元数据） | 2026-10-10 | API v1.9.3 / 快照 2026-10-10 | `scripts/03_bvbrc_pull.py` | `e2dc82f8af95276383ef010fad72de4cf71d8f30f511d13a32ad0fa77eb15835` |
 | `processed/chromosomal_mutation_catalog.csv` | AMRFinderPlus DB（conda `amr` 本地）+ NCBI NDARO FTP `ReferenceGeneCatalog.txt` + ResFinder `pointfinder_db`（bitbucket 克隆） | 2026-10-10 | AMRFinderPlus DB 2026-08-07.1（软件 4.2.7）/ NDARO 2026-08-07.1 / pointfinder_db 4.1.1@44ce624 | `scripts/12_chromosomal_task.py` | `02e57038ab64db55f708f5df5a0b3c0c6344e3f392b768a98f2a43e8dbbf100f` |
-| `processed/kpc2_directed_evolution_trajectory.csv`（原名 `kpc2_directed_evolution.csv`，2026-10-26 改名） | Dabos et al. Nat Ecol Evol（doi:10.1038/s41559-025-02804-6，PMID 40739338；**年份口径**：DOI 号段/素材文件名指向 2025，正式卷期年以出版社元数据为准，见下 KPC lineage 注）Supplementary Information 的 Supp. Table 2（位图，见下注）+ Source Data xlsx（`media.springernature.com` 直连）+ KPC-2 CDS（NCBI KF724506 / AHH27801） | 2026-10-10 | `41559_2025_2804_MOESM1_ESM.pdf` / `41559_2025_2804_MOESM4_ESM.xlsx` | `scripts/10_kpc2_directed_evolution.py` | `4f6b9661bea404816a5040a2164f83139ae5269407dd2b79d328b2d75cd40b88` |
+| `processed/kpc2_directed_evolution_trajectory.csv`（原名 `kpc2_directed_evolution.csv`，2026-10-26 改名） | Dabos et al. Nat Ecol Evol 2025（doi:10.1038/s41559-025-02804-6，PMID 40739338；**年份口径已归一为 2025（2026-11-01）**：正式卷期年以出版社元数据为准 = 2025，见下 KPC lineage 注）Supplementary Information 的 Supp. Table 2（位图，见下注）+ Source Data xlsx（`media.springernature.com` 直连）+ KPC-2 CDS（NCBI KF724506 / AHH27801） | 2026-10-10 | `41559_2025_2804_MOESM1_ESM.pdf` / `41559_2025_2804_MOESM4_ESM.xlsx` | `scripts/10_kpc2_directed_evolution.py` | `4f6b9661bea404816a5040a2164f83139ae5269407dd2b79d328b2d75cd40b88` |
 | `processed/kpc2_directed_evolution_trajectory.csv` | 同上；Fig. 5B 重复条目按 (pos,wt,mut) 取 min(round) 后重生成（`beneficial_first_round` 8 行变化，见下注） | 2026-10-26 | 同 2026-10-10 来源版本 | `scripts/10_kpc2_directed_evolution.py` | `2c6835bbc0ff8818ee6787abd1d84ddc2fb5e87dae500d6b47da8bc26891ff04` |
 | `processed/ctxm14_dms.csv` | Judge et al. Commun Biol 2023（doi:10.1038/s42003-023-04422-z，PMID 36635385，PMC9837174）Supplementary Data 1（原始计数）+ Supplementary Data 2（fitness）；`static-content.springer.com` 直连（PMC `bin/` 下载跳转页有 JS 保护） | 2026-10-10 | `42003_2023_4422_MOESM4/5_ESM.xlsx` | `scripts/11_ctxm14_dms.py` | `640d277ea9c322c4275957a17c102794beb74a993e1ceaedd19c02cb68073154` |
 | `processed/clinical_variant_panel.csv` | 四源合并：NCBI Pathogen Detection Reference Gene Catalog（FTP `Data/latest/ReferenceGeneCatalog.txt`，db 2026-08-07.1）295 个 blaKPC 等位基因 × RefSeq 蛋白 diff + `processed/bldb_mutations.csv` + Hobson 2022 AAC Table 1（doi:10.1128/aac.00447-22，PMC9487638）+ Karaiskos 2025 正文（PMC12108312，该文无变异表） | 2026-10-10 | catalog db 2026-08-07.1；Hobson/Karaiskos 为全文抓取快照（缓存 `raw/clinical/`） | `scripts/13_clinical_variant_panel.py` | `3f4c8747bf62e801d0888227952a79f72c29a8b79648d3d4abdb618fd460ed30` |
@@ -175,9 +175,9 @@
 > （如 178）；锚点 sequential 178 ≡ Ambler 179（Ω-loop 区 +1 偏移），另记
 > H272↔H274、L168↔L169、S170↔S171、P93↔P94、V239↔V240。
 > 论文内部印误（D4 R2 `c600t`→应为 `c599t`、S196Y/S197Y 双写法、S1 第 3 轮
-> CAZ MIC 两源冲突）按原样收录并留注。年份引用带 DOI
-> `10.1038/s41559-025-02804-6`（仓库证据指向 2025，正式卷期年以出版社元数据
-> 为准）。
+> CAZ MIC 两源冲突）按原样收录并留注。年份引用统一为 **2025（2026-11-01 归一，
+> 正式卷期年以出版社元数据为准）**并带 DOI
+> `10.1038/s41559-025-02804-6`；`experiments/LOG.md` 历史条目不改写。
 ## 来源清单（随阶段 3 更新）
 
 CARD + RGI · NCBI AMRFinderPlus / NDARO（仅染色体点突变）·

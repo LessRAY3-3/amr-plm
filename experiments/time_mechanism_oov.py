@@ -33,10 +33,6 @@ from collections import Counter
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy.stats import mannwhitneyu, spearmanr  # noqa: E402
@@ -63,6 +59,17 @@ def load_script(name: str, path: Path):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def top_n_counts(counter: Counter, n: int) -> list[tuple[str, int]]:
+    """Deterministic replacement for Counter.most_common(n).
+
+    most_common breaks count ties by insertion order, which here follows set
+    iteration (hash-randomized) — e.g. the §4 train-R top-10 flipped the 6th
+    slot between OXA-181 and SFO-1 (both count 10) across runs. Sort by count
+    descending, then key ascending; pure display ordering, no values change.
+    """
+    return sorted(counter.items(), key=lambda kv: (-kv[1], str(kv[0])))[:n]
 
 
 def allele_records(variants: pd.DataFrame, m17) -> dict[str, set[str]]:
@@ -155,7 +162,7 @@ def imipenem_diagnosis(labels, sp, records_a, m16, m20) -> dict:
     mean_p = np.mean(np.stack(m16._seed_scores("logreg", xp_tr, y_tr, xp_te, (42, 43, 44))), axis=0)
     auroc_p = float(m16.metric_fn("auroc", y_te, mean_p))
 
-    order = np.argsort(-mean_e)
+    order = np.argsort(-mean_e, kind="stable")
     rank_of = {te_g[i]: rank + 1 for rank, i in enumerate(order)}
     s_rankings = [
         {"genome_id": te_g[i], "score": float(mean_e[i]), "rank": rank_of[te_g[i]],
@@ -178,8 +185,8 @@ def imipenem_diagnosis(labels, sp, records_a, m16, m20) -> dict:
         "auroc_presence": auroc_p, "auroc_embedding": auroc_e,
         "n_missing_embedding": int(miss_tr + miss_te),
         "s_rankings": s_rankings,
-        "train_r_top": train_r_alleles.most_common(10),
-        "test_r_top": test_r_alleles.most_common(10),
+        "train_r_top": top_n_counts(train_r_alleles, 10),
+        "test_r_top": top_n_counts(test_r_alleles, 10),
         "train_r_carbapenemase": {k: v for k, v in sorted(train_r_alleles.items())
                                   if k.split("-")[0] in ("KPC", "NDM", "IMI", "SME", "GIM", "SIM", "VIM",
                                                          "IMP", "OXA-48", "OXA-181")},
@@ -191,6 +198,11 @@ def imipenem_diagnosis(labels, sp, records_a, m16, m20) -> dict:
 
 
 def main() -> int:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     m16 = load_script("kmer16", REPO / "scripts" / "16_kmer_baseline.py")
     m17 = load_script("amr17b", REPO / "scripts" / "17b_embed_alleles.py")
     m20 = load_script("amr20", REPO / "scripts" / "20_embed_baseline.py")
@@ -231,7 +243,7 @@ def main() -> int:
         r_alleles: Counter = Counter()
         for g in r_te:
             r_alleles.update(records_a.get(g, set()))
-        top_allele, top_count = r_alleles.most_common(1)[0] if r_alleles else ("", 0)
+        top_allele, top_count = (top_n_counts(r_alleles, 1) or [("", 0)])[0]
         s_singles = [next(iter(records_a[g])) for g in s_te if len(records_a.get(g, set())) == 1]
         row = {
             "split": "time", "species": species, "drug": drug,
@@ -250,7 +262,7 @@ def main() -> int:
             "train_S_zero_allele_frac": (
                 sum(1 for g in s_tr if not records_a.get(g)) / len(s_tr)) if len(s_tr) else np.nan,
             "n_test_S_single_allele": len(s_singles),
-            "test_S_single_allele": Counter(s_singles).most_common(1)[0][0] if s_singles else "",
+            "test_S_single_allele": (top_n_counts(Counter(s_singles), 1) or [("", 0)])[0][0],
             "test_r_top_allele": top_allele,
             "test_r_top_count": int(top_count),
         }

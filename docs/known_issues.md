@@ -175,14 +175,22 @@
    遗留：`results/rules_baseline/drug_class_mapping.csv` 的 drug-class→主表
    药映射**仍待用户签核**（runbook §8.2 阻塞条件只余此项）；引用须带
    as-executed + 映射注记。详见 LOG 2026-10-31 G2 rules 条。
-5. **嵌套 ft01 结果树（`amr-plm/results/ft01/`，gitignored、未跟踪）**：
-   疑似跑错 cwd 的残留树，可能是唯一实验产物——**保留不删**；待人工核对内容
-   是否与 `results/ft01` / `results/ft_paired_delta` 重复后归档或删除。
-6. **`12` 号全量 main() 需在装有 amrfinder+DB 的机器复跑一次交叉验证**
-   （报告段已等价重生成）。
-7. **文献年份口径**：KPC-2 定向进化集（Dabos et al.，doi:10.1038/s41559-025-
-   02804-6）正式卷期年以出版社元数据为准（仓库证据指向 2025，历史文档见 2026
-   写法）；不猜、引用带 DOI。
+5. **嵌套 ft01 结果树（`amr-plm/results/ft01/`）——已核对并删除（2026-11-01）**：
+   逐文件 sha256 对比权威树 `results/ft01/`：33/33 文件 IDENTICAL、0 独有文件
+   （为权威树严格子集；权威树另有 ceftazidime s43/s44、ertapenem s42–s44、
+   顶层聚合 CSV 等 17 文件），确认系跑错 cwd 的陈旧重复，整树已删
+   （原 644K/16 目录）；权威树未动。
+6. **`12` 号全量 main() 交叉验证——已完成（2026-11-01，m3max）**：
+   amrfinder 4.2.7 + DB 2026-08-07.1 全量复跑（~5s，nice 级 CPU 搭车），
+   catalog/report 与仓库参照及 m3 参照**三方逐字节一致**（catalog sha
+   `02e57038…`、report sha `666f18c1…`）；1,567 行/578 组合、可检测性
+   7/7 PASS、E[p=0.2] 合计 1,260,928、G1.5=GO 全对齐——"报告段已等价
+   重生成"被全量复跑逐位证实。
+7. **文献年份口径——已归一（2026-11-01）**：KPC-2 定向进化集（Dabos et al.，
+   doi:10.1038/s41559-025-02804-6）正式卷期年以出版社元数据为准 = **2025**；
+   living docs（README/data README/docs/*.md/图注）已统一写 Nat Ecol Evol
+   2025 + DOI；`experiments/LOG.md` 历史条目（2026-10-10 当时的 2026 写法）
+   不改写。
 8. **全基因组去重：已完成（2026-10-30，ANI99 grouped bootstrap 零损失
    收口）**：等位簇 dedup95/balanced/purged 只作敏感性/压力测试（**共享
    95% 等位 ≠ 全基因组近重复**，74 个等位簇不能当全基因组重复）。
@@ -247,9 +255,11 @@
 
 ## 遗留小事（可不动）
 
-- `experiments/time_mechanism_oov.py` §4 "R 等位 top" 第 6 位在
-  `('OXA-181',10)`/`('SFO-1',10)` 间随 set 哈希序翻转——纯展示顺序，
-  加一个排序键即可，无科学影响。
+- ~~`experiments/time_mechanism_oov.py` §4 "R 等位 top" 第 6 位在
+  `('OXA-181',10)`/`('SFO-1',10)` 间随 set 哈希序翻转~~ **已修（2026-11-01）**：
+  新增 `top_n_counts`（count 降序 + key 升序）替换全部 `Counter.most_common`
+  展示位，`np.argsort` 加 `kind="stable"`；`PYTHONHASHSEED=0/12345` 重生成
+  md/csv 逐字节一致；回归测试 `tests/test_time_mechanism_oov.py`。
 
 ## 测试覆盖备注
 

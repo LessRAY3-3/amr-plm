@@ -2,7 +2,7 @@
 
 **图 X. KPC-2 单突变全扫描上四个打分器的 beneficial-vs-rest AUROC。**
 n=5,567 个单突变，其中 37 个为定向进化金标准有益替换（Nat Ecol Evol 2025
-Fig.5B Source Data，37 unique）。柱高为各打分器 dllr 的 AUROC，误差线为
+Fig.5B Source Data，doi:10.1038/s41559-025-02804-6，37 unique）。柱高为各打分器 dllr 的 AUROC，误差线为
 bootstrap 95% 置信区间（ESM2-650M/ESMC-600M/ESMC-6B 沿用 `zs_02_g3_stats.py`
 B=10,000、seed=20261015；ProSST-2048 为本次补算，B=1,000、同 seed、同重采样
 方案，故其 CI 略保守）。虚线为三条位点评分基线：随机期望 0.5、Ω-loop
