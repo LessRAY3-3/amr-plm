@@ -1,0 +1,13 @@
+{
+  "task": "embed2",
+  "model": "facebook/esm2_t33_650M_UR50D",
+  "device": "mps",
+  "pooling": "mean_residue (cls/eos stripped)",
+  "fasta": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/allele_seqs.fa",
+  "fasta_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+  "n_ids": 354,
+  "dim": 1280,
+  "wall_s": 129.0,
+  "machine": "bogon",
+  "python": "3.12.14"
+}

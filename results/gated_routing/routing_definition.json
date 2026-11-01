@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "gate_scalar": "novel_family_frac",
+  "gate_features": [
+    "frac_oov",
+    "n_oov",
+    "novel_family_frac",
+    "n_novel_family",
+    "emb_cos_dist_nn",
+    "emb_cos_dist_mean"
+  ],
+  "vocab_rule": "feature keys = call_kind:gene_symbol from feature_eligible inventory rows (16.feature_records); test-time vocab = cell train genomes' keys (identical to the presence DictVectorizer vocabulary); OOF novelty uses fold-train vocab (leak-safe)",
+  "novel_family_rule": "OOV key whose gene family (rescue_decomposition.key_to_family: inventory family column, else symbol parse) has no member in the train vocabulary",
+  "hard_router": {
+    "rule": "embedding score iff novelty > t else presence score",
+    "t_learning": "per cell x model x seed: grid = sentinels {-1, 2} + unique OOF novel_family_frac values + midpoints; maximize OOF routed AUROC; ties -> smallest ACTIVE threshold (routes >=1 OOF genome to embedding, i.e. t < max(OOF novelty))",
+    "default_fallback": "if the smallest argmax threshold is inactive (presence OOF-optimal, no active tie): t = 0, the pre-registered default 'any detected gene novelty -> embedding'. Generalizes the all-zero-OOF-novelty case; without it the ~0.2% fold-unseen-family train genomes (novel_family_frac 0.2-0.33) pin t above the family test-novelty bulk and the router never fires on the rescue split (found in the local logreg pipeline smoke; frozen before the final win4070 run). embedding-better OOF -> t = -1 (all-embedding)"
+  },
+  "soft_router": {
+    "rule": "w = 1 - exp(-K * max(novelty - t, 0)); score = (1-w)*p + w*e",
+    "K": 20.0,
+    "t": "same OOF-learned threshold as the hard router (cell x model x seed)"
+  },
+  "oof": {
+    "cv": "StratifiedGroupKFold",
+    "n_splits_max": 5,
+    "fold_seed": 42,
+    "groups": "split contract group_key (genome_id; cluster_id on genome_clonal)"
+  },
+  "embedding_nn": {
+    "cap": 2048,
+    "sampling": "deterministic linspace stride",
+    "role": "diagnostic only, never the gate scalar"
+  },
+  "models": [
+    "logreg",
+    "rf",
+    "xgb"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "n_boot": 10000,
+  "criteria": {
+    "criterion_1": "family rescue keep: of in-run evaluable cells with embedding_vs_presence delta CI_lo>0 (expected 10/24), count cells with route_vs_presence delta CI_lo>0; ROUTE_FAILED counts as lost; pass >=3/10, full marks 10/10; family regressions (delta CI_hi<0) reported as context, not part of the pass line",
+    "criterion_2": "random/time no-drop (task definition): zero route_vs_presence delta CI_hi<0 on random 17 G1-PASS cells and all time evaluable cells; ROUTE_FAILED cells are disclosed separately as a coverage gap (fail-closed: never counted as a regression, never counted as evidence of no-drop)"
+  }
+}

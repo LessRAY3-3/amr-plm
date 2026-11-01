@@ -1,0 +1,106 @@
+{
+  "task": "demb",
+  "tag": "esmc600m",
+  "embeddings": "results/embeddings/esmc600m_allele.npz",
+  "embeddings_sha256": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+  "labels": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "split": "family",
+  "split_arrays_sha256": "dd5d981dbb389cc011e362a8bbe7daf34514440ce52edd81f8bf704e56996d77",
+  "needed": "/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue/needed_alleles.csv",
+  "needed_sha256": "680b69f40b99b97001e785b39cf561e6a4aed2277c1caddc70971c16c6e55704",
+  "species_scope": "Escherichia coli (direction + allele labels from train only)",
+  "n_drugs": 8,
+  "per_drug": [
+    {
+      "drug": "ampicillin",
+      "n_labeled_R": 21,
+      "n_labeled_S": 3,
+      "n_majority_R": 21,
+      "n_majority_S": 0,
+      "direction_rule": "train_carriage_pool",
+      "method": "delta_embedding_projection_allele_pool_fallback",
+      "n_train_rows": 1928,
+      "dir_norm": 0.042413375561401456
+    },
+    {
+      "drug": "aztreonam",
+      "n_labeled_R": 3,
+      "n_labeled_S": 12,
+      "n_majority_R": 3,
+      "n_majority_S": 12,
+      "direction_rule": "allele_majority_sir",
+      "method": "delta_embedding_projection",
+      "n_train_rows": 400,
+      "dir_norm": 0.10910253531757057
+    },
+    {
+      "drug": "cefotaxime",
+      "n_labeled_R": 7,
+      "n_labeled_S": 19,
+      "n_majority_R": 7,
+      "n_majority_S": 19,
+      "direction_rule": "allele_majority_sir",
+      "method": "delta_embedding_projection",
+      "n_train_rows": 2100,
+      "dir_norm": 0.041287772121012575
+    },
+    {
+      "drug": "ceftazidime",
+      "n_labeled_R": 8,
+      "n_labeled_S": 18,
+      "n_majority_R": 8,
+      "n_majority_S": 18,
+      "direction_rule": "allele_majority_sir",
+      "method": "delta_embedding_projection",
+      "n_train_rows": 2337,
+      "dir_norm": 0.031586203534959535
+    },
+    {
+      "drug": "ceftriaxone",
+      "n_labeled_R": 2,
+      "n_labeled_S": 5,
+      "n_majority_R": 2,
+      "n_majority_S": 5,
+      "direction_rule": "allele_majority_sir",
+      "method": "delta_embedding_projection",
+      "n_train_rows": 213,
+      "dir_norm": 0.11076964828170494
+    },
+    {
+      "drug": "ertapenem",
+      "n_labeled_R": 1,
+      "n_labeled_S": 13,
+      "n_majority_R": 0,
+      "n_majority_S": 13,
+      "direction_rule": "train_carriage_pool",
+      "method": "delta_embedding_projection_allele_pool_fallback",
+      "n_train_rows": 224,
+      "dir_norm": 0.15260957019258858
+    },
+    {
+      "drug": "meropenem",
+      "n_labeled_R": 1,
+      "n_labeled_S": 22,
+      "n_majority_R": 0,
+      "n_majority_S": 22,
+      "direction_rule": "train_carriage_pool",
+      "method": "delta_embedding_projection_allele_pool_fallback",
+      "n_train_rows": 1778,
+      "dir_norm": 0.03660667352177242
+    },
+    {
+      "drug": "piperacillin/tazobactam",
+      "n_labeled_R": 5,
+      "n_labeled_S": 22,
+      "n_majority_R": 5,
+      "n_majority_S": 22,
+      "direction_rule": "allele_majority_sir",
+      "method": "delta_embedding_projection",
+      "n_train_rows": 2091,
+      "dir_norm": 0.04581022643617553
+    }
+  ],
+  "machine": "bogon",
+  "python": "3.12.14"
+}

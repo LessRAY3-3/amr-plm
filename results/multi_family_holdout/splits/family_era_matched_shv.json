@@ -1,0 +1,109 @@
+{
+  "arrays_sha256": "345e9a546522c789bb1978e848d807de61120b5d6f82307a300d559e4634ebb3",
+  "era_window": [
+    1999,
+    2019
+  ],
+  "era_window_policy": "intersection of both candidates' non-missing collection-year ranges; missing years excluded",
+  "family_policy": "train = pure TEM/CTX-M (fset subset of {TEM,CTX-M}; co-carriers with any other family excluded); test = pure SHV only (fset == {SHV}); no co-carrier dilution \u2014 pure holdout carriers are sufficient (see holdout_pure_genomes)",
+  "group_key": "genome_id",
+  "holdout_dilution": "none (pure-only holdout; co-carriers excluded)",
+  "holdout_family": "SHV",
+  "holdout_policy": "exclude all nonempty holdout_reason",
+  "holdout_pure_genomes": 1117,
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "per_year_counts": {
+    "test": {
+      "2000": 1,
+      "2001": 73,
+      "2002": 7,
+      "2003": 5,
+      "2004": 4,
+      "2005": 96,
+      "2006": 3,
+      "2007": 4,
+      "2008": 11,
+      "2009": 130,
+      "2010": 9,
+      "2011": 8,
+      "2012": 58,
+      "2013": 110,
+      "2014": 111,
+      "2015": 208,
+      "2016": 19,
+      "2017": 17,
+      "2018": 129,
+      "2019": 2
+    },
+    "train_candidate_in_window": {
+      "1999": 6,
+      "2000": 1,
+      "2001": 30,
+      "2002": 64,
+      "2003": 78,
+      "2004": 77,
+      "2005": 81,
+      "2006": 96,
+      "2007": 123,
+      "2008": 163,
+      "2009": 203,
+      "2010": 144,
+      "2011": 179,
+      "2012": 132,
+      "2013": 282,
+      "2014": 315,
+      "2015": 932,
+      "2016": 214,
+      "2017": 246,
+      "2018": 4,
+      "2019": 1
+    },
+    "train_final": {
+      "2000": 1,
+      "2001": 30,
+      "2002": 35,
+      "2003": 25,
+      "2004": 20,
+      "2005": 81,
+      "2006": 15,
+      "2007": 20,
+      "2008": 55,
+      "2009": 203,
+      "2010": 45,
+      "2011": 40,
+      "2012": 132,
+      "2013": 282,
+      "2014": 315,
+      "2015": 932,
+      "2016": 95,
+      "2017": 85,
+      "2018": 4,
+      "2019": 1
+    }
+  },
+  "purpose": "era_matched_multi_family_holdout",
+  "requested_seed": 42,
+  "sample_unit": "genome_id x drug",
+  "schema_version": 2,
+  "split": "family_era_matched_shv",
+  "test_fraction_genomes": 0.07443341727151533,
+  "train_families": [
+    "CTX-M",
+    "TEM"
+  ],
+  "year_cap_policy": "per-year train cap = ceil(ratio x n_test(year)); within-year selection = genome_id ascending",
+  "year_cap_ratio": 5.0,
+  "year_support_dropped": {
+    "test_genomes": 0,
+    "test_years": [],
+    "train_genomes": 6,
+    "train_years": [
+      1999
+    ]
+  },
+  "year_support_policy": "both sides restricted to shared collection-year support before capping (no temporal extrapolation in either direction)",
+  "year_tvd": {
+    "train_candidate_vs_test": 0.3947291772933253,
+    "train_final_vs_test": 0.2994810714638727
+  }
+}

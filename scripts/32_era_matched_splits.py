@@ -30,6 +30,21 @@ zero post-2017 genomes, so the test side necessarily keeps co-carriages
 (recorded in the contract as a dilution caveat, never presented as a clean
 family holdout). Missing years stay excluded and an empty side fails.
 
+Task B3 multi-family holdouts (same era recipe, new output directory):
+
+family_era_matched_shv -- train = pure TEM/CTX-M (fset subset of {TEM,CTX-M}),
+test = pure SHV only. family_era_matched_tem -- train = pure SHV/CTX-M,
+test = pure TEM only. Both use the range-intersection window, per-year
+ceil(ratio x n_test) cap and genome_id-ordered selection of the CTX-M arm,
+plus one extra guard: both sides are restricted to their SHARED collection-year
+support before capping, so a holdout year with zero train candidates cannot
+break the no-extrapolation invariant (CTX-M never hits this; pure TEM has six
+1999 genomes while pure SHV/CTX-M has none). Pure carriers are plentiful for
+both families (1117 SHV / 2641 TEM), so neither holdout needs co-carrier
+dilution; the contract records holdout_pure_genomes and holdout_dilution
+explicitly. Default --splits is unchanged; the B3 splits must be requested by
+name and written to a NEW out-dir (results/multi_family_holdout/splits/).
+
 Same fail-closed discipline as the four frozen splits: existing outputs are
 compared BEFORE any write (freeze() aborts on contract or index drift), the
 labels file is fingerprinted via labels_sha256, validate_arrays runs before
@@ -65,6 +80,32 @@ HOLDOUT_FAMILY = "CTX-M"
 YEAR_CAP_RATIO = 5.0
 REQUESTED_SEED = 42  # run-config fingerprint only; both splits are deterministic
 
+# Task B3: additional era-matched pure-family holdouts (same recipe as
+# family_era_matched). Requested explicitly via --splits; never part of the
+# default run, so the frozen B2 artifacts stay byte-identical.
+MULTI_HOLDOUTS: dict[str, dict] = {
+    "family_era_matched_shv": {
+        "train_families": frozenset({"TEM", "CTX-M"}),
+        "holdout": "SHV",
+        "purpose": "era_matched_multi_family_holdout",
+        "family_policy": (
+            "train = pure TEM/CTX-M (fset subset of {TEM,CTX-M}; co-carriers with "
+            "any other family excluded); test = pure SHV only (fset == {SHV}); "
+            "no co-carrier dilution — pure holdout carriers are sufficient "
+            "(see holdout_pure_genomes)"),
+    },
+    "family_era_matched_tem": {
+        "train_families": frozenset({"SHV", "CTX-M"}),
+        "holdout": "TEM",
+        "purpose": "era_matched_multi_family_holdout",
+        "family_policy": (
+            "train = pure SHV/CTX-M (fset subset of {SHV,CTX-M}; co-carriers with "
+            "any other family excluded); test = pure TEM only (fset == {TEM}); "
+            "no co-carrier dilution — pure holdout carriers are sufficient "
+            "(see holdout_pure_genomes)"),
+    },
+}
+
 
 def load_module(name: str, path: Path):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -91,6 +132,37 @@ def test_candidate_pure(fset: frozenset[str]) -> bool:
 def test_candidate_carrier(fset: frozenset[str]) -> bool:
     """Any CTX-M carrier (co-carriages retained; double-new dilution caveat)."""
     return HOLDOUT_FAMILY in fset
+
+
+def train_candidate_within(fset: frozenset[str], allowed: frozenset[str]) -> bool:
+    """Pure train pool for a parameterized holdout: nonempty subset of ``allowed``."""
+    return bool(fset) and fset <= allowed
+
+
+def restrict_shared_years(tr: pd.DataFrame, te: pd.DataFrame, year_col: str
+                          ) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """Drop years present on only one side (no temporal extrapolation either way).
+
+    Positions are preserved from the input frames; the returned dict records
+    dropped genome counts and year lists (plain Python ints, JSON-safe) for the
+    split contract.
+    """
+    tr_y = pd.to_numeric(tr[year_col], errors="coerce")
+    te_y = pd.to_numeric(te[year_col], errors="coerce")
+    tr_years = set(tr_y.dropna().unique())
+    te_years = set(te_y.dropna().unique())
+    shared = tr_years & te_years
+    if not shared:
+        raise ValueError("no shared collection years between train and test candidates")
+    tr_s = tr[tr_y.isin(shared)]
+    te_s = te[te_y.isin(shared)]
+    dropped = {
+        "train_genomes": int(len(tr) - len(tr_s)),
+        "test_genomes": int(len(te) - len(te_s)),
+        "train_years": sorted(int(y) for y in tr_years - shared),
+        "test_years": sorted(int(y) for y in te_years - shared),
+    }
+    return tr_s, te_s, dropped
 
 
 def derive_window(train_years: pd.Series, test_years: pd.Series) -> tuple[int, int]:
@@ -290,6 +362,123 @@ def build_family_era_double_new(labels, genomes, args, m15, label_sha):
     }
 
 
+def _bind_holdout(cfg: dict):
+    """Close over one MULTI_HOLDOUTS entry to match the builders' call signature."""
+    def build(labels, genomes, args, m15, label_sha):
+        return build_family_era_holdout(labels, genomes, args, m15, label_sha, cfg)
+    return build
+
+
+def build_family_era_holdout(labels, genomes, args, m15, label_sha, cfg):
+    """Era-matched pure-family holdout for one train-family set / holdout family.
+
+    Same recipe as ``build_family_era_matched`` (range-intersection window,
+    per-year ceil(ratio x n_test) cap, genome_id-ordered deterministic
+    selection) plus a shared-year-support restriction applied BEFORE capping:
+    a holdout year with zero train candidates would otherwise survive into the
+    test side and break the no-extrapolation invariant (the CTX-M arm never
+    hits this, which is why its builder needs no such guard).
+    """
+    split = cfg["split"]
+    train_families = cfg["train_families"]
+    holdout = cfg["holdout"]
+    dev = genomes[genomes.holdout_reason.eq("")].reset_index(drop=True)
+    fsets = dev.families.map(family_of)
+    years = pd.to_numeric(dev.collection_year, errors="coerce")
+    tr_cand = dev[fsets.map(lambda f: train_candidate_within(f, train_families))]
+    te_cand = dev[fsets.map(lambda f: f == frozenset({holdout}))]
+    if tr_cand.empty:
+        raise ValueError(f"no pure train-family genomes ({sorted(train_families)})")
+    if te_cand.empty:
+        raise ValueError(f"no pure {holdout} genomes")
+    window = derive_window(tr_cand.collection_year, te_cand.collection_year)
+    tr_win = tr_cand[(years.loc[tr_cand.index] >= window[0])
+                     & (years.loc[tr_cand.index] <= window[1])]
+    te_win = te_cand[(years.loc[te_cand.index] >= window[0])
+                     & (years.loc[te_cand.index] <= window[1])]
+    if tr_win.empty or te_win.empty:
+        raise ValueError("era window leaves an empty side")
+    tr_shared, te_shared, dropped = restrict_shared_years(
+        tr_win, te_win, "collection_year")
+    if tr_shared.empty or te_shared.empty:
+        raise ValueError("no shared collection-year support after restriction")
+    caps = per_year_caps(te_shared.collection_year, args.year_cap_ratio, window)
+    keep_positions = cap_train_indices(tr_shared.reset_index(drop=True),
+                                       "collection_year", caps)
+    tr_final = tr_shared.iloc[keep_positions]
+    if tr_final.empty or te_shared.empty:
+        raise ValueError("era-matched selection leaves an empty side")
+    tr_years = pd.to_numeric(tr_final.collection_year, errors="coerce")
+    te_years = pd.to_numeric(te_shared.collection_year, errors="coerce")
+    if not set(te_years.unique()) <= set(tr_years.unique()):
+        raise ValueError("era-matched test years escape the capped train support")
+    if not set(tr_years.unique()) <= set(te_years.unique()):
+        raise ValueError("era-matched capped train years escape the test support")
+
+    assignment = {g: "excluded" for g in genomes.genome_id}
+    assignment.update({g: "train" for g in tr_final.genome_id})
+    assignment.update({g: "test" for g in te_shared.genome_id})
+    arrays, index = build_arrays(labels, genomes, assignment, label_sha)
+    m15.validate_arrays(labels, arrays)
+
+    contract = {
+        "schema_version": 2,
+        "split": split,
+        "sample_unit": "genome_id x drug",
+        "labels_sha256": str(arrays["labels_sha256"]),
+        "group_key": "genome_id",
+        "purpose": cfg["purpose"],
+        "holdout_policy": "exclude all nonempty holdout_reason",
+        "family_policy": cfg["family_policy"],
+        "train_families": sorted(train_families),
+        "holdout_family": holdout,
+        "holdout_pure_genomes": int(len(te_cand)),
+        "holdout_dilution": "none (pure-only holdout; co-carriers excluded)",
+        "era_window": [int(window[0]), int(window[1])],
+        "era_window_policy": ("intersection of both candidates' non-missing "
+                              "collection-year ranges; missing years excluded"),
+        "year_support_policy": ("both sides restricted to shared collection-year "
+                                "support before capping (no temporal extrapolation "
+                                "in either direction)"),
+        "year_support_dropped": dropped,
+        "year_cap_ratio": float(args.year_cap_ratio),
+        "year_cap_policy": ("per-year train cap = ceil(ratio x n_test(year)); "
+                            "within-year selection = genome_id ascending"),
+        "per_year_counts": {
+            "train_candidate_in_window": {
+                str(int(y)): int(n) for y, n in sorted(
+                    pd.to_numeric(tr_win.collection_year, errors="coerce")
+                    .value_counts().items())},
+            "train_final": {
+                str(int(y)): int(n) for y, n in sorted(
+                    pd.to_numeric(tr_final.collection_year, errors="coerce")
+                    .value_counts().items())},
+            "test": {str(int(y)): int(n)
+                     for y, n in sorted(te_years.value_counts().items())},
+        },
+        "year_tvd": {
+            "train_candidate_vs_test": year_tvd(tr_shared.collection_year,
+                                                te_shared.collection_year),
+            "train_final_vs_test": year_tvd(tr_final.collection_year,
+                                            te_shared.collection_year),
+        },
+        "requested_seed": int(args.seed),
+        "test_fraction_genomes": float(len(te_shared) / len(dev)),
+        "arrays_sha256": arrays_sha256(arrays),
+    }
+    return arrays, index, contract, {
+        "n_train_candidate": int(len(tr_cand)),
+        "n_test_candidate": int(len(te_cand)),
+        "n_train_final": int(len(tr_final)),
+        "n_test_final": int(len(te_shared)),
+        "era_window": [int(window[0]), int(window[1])],
+        "year_tvd_final": contract["year_tvd"]["train_final_vs_test"],
+        "year_support_dropped_train_genomes": dropped["train_genomes"],
+        "year_support_dropped_test_genomes": dropped["test_genomes"],
+        "holdout_pure_genomes": int(len(te_cand)),
+    }
+
+
 def write_sidecars(paths: list[Path]) -> None:
     for path in paths:
         digest = sha256_file(path)
@@ -306,6 +495,31 @@ def self_check() -> int:
     assert not test_candidate_pure(frozenset({"CTX-M", "TEM"}))
     assert test_candidate_carrier(frozenset({"CTX-M", "TEM"}))
     assert not test_candidate_carrier(frozenset({"TEM"}))
+
+    assert train_candidate_within(frozenset({"TEM"}), frozenset({"TEM", "CTX-M"}))
+    assert train_candidate_within(frozenset({"TEM", "CTX-M"}), frozenset({"TEM", "CTX-M"}))
+    assert not train_candidate_within(frozenset({"TEM", "SHV"}), frozenset({"TEM", "CTX-M"}))
+    assert not train_candidate_within(frozenset(), frozenset({"TEM", "CTX-M"}))
+    assert not train_candidate_within(frozenset({"KPC"}), frozenset({"SHV", "CTX-M"}))
+
+    # shared-year support: train-only year dropped, test-only year dropped
+    trf = pd.DataFrame({"genome_id": ["g1", "g2", "g3"],
+                        "collection_year": ["1999", "2005", "2010"]})
+    tef = pd.DataFrame({"genome_id": ["g4", "g5", "g6"],
+                        "collection_year": ["1999", "2005", "2015"]})
+    tr_s, te_s, dropped = restrict_shared_years(trf, tef, "collection_year")
+    assert sorted(tr_s.genome_id) == ["g1", "g2"], tr_s.genome_id.tolist()
+    assert sorted(te_s.genome_id) == ["g4", "g5"], te_s.genome_id.tolist()
+    assert dropped == {"train_genomes": 1, "test_genomes": 1,
+                       "train_years": [2010], "test_years": [2015]}, dropped
+    try:
+        restrict_shared_years(pd.DataFrame({"genome_id": ["a"], "collection_year": ["2000"]}),
+                              pd.DataFrame({"genome_id": ["b"], "collection_year": ["2010"]}),
+                              "collection_year")
+    except ValueError as exc:
+        assert "no shared collection years" in str(exc)
+    else:
+        raise AssertionError("restrict_shared_years accepted disjoint years")
 
     tr_years = pd.Series(["2005", "2010", "2015", "2015", ""])
     te_years = pd.Series(["2008", "2015"])
@@ -346,7 +560,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
-    ap.add_argument("--splits", default="family_era_matched,family_era_double_new")
+    ap.add_argument("--splits", default="family_era_matched,family_era_double_new",
+                    help="comma-separated split names; B3 holdouts: "
+                         "family_era_matched_shv,family_era_matched_tem "
+                         "(write to a NEW --out-dir)")
     ap.add_argument("--year-cap-ratio", type=float, default=YEAR_CAP_RATIO)
     ap.add_argument("--seed", type=int, default=REQUESTED_SEED,
                     help="run-config fingerprint only; both splits are deterministic")
@@ -364,6 +581,8 @@ def main(argv=None) -> int:
         "family_era_matched": build_family_era_matched,
         "family_era_double_new": build_family_era_double_new,
     }
+    for name, cfg in MULTI_HOLDOUTS.items():
+        builders[name] = _bind_holdout({**cfg, "split": name})
     names = args.splits.split(",")
     if set(names) - set(builders):
         raise ValueError(f"unknown splits: {sorted(set(names) - set(builders))}")

@@ -1,0 +1,16 @@
+{
+  "task": "ensemble",
+  "bases_agnostic": "joint_esmc-6b=results/zs_rescue/allele_dllr_esmc-6b.csv,indep_600m=results/zs_rescue_v2/scores/allele_score_indep_esmc-600m.csv,gnn_600m=results/zs_rescue_v2/scores/allele_score_gnn_esmc-600m.csv,cons_600m=results/zs_rescue_v2/scores/allele_score_cons_esmc-600m.csv",
+  "bases_drug": "demb_600m=results/zs_rescue_v2/scores/allele_score_demb_esmc600m__{drug}.csv,demb_650m=results/zs_rescue_v2/scores/allele_score_demb_esm2650m__{drug}.csv",
+  "labels": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "split": "family",
+  "split_arrays_sha256": "dd5d981dbb389cc011e362a8bbe7daf34514440ce52edd81f8bf704e56996d77",
+  "needed": "/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue/needed_alleles.csv",
+  "needed_sha256": "680b69f40b99b97001e785b39cf561e6a4aed2277c1caddc70971c16c6e55704",
+  "oof_seed": 42,
+  "penalty": "L2 logistic C=1.0, intercept dropped",
+  "n_drugs": 6,
+  "machine": "localhost",
+  "python": "3.12.14"
+}

@@ -1,0 +1,853 @@
+{
+  "task": "D2 zs_rescue_v2 eval+profile",
+  "split": "family",
+  "species": "Escherichia coli",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "split_contract": {
+    "arrays_sha256": "dd5d981dbb389cc011e362a8bbe7daf34514440ce52edd81f8bf704e56996d77",
+    "family_policy": "pure TEM/SHV vs pure CTX-M; exclude co-carriers",
+    "holdout_policy": "exclude all nonempty holdout_reason",
+    "group_key": "genome_id",
+    "schema_version": 2,
+    "seed": 42
+  },
+  "features": "/home/lessray/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+  "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+  "features_dim": 1152,
+  "needed_alleles": "/home/lessray/amr-plm/results/zs_rescue/needed_alleles.csv",
+  "needed_alleles_sha256": "680b69f40b99b97001e785b39cf561e6a4aed2277c1caddc70971c16c6e55704",
+  "n_needed_alleles": 92,
+  "entries_agnostic": {
+    "joint_esmc-6b": {
+      "path": "/home/lessray/amr-plm/results/zs_rescue/allele_dllr_esmc-6b.csv",
+      "sha256": "454ac75a14b9903424b9e8751bdf7e4fc805e9d599bb890d1a4646f132832c73"
+    },
+    "indep_esmc-600m": {
+      "path": "/home/lessray/amr-plm/results/zs_rescue_v2/scores/allele_score_indep_esmc-600m.csv",
+      "sha256": "2f9b1528665ecf22843db539e60af3aed756081c188107937bcb28b64ef196ed"
+    },
+    "gnn_esmc-600m": {
+      "path": "/home/lessray/amr-plm/results/zs_rescue_v2/scores/allele_score_gnn_esmc-600m.csv",
+      "sha256": "3f76dd011c6050a4c151503e6cbe1a0e9fe57ff33bcadb29d2c8b094f51e86f7"
+    },
+    "cons_esmc-600m": {
+      "path": "/home/lessray/amr-plm/results/zs_rescue_v2/scores/allele_score_cons_esmc-600m.csv",
+      "sha256": "f15b72b8d3e37bc7cfbc8da68c3ee79c11e955eacc447e3d5634f2f14707bc33"
+    },
+    "indep_esm2-650m": {
+      "path": "/home/lessray/amr-plm/results/zs_rescue_v2/scores/allele_score_indep_esm2-650m.csv",
+      "sha256": "bb4cb9de7ad479d5223d82c0b0e161c7ce39f351815bff9c1a267f9fb9ae3bec"
+    },
+    "gnn_esm2-650m": {
+      "path": "/home/lessray/amr-plm/results/zs_rescue_v2/scores/allele_score_gnn_esm2-650m.csv",
+      "sha256": "32923286f0b01c5119e87244cb84308c85db6c8117d3a0c39b5c40b66a522aa5"
+    },
+    "cons_esm2-650m": {
+      "path": "/home/lessray/amr-plm/results/zs_rescue_v2/scores/allele_score_cons_esm2-650m.csv",
+      "sha256": "68d32ca744cd0c09d90796f3fb1d6148ce91a5de4ba34174d9288d3c0d5b704d"
+    },
+    "indep_esmc-6b": {
+      "path": "/home/lessray/amr-plm/results/zs_rescue_v2/scores/allele_score_indep_esmc-6b.csv",
+      "sha256": "16fcf2da96ac90f30bb2e2ece8ce92808d48554a74976f83536b3d139e5ecff8"
+    },
+    "gnn_esmc-6b": {
+      "path": "/home/lessray/amr-plm/results/zs_rescue_v2/scores/allele_score_gnn_esmc-6b.csv",
+      "sha256": "5d0ef074c855224ca15251ab09bd78aca4a71e2961f5da3190294a2bc60ec113"
+    },
+    "cons_esmc-6b": {
+      "path": "/home/lessray/amr-plm/results/zs_rescue_v2/scores/allele_score_cons_esmc-6b.csv",
+      "sha256": "1aae9eab7e2392d0f74db08f892010a5f495b4c217e15bac58eb5885486c22d4"
+    }
+  },
+  "entries_drugful": {
+    "demb_esmc600m": "results/zs_rescue_v2/scores/allele_score_demb_esmc600m__{drug}.csv",
+    "demb_esm2650m": "results/zs_rescue_v2/scores/allele_score_demb_esm2650m__{drug}.csv",
+    "ens_oof": "results/zs_rescue_v2/scores/allele_score_ens_6b__{drug}.csv"
+  },
+  "fasta_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+  "ref_canonical_sha256": "8b6c30ddaf9420a9e9a8059e04a476dee58a96d5f019c58ab533107355b8bb19",
+  "d1_ref": "/home/lessray/amr-plm/results/zs_rescue/paired_delta.csv",
+  "d1_gate_checks": [
+    {
+      "drug": "aztreonam",
+      "model": "logreg",
+      "abs_diff": {
+        "delta_auroc": 5.551115123125783e-17,
+        "delta_ci_lo": 1.3877787807814457e-17,
+        "delta_ci_hi": 0.0
+      },
+      "worst": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "drug": "aztreonam",
+      "model": "rf",
+      "abs_diff": {
+        "delta_auroc": 9.71445146547012e-17,
+        "delta_ci_lo": 0.0,
+        "delta_ci_hi": 0.0
+      },
+      "worst": 9.71445146547012e-17,
+      "pass": true
+    },
+    {
+      "drug": "aztreonam",
+      "model": "xgb",
+      "abs_diff": {
+        "delta_auroc": 5.551115123125783e-17,
+        "delta_ci_lo": 0.0,
+        "delta_ci_hi": 6.591949208711867e-17
+      },
+      "worst": 6.591949208711867e-17,
+      "pass": true
+    },
+    {
+      "drug": "cefotaxime",
+      "model": "logreg",
+      "abs_diff": {
+        "delta_auroc": 0.0,
+        "delta_ci_lo": 0.0,
+        "delta_ci_hi": 2.7755575615628914e-17
+      },
+      "worst": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "drug": "cefotaxime",
+      "model": "rf",
+      "abs_diff": {
+        "delta_auroc": 6.938893903907228e-17,
+        "delta_ci_lo": 4.163336342344337e-17,
+        "delta_ci_hi": 8.326672684688674e-17
+      },
+      "worst": 8.326672684688674e-17,
+      "pass": true
+    },
+    {
+      "drug": "cefotaxime",
+      "model": "xgb",
+      "abs_diff": {
+        "delta_auroc": 0.0,
+        "delta_ci_lo": 5.551115123125783e-17,
+        "delta_ci_hi": 0.0
+      },
+      "worst": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "drug": "ceftazidime",
+      "model": "logreg",
+      "abs_diff": {
+        "delta_auroc": 3.8163916471489756e-17,
+        "delta_ci_lo": 6.938893903907228e-17,
+        "delta_ci_hi": 2.7755575615628914e-17
+      },
+      "worst": 6.938893903907228e-17,
+      "pass": true
+    },
+    {
+      "drug": "ceftazidime",
+      "model": "rf",
+      "abs_diff": {
+        "delta_auroc": 5.551115123125783e-17,
+        "delta_ci_lo": 5.551115123125783e-17,
+        "delta_ci_hi": 0.0
+      },
+      "worst": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "drug": "ceftriaxone",
+      "model": "logreg",
+      "abs_diff": {
+        "delta_auroc": 5.551115123125783e-17,
+        "delta_ci_lo": 0.0,
+        "delta_ci_hi": 5.551115123125783e-17
+      },
+      "worst": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "drug": "ceftriaxone",
+      "model": "rf",
+      "abs_diff": {
+        "delta_auroc": 7.632783294297951e-17,
+        "delta_ci_lo": 5.551115123125783e-17,
+        "delta_ci_hi": 0.0
+      },
+      "worst": 7.632783294297951e-17,
+      "pass": true
+    },
+    {
+      "drug": "ceftriaxone",
+      "model": "xgb",
+      "abs_diff": {
+        "delta_auroc": 9.540979117872439e-17,
+        "delta_ci_lo": 5.551115123125783e-17,
+        "delta_ci_hi": 5.551115123125783e-17
+      },
+      "worst": 9.540979117872439e-17,
+      "pass": true
+    },
+    {
+      "drug": "ertapenem",
+      "model": "xgb",
+      "abs_diff": {
+        "delta_auroc": 0.0,
+        "delta_ci_lo": 0.0,
+        "delta_ci_hi": 0.0
+      },
+      "worst": 0.0,
+      "pass": true
+    },
+    {
+      "drug": "meropenem",
+      "model": "logreg",
+      "abs_diff": {
+        "delta_auroc": 0.0,
+        "delta_ci_lo": 0.0,
+        "delta_ci_hi": 0.0
+      },
+      "worst": 0.0,
+      "pass": true
+    },
+    {
+      "drug": "meropenem",
+      "model": "xgb",
+      "abs_diff": {
+        "delta_auroc": 0.0,
+        "delta_ci_lo": 0.0,
+        "delta_ci_hi": 0.0
+      },
+      "worst": 0.0,
+      "pass": true
+    }
+  ],
+  "no_direction": {
+    "ens_oof": [
+      "ertapenem",
+      "meropenem"
+    ]
+  },
+  "zs_stats_columns": [
+    "zs_max",
+    "zs_mean",
+    "n_alleles",
+    "n_oov"
+  ],
+  "routes": {
+    "presence": [
+      "p"
+    ],
+    "embedding": [
+      "e"
+    ],
+    "embedding+zs": [
+      "e",
+      "z"
+    ],
+    "presence+zs": [
+      "p",
+      "z"
+    ]
+  },
+  "delta_pairs": [
+    [
+      "embedding",
+      "presence"
+    ],
+    [
+      "embedding+zs",
+      "presence"
+    ],
+    [
+      "presence+zs",
+      "presence"
+    ],
+    [
+      "embedding+zs",
+      "embedding"
+    ]
+  ],
+  "models": "logreg,rf,xgb",
+  "seeds": "42,43,44",
+  "n_boot": 10000,
+  "bootstrap": "grouped paired (16.paired_bootstrap_delta, seed=42, unit=genome_id)",
+  "presence_gate": [
+    {
+      "gate": "presence",
+      "model": "logreg",
+      "drug": "ampicillin",
+      "auroc_rerun": 0.047619047619047616,
+      "auroc_ref": 0.0476190476190476,
+      "abs_diff": 1.3877787807814457e-17,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "logreg",
+      "drug": "aztreonam",
+      "auroc_rerun": 0.48454545454545456,
+      "auroc_ref": 0.4845454545454545,
+      "abs_diff": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "logreg",
+      "drug": "cefotaxime",
+      "auroc_rerun": 0.7829977628635347,
+      "auroc_ref": 0.7829977628635347,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "logreg",
+      "drug": "ceftazidime",
+      "auroc_rerun": 0.661354248074132,
+      "auroc_ref": 0.661354248074132,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "logreg",
+      "drug": "ceftriaxone",
+      "auroc_rerun": 0.7269076305220884,
+      "auroc_ref": 0.7269076305220884,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "logreg",
+      "drug": "ertapenem",
+      "auroc_rerun": 0.2705479452054795,
+      "auroc_ref": 0.2705479452054795,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "logreg",
+      "drug": "meropenem",
+      "auroc_rerun": 0.3559322033898305,
+      "auroc_ref": 0.3559322033898305,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "logreg",
+      "drug": "piperacillin/tazobactam",
+      "auroc_rerun": 0.145,
+      "auroc_ref": 0.145,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "rf",
+      "drug": "ampicillin",
+      "auroc_rerun": 0.015873015873015872,
+      "auroc_ref": 0.0158730158730158,
+      "abs_diff": 7.28583859910259e-17,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "rf",
+      "drug": "aztreonam",
+      "auroc_rerun": 0.4863636363636364,
+      "auroc_ref": 0.4863636363636364,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "rf",
+      "drug": "cefotaxime",
+      "auroc_rerun": 0.6263982102908278,
+      "auroc_ref": 0.6263982102908278,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "rf",
+      "drug": "ceftazidime",
+      "auroc_rerun": 0.5680194261471475,
+      "auroc_ref": 0.5680194261471475,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "rf",
+      "drug": "ceftriaxone",
+      "auroc_rerun": 0.5401606425702812,
+      "auroc_ref": 0.5401606425702812,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "rf",
+      "drug": "ertapenem",
+      "auroc_rerun": 0.3493150684931507,
+      "auroc_ref": 0.3493150684931507,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "rf",
+      "drug": "meropenem",
+      "auroc_rerun": 0.4542372881355932,
+      "auroc_ref": 0.4542372881355932,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "rf",
+      "drug": "piperacillin/tazobactam",
+      "auroc_rerun": 0.48583333333333334,
+      "auroc_ref": 0.4858333333333333,
+      "abs_diff": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "xgb",
+      "drug": "ampicillin",
+      "auroc_rerun": 0.33134920634920634,
+      "auroc_ref": 0.3313492063492063,
+      "abs_diff": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "xgb",
+      "drug": "aztreonam",
+      "auroc_rerun": 0.56,
+      "auroc_ref": 0.56,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "xgb",
+      "drug": "cefotaxime",
+      "auroc_rerun": 0.7239932885906041,
+      "auroc_ref": 0.7239932885906041,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "xgb",
+      "drug": "ceftazidime",
+      "auroc_rerun": 0.4949201741654572,
+      "auroc_ref": 0.4949201741654572,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "xgb",
+      "drug": "ceftriaxone",
+      "auroc_rerun": 0.4899598393574297,
+      "auroc_ref": 0.4899598393574297,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "xgb",
+      "drug": "ertapenem",
+      "auroc_rerun": 0.5,
+      "auroc_ref": 0.5,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "xgb",
+      "drug": "meropenem",
+      "auroc_rerun": 0.5,
+      "auroc_ref": 0.5,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "presence",
+      "model": "xgb",
+      "drug": "piperacillin/tazobactam",
+      "auroc_rerun": 0.43083333333333335,
+      "auroc_ref": 0.4308333333333333,
+      "abs_diff": 5.551115123125783e-17,
+      "pass": true
+    }
+  ],
+  "embedding_gate": [
+    {
+      "gate": "embedding",
+      "model": "logreg",
+      "drug": "ampicillin",
+      "auroc_rerun": 0.12896825396825398,
+      "auroc_ref": 0.1289682539682539,
+      "abs_diff": 8.326672684688674e-17,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "logreg",
+      "drug": "aztreonam",
+      "auroc_rerun": 0.36363636363636365,
+      "auroc_ref": 0.3636363636363636,
+      "abs_diff": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "logreg",
+      "drug": "cefotaxime",
+      "auroc_rerun": 0.4186241610738255,
+      "auroc_ref": 0.4186241610738255,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "logreg",
+      "drug": "ceftazidime",
+      "auroc_rerun": 0.353327006810316,
+      "auroc_ref": 0.353327006810316,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "logreg",
+      "drug": "ceftriaxone",
+      "auroc_rerun": 0.5281124497991968,
+      "auroc_ref": 0.5281124497991968,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "logreg",
+      "drug": "ertapenem",
+      "auroc_rerun": 0.7534246575342466,
+      "auroc_ref": 0.7534246575342466,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "logreg",
+      "drug": "meropenem",
+      "auroc_rerun": 0.32372881355932204,
+      "auroc_ref": 0.323728813559322,
+      "abs_diff": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "logreg",
+      "drug": "piperacillin/tazobactam",
+      "auroc_rerun": 0.9591666666666666,
+      "auroc_ref": 0.9591666666666666,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "rf",
+      "drug": "ampicillin",
+      "auroc_rerun": 0.25595238095238093,
+      "auroc_ref": 0.2559523809523809,
+      "abs_diff": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "rf",
+      "drug": "aztreonam",
+      "auroc_rerun": 0.40545454545454546,
+      "auroc_ref": 0.4054545454545454,
+      "abs_diff": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "rf",
+      "drug": "cefotaxime",
+      "auroc_rerun": 0.6272371364653244,
+      "auroc_ref": 0.6272371364653244,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "rf",
+      "drug": "ceftazidime",
+      "auroc_rerun": 0.32591827620855196,
+      "auroc_ref": 0.3259182762085519,
+      "abs_diff": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "rf",
+      "drug": "ceftriaxone",
+      "auroc_rerun": 0.6044176706827309,
+      "auroc_ref": 0.6044176706827309,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "rf",
+      "drug": "ertapenem",
+      "auroc_rerun": 0.7191780821917808,
+      "auroc_ref": 0.7191780821917808,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "rf",
+      "drug": "meropenem",
+      "auroc_rerun": 0.652542372881356,
+      "auroc_ref": 0.652542372881356,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "rf",
+      "drug": "piperacillin/tazobactam",
+      "auroc_rerun": 0.7575,
+      "auroc_ref": 0.7575,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "xgb",
+      "drug": "ampicillin",
+      "auroc_rerun": 0.5,
+      "auroc_ref": 0.5,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "xgb",
+      "drug": "aztreonam",
+      "auroc_rerun": 0.4018181818181818,
+      "auroc_ref": 0.4018181818181818,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "xgb",
+      "drug": "cefotaxime",
+      "auroc_rerun": 0.6283557046979866,
+      "auroc_ref": 0.6283557046979866,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "xgb",
+      "drug": "ceftazidime",
+      "auroc_rerun": 0.7827955788768561,
+      "auroc_ref": 0.7827955788768561,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "xgb",
+      "drug": "ceftriaxone",
+      "auroc_rerun": 0.5,
+      "auroc_ref": 0.5,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "xgb",
+      "drug": "ertapenem",
+      "auroc_rerun": 0.5,
+      "auroc_ref": 0.5,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "xgb",
+      "drug": "meropenem",
+      "auroc_rerun": 0.5,
+      "auroc_ref": 0.5,
+      "abs_diff": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "embedding",
+      "model": "xgb",
+      "drug": "piperacillin/tazobactam",
+      "auroc_rerun": 0.9183333333333333,
+      "auroc_ref": 0.9183333333333332,
+      "abs_diff": 1.1102230246251565e-16,
+      "pass": true
+    }
+  ],
+  "gate_tol": 0.001,
+  "edge_cells": [
+    {
+      "drug": "aztreonam",
+      "model": "logreg",
+      "auroc_presence": 0.4845454545454545,
+      "auroc_embedding": 0.3636363636363636,
+      "delta_auroc": -0.1209090909090909,
+      "delta_ci_lo": -0.3439865288220551,
+      "delta_ci_hi": 0.1199642857142857
+    },
+    {
+      "drug": "aztreonam",
+      "model": "rf",
+      "auroc_presence": 0.4863636363636364,
+      "auroc_embedding": 0.4054545454545454,
+      "delta_auroc": -0.0809090909090909,
+      "delta_ci_lo": -0.2854241071428571,
+      "delta_ci_hi": 0.146080704459203
+    },
+    {
+      "drug": "aztreonam",
+      "model": "xgb",
+      "auroc_presence": 0.56,
+      "auroc_embedding": 0.4018181818181818,
+      "delta_auroc": -0.1581818181818182,
+      "delta_ci_lo": -0.3215687262808349,
+      "delta_ci_hi": 0.0178652597402596
+    },
+    {
+      "drug": "cefotaxime",
+      "model": "logreg",
+      "auroc_presence": 0.7829977628635347,
+      "auroc_embedding": 0.4186241610738255,
+      "delta_auroc": -0.3643736017897092,
+      "delta_ci_lo": -0.7754993729096991,
+      "delta_ci_hi": 0.0641927257525083
+    },
+    {
+      "drug": "cefotaxime",
+      "model": "rf",
+      "auroc_presence": 0.6263982102908278,
+      "auroc_embedding": 0.6272371364653244,
+      "delta_auroc": 0.0008389261744966,
+      "delta_ci_lo": -0.1240994264613451,
+      "delta_ci_hi": 0.1329587585034013
+    },
+    {
+      "drug": "cefotaxime",
+      "model": "xgb",
+      "auroc_presence": 0.7239932885906041,
+      "auroc_embedding": 0.6283557046979866,
+      "delta_auroc": -0.0956375838926174,
+      "delta_ci_lo": -0.3979243568232662,
+      "delta_ci_hi": 0.2291353121516164
+    },
+    {
+      "drug": "ceftazidime",
+      "model": "logreg",
+      "auroc_presence": 0.661354248074132,
+      "auroc_embedding": 0.353327006810316,
+      "delta_auroc": -0.308027241263816,
+      "delta_ci_lo": -0.3999206822625077,
+      "delta_ci_hi": -0.2115774116118731
+    },
+    {
+      "drug": "ceftazidime",
+      "model": "rf",
+      "auroc_presence": 0.5680194261471475,
+      "auroc_embedding": 0.3259182762085519,
+      "delta_auroc": -0.2421011499385955,
+      "delta_ci_lo": -0.3527683860613729,
+      "delta_ci_hi": -0.1287994407702645
+    },
+    {
+      "drug": "ceftriaxone",
+      "model": "logreg",
+      "auroc_presence": 0.7269076305220884,
+      "auroc_embedding": 0.5281124497991968,
+      "delta_auroc": -0.1987951807228916,
+      "delta_ci_lo": -0.2978050595238095,
+      "delta_ci_hi": -0.088235294117647
+    },
+    {
+      "drug": "ceftriaxone",
+      "model": "rf",
+      "auroc_presence": 0.5401606425702812,
+      "auroc_embedding": 0.6044176706827309,
+      "delta_auroc": 0.0642570281124497,
+      "delta_ci_lo": -0.2735405909351692,
+      "delta_ci_hi": 0.6294117647058823
+    },
+    {
+      "drug": "ceftriaxone",
+      "model": "xgb",
+      "auroc_presence": 0.4899598393574297,
+      "auroc_embedding": 0.5,
+      "delta_auroc": 0.0100401606425702,
+      "delta_ci_lo": -0.4470588235294117,
+      "delta_ci_hi": 0.494047619047619
+    },
+    {
+      "drug": "ertapenem",
+      "model": "xgb",
+      "auroc_presence": 0.5,
+      "auroc_embedding": 0.5,
+      "delta_auroc": 0.0,
+      "delta_ci_lo": 0.0,
+      "delta_ci_hi": 0.0
+    },
+    {
+      "drug": "meropenem",
+      "model": "logreg",
+      "auroc_presence": 0.3559322033898305,
+      "auroc_embedding": 0.323728813559322,
+      "delta_auroc": -0.0322033898305084,
+      "delta_ci_lo": -0.1207482993197279,
+      "delta_ci_hi": 0.0595238095238095
+    },
+    {
+      "drug": "meropenem",
+      "model": "xgb",
+      "auroc_presence": 0.5,
+      "auroc_embedding": 0.5,
+      "delta_auroc": 0.0,
+      "delta_ci_lo": 0.0,
+      "delta_ci_hi": 0.0
+    }
+  ],
+  "profile_features": [
+    "canon_delta_emb",
+    "mean_seqdist",
+    "mean_n_mut",
+    "mean_wt_identity",
+    "presence_margin",
+    "mean_n_alleles",
+    "mean_n_oov"
+  ],
+  "strata_rule": "median split over the 14 edge cells; descriptive only",
+  "machine": "lessray-JiguangX-Series-GM6AQ7C",
+  "python": "3.12.15"
+}

@@ -1,0 +1,41 @@
+{
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "splits": {
+    "family_era_matched_shv": {
+      "status": "READY",
+      "train": 9437,
+      "test": 4315,
+      "excluded": 49935,
+      "n_train_candidate": 3406,
+      "n_test_candidate": 1117,
+      "n_train_final": 2416,
+      "n_test_final": 1005,
+      "era_window": [
+        1999,
+        2019
+      ],
+      "year_tvd_final": 0.2994810714638727,
+      "year_support_dropped_train_genomes": 6,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 1117
+    },
+    "family_era_matched_tem": {
+      "status": "READY",
+      "train": 6677,
+      "test": 11033,
+      "excluded": 45977,
+      "n_train_candidate": 1787,
+      "n_test_candidate": 2641,
+      "n_train_final": 1538,
+      "n_test_final": 2610,
+      "era_window": [
+        1999,
+        2020
+      ],
+      "year_tvd_final": 0.3125475190449855,
+      "year_support_dropped_train_genomes": 0,
+      "year_support_dropped_test_genomes": 6,
+      "holdout_pure_genomes": 2641
+    }
+  }
+}

@@ -1,0 +1,2 @@
+drug,reason,n_majority_R,n_majority_S,n_pool_R,n_pool_S,tag
+ceftazidime/avibactam,empty_direction_pool,0,2,0,2,esmc600m

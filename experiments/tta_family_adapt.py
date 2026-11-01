@@ -1,16 +1,23 @@
 #!/usr/bin/env python3
-"""Stage-E rescue: test-time MLM adaptation on the frozen family fold (transductive).
+"""Stage-E rescue: MLM adaptation on the frozen family fold (transductive TTA + inductive DA).
 
-Science question: the family fold's held-out test side (pure CTX-M genomes vs a
-pure TEM/SHV train side) has NO labels but DOES have sequences. Can k steps of
-unlabeled MLM continued training on those test-side allele sequences move the
-backbone toward the unseen family and improve family-extrapolation S/R
-classification?
+Two corpus premises share one pipeline (E2 = transductive TTA; E3 = inductive
+domain adaptation), distinguished by ``--corpus-side``:
+
+* ``--corpus-side test`` (default, E2 transductive): the family-fold HELD-OUT
+  test side has NO labels but DOES have sequences. Can k steps of unlabeled MLM
+  continued training on those test-side allele sequences move the backbone
+  toward the unseen family and improve family-extrapolation S/R classification?
+* ``--corpus-side train`` (E3 inductive domain adaptation): adaptation consumes
+  ONLY train-side unlabeled allele sequences (zero test-sequence contact —
+  asserted fail-closed at corpus build). Science question: does AMR domain
+  MLM continued training on the in-distribution train side rescue the backbone
+  for family-extrapolation classification, i.e. can DA revive what TTA could not?
 
 Pipeline (4 phases, composable via --phase data,adapt,embed,eval):
 
-* data   — verify the frozen family split contract (fail-closed), collect the
-           test-side protein-allele sequences into an unlabeled adaptation
+* data   — verify the frozen split contract (fail-closed), collect the
+           chosen-side protein-allele sequences into an unlabeled adaptation
            corpus (corpus.fa + corpus.json). NEVER reads the sir column.
 * adapt  — k steps of MLM continued training on the corpus only:
            --adapt-mode full (all parameters) or lora (minimal in-repo LoRA on
@@ -19,14 +26,19 @@ Pipeline (4 phases, composable via --phase data,adapt,embed,eval):
            backbone (control arm, taken BEFORE adaptation) and with the
            adapted backbone (adapted arm); write both npz caches.
 * eval   — genome-level mean pooling (embed_02 contract), then the frozen
-           family-split classification protocol per (species, drug) cell:
+           split classification protocol per (species, drug) cell:
            presence features (invariant reference) + per-arm embedding
            features, logreg/rf/xgb x 3 seeds, grouped paired bootstrap
            B=10,000. Headline: AUROC(adapted) - AUROC(control) per cell.
+           --split selects the eval fold (family or family_era_matched); the
+           adapt/embed phases always use --split's train side for --corpus-side
+           train (eval-only re-runs may reuse one cache pair across folds).
 
 Anti-leakage contract (see results/tta_family/design_note.md):
-* adaptation consumes ONLY sequence strings from the family-fold TEST side;
+* adaptation consumes ONLY sequence strings from the chosen side;
   build_adaptation_corpus() takes a genome-id set, not the labels frame.
+* --corpus-side train additionally asserts corpus ∩ opposite-side sequences
+  = 0 (fail-closed) — the E3 inductive guarantee.
 * sir labels are read only inside eval (train fit + test scoring); they never
   reach adapt/embed.
 * the control arm is the identical pipeline with zero adaptation steps.
@@ -35,16 +47,22 @@ Hyperparameters carry explicit "design values" (设计值) — they are engineer
 choices of this rescue experiment, not results. esmc-6b is gated behind
 --allow-6b (GPU/MPS red line: never launch the formal 6B run casually).
 
-Outputs under results/tta_family/<run-name>/ (gitignored; sha256 in
-provenance.json). This script never writes experiments/LOG.md and never
-touches git.
+Outputs under <out-root>/<run-name>/ (default root results/tta_family; E3 runs
+pass --out-root results/domain_adapt; gitignored; sha256 in provenance.json).
+This script never writes experiments/LOG.md and never touches git.
 
 Usage (m4 smoke; esmc-300m weights in the HF cache):
   .venv/bin/python experiments/tta_family_adapt.py --model esmc-300m \
       --adapt-mode lora --adapt-steps 2 --batch-size 2 --models logreg \
       --seeds 42 --n-boot 200 --win-cells --run-name smoke300m_lora
 
-Usage (m3 formal, ONLY after the LoRA-6B queue reports ALL DONE):
+Usage (E3 inductive domain adaptation, train-side corpus, win4070):
+  .venv/bin/python experiments/tta_family_adapt.py --model esmc-600m \
+      --corpus-side train --adapt-mode lora --adapt-steps 500 \
+      --run-name formal600m_da_lora --out-root results/domain_adapt \
+      --device cuda
+
+Usage (m3 formal TTA, ONLY after the LoRA-6B queue reports ALL DONE):
   nohup python experiments/tta_family_adapt.py --model esmc-6b --allow-6b \
       --adapt-mode lora --run-name formal6b_lora \
       > logs/tta_family_formal6b.log 2>&1 &
@@ -73,7 +91,10 @@ if str(REPO / "scripts") not in sys.path:
 from amr_contract import read_fasta, sha256_file  # noqa: E402  (scripts/ path)
 
 DEFAULT_LABELS = REPO / "data/processed/audit_v3/labels_genome_drug.csv"
-DEFAULT_SPLITS_DIR = REPO / "data/processed/splits"
+DEFAULT_SPLITS_DIRS = {
+    "family": REPO / "data/processed/splits",
+    "family_era_matched": REPO / "data/processed/splits_era_matched",
+}
 DEFAULT_VARIANTS = REPO / "data/processed/amrfinder_variants.csv"
 DEFAULT_FASTA = REPO / "data/processed/allele_seqs.fa"
 DEFAULT_INVENTORY = REPO / "data/processed/audit_v3/gene_inventory.csv"
@@ -90,7 +111,9 @@ ALL_PHASES = ("data", "adapt", "embed", "eval")
 CLASSIFIER_CHOICES = ("logreg", "rf", "xgb")
 DEFAULT_SEEDS = (42, 43, 44)
 DEFAULT_N_BOOT = 10_000
-SPLIT = "family"
+SPLIT_CHOICES = ("family", "family_era_matched")
+CORPUS_SIDES = ("test", "train")
+SPLIT = "family"  # default eval fold (E2 TTA); E3 DA passes --split explicitly when needed
 
 # The three pre-registered family-fold win cells (defining models) from
 # scripts/embed_02_family_lofo_eval.py — used by --win-cells for a cheap readout.
@@ -230,32 +253,37 @@ def sequences_sha256(sequences: list[str]) -> str:
 
 
 def build_adaptation_corpus(
-    test_genomes: set[str],
+    side_genomes: set[str],
     variants_rows: pd.DataFrame,
     fasta: dict[str, str],
     max_alleles: int | None = None,
     seed: int = 42,
+    side: str = "test",
 ) -> tuple[dict[str, str], dict]:
-    """TEST-side protein-allele sequences -> deduplicated adaptation corpus.
+    """Chosen-side protein-allele sequences -> deduplicated adaptation corpus.
 
-    Takes a genome-id set (the family-fold test side), NEVER the labels frame
-    or any sir column — this is the structural zero-label-leakage guarantee.
-    ``variants_rows`` must already carry the canonical ``allele_id`` column
-    (17b protein_allele_rows). Sequences are deduplicated (one representative
-    allele id per unique sequence; design value: adaptation sees each distinct
-    sequence once per epoch). ``max_alleles`` subsamples unique sequences with
-    a seeded RNG (smoke runs only; formal runs use all).
+    Takes a genome-id set (family-fold test side for E2 TTA, train side for E3
+    domain adaptation), NEVER the labels frame or any sir column — this is the
+    structural zero-label-leakage guarantee. ``variants_rows`` must already
+    carry the canonical ``allele_id`` column (17b protein_allele_rows).
+    Sequences are deduplicated (one representative allele id per unique
+    sequence; design value: adaptation sees each distinct sequence once per
+    epoch). ``max_alleles`` subsamples unique sequences with a seeded RNG
+    (smoke runs only; formal runs use all). ``side`` only names the emitted
+    stats keys (test -> E2 backward-compatible key names).
     """
-    if not test_genomes:
-        raise ValueError("empty test genome set")
-    rows = variants_rows[variants_rows["genome_id"].astype(str).isin(test_genomes)]
+    if side not in CORPUS_SIDES:
+        raise ValueError(f"corpus side must be one of {CORPUS_SIDES}")
+    if not side_genomes:
+        raise ValueError("empty corpus genome set")
+    rows = variants_rows[variants_rows["genome_id"].astype(str).isin(side_genomes)]
     if rows.empty:
-        raise ValueError("no protein-allele rows for the family test genomes")
+        raise ValueError(f"no protein-allele rows for the family {side} genomes")
     allele_ids = sorted(set(rows["allele_id"].astype(str)))
     missing = [a for a in allele_ids if a not in fasta]
     if missing:
         raise ValueError(
-            f"test-side alleles missing from FASTA ({len(missing)}): {missing[:10]}")
+            f"{side}-side alleles missing from FASTA ({len(missing)}): {missing[:10]}")
     by_seq: dict[str, str] = {}
     for allele in allele_ids:  # sorted -> deterministic representative choice
         seq = fasta[allele]
@@ -269,10 +297,16 @@ def build_adaptation_corpus(
             pick = rng.choice(len(seqs_sorted), size=max_alleles, replace=False)
             seqs_sorted = [seqs_sorted[i] for i in sorted(pick)]
     corpus = {by_seq[s]: s for s in seqs_sorted}
+    # side-neutral keys always; E2-compatible aliases when side == "test"
+    side_keys = {
+        f"n_{side}_genomes": len(side_genomes),
+        f"n_{side}_allele_rows": int(len(rows)),
+        f"n_unique_{side}_allele_ids": len(allele_ids),
+    }
     stats = {
-        "n_test_genomes": len(test_genomes),
-        "n_test_allele_rows": int(len(rows)),
-        "n_unique_test_allele_ids": len(allele_ids),
+        **side_keys,
+        "corpus_side": side,
+        "n_corpus_genomes": len(side_genomes),
         "n_unique_sequences": len(by_seq),
         "n_corpus_sequences": len(corpus),
         "corpus_subsampled": bool(max_alleles is not None and max_alleles < len(by_seq)),
@@ -586,20 +620,24 @@ def embed_alleles(head, tok, records: dict[str, str], ids: list[str],
 
 
 def phase_data(args, out_dir: Path) -> dict:
-    """Verify the frozen family split; write the unlabeled test-side corpus."""
+    """Verify the frozen split; write the unlabeled chosen-side corpus."""
     m16 = kmer16()
     m17 = alleles17b()
     labels, _ = m16.split_module().load_labels(args.labels)
     label_sha = sha256_file(args.labels)
-    sp, contract = m16.verified_split(
-        args.splits_dir / (SPLIT + ".npz"), labels, label_sha)
-    if contract.get("split") != SPLIT:
-        raise ValueError(f"expected {SPLIT} split, got {contract.get('split')}")
+    split_npz = args.splits_dir / (args.split + ".npz")
+    sp, contract = m16.verified_split(split_npz, labels, label_sha)
+    if contract.get("split") != args.split:
+        raise ValueError(f"expected {args.split} split, got {contract.get('split')}")
 
     test_genomes = set(labels.iloc[sp["test_idx"]].genome_id.astype(str))
     train_genomes = set(labels.iloc[sp["train_idx"]].genome_id.astype(str))
     if test_genomes & train_genomes:
         raise ValueError("genome leakage between family train and test sides")
+
+    side = args.corpus_side
+    side_genomes = test_genomes if side == "test" else train_genomes
+    other_genomes = train_genomes if side == "test" else test_genomes
 
     fasta_path = args.fasta
     if not fasta_path.is_file():
@@ -609,26 +647,43 @@ def phase_data(args, out_dir: Path) -> dict:
     rows = m17.protein_allele_rows(variants)
 
     corpus, stats = build_adaptation_corpus(
-        test_genomes, rows, fasta,
-        max_alleles=args.max_corpus_alleles, seed=DESIGN["mlm_seed"])
+        side_genomes, rows, fasta,
+        max_alleles=args.max_corpus_alleles, seed=DESIGN["mlm_seed"], side=side)
 
-    # transductive-support check: train/test allele overlap is recorded, never
-    # acted upon (unlabeled test sequences remain protocol-legal either way)
-    train_alleles = set(rows[rows["genome_id"].astype(str).isin(train_genomes)]
-                        ["allele_id"].astype(str))
-    stats["n_train_unique_alleles"] = len(train_alleles)
-    stats["n_allele_ids_shared_across_sides"] = len(
-        train_alleles & set(stats["corpus_allele_ids"]))
+    # cross-side support check. For the E2 test-side corpus the train overlap is
+    # recorded, never acted upon (unlabeled test sequences remain protocol-legal
+    # either way). For the E3 train-side corpus the opposite side IS the test
+    # side — zero sequence contact is the inductive guarantee and fails closed.
+    other_alleles = set(
+        rows[rows["genome_id"].astype(str).isin(other_genomes)]["allele_id"].astype(str))
+    other_seqs = {fasta[a] for a in other_alleles if a in fasta}
+    n_shared_alleles = len(other_alleles & set(stats["corpus_allele_ids"]))
+    n_shared_seqs = len(set(corpus.values()) & other_seqs)
+    stats["n_allele_ids_shared_across_sides"] = n_shared_alleles
+    stats["n_sequences_shared_with_opposite_side"] = n_shared_seqs
+    stats["n_opposite_unique_allele_ids"] = len(other_alleles)
+    stats["n_opposite_unique_sequences"] = len(other_seqs)
+    if side == "train" and n_shared_seqs > 0:
+        raise ValueError(
+            f"inductive corpus breach: {n_shared_seqs} train-corpus sequence(s) "
+            "also appear on the test side (zero test-sequence contact required)")
+    if side == "train" and n_shared_alleles > 0:
+        raise ValueError(
+            f"inductive corpus breach: {n_shared_alleles} corpus allele id(s) "
+            "shared with the test side")
 
     fasta_sha = sha256_file(fasta_path)
     stats.update({
         "labels_sha256": label_sha,
-        "split_npz_sha256": sha256_file(args.splits_dir / (SPLIT + ".npz")),
+        "split_npz_sha256": sha256_file(split_npz),
         "variants_sha256": sha256_file(args.variants),
         "fasta_sha256": fasta_sha,
         "family_policy": contract.get("family_policy", ""),
         "group_key": contract.get("group_key", ""),
-        "adaptation_input": "unlabeled test-side protein-allele sequences only",
+        "adaptation_input": (
+            "unlabeled train-side protein-allele sequences only"
+            if side == "train" else
+            "unlabeled test-side protein-allele sequences only"),
         "sir_column_read": False,
     })
 
@@ -637,9 +692,10 @@ def phase_data(args, out_dir: Path) -> dict:
         out_dir.mkdir(parents=True, exist_ok=True)
         corpus_fa.write_text(format_fasta(corpus))
     atomic_write_json(out_dir / "corpus.json", stats)
-    print(f"[data] corpus sequences={stats['n_corpus_sequences']} "
-          f"(unique test alleles={stats['n_unique_test_allele_ids']}) "
-          f"test genomes={stats['n_test_genomes']}", flush=True)
+    print(f"[data] corpus side={side} sequences={stats['n_corpus_sequences']} "
+          f"(unique {side} alleles={stats[f'n_unique_{side}_allele_ids']}) "
+          f"{side} genomes={stats[f'n_{side}_genomes']} "
+          f"shared_test_seqs={n_shared_seqs}", flush=True)
     return {"corpus": stats, "fasta_sha256": fasta_sha,
             "labels_sha256": label_sha,
             "split": {k: contract.get(k) for k in
@@ -744,7 +800,7 @@ def _cell_indices(labels, sp, species: str, drug: str):
 
 
 def phase_eval(args, out_dir: Path, control_npz: Path, adapted_npz: Path) -> dict:
-    """Family-extrapolation classification, both arms, paired grouped bootstrap."""
+    """Frozen-split classification, both arms, paired grouped bootstrap."""
     from sklearn.feature_extraction import DictVectorizer
 
     m16 = kmer16()
@@ -753,10 +809,10 @@ def phase_eval(args, out_dir: Path, control_npz: Path, adapted_npz: Path) -> dic
     m20 = embed20()
     labels, _ = m16.split_module().load_labels(args.labels)
     label_sha = sha256_file(args.labels)
-    sp, contract = m16.verified_split(
-        args.splits_dir / (SPLIT + ".npz"), labels, label_sha)
-    if contract.get("split") != SPLIT:
-        raise ValueError(f"expected {SPLIT} split, got {contract.get('split')}")
+    split_npz = args.splits_dir / (args.split + ".npz")
+    sp, contract = m16.verified_split(split_npz, labels, label_sha)
+    if contract.get("split") != args.split:
+        raise ValueError(f"expected {args.split} split, got {contract.get('split')}")
 
     fasta = read_fasta(args.fasta)
     fasta_ids = sorted(fasta)
@@ -802,7 +858,7 @@ def phase_eval(args, out_dir: Path, control_npz: Path, adapted_npz: Path) -> dic
         y_tr = labels.iloc[tr].sir.eq("R").to_numpy(dtype=int)
         y_te = labels.iloc[te].sir.eq("R").to_numpy(dtype=int)
         base = {
-            "split": SPLIT, "species": species, "drug": drug,
+            "split": args.split, "species": species, "drug": drug,
             "n_train": int(len(tr)), "n_test": int(len(te)),
             "n_train_R": int(y_tr.sum()), "n_test_R": int(y_te.sum()),
             "n_test_S": int(len(te) - y_te.sum()),
@@ -922,7 +978,16 @@ def phase_eval(args, out_dir: Path, control_npz: Path, adapted_npz: Path) -> dic
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
-    p.add_argument("--splits-dir", type=Path, default=DEFAULT_SPLITS_DIR)
+    p.add_argument("--split", default=SPLIT, choices=SPLIT_CHOICES,
+                   help="frozen eval fold (family=E2 default; "
+                        "family_era_matched for the era-matched readout)")
+    p.add_argument("--splits-dir", type=Path, default=None,
+                   help="default: canonical frozen dir for --split "
+                        "(splits/ or splits_era_matched/)")
+    p.add_argument("--corpus-side", default="test", choices=CORPUS_SIDES,
+                   help="adaptation corpus side: test (E2 transductive TTA) "
+                        "or train (E3 inductive domain adaptation; asserts "
+                        "zero test-sequence contact)")
     p.add_argument("--variants", type=Path, default=DEFAULT_VARIANTS)
     p.add_argument("--fasta", type=Path, default=DEFAULT_FASTA)
     p.add_argument("--inventory", type=Path, default=DEFAULT_INVENTORY)
@@ -995,7 +1060,9 @@ def main(argv: list[str] | None = None) -> int:
                        (args.fasta, "--fasta"), (args.inventory, "--inventory")):
         if not path.is_file():
             raise SystemExit(f"missing required input ({name}): {path}")
-    split_npz = args.splits_dir / (SPLIT + ".npz")
+    if args.splits_dir is None:
+        args.splits_dir = DEFAULT_SPLITS_DIRS[args.split]
+    split_npz = args.splits_dir / (args.split + ".npz")
     if not split_npz.is_file():
         raise SystemExit(f"missing frozen split: {split_npz}")
 
@@ -1005,9 +1072,14 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = args.out_root / run_name
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    experiment = (
+        "tta_family_adapt (stage-E transductive rescue)"
+        if args.corpus_side == "test" else
+        "tta_family_adapt (stage-E3 inductive domain adaptation)")
     provenance: dict = {
-        "experiment": "tta_family_adapt (stage-E transductive rescue)",
-        "split": SPLIT,
+        "experiment": experiment,
+        "split": args.split,
+        "corpus_side": args.corpus_side,
         "run_name": run_name,
         "out_dir": str(out_dir),
         "phases": phases,
@@ -1041,9 +1113,14 @@ def main(argv: list[str] | None = None) -> int:
         },
         "anti_leakage": {
             "adaptation_uses_labels": False,
-            "adaptation_corpus": "family-fold test-side protein-allele sequences "
-                                 "(unlabeled; build_adaptation_corpus never sees "
-                                 "the labels frame)",
+            "adaptation_corpus": (
+                "family-fold train-side protein-allele sequences only "
+                "(unlabeled; zero test-sequence contact asserted fail-closed; "
+                "build_adaptation_corpus never sees the labels frame)"
+                if args.corpus_side == "train" else
+                "family-fold test-side protein-allele sequences "
+                "(unlabeled; build_adaptation_corpus never sees "
+                "the labels frame)"),
             "sir_read_scope": "eval phase only (train fit + test scoring)",
             "control_arm": "identical pipeline with zero adaptation steps "
                            "(unadapted backbone embeddings)",

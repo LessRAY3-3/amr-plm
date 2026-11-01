@@ -1,0 +1,2 @@
+drug,reason,n_train,n_train_R
+ertapenem,minority_class_lt_2,224,1

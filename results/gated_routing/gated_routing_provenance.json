@@ -1,0 +1,1110 @@
+{
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "labels": "/home/lessray/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+  "splits_dir": "/home/lessray/amr-plm/data/processed/splits",
+  "era_splits_dir": "/home/lessray/amr-plm/data/processed/splits_era_matched",
+  "splits_npz_sha256": {
+    "random": "58ff9761191af4e96b05fe59eafdf744da147a71feb8e8f07dcc68826a5188fe",
+    "genome_clonal": "dff91080d7cf5051004e4fd8ea941fb86baf7b5cfaebb3c116ed66c709bf1423",
+    "family": "8dc1dee21c2e68a5d76f796c012ae33838dc9baf3e05933cea9a00e0b44303ac",
+    "time": "7fa9c207d5cb7129497c53490b48f94716de172999f3fdfc1e5066ebc6083673",
+    "family_era_matched": "927b21114a16951a7653d9e92a0408c9e119cf15752ea9d67abaab7e57efa139"
+  },
+  "inventory": "/home/lessray/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+  "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+  "features": "/home/lessray/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+  "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+  "features_cache_sha256": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+  "features_dim": 1152,
+  "arms": [
+    "presence",
+    "embedding",
+    "route_hard",
+    "route_soft"
+  ],
+  "models": "logreg,rf,xgb",
+  "seeds": "42,43,44",
+  "n_boot": 10000,
+  "gate_scalar": "novel_family_frac",
+  "soft_k": 20.0,
+  "emb_nn_cap": 2048,
+  "bootstrap": "grouped paired (16.paired_bootstrap_delta, seed=42, unit=contract group_key: genome_id except genome_clonal=cluster_id)",
+  "delta_definition": "AUROC_arm_a - AUROC_arm_b on the in-run 3-seed mean-of-scores of the same test rows",
+  "delta_comparisons": [
+    "embedding_vs_presence",
+    "route_hard_vs_presence",
+    "route_soft_vs_presence",
+    "route_hard_vs_embedding",
+    "route_soft_vs_embedding"
+  ],
+  "sample_unit": "genome_id x drug",
+  "gates": {
+    "presence_kmer_random_clonal": [
+      {
+        "split": "random",
+        "species": "Escherichia coli",
+        "drug": "ampicillin",
+        "auroc_rerun": 0.9683567976780023,
+        "auroc_ref": 0.9683567976780024,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Escherichia coli",
+        "drug": "aztreonam",
+        "auroc_rerun": 0.9801607232546459,
+        "auroc_ref": 0.9801607232546458,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Escherichia coli",
+        "drug": "cefotaxime",
+        "auroc_rerun": 0.9863842827027145,
+        "auroc_ref": 0.9863842827027144,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Escherichia coli",
+        "drug": "cefpodoxime",
+        "auroc_rerun": 0.8680555555555556,
+        "auroc_ref": 0.8680555555555557,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Escherichia coli",
+        "drug": "ceftazidime",
+        "auroc_rerun": 0.9792399260243286,
+        "auroc_ref": 0.9792399260243286,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Escherichia coli",
+        "drug": "ceftazidime/avibactam",
+        "auroc_rerun": 0.7619047619047619,
+        "auroc_ref": 0.7619047619047619,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Escherichia coli",
+        "drug": "ceftriaxone",
+        "auroc_rerun": 0.9767732267732268,
+        "auroc_ref": 0.9767732267732268,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Escherichia coli",
+        "drug": "ertapenem",
+        "auroc_rerun": 0.9741019214703425,
+        "auroc_ref": 0.9741019214703424,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Escherichia coli",
+        "drug": "imipenem",
+        "auroc_rerun": 0.9990770042194093,
+        "auroc_ref": 0.9990770042194091,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Escherichia coli",
+        "drug": "meropenem",
+        "auroc_rerun": 0.9483058210251955,
+        "auroc_ref": 0.9483058210251956,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Escherichia coli",
+        "drug": "piperacillin/tazobactam",
+        "auroc_rerun": 0.9341824418160296,
+        "auroc_ref": 0.9341824418160296,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ampicillin",
+        "auroc_rerun": 0.8587896253602305,
+        "auroc_ref": 0.8587896253602305,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Klebsiella pneumoniae",
+        "drug": "aztreonam",
+        "auroc_rerun": 0.8994253652454395,
+        "auroc_ref": 0.8994253652454395,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Klebsiella pneumoniae",
+        "drug": "cefotaxime",
+        "auroc_rerun": 0.9895465253239105,
+        "auroc_ref": 0.9895465253239104,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Klebsiella pneumoniae",
+        "drug": "cefpodoxime",
+        "auroc_rerun": 0.95,
+        "auroc_ref": 0.9499999999999998,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ceftazidime",
+        "auroc_rerun": 0.9887685449606464,
+        "auroc_ref": 0.9887685449606464,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ceftazidime/avibactam",
+        "auroc_rerun": 0.967741935483871,
+        "auroc_ref": 0.967741935483871,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ceftriaxone",
+        "auroc_rerun": 0.9949264858148685,
+        "auroc_ref": 0.9949264858148684,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ertapenem",
+        "auroc_rerun": 0.9890700120192307,
+        "auroc_ref": 0.9890700120192308,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Klebsiella pneumoniae",
+        "drug": "imipenem",
+        "auroc_rerun": 0.9817165798611112,
+        "auroc_ref": 0.9817165798611112,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Klebsiella pneumoniae",
+        "drug": "meropenem",
+        "auroc_rerun": 0.9839943409296373,
+        "auroc_ref": 0.9839943409296372,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "random",
+        "species": "Klebsiella pneumoniae",
+        "drug": "piperacillin/tazobactam",
+        "auroc_rerun": 0.9449301219149568,
+        "auroc_ref": 0.944930121914957,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Escherichia coli",
+        "drug": "ampicillin",
+        "auroc_rerun": 0.9491040435312881,
+        "auroc_ref": 0.949104043531288,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Escherichia coli",
+        "drug": "aztreonam",
+        "auroc_rerun": 0.9651274651274652,
+        "auroc_ref": 0.9651274651274652,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Escherichia coli",
+        "drug": "cefotaxime",
+        "auroc_rerun": 0.9721972625639954,
+        "auroc_ref": 0.9721972625639954,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Escherichia coli",
+        "drug": "cefpodoxime",
+        "auroc_rerun": 0.8186813186813187,
+        "auroc_ref": 0.8186813186813188,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Escherichia coli",
+        "drug": "ceftazidime",
+        "auroc_rerun": 0.9597544042350082,
+        "auroc_ref": 0.9597544042350082,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Escherichia coli",
+        "drug": "ceftazidime/avibactam",
+        "auroc_rerun": 0.9230769230769231,
+        "auroc_ref": 0.923076923076923,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Escherichia coli",
+        "drug": "ceftriaxone",
+        "auroc_rerun": 0.9755847953216374,
+        "auroc_ref": 0.9755847953216374,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Escherichia coli",
+        "drug": "ertapenem",
+        "auroc_rerun": 0.9674502712477396,
+        "auroc_ref": 0.9674502712477396,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Escherichia coli",
+        "drug": "imipenem",
+        "auroc_rerun": 0.9909465020576131,
+        "auroc_ref": 0.990946502057613,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Escherichia coli",
+        "drug": "meropenem",
+        "auroc_rerun": 0.9747706422018348,
+        "auroc_ref": 0.9747706422018348,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Escherichia coli",
+        "drug": "piperacillin/tazobactam",
+        "auroc_rerun": 0.9539454806312769,
+        "auroc_ref": 0.9539454806312768,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ampicillin",
+        "auroc_rerun": 0.9349775784753364,
+        "auroc_ref": 0.9349775784753364,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Klebsiella pneumoniae",
+        "drug": "aztreonam",
+        "auroc_rerun": 0.9012781020319931,
+        "auroc_ref": 0.9012781020319932,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Klebsiella pneumoniae",
+        "drug": "cefotaxime",
+        "auroc_rerun": 0.9755027919157978,
+        "auroc_ref": 0.9755027919157978,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Klebsiella pneumoniae",
+        "drug": "cefpodoxime",
+        "auroc_rerun": 0.9398550724637681,
+        "auroc_ref": 0.939855072463768,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ceftazidime",
+        "auroc_rerun": 0.9818338093183484,
+        "auroc_ref": 0.9818338093183484,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ceftazidime/avibactam",
+        "auroc_rerun": 0.8229166666666666,
+        "auroc_ref": 0.8229166666666666,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ceftriaxone",
+        "auroc_rerun": 0.9892886683209264,
+        "auroc_ref": 0.9892886683209264,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ertapenem",
+        "auroc_rerun": 0.981866063805481,
+        "auroc_ref": 0.981866063805481,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Klebsiella pneumoniae",
+        "drug": "imipenem",
+        "auroc_rerun": 0.9615518992295007,
+        "auroc_ref": 0.9615518992295008,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Klebsiella pneumoniae",
+        "drug": "meropenem",
+        "auroc_rerun": 0.9749942253753506,
+        "auroc_ref": 0.9749942253753506,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "genome_clonal",
+        "species": "Klebsiella pneumoniae",
+        "drug": "piperacillin/tazobactam",
+        "auroc_rerun": 0.9399544562015927,
+        "auroc_ref": 0.9399544562015928,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      }
+    ],
+    "presence_family": [
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "ampicillin",
+        "feature_set": "presence",
+        "auroc_rerun": 0.047619047619047616,
+        "auroc_ref": 0.0476190476190476,
+        "abs_diff": 1.3877787807814457e-17,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "aztreonam",
+        "feature_set": "presence",
+        "auroc_rerun": 0.48454545454545456,
+        "auroc_ref": 0.4845454545454545,
+        "abs_diff": 5.551115123125783e-17,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "cefotaxime",
+        "feature_set": "presence",
+        "auroc_rerun": 0.7829977628635347,
+        "auroc_ref": 0.7829977628635347,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "ceftazidime",
+        "feature_set": "presence",
+        "auroc_rerun": 0.661354248074132,
+        "auroc_ref": 0.661354248074132,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "ceftriaxone",
+        "feature_set": "presence",
+        "auroc_rerun": 0.7269076305220884,
+        "auroc_ref": 0.7269076305220884,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "ertapenem",
+        "feature_set": "presence",
+        "auroc_rerun": 0.2705479452054795,
+        "auroc_ref": 0.2705479452054795,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "meropenem",
+        "feature_set": "presence",
+        "auroc_rerun": 0.3559322033898305,
+        "auroc_ref": 0.3559322033898305,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "piperacillin/tazobactam",
+        "feature_set": "presence",
+        "auroc_rerun": 0.145,
+        "auroc_ref": 0.145,
+        "abs_diff": 0.0,
+        "pass": true
+      }
+    ],
+    "embedding_family": [
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "ampicillin",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.12896825396825398,
+        "auroc_ref": 0.1289682539682539,
+        "abs_diff": 8.326672684688674e-17,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "aztreonam",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.36363636363636365,
+        "auroc_ref": 0.3636363636363636,
+        "abs_diff": 5.551115123125783e-17,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "cefotaxime",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.4186241610738255,
+        "auroc_ref": 0.4186241610738255,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "ceftazidime",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.353327006810316,
+        "auroc_ref": 0.353327006810316,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "ceftriaxone",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.5281124497991968,
+        "auroc_ref": 0.5281124497991968,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "ertapenem",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.7534246575342466,
+        "auroc_ref": 0.7534246575342466,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "meropenem",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.32372881355932204,
+        "auroc_ref": 0.323728813559322,
+        "abs_diff": 5.551115123125783e-17,
+        "pass": true
+      },
+      {
+        "split": "family",
+        "species": "Escherichia coli",
+        "drug": "piperacillin/tazobactam",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.9591666666666666,
+        "auroc_ref": 0.9591666666666666,
+        "abs_diff": 0.0,
+        "pass": true
+      }
+    ],
+    "presence_time": [
+      {
+        "split": "time",
+        "species": "Escherichia coli",
+        "drug": "ampicillin",
+        "feature_set": "presence",
+        "auroc_rerun": 0.9824509220701964,
+        "auroc_ref": 0.9824509220701964,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Escherichia coli",
+        "drug": "aztreonam",
+        "feature_set": "presence",
+        "auroc_rerun": 0.625,
+        "auroc_ref": 0.625,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Escherichia coli",
+        "drug": "ceftriaxone",
+        "feature_set": "presence",
+        "auroc_rerun": 1.0,
+        "auroc_ref": 1.0,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Escherichia coli",
+        "drug": "imipenem",
+        "feature_set": "presence",
+        "auroc_rerun": 1.0,
+        "auroc_ref": 1.0,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ampicillin",
+        "feature_set": "presence",
+        "auroc_rerun": 0.8592233009708737,
+        "auroc_ref": 0.8592233009708737,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "aztreonam",
+        "feature_set": "presence",
+        "auroc_rerun": 0.9747810329205678,
+        "auroc_ref": 0.9747810329205678,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ceftazidime",
+        "feature_set": "presence",
+        "auroc_rerun": 0.9830409356725146,
+        "auroc_ref": 0.9830409356725146,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ceftazidime/avibactam",
+        "feature_set": "presence",
+        "auroc_rerun": 1.0,
+        "auroc_ref": 1.0,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ceftriaxone",
+        "feature_set": "presence",
+        "auroc_rerun": 0.9859877188398223,
+        "auroc_ref": 0.9859877188398224,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ertapenem",
+        "feature_set": "presence",
+        "auroc_rerun": 0.9929643527204502,
+        "auroc_ref": 0.9929643527204502,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "imipenem",
+        "feature_set": "presence",
+        "auroc_rerun": 0.9747793190416141,
+        "auroc_ref": 0.974779319041614,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "meropenem",
+        "feature_set": "presence",
+        "auroc_rerun": 0.9964040025015635,
+        "auroc_ref": 0.9964040025015636,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "piperacillin/tazobactam",
+        "feature_set": "presence",
+        "auroc_rerun": 0.90171858216971,
+        "auroc_ref": 0.90171858216971,
+        "abs_diff": 0.0,
+        "pass": true
+      }
+    ],
+    "embedding_time": [
+      {
+        "split": "time",
+        "species": "Escherichia coli",
+        "drug": "ampicillin",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.9752627404322823,
+        "auroc_ref": 0.9752627404322824,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Escherichia coli",
+        "drug": "aztreonam",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.375,
+        "auroc_ref": 0.375,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Escherichia coli",
+        "drug": "ceftriaxone",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.9961538461538462,
+        "auroc_ref": 0.9961538461538462,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Escherichia coli",
+        "drug": "imipenem",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.19927536231884058,
+        "auroc_ref": 0.1992753623188405,
+        "abs_diff": 8.326672684688674e-17,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ampicillin",
+        "feature_set": "embedding",
+        "auroc_rerun": 1.0,
+        "auroc_ref": 1.0,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "aztreonam",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.9890516460283902,
+        "auroc_ref": 0.9890516460283902,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ceftazidime",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.9881578947368421,
+        "auroc_ref": 0.988157894736842,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ceftazidime/avibactam",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.8333333333333334,
+        "auroc_ref": 0.8333333333333334,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ceftriaxone",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.9901358766657956,
+        "auroc_ref": 0.9901358766657956,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "ertapenem",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.9754534083802376,
+        "auroc_ref": 0.9754534083802376,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "imipenem",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.9344262295081968,
+        "auroc_ref": 0.9344262295081968,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "meropenem",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.9795184490306441,
+        "auroc_ref": 0.979518449030644,
+        "abs_diff": 1.1102230246251565e-16,
+        "pass": true
+      },
+      {
+        "split": "time",
+        "species": "Klebsiella pneumoniae",
+        "drug": "piperacillin/tazobactam",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.9020542427497314,
+        "auroc_ref": 0.9020542427497314,
+        "abs_diff": 0.0,
+        "pass": true
+      }
+    ],
+    "presence_era": [
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "ampicillin",
+        "feature_set": "presence",
+        "auroc_rerun": 0.40963855421686746,
+        "auroc_ref": 0.4096385542168674,
+        "abs_diff": 5.551115123125783e-17,
+        "pass": true
+      },
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "aztreonam",
+        "feature_set": "presence",
+        "auroc_rerun": 0.4990909090909091,
+        "auroc_ref": 0.4990909090909091,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "cefotaxime",
+        "feature_set": "presence",
+        "auroc_rerun": 0.7919463087248322,
+        "auroc_ref": 0.7919463087248322,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "ceftazidime",
+        "feature_set": "presence",
+        "auroc_rerun": 0.5939702205046602,
+        "auroc_ref": 0.5939702205046602,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "ceftriaxone",
+        "feature_set": "presence",
+        "auroc_rerun": 0.44375,
+        "auroc_ref": 0.44375,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "ertapenem",
+        "feature_set": "presence",
+        "auroc_rerun": 0.3561643835616438,
+        "auroc_ref": 0.3561643835616438,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "piperacillin/tazobactam",
+        "feature_set": "presence",
+        "auroc_rerun": 0.08666666666666667,
+        "auroc_ref": 0.0866666666666666,
+        "abs_diff": 6.938893903907228e-17,
+        "pass": true
+      }
+    ],
+    "embedding_era": [
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "ampicillin",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.1285140562248996,
+        "auroc_ref": 0.1285140562248996,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "aztreonam",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.36363636363636365,
+        "auroc_ref": 0.3636363636363636,
+        "abs_diff": 5.551115123125783e-17,
+        "pass": true
+      },
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "cefotaxime",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.4186241610738255,
+        "auroc_ref": 0.4186241610738255,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "ceftazidime",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.35141509433962265,
+        "auroc_ref": 0.3514150943396226,
+        "abs_diff": 5.551115123125783e-17,
+        "pass": true
+      },
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "ceftriaxone",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.5291666666666667,
+        "auroc_ref": 0.5291666666666667,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "ertapenem",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.7534246575342466,
+        "auroc_ref": 0.7534246575342466,
+        "abs_diff": 0.0,
+        "pass": true
+      },
+      {
+        "split": "family_era_matched",
+        "species": "Escherichia coli",
+        "drug": "piperacillin/tazobactam",
+        "feature_set": "embedding",
+        "auroc_rerun": 0.6308333333333334,
+        "auroc_ref": 0.6308333333333334,
+        "abs_diff": 0.0,
+        "pass": true
+      }
+    ]
+  },
+  "gate_tol": 0.001,
+  "g1_pass_cells": [
+    [
+      "Escherichia coli",
+      "ampicillin"
+    ],
+    [
+      "Escherichia coli",
+      "aztreonam"
+    ],
+    [
+      "Escherichia coli",
+      "cefotaxime"
+    ],
+    [
+      "Escherichia coli",
+      "ceftazidime"
+    ],
+    [
+      "Escherichia coli",
+      "ceftriaxone"
+    ],
+    [
+      "Escherichia coli",
+      "ertapenem"
+    ],
+    [
+      "Escherichia coli",
+      "imipenem"
+    ],
+    [
+      "Escherichia coli",
+      "meropenem"
+    ],
+    [
+      "Escherichia coli",
+      "piperacillin/tazobactam"
+    ],
+    [
+      "Klebsiella pneumoniae",
+      "aztreonam"
+    ],
+    [
+      "Klebsiella pneumoniae",
+      "cefotaxime"
+    ],
+    [
+      "Klebsiella pneumoniae",
+      "ceftazidime"
+    ],
+    [
+      "Klebsiella pneumoniae",
+      "ceftriaxone"
+    ],
+    [
+      "Klebsiella pneumoniae",
+      "ertapenem"
+    ],
+    [
+      "Klebsiella pneumoniae",
+      "imipenem"
+    ],
+    [
+      "Klebsiella pneumoniae",
+      "meropenem"
+    ],
+    [
+      "Klebsiella pneumoniae",
+      "piperacillin/tazobactam"
+    ]
+  ],
+  "a_path_citation": {
+    "family_rescue_total": 10,
+    "family_rescue_held_concat": 3,
+    "family_regression_concat": 4,
+    "random_regression_concat_g1": 1,
+    "random_regression_concat": 2,
+    "time_regression_concat": 0,
+    "source": "recomputed in-run from results/fusion_v2/paired_delta.csv",
+    "source_kind": "recomputed"
+  },
+  "a2_path_citation": {
+    "family_rescue_total": 10,
+    "family_rescue_held_stack_lr": 3,
+    "family_regression_stack_lr": 4,
+    "random_regression_stack_lr_g1": 1,
+    "random_regression_stack_lr": 4,
+    "time_regression_stack_lr": 0,
+    "source": "recomputed in-run from results/stacking_v2/paired_delta.csv",
+    "source_kind": "recomputed"
+  },
+  "host": "lessray-JiguangX-Series-GM6AQ7C",
+  "python": "3.12.15",
+  "elapsed_s": 6196.8,
+  "script": "/home/lessray/amr-plm/scripts/fusion_06_gated_routing.py",
+  "script_sha256": "da7154a730a39359603fd396df390466db15b3706a295e92c90bd4fd8020bee7",
+  "rescue_decomposition_sha256": "ccd6550df60c16df3168592876032165d4dd3cbd08d3afeab0a6767cbacca312"
+}
