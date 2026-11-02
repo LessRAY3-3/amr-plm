@@ -1,0 +1,108 @@
+{
+  "dose_response": [
+    {
+      "family": "CTX-M",
+      "model": "logreg",
+      "feature": "mean_n_mut",
+      "n": 4,
+      "spearman_rho": 1.0,
+      "p": 0.0
+    },
+    {
+      "family": "CTX-M",
+      "model": "logreg",
+      "feature": "presence_margin",
+      "n": 4,
+      "spearman_rho": -0.4,
+      "p": 0.6
+    },
+    {
+      "family": "CTX-M",
+      "model": "logreg",
+      "feature": "canon_delta_emb",
+      "n": 4,
+      "spearman_rho": 0.8,
+      "p": 0.2
+    },
+    {
+      "family": "CTX-M",
+      "model": "rf",
+      "feature": "mean_n_mut",
+      "n": 4,
+      "spearman_rho": 0.4,
+      "p": 0.6
+    },
+    {
+      "family": "CTX-M",
+      "model": "rf",
+      "feature": "presence_margin",
+      "n": 4,
+      "spearman_rho": -1.0,
+      "p": 0.0
+    },
+    {
+      "family": "CTX-M",
+      "model": "rf",
+      "feature": "canon_delta_emb",
+      "n": 4,
+      "spearman_rho": -0.4,
+      "p": 0.6
+    },
+    {
+      "family": "CTX-M",
+      "model": "xgb",
+      "feature": "mean_n_mut",
+      "n": 4,
+      "spearman_rho": 1.0,
+      "p": 0.0
+    },
+    {
+      "family": "CTX-M",
+      "model": "xgb",
+      "feature": "presence_margin",
+      "n": 4,
+      "spearman_rho": 0.0,
+      "p": 1.0
+    },
+    {
+      "family": "CTX-M",
+      "model": "xgb",
+      "feature": "canon_delta_emb",
+      "n": 4,
+      "spearman_rho": 0.8,
+      "p": 0.2
+    }
+  ],
+  "halves_logreg_n_mut": {
+    "median_n_mut": 0.7769825918762089,
+    "low": {
+      "n": 2,
+      "mean_delta": -0.3079
+    },
+    "high": {
+      "n": 2,
+      "mean_delta": -0.025
+    }
+  },
+  "arm_summary_logreg": [
+    {
+      "family": "CTX-M",
+      "n": 7,
+      "mean_delta": -0.0008,
+      "credible_flips": 1
+    },
+    {
+      "family": "SHV",
+      "n": 9,
+      "mean_delta": -0.0944,
+      "credible_flips": 2
+    },
+    {
+      "family": "TEM",
+      "n": 9,
+      "mean_delta": -0.0319,
+      "credible_flips": 2
+    }
+  ],
+  "note": "novelty features from zs_rescue_v2 profile_cells (original family fold, same CTX-M test family); arm rows = era-matched folds"
+}

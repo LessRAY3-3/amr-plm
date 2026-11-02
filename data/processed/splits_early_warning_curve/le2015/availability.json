@@ -1,0 +1,27 @@
+{
+  "base_split": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_early_warning/early_warning.npz",
+  "base_split_npz_sha256": "03315bc26562fbd23acd280288472a18112d81d6fe7e942daf57d6ee3e3ac798",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "splits": {
+    "early_warning_le2015": {
+      "status": "READY",
+      "train": 12752,
+      "test": 1591,
+      "excluded": 49344,
+      "train_year_cap": 2015,
+      "n_train_candidate": 3190,
+      "n_train_final": 3190,
+      "n_test_final": 392,
+      "train_year_max": 2015,
+      "test_year_min": 2010,
+      "test_year_max": 2017,
+      "year_tvd_final": 0.5624624144328578,
+      "frac_test_genomes_in_train_window": 0.7882653061224489,
+      "test_idx_matches_frozen": true,
+      "nesting": {
+        "n_train_idx": 12752,
+        "added_vs_previous": 4095
+      }
+    }
+  }
+}

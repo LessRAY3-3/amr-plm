@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-11-02T04:34:11.404967+00:00",
+  "script": "experiments/rescue_lineage_catalog.py",
+  "script_sha256": "c1daf160c60c4b2770b32ae0a6f6f7b3cb085fc0c9fb39fa603d558383bacf41",
+  "mode": "catalog",
+  "primary_model": "logreg",
+  "arms": {
+    "family_era_matched": "CTX-M",
+    "family_era_matched_shv": "SHV",
+    "family_era_matched_tem": "TEM"
+  },
+  "attribution": "equal split of rescue_contrib across labeled carried alleles; NO_ALLELE bucket preserves totals",
+  "ranking_key": "sum of attributed rescue > 0",
+  "inputs_sha256": {
+    "per_genome_scores": "6a92a215194b191e3b6dfddbeb89cfc5f4c4e37b458ce23b31d8b545d1e1688e",
+    "gene_inventory": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+    "bla_variant_labels": "a3de01d340172eb3dde530d07c9bc3c38dab00e324c1e12a0466bce216fa1b7d",
+    "labels_genome_drug": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+  },
+  "headline_checks": [
+    {
+      "check": "family_ok_rows",
+      "expected": 24,
+      "actual": 24,
+      "pass": true
+    },
+    {
+      "check": "family_flips",
+      "expected": 10,
+      "actual": 10,
+      "pass": true
+    },
+    {
+      "check": "era_ok_rows",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "check": "era_flips",
+      "expected": 2,
+      "actual": 2,
+      "pass": true
+    },
+    {
+      "check": "shv_ok_rows",
+      "expected": 9,
+      "actual": 9,
+      "pass": true
+    },
+    {
+      "check": "tem_ok_rows",
+      "expected": 9,
+      "actual": 9,
+      "pass": true
+    },
+    {
+      "check": "pip_tazo_presence",
+      "expected": 0.145,
+      "actual": 0.145,
+      "pass": true
+    },
+    {
+      "check": "pip_tazo_embedding",
+      "expected": 0.959,
+      "actual": 0.959,
+      "pass": true
+    }
+  ],
+  "attribution_totals": {
+    "family_era_matched": {
+      "stored_sum": -54.88997812253996,
+      "attributed_sum": -54.88997812253996,
+      "match": true
+    },
+    "family_era_matched_shv": {
+      "stored_sum": -433.75103883013367,
+      "attributed_sum": -433.75103883013367,
+      "match": true
+    },
+    "family_era_matched_tem": {
+      "stored_sum": -872.3456995232829,
+      "attributed_sum": -872.3456995232829,
+      "match": true
+    }
+  },
+  "n_catalog_rows": 80,
+  "canonical_status_rf_xgb": "pending_canonical_win4070",
+  "git_commit": "none (no git commit per red line)"
+}

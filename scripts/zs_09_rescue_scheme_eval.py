@@ -455,11 +455,22 @@ inventory_ref: pd.DataFrame | None = None
 
 
 def d1_consistency_gate(frame: pd.DataFrame, d1_path: Path, entry: str,
-                        edge: pd.DataFrame, tol: float) -> list[dict]:
-    """joint_esmc-6b entry must reproduce the D1 rescue deltas on edge cells."""
+                        edge: pd.DataFrame, tol: float,
+                        models: tuple[str, ...] = MODEL_CHOICES) -> list[dict]:
+    """joint_esmc-6b entry must reproduce the D1 rescue deltas on edge cells.
+
+    Only edge cells whose model is in ``models`` are checked; the default is
+    MODEL_CHOICES (every edge cell), so D2 behavior is unchanged when the
+    full model trio is evaluated. A subset run (e.g. logreg+xgb on a machine
+    whose RF diverges from canonical) must pass ``models`` explicitly rather
+    than silently skipping RF cells.
+    """
+    expected = edge[edge.model.isin(models)]
+    if expected.empty:
+        raise SystemExit("d1 gate: no edge cells for the evaluated models")
     d1 = pd.read_csv(d1_path)
     checks = []
-    for _, e in edge.iterrows():
+    for _, e in expected.iterrows():
         d1_rows = d1[
             (d1.species == SPECIES) & (d1.status == "OK")
             & (d1.drug == e.drug) & (d1.model == e.model)
@@ -502,10 +513,10 @@ def write_markdown(frame: pd.DataFrame, edge: pd.DataFrame, profile_cells: pd.Da
     ok = frame[frame.status.eq("OK")].copy()
     entry_order = sorted(entries_agnostic) + sorted(entries_drugful)
     lines = [
-        "# 研究 D2：零样本打分方案升级 + 救援格画像（zs_rescue_v2）",
+        args.md_title,
         "",
         f"- 切分：family（frozen，labels sha `{args.label_sha[:16]}…`）；物种：{SPECIES}；"
-        f"模型：{', '.join(MODEL_CHOICES)}；seeds {args.seeds}；grouped paired bootstrap "
+        f"模型：{', '.join(args.models_list)}；seeds {args.seeds}；grouped paired bootstrap "
         f"B={args.n_boot}（seed 42，单位 genome_id）；执行机 {platform.node()}。",
         "- 四路特征与 Δ 定义、质量闸（presence/embedding vs 研究 A canonical，容差 "
         f"±{args.gate_tol:.0e}）与 zs_07 完全一致；"
@@ -669,9 +680,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--zs-drug-scores", default="",
                     help="comma list name=path with {drug} placeholder")
     ap.add_argument("--seeds", default=",".join(str(s) for s in DEFAULT_SEEDS))
+    ap.add_argument("--models", default=",".join(MODEL_CHOICES),
+                    help="comma list subset of logreg,rf,xgb (default: all three)")
+    ap.add_argument("--md-name", default="zs_rescue_v2.md",
+                    help="markdown filename inside --out-dir")
+    ap.add_argument("--md-title", default="# 研究 D2：零样本打分方案升级 + 救援格画像（zs_rescue_v2）")
+    ap.add_argument("--task-tag", default="D2 zs_rescue_v2 eval+profile",
+                    help="provenance task string")
     ap.add_argument("--n-boot", type=int, default=N_BOOT)
     ap.add_argument("--gate-tol", type=float, default=GATE_TOL)
     args = ap.parse_args(argv)
+
+    models_list = tuple(m.strip() for m in args.models.split(",") if m.strip())
+    if not models_list or any(m not in MODEL_CHOICES for m in models_list):
+        raise SystemExit(
+            f"--models must be a non-empty subset of {MODEL_CHOICES}, got {args.models}")
+    args.models_list = list(models_list)
 
     m16 = load_script("amr_16_kmer", REPO / "scripts" / "16_kmer_baseline.py")
     m20 = load_script("amr_20_embed", REPO / "scripts" / "20_embed_baseline.py")
@@ -714,7 +738,7 @@ def main(argv: list[str] | None = None) -> int:
     for drug in sorted(labels.drug.unique()):
         crows, prof = cell_rows(
             m16, m20, zs07, labels, sp, contract, drug, records, lookup,
-            entries_agnostic, entries_drugful, needed, MODEL_CHOICES, seeds,
+            entries_agnostic, entries_drugful, needed, tuple(args.models_list), seeds,
             args.n_boot, label_sha, seqs, carried_map, train_alleles, allele_feat,
         )
         rows.extend(crows)
@@ -738,7 +762,8 @@ def main(argv: list[str] | None = None) -> int:
     d1_checks: list[dict] = []
     if args.d1_ref.is_file() and args.d1_entry in set(frame.zs_model):
         d1_checks = d1_consistency_gate(
-            frame, args.d1_ref, args.d1_entry, edge, args.d1_tol)
+            frame, args.d1_ref, args.d1_entry, edge, args.d1_tol,
+            models=tuple(args.models_list))
         print(f"[d1-gate] {len(d1_checks)} edge cells within {args.d1_tol}", flush=True)
     elif args.d1_entry in set(frame.zs_model):
         print(f"[d1-gate] skipped: {args.d1_ref} missing", flush=True)
@@ -836,7 +861,7 @@ def main(argv: list[str] | None = None) -> int:
         f"{sha256_file(st_path)}  {st_path.name}\n")
 
     provenance = {
-        "task": "D2 zs_rescue_v2 eval+profile",
+        "task": args.task_tag,
         "split": args.split,
         "species": SPECIES,
         "labels_sha256": label_sha,
@@ -866,7 +891,7 @@ def main(argv: list[str] | None = None) -> int:
         "zs_stats_columns": list(zs07.ZS_STATS),
         "routes": {k: list(v) for k, v in zs07.ROUTES.items()},
         "delta_pairs": [list(p) for p in zs07.DELTA_PAIRS],
-        "models": ",".join(MODEL_CHOICES),
+        "models": ",".join(args.models_list),
         "seeds": args.seeds,
         "n_boot": args.n_boot,
         "bootstrap": "grouped paired (16.paired_bootstrap_delta, seed=42, unit=genome_id)",
@@ -884,7 +909,7 @@ def main(argv: list[str] | None = None) -> int:
     prov_path.with_suffix(".json.sha256").write_text(
         f"{sha256_file(prov_path)}  {prov_path.name}\n")
 
-    md_path = out_dir / "zs_rescue_v2.md"
+    md_path = out_dir / args.md_name
     write_markdown(frame, edge, profile_cells, strata, not failed,
                    entries_agnostic, entries_drugful, args, md_path, d1_checks)
 

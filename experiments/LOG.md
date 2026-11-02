@@ -10,6 +10,78 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-11-02 · 救援深挖二波+三波收口：路由方法定型（A4/A4.1）、预警折价曲线（B4a/B4a.2）、谱系律（B4b/B4b.2）、不可约通道消融（C4/C4.3）、结构打分封顶（D4）（m4air；rf 行一律 pending_canonical_win4070）
+
+- **问题**：一波后继续深挖——① 三路路由+margin 门槛能否收割救援且不回退
+  （A4/A4.1）；② 预警设定下救援折价多少、训练窗放大到何时救援长成
+  （B4a/B4a.2）；③ 剂量-反应是否单调 + 盲态确认（B4b/B4b.2）；④ "非卖品"
+  的理论形式与通道上限（C4/C4.3）；⑤ 结构/机制先验能否突破打分封顶（D4）。
+- **A4 三路路由 + margin 门槛（方法主体）**：`scripts/fusion_07_three_way_
+  routing.py`——臂 {presence, embedding, embedding+zs(indep_600m)}，二级门
+  = D2 画像三条件（OOF 网格学阈值 + D2 预注册默认），A4-2 **margin=0.02
+  冻结**（基于 A3 两回退格 OOF 领先 0.0188/0.0087 预设，docstring 先冻结
+  后跑），A4-3 DEFAULT_NO_OOF 池化回退。**判据：family 救援保持 8/10、
+  random 0 回退、time 0 回退**；A3 的 24 个 ROUTE_FAILED 清零（12 声明式
+  回退中 3 个仍保持救援）。
+- **A4.1 zs 否决器（方法补完）**：`scripts/fusion_08_zs_veto_routing.py`——
+  OOF 上 zs 臂不优于纯嵌入则整格否决（预注册冻结）。**判据 7/10 +
+  random/time 0/0**；A4 丢失的两格 CI_lo 过零转正（ampicillin/xgb
+  0.353→0.500、pip-tazo/rf 0.714→0.757）；**pip-tazo/logreg 0.724 未回升**
+  ——OOF 微弱领先(+0.0089)否决不触发、测试侧 zs 有害，**OOF-测试偏移为
+  规则已知边界**（修它需新预注册，未做事后调参）。五列对照：A 3/10 →
+  A2 3/10 → A3 7/10 → A4 8/10（含本地 rf；A4.1 表内按 pending 口径算
+  5/10）→ A4.1 7/10——**口径差待 canonical 对账收敛**。
+- **B4a 历史回溯预警（论文图 1）**：`splits_early_warning/`（train ≤2009
+  pure TEM/SHV 1223、test 2010–2017 pure CTX-M 392、TVD=1.0）。**救援
+  方向保留但折价**：pip-tazo Δ 链 family **+0.814** → era-matched **+0.544**
+  → 预警 **+0.259 [+0.190,+0.328]**；reportable 0/3；ertapenem
+  UNAVAILABLE（pre-2010 train R=0）。机制：折价主因 presence 不再塌方
+  （0.415 vs 0.087），嵌入绝对水平稳定（0.673 vs 0.631）。
+- **B4a.2 预警折价曲线（time-to-value）**：五档训练窗（≤2009/11/13/15/17、
+  test 恒定 392）。pip-tazo Δ **+0.259→+0.403→+0.575→+0.782→+0.793**；
+  达 era 锚(+0.544) = **≤2013 档（插值 ~2012.6 年）**；至 ≤2017 仍差
+  family 锚 0.022。**归因**：上升主因 presence 臂塌陷（0.415→0.126）而非
+  嵌入臂进步（0.673 直到 ≤2015 拐点）；CTX-M 按构造永不进 train（硬断言、
+  test_frac_novel=1.000）；xgb 曲线非单调（峰 ≤2013）——形状对分类器敏感。
+  Kp 全 UNAVAILABLE（冻结 test 0 行标签）。
+- **B4b 剂量-反应 + 盲态确认（H1 被方向性拒绝）**：per-genome 45,996 行；
+  mean_n_mut 斜率 CTX-M −0.0049、SHV −0.0560（CI 全负）、TEM +0.163
+  （轴 94% 退化）；盲态确认半 **1/3 PASS、CTX-M/SHV 方向相反拒绝 H1**。
+  规律改述：**"家族新颖性开空间、等位谱系决定兑现位置"**（救援集中
+  n_mut≈2 ESBL 谱系）。预注册纪律：计划带代码哈希冻结、3 次修订全在
+  揭盲前、偏差清单零实质偏差。
+- **B4b.2 救援谱系目录**：三臂承载 top = CTX-M-27（ESBL、n_mut 2、share
+  0.43）/ SHV-12（ESBL、n_mut 3、单位点强度 +0.28 > SHV-1 +0.19）/
+  TEM-30/33/40（IRT、n_mut 1、≈+0.33~+0.59 > TEM-1 +0.31）。跨臂共性：
+  **正救援落在"近 WT（1–3 位点）但功能已变（ESBL/IRT）"谱系**；质量≠
+  强度。TEM 新轴预注册框架冻结（plan-only，确认跑待按纪律执行）。
+- **C4 不可约性**：oracle 池 6890 基因组 × 6 模型类测试择优（刻意乐观）：
+  **协议类天花板 leading 0.609 < embed0 0.638**；logreg 层 0.394；full 层
+  0.726 越线但逐格 ΔCI 全含 0（单样本秩噪声，不可当泛化引用）。通道消融：
+  家族 ID 结构性惰性；**C4-2 下探 = logreg 类不平衡秩改写**（balanced
+  复跑跌幅 −0.086→−0.016）。
+- **C4.3 通道-成本-差距表**：等位重建代理逐字节一致（94 等位 0 缺）；
+  `gene_sequences.fa` 正式通道 **blocked**（需远端 assemblies+AMRFinder）。
+  **零标签预算 10 臂无一追平 0.638**：coarse_pooled 0.634（−0.004）、
+  coarse_only 0.631（−0.007）；oracle 全预算仅 pooled_kmer 越线（0.737、
+  单格驱动，照实标注）。fullscan ΔCI 参照修正为 embed0×logreg 后 §1
+  结论更稳健。
+- **D4 结构/机制打分（封顶确认）**：Ω-loop 邻域/Ambler 距离/DMS 迁移三臂
+  **0 新格**，反把 D2 救活 2 格打负；机制 = 注释代理 0/1 稀疏、给不了
+  连续严重度梯度——**pLM 连续 dllr 不可被注释代理替代**。ProSST 臂
+  fail-closed 挂起（92 等位无结构；今晚 m3 折叠后补）。
+- **as-executed 注记（重要）**：本批全部 **rf 行 = m4 本地代跑，标
+  `pending_canonical_win4070`**（RF 跨机漂移已知）；远端断连期间本地执行，
+  恢复后统一 canonical 补跑并对账（含 A4/A4.1 判据口径差）。logreg/xgb
+  为主读数。
+- **入库边界**：`per_genome_scores.csv`（13M）与 curve 五窗 npz（19M）
+  不入库（确定性可再生，arrays_sha256/provenance 可验）；其余产物+
+  sidecar 全入。
+- **headline 数字**：见各条（Δ+CI 口径，B=10,000、3-seed）；3-seed
+  mean ± std = N/A（Δ+CI 主口径）。
+- **commit**：`pending (base b3c792b)`
+- **产出机器署名**：m4air（本地执行；canonical 补跑待 win4070/m3max）。
+
 ## 2026-11-01/02 · 救援深挖系列五方向收口：门控路由成立、跨家族规律成立、非卖品、打分画像、域自适应阴性（m4air + win4070 + m3max）
 
 - **问题**：B/E 系列后深挖——① 条件路由能否收割救援（A3）；② CTX-M

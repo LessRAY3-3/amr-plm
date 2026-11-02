@@ -1,0 +1,517 @@
+{
+  "generated_by": "experiments/irreducibility_eval.py",
+  "generated_at": "2026-11-02T08:21:26.236727+00:00",
+  "question": "C4 irreducibility: oracle ceiling of the label channel + channel ablations + C4-2 embedding k-dip attribution on family_era_matched",
+  "inputs": {
+    "labels": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+      "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "inventory": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+    },
+    "features": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+      "sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+      "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "split_npz": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_era_matched/family_era_matched.npz",
+      "sha256": "927b21114a16951a7653d9e92a0408c9e119cf15752ea9d67abaab7e57efa139"
+    },
+    "split_json": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_era_matched/family_era_matched.json",
+      "sha256": "d6af66c2a20fe149b417dbcf0f8e21c7a7c26b9b038dc779adf8fbbc0ea73a8a"
+    },
+    "stored_delta": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/era_matched/paired_delta_era_matched.csv",
+      "sha256": "51a8742a5747b73cfb32c73a8d218f7bdbd59f3de593bb4ca51b7781a30f9532"
+    },
+    "head_start_curves": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/head_start/curves.csv",
+      "sha256": "4b95793a23f71feff2d4e0cfaa948aba1bb769fd59e289b7e6435d291cdf92ab"
+    },
+    "allele_fa": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/allele_seqs.fa",
+      "sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026"
+    },
+    "variant_labels": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/bla_variant_labels.csv",
+      "sha256": "a3de01d340172eb3dde530d07c9bc3c38dab00e324c1e12a0466bce216fa1b7d"
+    },
+    "reconstructed_allele_seqs": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/kmer_baseline/reconstructed_allele_seqs.fa",
+      "sha256": "690ab33d7e6aa304c082adf0a6d4567fcf06242f006c8b3896636d1215db3424",
+      "rebuilt_sha256": "690ab33d7e6aa304c082adf0a6d4567fcf06242f006c8b3896636d1215db3424",
+      "byte_identical": true
+    },
+    "kmer_recon_script": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/27_kmer_recon_baseline.py",
+      "sha256": "2393f45b7758f5408ddb05eb1151efae72dbf72972e07432511f7f5ea7778278"
+    }
+  },
+  "protocol": {
+    "split": "family_era_matched",
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "primary_models": [
+      "logreg",
+      "xgb"
+    ],
+    "canonical_status": {
+      "logreg": "m4_local_primary",
+      "rf": "pending_canonical_win4070",
+      "xgb": "m4_local_primary",
+      "knn1": "m4_local_experimental",
+      "knn5": "m4_local_experimental",
+      "svc_rbf": "m4_local_experimental"
+    },
+    "oracle_definition": "max over budgets {k0, k845, oracle_all} x model classes {logreg, rf, xgb, knn1, knn5, svc_rbf} of mean-over-seed presence AUROC, selected per cell ON the test AUROC \u2014 a deliberately optimistic upper bound",
+    "ceiling_tiers": {
+      "full": "all six model classes, test-selected (optimistic)",
+      "protocol": "logreg/rf/xgb only, test-selected",
+      "logreg": "logreg only, budget-selected (primary reading)"
+    },
+    "budgets": {
+      "k0": "frozen train only",
+      "k845": "C2 in-window Ec CTX-M co-carrier pool (head_start)",
+      "oracle_all": "every holdout-free Ec genome outside frozen train/test (no era window, any family)"
+    },
+    "ablation_variants": [
+      "presence",
+      "presence_family",
+      "presence_seq",
+      "presence_mgene",
+      "presence_all",
+      "coarse_only",
+      "pooled_kmer",
+      "coarse_pooled",
+      "coarse_fampost",
+      "coarse_pooled_fampost"
+    ],
+    "ablation_budgets": [
+      "k0",
+      "oracle_all"
+    ],
+    "context_variants": {
+      "pooled_kmer": "allele-level pooled protein k-mers only: 27\u53f7 HashingVectorizer char_wb ngram 3-5, 2^18 bits, alternate_sign=0, norm=None, length-normalised per allele then mean pooled over the genome's bla loci + n_alleles column; sequences from the deterministic allele reconstruction (gene_sequences.fa blocked \u2014 see anchor gene_sequences_fa)",
+      "coarse_pooled": "coarse_only dict keys + pooled_kmer block",
+      "coarse_fampost": "coarse_only dict keys + one scalar: empirical-Bayes shrunk P(R|family) fitted on the cell's augmented train rows only (alpha=1 toward the train global R-rate; genome = mean over its families; unseen/no family -> global); label-derived feature, recomputed per cell x budget",
+      "coarse_pooled_fampost": "coarse_pooled + coarse_fampost"
+    },
+    "channel_fullscan": "full six model-class scan (logreg/rf/xgb/knn1/knn5/svc_rbf) x budgets {k0, oracle_all} for coarse_only, pooled_kmer, coarse_pooled, coarse_fampost, coarse_pooled_fampost on the C2 leading cells only; AUROC = AUROC(mean-over-seed scores), \u0394CI vs embed0 x logreg mean scores (the \u00a71 reference line for every tier); protocol-model scores reused from the ablation sweep",
+    "scalar_transform": "log1p, no z-score (label-free, bounded ~0-12)",
+    "family_channel": "genome-level families multi-hot; structurally constant across each cell's test set (pure CTX-M) \u2014 see report",
+    "bootstrap": "per-cell paired grouped bootstrap B=10000, BOOT_SEED 42, variant/ceiling mean-over-seed scores vs embed0 mean-over-seed scores (21_g2 estimator)",
+    "dip": "embedding x logreg at k in {0,5,10,20}, protocol vs class_weight=balanced, nested subsets per seed (head_start permutation), minority-class ranks recorded",
+    "curve_estimator": "mean-over-seed AUROC (21_g2) for all readings"
+  },
+  "pools": {
+    "c2_pool845": {
+      "n_genomes": 845,
+      "era_window": [
+        2003,
+        2017
+      ],
+      "selection": "holdout-free in-window Ec CTX-M co-carriers (head_start build_injection_pool)"
+    },
+    "oracle_pool": {
+      "n_genomes": 6890,
+      "selection": "all holdout-free Escherichia coli genomes outside frozen train/test, any year, any family composition",
+      "composition_extra_vs_c2": {
+        "other": 4268,
+        "TEM_SHV_containing": 1704,
+        "co_CTXM": 70,
+        "pure_CTXM": 3
+      }
+    },
+    "oracle_extra_vs_c2": 6045,
+    "per_cell_budget": [
+      {
+        "species": "Escherichia coli",
+        "drug": "ampicillin",
+        "budget": "k0",
+        "n_train": 968,
+        "n_injected_rows": 0,
+        "n_injected_R": 0,
+        "n_injected_S": 0
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "ampicillin",
+        "budget": "k845",
+        "n_train": 1593,
+        "n_injected_rows": 625,
+        "n_injected_R": 621,
+        "n_injected_S": 4
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "ampicillin",
+        "budget": "oracle_all",
+        "n_train": 6241,
+        "n_injected_rows": 5273,
+        "n_injected_R": 2461,
+        "n_injected_S": 2812
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "aztreonam",
+        "budget": "k0",
+        "n_train": 219,
+        "n_injected_rows": 0,
+        "n_injected_R": 0,
+        "n_injected_S": 0
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "aztreonam",
+        "budget": "k845",
+        "n_train": 373,
+        "n_injected_rows": 154,
+        "n_injected_R": 132,
+        "n_injected_S": 22
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "aztreonam",
+        "budget": "oracle_all",
+        "n_train": 1142,
+        "n_injected_rows": 923,
+        "n_injected_R": 198,
+        "n_injected_S": 725
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "cefotaxime",
+        "budget": "k0",
+        "n_train": 1015,
+        "n_injected_rows": 0,
+        "n_injected_R": 0,
+        "n_injected_S": 0
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "cefotaxime",
+        "budget": "k845",
+        "n_train": 1604,
+        "n_injected_rows": 589,
+        "n_injected_R": 581,
+        "n_injected_S": 8
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "cefotaxime",
+        "budget": "oracle_all",
+        "n_train": 6286,
+        "n_injected_rows": 5271,
+        "n_injected_R": 942,
+        "n_injected_S": 4329
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "ceftazidime",
+        "budget": "k0",
+        "n_train": 1096,
+        "n_injected_rows": 0,
+        "n_injected_R": 0,
+        "n_injected_S": 0
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "ceftazidime",
+        "budget": "k845",
+        "n_train": 1678,
+        "n_injected_rows": 582,
+        "n_injected_R": 440,
+        "n_injected_S": 142
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "ceftazidime",
+        "budget": "oracle_all",
+        "n_train": 6757,
+        "n_injected_rows": 5661,
+        "n_injected_R": 794,
+        "n_injected_S": 4867
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "ceftriaxone",
+        "budget": "k0",
+        "n_train": 100,
+        "n_injected_rows": 0,
+        "n_injected_R": 0,
+        "n_injected_S": 0
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "ceftriaxone",
+        "budget": "k845",
+        "n_train": 303,
+        "n_injected_rows": 203,
+        "n_injected_R": 198,
+        "n_injected_S": 5
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "ceftriaxone",
+        "budget": "oracle_all",
+        "n_train": 881,
+        "n_injected_rows": 781,
+        "n_injected_R": 368,
+        "n_injected_S": 413
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "ertapenem",
+        "budget": "k0",
+        "n_train": 148,
+        "n_injected_rows": 0,
+        "n_injected_R": 0,
+        "n_injected_S": 0
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "ertapenem",
+        "budget": "k845",
+        "n_train": 351,
+        "n_injected_rows": 203,
+        "n_injected_R": 58,
+        "n_injected_S": 145
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "ertapenem",
+        "budget": "oracle_all",
+        "n_train": 855,
+        "n_injected_rows": 707,
+        "n_injected_R": 203,
+        "n_injected_S": 504
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "piperacillin/tazobactam",
+        "budget": "k0",
+        "n_train": 1005,
+        "n_injected_rows": 0,
+        "n_injected_R": 0,
+        "n_injected_S": 0
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "piperacillin/tazobactam",
+        "budget": "k845",
+        "n_train": 1545,
+        "n_injected_rows": 540,
+        "n_injected_R": 117,
+        "n_injected_S": 423
+      },
+      {
+        "species": "Escherichia coli",
+        "drug": "piperacillin/tazobactam",
+        "budget": "oracle_all",
+        "n_train": 6024,
+        "n_injected_rows": 5019,
+        "n_injected_R": 393,
+        "n_injected_S": 4626
+      }
+    ]
+  },
+  "leading_cells": {
+    "logreg": [
+      "Escherichia coli/ceftriaxone",
+      "Escherichia coli/ertapenem",
+      "Escherichia coli/piperacillin/tazobactam"
+    ],
+    "rf": [
+      "Escherichia coli/ampicillin",
+      "Escherichia coli/ertapenem",
+      "Escherichia coli/piperacillin/tazobactam"
+    ],
+    "xgb": [
+      "Escherichia coli/ampicillin",
+      "Escherichia coli/ceftazidime",
+      "Escherichia coli/ceftriaxone",
+      "Escherichia coli/piperacillin/tazobactam"
+    ]
+  },
+  "embed0_auc": {
+    "Escherichia coli/ampicillin/logreg": 0.1285140562248996,
+    "Escherichia coli/ampicillin/rf": 0.25301204819277107,
+    "Escherichia coli/ampicillin/xgb": 0.8072289156626506,
+    "Escherichia coli/aztreonam/logreg": 0.36363636363636365,
+    "Escherichia coli/aztreonam/rf": 0.36363636363636365,
+    "Escherichia coli/aztreonam/xgb": 0.5,
+    "Escherichia coli/cefotaxime/logreg": 0.4186241610738255,
+    "Escherichia coli/cefotaxime/rf": 0.22902684563758388,
+    "Escherichia coli/cefotaxime/xgb": 0.3484340044742729,
+    "Escherichia coli/ceftazidime/logreg": 0.35141509433962265,
+    "Escherichia coli/ceftazidime/rf": 0.6788190497840418,
+    "Escherichia coli/ceftazidime/xgb": 0.7571038872471016,
+    "Escherichia coli/ceftriaxone/logreg": 0.5291666666666667,
+    "Escherichia coli/ceftriaxone/rf": 0.5333333333333333,
+    "Escherichia coli/ceftriaxone/xgb": 0.5,
+    "Escherichia coli/ertapenem/logreg": 0.7534246575342466,
+    "Escherichia coli/ertapenem/rf": 0.7191780821917808,
+    "Escherichia coli/ertapenem/xgb": 0.5,
+    "Escherichia coli/piperacillin/tazobactam/logreg": 0.6308333333333334,
+    "Escherichia coli/piperacillin/tazobactam/rf": 0.9591666666666666,
+    "Escherichia coli/piperacillin/tazobactam/xgb": 0.9183333333333333
+  },
+  "anchor_checks": {
+    "stored_headline": {
+      "era_matched_logreg_ok_rows": {
+        "expected": 7,
+        "actual": 7,
+        "ok": true
+      },
+      "era_matched_logreg_flips": {
+        "expected": 2,
+        "actual": 2,
+        "ok": true
+      },
+      "ertapenem_rows": {
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      "ertapenem_presence": {
+        "expected": 0.356,
+        "actual": 0.356,
+        "ok": true
+      },
+      "ertapenem_embedding": {
+        "expected": 0.753,
+        "actual": 0.753,
+        "ok": true
+      },
+      "piperacillin/tazobactam_rows": {
+        "expected": 1,
+        "actual": 1,
+        "ok": true
+      },
+      "piperacillin/tazobactam_presence": {
+        "expected": 0.087,
+        "actual": 0.087,
+        "ok": true
+      },
+      "piperacillin/tazobactam_embedding": {
+        "expected": 0.631,
+        "actual": 0.631,
+        "ok": true
+      }
+    },
+    "allele_recon_byte_identical": {
+      "ok": true,
+      "stored_path": "/Users/lessray/Desktop/kimi code/amr-plm/results/kmer_baseline/reconstructed_allele_seqs.fa",
+      "stored_sha256": "690ab33d7e6aa304c082adf0a6d4567fcf06242f006c8b3896636d1215db3424",
+      "rebuilt_sha256": "690ab33d7e6aa304c082adf0a6d4567fcf06242f006c8b3896636d1215db3424",
+      "byte_identical": true,
+      "n_alleles": 354,
+      "n_no_sequence": 0,
+      "recon_differs_fa": 7
+    },
+    "gene_sequences_fa": {
+      "status": "blocked",
+      "reason": "no in-repo producer; true per-locus observed proteins need re-downloaded assemblies (scripts/04_download_assemblies.py -> ~/bvbrc_assemblies/*.fna) plus AMRFinder per-locus coordinate+strand (scripts/05_amrfinder_call.py); this machine has no *.fna assemblies, and amrfinder_variants.csv carries neither strand nor protein sequence",
+      "local_substitute": "27\u53f7 allele-level reconstruction (allele_seqs.fa + bla_variant_labels.csv; byte-identity anchored above)",
+      "pending_commands": [
+        "python3 scripts/04_download_assemblies.py --labels data/processed/audit_v3/labels_genome_drug.csv --workers 8",
+        "python3 scripts/05_amrfinder_call.py run --workers 20 --threads 1",
+        "# then write the missing extractor: translate each gene_inventory bla_protein locus (contig/start/stop + strand from the raw amrfinder TSV) into data/processed/gene_sequences.fa \u2014 no such script exists yet",
+        ".venv/bin/python scripts/16_kmer_baseline.py --feature-mode pooled_kmer --fasta data/processed/gene_sequences.fa"
+      ]
+    },
+    "k0_reproduction": {
+      "n_ok_cells_compared": 21,
+      "max_abs_diff_presence": 8.326672684688674e-17,
+      "max_abs_diff_embedding": 1.1102230246251565e-16,
+      "n_train_mismatches": 0,
+      "tolerance": 1e-09,
+      "ok": true,
+      "n_ok_expected": 21
+    },
+    "k0_k845_vs_headstart": {
+      "n_rows_compared": 288,
+      "only_in_mine": 0,
+      "only_in_headstart": 0,
+      "max_abs_diff": 1.1102230246251565e-16,
+      "tolerance": 1e-09,
+      "ok": true
+    },
+    "family_constancy": {
+      "ok": true,
+      "per_cell_test_families": {
+        "Escherichia coli/ampicillin": [
+          "CTX-M"
+        ],
+        "Escherichia coli/aztreonam": [
+          "CTX-M"
+        ],
+        "Escherichia coli/cefotaxime": [
+          "CTX-M"
+        ],
+        "Escherichia coli/ceftazidime": [
+          "CTX-M"
+        ],
+        "Escherichia coli/ceftriaxone": [
+          "CTX-M"
+        ],
+        "Escherichia coli/ertapenem": [
+          "CTX-M"
+        ],
+        "Escherichia coli/piperacillin/tazobactam": [
+          "CTX-M"
+        ]
+      }
+    },
+    "pooled_kmer_channel": {
+      "n_feature_eligible_bla_rows": 40219,
+      "n_allele_id_none_rows": 1,
+      "n_genomes": 8721,
+      "n_features": 262144,
+      "matrix_shape": [
+        8721,
+        262145
+      ],
+      "n_alleles_vectorized": 94,
+      "n_genomes_with_bla": 4760,
+      "n_genomes_zero_bla": 3961,
+      "max_alleles_per_genome": 10,
+      "mean_alleles_per_genome": 0.7400527462446967,
+      "n_pooled_genomes": 8721,
+      "ngram_range": [
+        3,
+        5
+      ]
+    },
+    "dip_protocol_vs_headstart": {
+      "n_rows_compared": 63,
+      "only_in_mine": 0,
+      "only_in_headstart": 0,
+      "max_abs_diff": 5.551115123125783e-17,
+      "tolerance": 1e-09,
+      "ok": true
+    },
+    "embedding_frozen_lookup": {
+      "ok": true,
+      "note": "test-row matrix identical across lookups; k only changes the fitted head"
+    }
+  },
+  "outputs": {
+    "oracle_ceiling": "/Users/lessray/Desktop/kimi code/amr-plm/results/irreducibility/oracle_ceiling.csv",
+    "oracle_summary": "/Users/lessray/Desktop/kimi code/amr-plm/results/irreducibility/oracle_summary.csv",
+    "oracle_ceiling_delta": "/Users/lessray/Desktop/kimi code/amr-plm/results/irreducibility/oracle_ceiling_delta.csv",
+    "ablation_channels": "/Users/lessray/Desktop/kimi code/amr-plm/results/irreducibility/ablation_channels.csv",
+    "channel_cost_gap": "/Users/lessray/Desktop/kimi code/amr-plm/results/irreducibility/channel_cost_gap.csv",
+    "channel_fullscan": "/Users/lessray/Desktop/kimi code/amr-plm/results/irreducibility/channel_fullscan.csv",
+    "k_dip": "/Users/lessray/Desktop/kimi code/amr-plm/results/irreducibility/k_dip.csv",
+    "figure": "/Users/lessray/Desktop/kimi code/amr-plm/results/irreducibility/fig_irreducibility.png",
+    "report": "/Users/lessray/Desktop/kimi code/amr-plm/results/irreducibility/irreducibility.md"
+  }
+}

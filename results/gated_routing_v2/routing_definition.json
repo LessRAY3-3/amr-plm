@@ -1,0 +1,90 @@
+{
+  "schema_version": 2,
+  "task": "A4 three-way routing + margin gate",
+  "gate_scalar": "novel_family_frac",
+  "primary_router": {
+    "rule": "presence iff novelty <= t else embedding-branch",
+    "t_learning": "A3 fusion_06 contract + A4-2 margin on t=-1"
+  },
+  "margin_gate": {
+    "MARGIN_OOF_LEAD": 0.02,
+    "applies_to": "t=-1 all-embedding sentinel only",
+    "blocked_action": "exclude -1 from argmax; smallest remaining active argmax else default t=0",
+    "frozen_before_run": true,
+    "justification": "A3 random regression OOF leads 0.018798 / 0.008749; 0.005 would not block; 0.02 blocks both"
+  },
+  "secondary_router": {
+    "zs_scheme": "indep_esmc-600m",
+    "zs_stats": [
+      "zs_max",
+      "zs_mean",
+      "n_alleles",
+      "n_oov"
+    ],
+    "rule": "use_zs(g) = canon_delta_oof <= thr_delta AND n_mut_g <= thr_mut AND presence_margin_g >= thr_pm",
+    "n_mut_g": "mean n_mut of scored carried alleles; NaN never zs",
+    "presence_margin_g": "|p-0.5|; OOF presence scores on train side, in-run presence scores on test side",
+    "canon_delta_oof": "AUROC(oof_e)-AUROC(oof_p); cell-level train-side",
+    "thresholds_learned": "per cell x model x seed on OOF grid",
+    "thr_mut_grid": [
+      0.5,
+      0.7,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0,
+      Infinity
+    ],
+    "thr_pm_grid": [
+      0.0,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5
+    ],
+    "thr_delta_grid": [
+      Infinity,
+      -0.3,
+      -0.2,
+      -0.1,
+      0.0,
+      0.05
+    ],
+    "d2_preregistered_defaults": {
+      "thr_mut": 0.85,
+      "thr_pm": 0.35,
+      "thr_delta": 0.0
+    },
+    "tie_break": "fewest zs-routed OOF genomes, then distance to D2 default, then largest thr_mut"
+  },
+  "a4_3_default_no_oof": {
+    "when": "full train single-class (no OOF possible)",
+    "action": "t=0 + D2 default secondary; status DEFAULT_NO_OOF",
+    "criteria": "fail-closed: lost for rescue-hold; never counted as OOF-verified; included in regression counting"
+  },
+  "oof": {
+    "cv": "StratifiedGroupKFold",
+    "n_splits_max": 5,
+    "fold_seed": 42,
+    "retry": "n_splits=2 on single-class fold train when full y_tr has both classes"
+  },
+  "models": [
+    "logreg",
+    "rf",
+    "xgb"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "n_boot": 10000,
+  "canonical_machine": "win4070 (rf); this run primary=logreg/xgb",
+  "criteria": {
+    "criterion_1": "family rescue keep >=3/10 pass, 10/10 full (A3 baseline)",
+    "criterion_2": "zero significant route-vs-presence regressions on random 17 G1 + time"
+  }
+}

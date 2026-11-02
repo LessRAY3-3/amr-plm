@@ -1,0 +1,18 @@
+{
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "splits": {
+    "early_warning": {
+      "status": "READY",
+      "train": 4888,
+      "test": 1591,
+      "excluded": 57208,
+      "n_train_candidate": 1223,
+      "n_train_final": 1223,
+      "n_test_final": 392,
+      "train_year_max": 2009,
+      "test_year_min": 2010,
+      "test_year_max": 2017,
+      "year_tvd_final": 1.0000000000000002
+    }
+  }
+}

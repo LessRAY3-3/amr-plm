@@ -1,0 +1,238 @@
+{
+  "task": "D4 structure/mechanism-prior allele scores (zs_10)",
+  "created": "2026-11-02T00:53:58.953736+00:00",
+  "machine": "localhost",
+  "python": "3.12.14",
+  "inputs": {
+    "needed": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue/needed_alleles.csv",
+      "sha256": "680b69f40b99b97001e785b39cf561e6a4aed2277c1caddc70971c16c6e55704"
+    },
+    "fasta": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/allele_seqs.fa",
+      "sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026"
+    },
+    "dms": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/ctxm14_dms.csv",
+      "sha256": "640d277ea9c322c4275957a17c102794beb74a993e1ceaedd19c02cb68073154"
+    }
+  },
+  "n_alleles": 92,
+  "ambler_offsets": {
+    "TEM": {
+      "offset": 2,
+      "motifs": {
+        "SXXK": 2,
+        "SDN": 2,
+        "KTG": 2
+      },
+      "motif_starts": {
+        "SXXK": 68,
+        "SDN": 128,
+        "KTG": 232
+      },
+      "residue_checks": {
+        "ambler_70": {
+          "seq_pos": 68,
+          "residue": "S",
+          "want": "S"
+        },
+        "ambler_130": {
+          "seq_pos": 128,
+          "residue": "S",
+          "want": "S"
+        },
+        "ambler_166": {
+          "seq_pos": 164,
+          "residue": "E",
+          "want": "E"
+        },
+        "ambler_234": {
+          "seq_pos": 232,
+          "residue": "K",
+          "want": "K"
+        }
+      },
+      "wt_allele": "TEM-1"
+    },
+    "SHV": {
+      "offset": 4,
+      "motifs": {
+        "SXXK": 4,
+        "SDN": 4,
+        "KTG": 4
+      },
+      "motif_starts": {
+        "SXXK": 66,
+        "SDN": 126,
+        "KTG": 230
+      },
+      "residue_checks": {
+        "ambler_70": {
+          "seq_pos": 66,
+          "residue": "S",
+          "want": "S"
+        },
+        "ambler_130": {
+          "seq_pos": 126,
+          "residue": "S",
+          "want": "S"
+        },
+        "ambler_166": {
+          "seq_pos": 162,
+          "residue": "E",
+          "want": "E"
+        },
+        "ambler_234": {
+          "seq_pos": 230,
+          "residue": "K",
+          "want": "K"
+        }
+      },
+      "wt_allele": "SHV-1"
+    },
+    "CTX-M": {
+      "offset": -3,
+      "motifs": {
+        "SXXK": -3,
+        "SDN": -3,
+        "KTG": -3
+      },
+      "motif_starts": {
+        "SXXK": 73,
+        "SDN": 133,
+        "KTG": 237
+      },
+      "residue_checks": {
+        "ambler_70": {
+          "seq_pos": 73,
+          "residue": "S",
+          "want": "S"
+        },
+        "ambler_130": {
+          "seq_pos": 133,
+          "residue": "S",
+          "want": "S"
+        },
+        "ambler_166": {
+          "seq_pos": 169,
+          "residue": "E",
+          "want": "E"
+        },
+        "ambler_234": {
+          "seq_pos": 237,
+          "residue": "K",
+          "want": "K"
+        }
+      },
+      "wt_allele": "CTX-M-9"
+    },
+    "KPC-2__crosscheck": {
+      "offset": 1,
+      "motifs": {
+        "SXXK": 1,
+        "SDN": 1,
+        "KTG": 1
+      },
+      "motif_starts": {
+        "SXXK": 69,
+        "SDN": 129,
+        "KTG": 233
+      },
+      "residue_checks": {
+        "ambler_70": {
+          "seq_pos": 69,
+          "residue": "S",
+          "want": "S"
+        },
+        "ambler_130": {
+          "seq_pos": 129,
+          "residue": "S",
+          "want": "S"
+        },
+        "ambler_166": {
+          "seq_pos": 165,
+          "residue": "E",
+          "want": "E"
+        },
+        "ambler_234": {
+          "seq_pos": 233,
+          "residue": "K",
+          "want": "K"
+        }
+      }
+    }
+  },
+  "anchors": [
+    70,
+    73,
+    130,
+    166,
+    234
+  ],
+  "omega_window": [
+    161,
+    179
+  ],
+  "active_halo": 3,
+  "definitions": {
+    "indep_ambloop": "ambler_annotation_active_site_pm3_or_omega161_179_mean_weight",
+    "indep_ambdist": "ambler_annotation_negative_mean_distance_to_catalytic_anchors",
+    "indep_ctxm14dms": "judge2023_ctxm14_dms_mean_relative_fitness_ambler_transfer"
+  },
+  "tables": {
+    "indep_ambloop": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue_struct/scores/allele_score_indep_ambloop.csv",
+      "sha256": "e33792cfb62034c8ed91fb4082db20314f00d770063c4d94f3e502ed49b4806c",
+      "n_alleles": 92,
+      "n_nonzero": 24,
+      "dllr_mean": 0.3423913043478261,
+      "dllr_std": 0.649675468169034
+    },
+    "indep_ambdist": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue_struct/scores/allele_score_indep_ambdist.csv",
+      "sha256": "74f19e0aca4677be1848f0f09ef075282882da11955ca77a90222c2785ab836b",
+      "n_alleles": 92,
+      "n_nonzero": 85,
+      "dllr_mean": -18.40579709782609,
+      "dllr_std": 14.97774201877201
+    },
+    "indep_ctxm14dms": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue_struct/scores/allele_score_indep_ctxm14dms.csv",
+      "sha256": "b52b25623d29aab270a3b89e939e0361010a23a63e55ba8aea5304d62070c28c",
+      "n_alleles": 92,
+      "n_nonzero": 13,
+      "dllr_mean": -0.4327928043478261,
+      "dllr_std": 1.0861771512741394
+    }
+  },
+  "dms_panel_positions": [
+    70,
+    73,
+    104,
+    105,
+    106,
+    130,
+    132,
+    166,
+    167,
+    170,
+    234,
+    235,
+    236,
+    237,
+    238,
+    240,
+    276
+  ],
+  "blocked_arms": {
+    "indep_prosst2048": "no per-allele structures for the 92 family-fold alleles (results/structures_kpc_panel/ is KPC-only; folding backend absent on m4; m3/win4070 ssh down) \u2014 deferred to remote recovery",
+    "esm3_style": "ESM3-sm-open weights/package not on m4; remote recovery"
+  },
+  "notes": [
+    "annotation-only, zero training, no test labels",
+    "indel columns are not in needed.subs and stay unscored (zs_06 convention)",
+    "scheme prefix indep_ in entry names is the zs_09 taxonomy requirement; these are annotation scores, not masked marginals",
+    "no git commit (task red line)"
+  ]
+}

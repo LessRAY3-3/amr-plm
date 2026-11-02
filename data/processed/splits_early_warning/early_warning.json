@@ -1,0 +1,71 @@
+{
+  "arrays_sha256": "38e22fa8d51aca936d1446935178e4a4b63525846e447c87ccab051b79b9c5bd",
+  "era_cap": "per-year era cap N/A (disjoint supports by design); --train-cap=0 (0 = full pre-2010 information set)",
+  "era_policy": "train collection_year <= 2009 (missing years excluded); test collection_year in [2010, 2017]; supports disjoint by design \u2014 the temporal gap is the experiment (warning-time information set)",
+  "family_policy": "train = pure TEM/SHV (fset nonempty subset of {TEM,SHV}; co-carriers excluded; NO CTX-M genome of any year); test = pure CTX-M only (fset == {CTX-M}; co-carriers excluded, same clean family-OOV criterion as family_era_matched)",
+  "genome_overlap": 0,
+  "group_key": "genome_id",
+  "holdout_policy": "exclude all nonempty holdout_reason",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "n_test_final": 392,
+  "n_train_candidate": 1223,
+  "n_train_final": 1223,
+  "per_year_counts": {
+    "test": {
+      "2010": 3,
+      "2011": 19,
+      "2012": 6,
+      "2013": 29,
+      "2014": 21,
+      "2015": 231,
+      "2016": 32,
+      "2017": 51
+    },
+    "train_candidate": {
+      "1996": 1,
+      "1997": 3,
+      "1998": 1,
+      "1999": 8,
+      "2000": 4,
+      "2001": 104,
+      "2002": 71,
+      "2003": 82,
+      "2004": 80,
+      "2005": 180,
+      "2006": 97,
+      "2007": 124,
+      "2008": 152,
+      "2009": 316
+    },
+    "train_final": {
+      "1996": 1,
+      "1997": 3,
+      "1998": 1,
+      "1999": 8,
+      "2000": 4,
+      "2001": 104,
+      "2002": 71,
+      "2003": 82,
+      "2004": 80,
+      "2005": 180,
+      "2006": 97,
+      "2007": 124,
+      "2008": 152,
+      "2009": 316
+    }
+  },
+  "purpose": "early_warning_ctxm_retrospective",
+  "requested_seed": 42,
+  "sample_unit": "genome_id x drug",
+  "schema_version": 2,
+  "split": "early_warning",
+  "test_fraction_genomes": 0.029032735890979114,
+  "test_year_max": 2017,
+  "test_year_min": 2010,
+  "train_cap": 0,
+  "train_has_ctxm": false,
+  "train_year_max": 2009,
+  "year_tvd": {
+    "train_vs_test": 1.0000000000000002
+  }
+}

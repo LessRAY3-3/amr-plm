@@ -1,0 +1,4 @@
+family,n,mean_delta,credible_flips
+CTX-M,7,-0.0008,1
+SHV,9,-0.0944,2
+TEM,9,-0.0319,2

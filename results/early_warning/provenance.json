@@ -1,0 +1,253 @@
+{
+  "generated_by": "experiments/early_warning_eval.py",
+  "generated_at": "2026-11-02T01:02:54.494816+00:00",
+  "post_hoc": false,
+  "experiment": "B4a retrospective early-warning simulation: train information set frozen at <=2009 (pure TEM/SHV), test = pure CTX-M 2010-2017",
+  "run_host": "localhost",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "rf_canonical": "rf rows are PROVISIONAL (local m4air run); canonical rf numbers pending win4070 re-run \u2014 win4070 was unreachable at execution time. Primary readings: logreg (main) and xgb.",
+  "inputs": {
+    "labels": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+      "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "inventory": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+    },
+    "features": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+      "sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+      "cache_sha256": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+      "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "family_delta": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embed_baseline/paired_delta_vs_presence_family.csv",
+      "sha256": "8b6c30ddaf9420a9e9a8059e04a476dee58a96d5f019c58ab533107355b8bb19"
+    },
+    "era_delta": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/era_matched/paired_delta_era_matched.csv",
+      "sha256": "51a8742a5747b73cfb32c73a8d218f7bdbd59f3de593bb4ca51b7781a30f9532"
+    },
+    "new_split": {
+      "npz": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_early_warning/early_warning.npz",
+      "npz_sha256": "03315bc26562fbd23acd280288472a18112d81d6fe7e942daf57d6ee3e3ac798",
+      "json_sha256": "60f74d0c65472f3f927db46da9ab2cde5690360c79591c83fd3e981c9df1e515"
+    }
+  },
+  "protocol": {
+    "protocol": "21_g2_paired_delta (cell_rows reused verbatim)",
+    "delta_definition": "auroc_embedding - auroc_presence, paired grouped bootstrap",
+    "n_boot": 10000,
+    "seeds": "42,43,44",
+    "models": "logreg,rf,xgb",
+    "primary_model": "logreg",
+    "bootstrap_unit": "group_ids from frozen split (paired, BOOT_SEED 16)",
+    "presence": "per-cell DictVectorizer on feature_records (16/21 identical)",
+    "embedding": "genome_features_esmc600m.npz lookup, zero-fill for unseen",
+    "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+    "features": "/Users/lessray/Desktop/kimi code/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+    "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+    "new_split": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_early_warning/early_warning.npz",
+    "new_split_npz_sha256": "03315bc26562fbd23acd280288472a18112d81d6fe7e942daf57d6ee3e3ac798",
+    "rf_canonical": "rf rows are PROVISIONAL (local m4air run); canonical rf numbers pending win4070 re-run \u2014 win4070 was unreachable at execution time. Primary readings: logreg (main) and xgb."
+  },
+  "headline_checks": {
+    "family_ok_rows": {
+      "expected": 24,
+      "actual": 24,
+      "ok": true
+    },
+    "family_flips": {
+      "expected": 10,
+      "actual": 10,
+      "ok": true
+    },
+    "pip_tazo_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "pip_tazo_presence": {
+      "expected": 0.145,
+      "actual": 0.145,
+      "ok": true
+    },
+    "pip_tazo_embedding": {
+      "expected": 0.959,
+      "actual": 0.959,
+      "ok": true
+    },
+    "era_logreg_ok_rows": {
+      "expected": 7,
+      "actual": 7,
+      "ok": true
+    },
+    "era_logreg_flips": {
+      "expected": 2,
+      "actual": 2,
+      "ok": true
+    },
+    "era_ertapenem_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "era_ertapenem_delta": {
+      "expected": 0.397,
+      "actual": 0.397,
+      "ok": true
+    },
+    "era_piperacillin/tazobactam_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "era_piperacillin/tazobactam_delta": {
+      "expected": 0.544,
+      "actual": 0.544,
+      "ok": true
+    }
+  },
+  "arm_summaries": {
+    "early_warning": [
+      {
+        "model": "logreg",
+        "n_ok_rows": 6,
+        "n_flips": 2,
+        "median_delta": -0.2736397471707893,
+        "median_presence": 0.6123135456561177,
+        "min_delta": -0.4291970802919708,
+        "max_delta": 0.25850340136054417
+      },
+      {
+        "model": "rf",
+        "n_ok_rows": 6,
+        "n_flips": 3,
+        "median_delta": 0.15365777247998047,
+        "median_presence": 0.45097063215530114,
+        "min_delta": -0.23868613138686134,
+        "max_delta": 0.4757900447579004
+      },
+      {
+        "model": "xgb",
+        "n_ok_rows": 6,
+        "n_flips": 2,
+        "median_delta": -0.022210743801652888,
+        "median_presence": 0.5671668841525301,
+        "min_delta": -0.27007299270072993,
+        "max_delta": 0.41666666666666674
+      }
+    ],
+    "family_stored": [
+      {
+        "model": "logreg",
+        "n_ok_rows": 8,
+        "n_flips": 3,
+        "median_delta": -0.07655624036979965,
+        "median_presence": 0.42023882896764253,
+        "min_delta": -0.3643736017897092,
+        "max_delta": 0.8141666666666666
+      },
+      {
+        "model": "rf",
+        "n_ok_rows": 8,
+        "n_flips": 4,
+        "median_delta": 0.1312810564291062,
+        "median_presence": 0.48609848484848484,
+        "min_delta": -0.2421011499385955,
+        "max_delta": 0.3698630136986301
+      },
+      {
+        "model": "xgb",
+        "n_ok_rows": 8,
+        "n_flips": 3,
+        "median_delta": 0.0050200803212851,
+        "median_presence": 0.4974600870827286,
+        "min_delta": -0.1581818181818182,
+        "max_delta": 0.4875
+      }
+    ],
+    "family_era_matched_stored": [
+      {
+        "model": "logreg",
+        "n_ok_rows": 7,
+        "n_flips": 2,
+        "median_delta": -0.1354545454545454,
+        "median_presence": 0.44375,
+        "min_delta": -0.3733221476510067,
+        "max_delta": 0.5441666666666667
+      },
+      {
+        "model": "rf",
+        "n_ok_rows": 7,
+        "n_flips": 2,
+        "median_delta": -0.012588088201864,
+        "median_presence": 0.509090909090909,
+        "min_delta": -0.5548098434004474,
+        "max_delta": 0.4833333333333333
+      },
+      {
+        "model": "xgb",
+        "n_ok_rows": 7,
+        "n_flips": 3,
+        "median_delta": 0.1546184738955823,
+        "median_presence": 0.5367981359399864,
+        "min_delta": -0.194910514541387,
+        "max_delta": 0.4791666666666667
+      }
+    ]
+  },
+  "era_quality": [
+    {
+      "split": "early_warning",
+      "n_train_rows": 4888,
+      "n_test_rows": 1591,
+      "year_tvd": 1.0000000000000002,
+      "train_year_min": 1996,
+      "train_year_max": 2009,
+      "test_year_min": 2010,
+      "test_year_max": 2017,
+      "frac_test_mass_in_train_support": 0.0,
+      "frac_train_mass_in_test_support": 0.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    },
+    {
+      "split": "family_era_matched",
+      "n_train_rows": 6540,
+      "n_test_rows": 1685,
+      "year_tvd": 0.08910302950300313,
+      "train_year_min": 2003,
+      "train_year_max": 2017,
+      "test_year_min": 2003,
+      "test_year_max": 2017,
+      "frac_test_mass_in_train_support": 1.0,
+      "frac_train_mass_in_test_support": 1.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    },
+    {
+      "split": "family",
+      "n_train_rows": 16543,
+      "n_test_rows": 1701,
+      "year_tvd": 0.4475374441825849,
+      "train_year_min": 1996,
+      "train_year_max": 2022,
+      "test_year_min": 2003,
+      "test_year_max": 2017,
+      "frac_test_mass_in_train_support": 1.0,
+      "frac_train_mass_in_test_support": 0.9100215517241379,
+      "n_train_missing_year": 140,
+      "n_test_missing_year": 4
+    }
+  ],
+  "outputs": {
+    "paired_delta_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning/paired_delta_early_warning.csv",
+    "fig1_data_table_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning/fig1_data_table.csv",
+    "census_json": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning/novelty_census.json",
+    "era_quality_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning/era_quality.csv",
+    "figure": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning/fig_early_warning.png",
+    "report": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning/early_warning.md"
+  }
+}

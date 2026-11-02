@@ -1,0 +1,10 @@
+family,model,feature,n,spearman_rho,p
+CTX-M,logreg,mean_n_mut,4,1.0,0.0
+CTX-M,logreg,presence_margin,4,-0.4,0.6
+CTX-M,logreg,canon_delta_emb,4,0.8,0.2
+CTX-M,rf,mean_n_mut,4,0.4,0.6
+CTX-M,rf,presence_margin,4,-1.0,0.0
+CTX-M,rf,canon_delta_emb,4,-0.4,0.6
+CTX-M,xgb,mean_n_mut,4,1.0,0.0
+CTX-M,xgb,presence_margin,4,0.0,1.0
+CTX-M,xgb,canon_delta_emb,4,0.8,0.2

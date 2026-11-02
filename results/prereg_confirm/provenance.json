@@ -1,0 +1,131 @@
+{
+  "generated_at": "2026-11-02T01:16:01.891957+00:00",
+  "script": "experiments/rescue_dose_response_eval.py",
+  "script_sha256": "abf3aee9f3554b044e0dbcbfe9e92efcfa168e94b12843aaf923828b35cd6fe7",
+  "python": "3.12.14",
+  "platform": "darwin",
+  "protocol": "21_g2_paired_delta cell_rows (per-genome extension)",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "primary_model": "logreg",
+  "rf_xgb_canonical_status": "pending_canonical_win4070",
+  "delta_definition": "per-genome pairwise AUROC flip contribution; mean over cell genomes == cell delta_auroc",
+  "novelty_axes": {
+    "mean_n_mut": "mean bla n_variants vs family WT (CTX-M-9/SHV-1/TEM-1, bla_variant_labels)",
+    "mean_seqdist": "mean Hamming/len to family WT (allele_seqs.fa)",
+    "mean_oov_frac": "per-genome feature-key OOV fraction vs cell train vocab"
+  },
+  "half_split": "sha256(genome_id) last byte % 2; 0=exploration, 1=confirmation",
+  "inputs": {},
+  "mode": "confirm",
+  "prereg_plan": "results/prereg_confirm/prereg_rescue_confirm.md",
+  "prereg_plan_sha256": "16553f1b0d3791783c42caa731c83105221633dacbe33cab3074f19ee54697b5",
+  "script_sha256_at_confirm": "abf3aee9f3554b044e0dbcbfe9e92efcfa168e94b12843aaf923828b35cd6fe7",
+  "plan_embeds_script_sha": true,
+  "confirmation_half": 1,
+  "headline_checks": [
+    {
+      "check": "family_ok_rows",
+      "expected": 24,
+      "actual": 24,
+      "pass": true
+    },
+    {
+      "check": "family_flips",
+      "expected": 10,
+      "actual": 10,
+      "pass": true
+    },
+    {
+      "check": "era_ok_rows",
+      "expected": 7,
+      "actual": 7,
+      "pass": true
+    },
+    {
+      "check": "era_flips",
+      "expected": 2,
+      "actual": 2,
+      "pass": true
+    },
+    {
+      "check": "shv_ok_rows",
+      "expected": 9,
+      "actual": 9,
+      "pass": true
+    },
+    {
+      "check": "tem_ok_rows",
+      "expected": 9,
+      "actual": 9,
+      "pass": true
+    },
+    {
+      "check": "pip_tazo_presence",
+      "expected": 0.145,
+      "actual": 0.145,
+      "pass": true
+    },
+    {
+      "check": "pip_tazo_embedding",
+      "expected": 0.959,
+      "actual": 0.959,
+      "pass": true
+    }
+  ],
+  "repro_gates_pass": 33,
+  "repro_gates_total": 33,
+  "n_confirmation_genomes": 7694,
+  "arm_verdicts": [
+    {
+      "arm": "family",
+      "verdict": "FAIL_OPPOSITE",
+      "slope": -0.006255399331368451,
+      "ci_lo": -0.007172718766046023,
+      "ci_hi": -0.005336261431118466,
+      "n_genomes": 752
+    },
+    {
+      "arm": "family_era_matched",
+      "verdict": "FAIL_OPPOSITE",
+      "slope": -0.005746546322578526,
+      "ci_lo": -0.006816568933391563,
+      "ci_hi": -0.004654458685020967,
+      "n_genomes": 618
+    },
+    {
+      "arm": "family_era_matched_shv",
+      "verdict": "FAIL_OPPOSITE",
+      "slope": -0.0565556604292701,
+      "ci_lo": -0.07334977410848822,
+      "ci_hi": -0.04033818481540827,
+      "n_genomes": 988
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "verdict": "PASS",
+      "slope": 0.16025623333057,
+      "ci_lo": 0.11770388042193926,
+      "ci_hi": 0.20925623103895552,
+      "n_genomes": 5120
+    }
+  ],
+  "inputs_sha256": {
+    "labels": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+    "inventory": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+    "features": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+    "allele_labels": "a3de01d340172eb3dde530d07c9bc3c38dab00e324c1e12a0466bce216fa1b7d",
+    "fasta": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+    "split_family": "8dc1dee21c2e68a5d76f796c012ae33838dc9baf3e05933cea9a00e0b44303ac",
+    "delta_family": "8b6c30ddaf9420a9e9a8059e04a476dee58a96d5f019c58ab533107355b8bb19",
+    "split_family_era_matched": "927b21114a16951a7653d9e92a0408c9e119cf15752ea9d67abaab7e57efa139",
+    "delta_family_era_matched": "51a8742a5747b73cfb32c73a8d218f7bdbd59f3de593bb4ca51b7781a30f9532",
+    "split_family_era_matched_shv": "8aab7438333e8362f10045405d714045d951f2c37da10ad8dd6642fa85de0039",
+    "delta_family_era_matched_shv": "99f60ac9c55423d274f235d58d64264baca20d417c9e4dc715c1fe27ffffc232",
+    "split_family_era_matched_tem": "a0712c98b89efbae9cfd0a47b461395af692cad4ccf50ee8de8a254cef85d412",
+    "delta_family_era_matched_tem": "99f60ac9c55423d274f235d58d64264baca20d417c9e4dc715c1fe27ffffc232"
+  }
+}
