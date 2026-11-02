@@ -33,6 +33,9 @@
 5. **嵌入缓存契约**：npz 存序列 id + 层均值池化 + sha256；换模型/换层
    即换文件名，下游只读缓存。
 6. **执行红线**：D179Y 等 Ω-loop 变异全程剔除出训练（见 proposal §2）。
+7. **ProSST 打分约束**：ProSST 打分必须显式 tie LM head（decoder ←
+   word embeddings），并把头权重 sha256 写入 provenance；未 tie 即
+   fail-closed 拒打分（勘误 `prosst_untied_head_2026-11-02`）。
 
 ## 统计规矩
 

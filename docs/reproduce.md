@@ -12,6 +12,16 @@
   `biohub/*`；ProSST-2048（snapshot `e94ffee7`）；ESM3-open（HuggingFace
   **`EvolutionaryScale/esm3-sm-open-v1`**，非商用许可）。
   许可快照在 `licenses/`。
+- **ProSST-2048 复现硬要求（勘误 `prosst_untied_head_2026-11-02`）**：该
+  checkpoint **不含** `cls.predictions.decoder.weight`，transformers **5.x** 会把
+  LM 头**随机初始化**（4.x 会自动应用声明的 tie）——任何 ProSST 打分都必须走
+  `scripts/23_prosst_score.py` 的显式 tie 路径（默认 **fail-closed**：检测到未
+  tie 的随机头且未传 `--allow-untied-head` 即拒绝打分，退码 2/3），并在
+  provenance 记录头 sha。tied 头 sha 恒为
+  `42146fdf979351985c7f111b6d546b871e46b2f783f91aac8f91c7e3c1482b72`
+  （= word-embedding 权重 sha），5.20.0 与 4.57.6 两代环境收敛到同一 sha 与同一
+  探针 ΔLLR。自检：`python scripts/23_prosst_score.py --self-check-head`。
+  引用 ProSST 数字一律用 `*_tied` 产物（`results/prosst_untied_erratum/erratum.md`）。
 - 自检：`python scripts/<n>.py --help` + 双层测试门（见 §5）。
 
 ## 1. 数据（约 1 天，m3max 为主）
@@ -51,7 +61,7 @@ python scripts/21_g2_paired_delta.py --splits random,genome_clonal,family,time
 ```bash
 # 零样本打分（四打分器；G3a TEM-1 / G3b KPC-2 全扫）
 python scripts/zs_01_masked_marginal.py            # ESMC/ESM2
-python scripts/23_prosst_score.py                  # ProSST-2048（+ --scan-kpc2）
+python scripts/23_prosst_score.py                  # ProSST-2048（+ --scan-kpc2；默认显式 tie LM 头、未 tie 即 fail-closed 拒绝打分）
 # 全库扫描（189 assay 三模型）
 python scripts/zs_05_full_pgym.py all --model esmc-600m
 python scripts/zs_05_full_pgym.py score --model esmc-6b --device mps   # 6B 需 ≥13GB 显存
@@ -72,7 +82,20 @@ python scripts/30_triage_recipe.py --calls <amrfinder.csv> --model best
 ```bash
 python scripts/22_structures_kpc_panel.py    # ESMFold2 ×235（m3max MPS）
 python scripts/21_boltz_kpc_case.py          # Boltz-2 复合物 18/18
-python scripts/23_prosst_score.py            # ProSST 面板打分
+python scripts/23_prosst_score.py            # ProSST 面板打分（tied LM head，勘误 2026-11-02）
+python scripts/27_design_check_prosst.py --phase score --out-suffix _tied --legacy-token-cache \
+    --supersedes results/prosst_design_check/scores.csv   # G5 design_check（m3max；已回传收口）
+```
+
+**主图重制**（`figures/` 全部五图；`fig_s181t` / `fig_g3b_scorers` /
+`fig_kpc2_scan_d178y` 三张的 ProSST 数据源**只读 `*_tied` 产物**，勘误
+`prosst_untied_head_2026-11-02`；`fig_g3b_scorers` 与 `fig_kpc2_scan_d178y`
+在 2026-11-02 前**没有生成器**，现由 `rv05_figures.py` 承接，图注附新旧 sha）：
+
+```bash
+.venv/bin/python scripts/rv05_figures.py                 # 全部五图
+.venv/bin/python scripts/rv05_figures.py --figs fig_s181t fig_g3b_scorers \
+    fig_kpc2_scan_d178y                                  # 只重制三张 ProSST 相关图
 ```
 
 ## 5. 质量门（任何 push 前）
@@ -103,4 +126,5 @@ biotite 与 NumPy2 ABI 冲突在主套件**显式 skip**，需在 `.venv-prosst`
 | 全库零样本 | `results/zero_shot_full_pgym/summary_full.csv` + `summary_6b_merged.csv` |
 | 家族折深挖 | `results/embed_baseline/`（family/time/LOFO/消融/机制） |
 | 案例卷宗 | `docs/case_report_numbers.md` |
+| ProSST tied 口径产物与勘误 | `results/prosst_untied_erratum/erratum.md`（唯一事实源）；tied 产物 `results/g3b_kpc2/prosst-2048__kpc2_full_scan_tied.csv`、`results/prosst_kpc_panel/scores_tied.csv`、`results/g3b_kpc2/prosst_g3b_ci_B10000_tied.csv`、`results/g3b_kpc2/g3b_wtlr_delta_ci_B10000_tied.csv`、`results/g3b_kpc2/scorer_fusion_tied.csv`、`results/novel_allele_triage/demo_table_tied.csv`（旧同名文件仅为审计留档，禁止引用） |
 | 实验日志 | `experiments/LOG.md`（newest-first，机器署名） |

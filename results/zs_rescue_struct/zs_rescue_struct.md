@@ -1,5 +1,7 @@
 # 研究 D4：换信息源——结构/机制类打分 × family 救援评测（zs_rescue_struct）
 
+> **canonical 对账（2026-11-02）**：本文件数字为 **m4 本地代跑原值**（含 rf 跨机漂移），逐字未改写；win4070 canonical 复跑读数见 `results/zs_rescue_struct_canonical/`，逐格差异见 `results/rf_canonical_v20261102/diff_*.csv`。
+
 - 任务：D2 已证"换边际估计"在 14 边缘格封顶 4/14（`indep_esmc-600m`）；本任务换**信息源**（结构/机制先验），重跑 `scripts/zs_09_rescue_scheme_eval.py` 同款四路评测。
 - 执行机：m4air 本机（provenance `machine=localhost`，python 3.12.14）；**win4070/m3 ssh 断连**，评测本地跑，**rf 标注 "pending canonical (win4070)"**。
 - 切分：family（frozen，labels sha `38a5a4f6ea59016c…`）；物种 Escherichia coli；seeds 42/43/44；grouped paired bootstrap B=10,000（seed 42，单位 genome_id）；质量闸 presence/embedding vs 研究 A canonical（容差 ±1e-3）**16/16 + 16/16 全过**；D1 一致性闸（`joint_esmc-6b` vs `results/zs_rescue/paired_delta.csv`）**10 个已评测边缘格 worst abs diff 9.5e-17 ≤ 1e-6，通过**。

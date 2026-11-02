@@ -1,5 +1,7 @@
 # C4 非卖品的理论解释：标签通道的表达上限
 
+> **canonical 对账（2026-11-02）**：本文件数字为 **m4 本地代跑原值**；win4070 canonical 复跑**未产出 `results/irreducibility_canonical/`**（步骤状态与原因见 `results/rf_canonical_v20261102/CANONICAL_PROGRESS.md` 与 `RECONCILIATION.md`）。
+
 **性质**：对 C2 head_start「845 标签追不平零标签嵌入」的可量化解释（post-hoc oracle + 消融实验，非预注册）。**不改任何既有数字**：`data/processed/splits*/`、`results/embed_baseline/`、`results/era_matched/`、`results/head_start/` 全部只读；产物全部落 `results/irreducibility/`。oracle 定义 = 逐格在 {k0, k845, oracle_all} × {logreg, rf, xgb, knn1, knn5, svc_rbf} 上取 mean-over-seed AUROC 最大值（**在测试 AUROC 上择优——刻意乐观**，对 presence 是上界）。rf 行标注 `pending_canonical_win4070`（win4070/m3 SSH 断连，本机 m4 跑，SSH 恢复后可远端复核）；logreg/xgb 为主读数。
 
 ## 0. 输入与锚检验（fail-closed，先查后算）
@@ -11,7 +13,7 @@
 - oracle 池 ⊇ C2 845 池、与冻结 train/test 逐位不相交、全部为评分物种 Ec — **PASS**；
 - 家族恒常性：全部完整案例格测试基因组 families 恒为 `CTX-M`（格级常数）— **PASS**（家族通道格内判别力结构性为 0 的依据）；
 - 嵌入冻结断言：同一测试基因组两次 lookup 的特征矩阵逐位相等 — **PASS**（k 只改拟合头，不存在「嵌入被新标签扰动」的通道）；
-- C4.3 等位序列重建：`allele_seqs.fa` + `bla_variant_labels.csv` 的确定性重建 vs 存储 `reconstructed_allele_seqs.fa` **逐字节一致**（sha256 `690ab33d7e6a…`，354 等位、0 无序列）— **PASS**；`gene_sequences.fa` 状态 = **blocked**（无仓内生产者，需远端 assemblies，待跑命令见 provenance 锚 `gene_sequences_fa`），序列通道以 27 号等位重建为代理。
+- C4.3 等位序列重建：`allele_seqs.fa` + `bla_variant_labels.csv` 的确定性重建 vs 存储 `reconstructed_allele_seqs.fa` **逐字节一致**（sha256 `690ab33d7e6a…`，354 等位、0 无序列）— **PASS**；`gene_sequences.fa` 状态 = **已建成（2026-11-02 补）**——原文写作 blocked（当时无仓内生产者），现由 `scripts/35_extract_gene_sequences.py` 从远端 assemblies + AMRFinder 坐标产出 19,698 个真·逐位点观察蛋白，序列通道以 27 号等位重建为代理的结论已用正式通道复验，见 §5.4。
 
 ## 1. 表达上限（oracle presence vs embed0）
 
@@ -147,7 +149,7 @@ macro 摘要（7 完整案例格，3-seed mean±std）：
 1. **oracle 是测试上择优的乐观上界**：budget×（full/protocol 层含模型类）在测试 AUROC 上取 max，有选择偏差——若某层仍低于 embed0，其结论方向保守（更难得出「不可约」）；logreg 层只择预算、偏差最小；任何层的绝对数值都不可当作泛化性能引用；
 2. **rf 全部行 pending canonical（win4070 SSH 断连）**：本机 m4 数字可复现（锚检验覆盖 logreg/xgb/嵌入侧），rf 的跨机 canonical 复核留待 SSH 恢复；
 3. **单切分单方向**：family_era_matched、CTX-M→TEM/SHV 一个方向；结论不外推到 time/random 或第二家族（原 family 折同款 oracle 未跑）；
-4. **`gene_sequences.fa` 仍 blocked**：无仓内生产者，真·逐位点观察蛋白需远端 assemblies（04 下载 + 05 AMRFinder 坐标/链方向 + 待写的提取步），本机无任何 `*.fna`，断连期间不可再生（待跑命令见 provenance 锚 `gene_sequences_fa`）；C4.3 的序列通道改用 27 号等位级确定性重建作代理（对存储产物逐字节一致），其局限 = 同一等位在不同基因组的位点被折叠为同一序列、identity<100% 的真实观察变异不可见——按位点观察蛋白的 pooled_kmer canonical 复核仍留作遗留；
+4. **`gene_sequences.fa`：canonical 通道已建成并复验（2026-11-02，状态由 blocked 转为可用）**：win4070 上以 04 的 13,502 个 assemblies（`~/bvbrc_assemblies/*.fna`，labels 全命中）+ 05 的 AMRFinder 4.2.7 per-locus 坐标（`~/bvbrc_assemblies/amrfinder/<gid>.tsv`，22,866 份）经 `scripts/35_extract_gene_sequences.py` 逐位点切片+反向互补+翻译，产出 `data/processed/gene_sequences.fa`（**19,698/19,701 位点，3 个因歧义碱基翻译失败**，sha256 `cae21a648e8f…`，产物与 sidecar 在 `results/gene_sequences/`）；坐标/链方向/翻译经独立交叉验证（`nt_length == 3×aa_length` 全真、翻译长度对 report `Target length` 100% 一致）。用它以 `16_kmer_baseline --feature-mode pooled_kmer` 重跑 leading 三格（family_era_matched，logreg，3-seed，B=10,000）：**canonical 逐格 0.356/0.205/0.755，macro 0.439**；同一 loci 集上把 27 号等位重建表达为 per-locus FASTA（`scripts/35b_proxy_loci_fasta.py`，对存储重建产物逐字节锚定）作代理对照：**0.402/0.205/0.755，macro 0.454**（与该臂原报告 0.452 一致，差异来自被排除的 3 个位点）；两者均低于 embed0 线 0.638，**C4.3「序列通道在协议估计量下不可购买」的结论在正式通道下复验通过、方向不变**。代理与真序列的差 = 19,698 个位点中 **403 个（2.0459%）蛋白质序列不同**，唯一序列数 405（canonical）vs 239（代理），折叠比 1.6946——即代理确实抹平了 identity<100% 的真实观察变异，但抹平后的乐观偏差不足以改变结论；遗留：AMRProt 100% identity 交叉验证未做（参考库未定位）、该 3 个失败位点所在基因组在 random/time/genome_clonal 的 train（`573.1722` 在 genome_clonal 的 **test**），故正式通道在这些切分上因 `pooled_features` 缺 sid 即 ValueError 而不可跑（fail-closed，不顶替）；整套 `experiments/irreducibility_eval.py` 未重跑（其 `anchors["gene_sequences_fa"]` 仍硬编码 blocked，仅作状态注记、未改代码与任何数字）；
 5. **消融 CI 只覆盖 logreg/xgb 主读数**（rf 仅点估计，pending canonical）；macro 级不做 bootstrap（沿用 head_start 先例），逐格 ΔCI 在 CSV；§2.4 的 full 扫描对六模型类逐格算了 ΔCI，但 rf 行仍 pending canonical；
 6. **注入池含非 CTX-M 基因组**（oracle_all 较 C2 多 6045 个）：这是「最优标签量」的故意放宽（对 presence 更有利）；其中纯 CTX-M 新基因组仅个位数——CTX-M 列的增量主要仍来自共携带体，与 C2 的真实标注形状一致。
 

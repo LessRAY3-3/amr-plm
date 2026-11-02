@@ -1,5 +1,7 @@
 # B4a.2 预警折价曲线：训练窗放大到哪年，救援才长成？
 
+> **canonical 对账（2026-11-02）**：本文件数字为 **m4 本地代跑原值**（含 rf 跨机漂移），逐字未改写；win4070 canonical 复跑读数见 `results/early_warning_curve_canonical/`，逐格差异见 `results/rf_canonical_v20261102/diff_*.csv`。
+
 **性质**：B4a 折价链（family +0.814 → era-matched +0.544 → 预警 +0.259）的曲线化（论文图 1 级叙事实验，受控回溯、非预注册）。新切分系列 `data/processed/splits_early_warning_curve/<window>/`（33 号脚本 `--splits curve`、15 号冻结契约、16 号验签）。**test 侧逐字节冻结**在 B4a 的 pure CTX-M 2010–2017（每档 test_idx 与冻结产物逐元素相等，脚本内断言）；train 侧 = pure TEM/SHV ∩ collection_year ≤ 2009/2011/2013/2015/2017（全池、不做逐年 era cap）。**每档 CTX-M 都全 OOV**（训练侧永远不含一个 CTX-M 基因组），所以沿着曲线变化的只有信息窗本身：窗大小、窗对 test 年份的覆盖、presence 词表规模。评测协议与 G2/B2/B4a 完全一致（21 号 `cell_rows`：seeds 42/43/44、presence DictVectorizer、冻结 ESMC-600M 基因组嵌入、grouped paired bootstrap B=10,000）。≤2009 档**引用不重训**（其 train_idx/test_idx/arrays_sha256 与冻结 B4a 切分逐字节相同），≥2011 档在本脚本内重训。
 
 **一句话结论**：救援不是「窗放大就长成」——pip-tazo（logreg）Δ 曲线 ≤2009:+0.259 → ≤2011:+0.403 → ≤2013:+0.575 → ≤2015:+0.782 → ≤2017:+0.793，达 era-matched +0.544 的档位 = ≤2013（插值 2012.6 年），达 family +0.814 的档位 = 未达（到最宽窗仍差 +0.022）；logreg 可评的 8 个格中，锚为正且在窗内达 era 水平 3 个、达 family 水平 2 个；ertapenem 首次可评档 = ≤2015。更要紧的是：Δ 沿窗的增长里，presence 基线的塌陷与嵌入臂的上升各占一份（§3.3），而 ≤2015 之后训练窗已经吞掉 test 侧多数基因组（§1），所以「窗放大到某年就追平 era/family」不是预警能力的成长，而是预警口径本身被稀释。

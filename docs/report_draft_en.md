@@ -39,16 +39,24 @@ IQR −0.04~+0.04, range −0.49~+0.45) — per-assay selection is mandatory and
 no universal winner exists.
 **(3) Mechanistic interpretation is a real deliverable:** the case effect is
 combination-background dependent (isolated D178Y is scored non-beneficial by
-every scorer, while KPC-31 = D178Y+H272Y tops the ProSST panel at +0.205);
+every scorer; erratum `prosst_untied_head_2026-11-02`: the legacy claim "KPC-31 =
+D178Y+H272Y tops the ProSST panel at +0.205" is retired — it came from the
+random-LM-head run, tied ProSST scores KPC-31 at −0.374 / 42.5 pct / rank 134, so
+the combination-background reading now rests on the dllr and clinical-evidence
+lines, not on ProSST panel "top tier");
 multitask heads systematically over-predict the "CAZ-AVI-R ∧ meropenem-S"
 trade-off (18.16%±2.42pp predicted, 3-seed mean±std, vs 0/46 observed); sparse autoencoders on 342
 alleles learn family-level, not functional, features. **(4) Clinical-facing
 workflow demonstrated:** zero-shot triage of rule-library-outside bla alleles
 places RED alerts on known resistance determinants (CTX-M-178/255, the same
 G239S in two genetic backgrounds, family percentile 0.98); and ESM3-generated
-candidate **S181T survives triple independent verification** (score
-recomputation to 1e-5, top-0.5% on the 6B full scan, ProSST p97.4, no
-counter-evidence in the literature) — G5 dual verdict: the generative line is
+candidate **S181T now rests on two independent axes** (score recomputation to
+1e-5, top-0.5% on the 6B full scan, no counter-evidence in the literature): the
+third axis has **flipped** — the legacy structural score "ProSST p97.4 /
++0.764249" was a random-LM-head artifact, and the tied rerun on m3 gives S181T
+**−1.168691**, below the WT anchor (0) and only 25.8 pct (rank 174/233) in the
+tied clinical panel, the lowest of the four folded variants (erratum
+`prosst_untied_head_2026-11-02`) — G5 dual verdict: the generative line is
 formally retained for **exploratory hypothesis generation**, while
 **validated/adopted design is NO-GO** (S181T stays the sole wet-lab candidate,
 `candidate, not validated`; multi-model scoring does not replace experiments).
@@ -244,7 +252,7 @@ three winning cells, post-hoc analysis.
 | Evidence | Number |
 |---|---|
 | TEM-1 assays (ΔSpearman, 6B−ESM2) | +0.020/+0.020/+0.056/+0.026, all CI_lo > 0 (G3a 8/8) |
-| KPC-2 full-scan AUROC (37 beneficial) | 6B **0.758** > 600M 0.734 > ESM2 0.706 > ProSST 0.461 |
+| KPC-2 full-scan AUROC (37 beneficial) | 6B **0.758** > 600M 0.734 > ProSST **0.709 [0.646, 0.770]** (tied) > ESM2 0.706 — erratum `prosst_untied_head_2026-11-02`: legacy ProSST 0.461 [0.369, 0.551] came from a randomly initialized LM head and is retired; ProSST moves from "weakest / near-random" to **mid-upper** |
 | Cross-protein subset (12 assays, incl. 6B) | AMR enzymes: 6B dominant; human: reversal (HRAS 0.500→0.364→0.276) — "bigger=universal" falsified |
 | Full-library scan (189 assays, 600M vs ESM2) | **Near-tie, slightly positive**: median Δ +0.006 (TOST equivalence not established, 90% CI [−0.001,+0.011] marginally crosses the bound), win rate 53–58%, range −0.49~+0.45; the human_viral group CI leans positive — the subset's "human reversal" is a heavy-tail artifact, not the library-wide pattern |
 | Pipeline external validation | 189/189 assays matched to the official ProteinGym v1.3 leaderboard: Spearman 0.88 (ESM2) / 0.81 (600M), median bias ≈0.0005, 65% of assays within |Δρ|≤0.01; the library-wide tie holds on official numbers (Δ correlation 0.84, sign agreement 90.5%); official library mean for ESMC is 0.405 — identical to our pipeline |
@@ -292,30 +300,54 @@ bounds (pre-registered: 10 seeds, ±0.02).
 
 ### 4.4 Mechanistic interpretation — the KPC × CAZ-AVI case study
 - **Epistasis demonstrated:** isolated D178Y ranks low in every sequence scorer
-  and ProSST (6B rank 4,840/5,567), while combination allele KPC-31 tops the
-  ProSST panel (+0.205; KPC-3 = H272Y only, −0.069). The unit of early warning
-  is the allele combination, not the single mutation.
+  and in tied ProSST (6B rank 4,840/5,567; ProSST tied rank 1,800/5,567 — the
+  legacy 5,215/5,567 came from the random LM head and its "dead-last" wording is
+  retired, the direction is unchanged), while combination allele KPC-31 (D178Y +
+  H272Y) sits at only −0.374 / 42.5 pct / rank 134 in the ProSST panel and KPC-3
+  (H272Y only) at −0.914 / 30.0 pct (erratum `prosst_untied_head_2026-11-02`:
+  the legacy "+0.205 top of the panel" is retired; KPC-31 still outranks KPC-3,
+  but the panel-level "case discrimination" claim no longer holds — the
+  combination-background reading rests on clinical literature, KPC-31 being a
+  documented CAZ-AVI escape allele, and on the dllr evidence line). The unit of
+  early warning is the allele combination, not the single mutation — unchanged.
 - Rules win the case cell (presence logreg 0.968 vs fine-tuned head 0.912).
 - Boltz-2: 18/18 ipTM ≥0.91; D178Y-carrying alleles show negative Δ, but the
   KPC-3 control is of the same magnitude — "direction-compatible, not
   mutation-specific".
 - Scorer routes measure different things: masked-marginal scores rank
-  monotonically on DMS gold standards; ProSST is near-random on DMS (0.461) yet
-  discriminative on the clinical allele panel — reported side by side.
+  monotonically on DMS gold standards (6B > 600M > ESM2); the structural-token
+  route (ProSST) reaches AUROC 0.709 on the tied definition — mid-upper, above
+  ESM2 0.706 and below 600M/6B, no longer "near-random" (erratum
+  `prosst_untied_head_2026-11-02`; the legacy clause "yet discriminative on the
+  clinical allele panel" is retired along with the KPC-31 top-tier claim) —
+  reported side by side, not reconciled.
 
 ### 4.5 Clinical-facing workflow and design outlook
 **Novel-allele triage demo** (`results/novel_allele_triage/`): 11 bla alleles
 outside the rule library / training set, ranked within-family; all RED alerts
 land on known resistance determinants (CTX-M-178/255, the same G239S in two
-backgrounds, percentile 0.98; KPC-31 anchor 0.92; KPC-33 0.89); indel alleles
+backgrounds, percentile 0.98; KPC-31 anchor 0.92; KPC-33 0.89 — the primary
+triage criterion is the dllr family percentile, unaffected by erratum
+`prosst_untied_head_2026-11-02`; only the in-table ProSST percentile column is
+superseded by `results/novel_allele_triage/demo_table_tied.csv`); indel alleles
 carry underestimation flags; explicitly not a prospective validation.
 
 **ESM3 generative design (G5 dual verdict: GO for exploratory hypothesis
 generation; NO-GO for validated/adopted design):**
 96 generated → 13 passed gates; **S181T** survives independent recheck — 12/12 score
 recomputation agreement (1e-5), top-0.5% on the 6B scan (28/5,567; T is the
-best of 19 substitutions at S181), ESMFold2+ProSST +0.7642 (panel p97.4, above
-KPC-31), no S181 substitution recorded in the literature (no counter-evidence).
+best of 19 substitutions at S181); the structural axis has **flipped** — the
+legacy "ESMFold2+ProSST +0.7642 (panel p97.4, above KPC-31)" was a random-LM-head
+artifact, and the tied rerun on m3 (`results/prosst_design_check/scores_tied.csv`,
+head sha `42146fdf9793…`, byte-identical to the m4 tied artifacts) puts S181T at
+**−1.168691**: below the WT anchor (0) and only **25.8 pct / rank 174/233** in the
+tied clinical panel, the lowest of the four folded variants (W164Y −0.379262 →
+**+1.481731**, 73.4 pct, now the highest; D175K +0.050263 → **−1.074951**, 27.5
+pct). The "triple independent verification" claim therefore reduces to **two
+axes plus the absence of literature counter-evidence**, and the positive
+structural support is gone — which if anything **strengthens** the adopted-design
+NO-GO: S181T's only structural endorsement was an artifact (erratum
+`prosst_untied_head_2026-11-02`).
 **Exploratory GO:** the generative line is formally retained as a low-cost
 exploratory tool for outlook sections and future candidate generation
 (96→13 gate passage and the sole dual-scorer-positive S181T support this use).
@@ -357,7 +389,9 @@ scale-based prescription survives the full library.
 No prospective window exists (BV-BRC 2024+ empty); time split is a retrospective
 boundary simulation. ESMC homologs may occur in pretraining corpora (G3a read as
 upper bound). CAZ-AVI case cell n=49, excluded from the fine-tuning main table
-by design. ProSST G3b CI unified at B=10,000 (0.461 [0.369, 0.551]); presence logreg is well calibrated (mean ECE 0.039). Boltz-2 affinity
+by design. ProSST G3b CI is reported at B=10,000 on the tied LM head (0.709
+[0.646, 0.770]; erratum `prosst_untied_head_2026-11-02` retires the legacy
+untied-head value 0.461 [0.369, 0.551] as irreproducible); presence logreg is well calibrated (mean ECE 0.039). Boltz-2 affinity
 heads are OOD for covalent/hydrolysable ligands. SAE result is a hard negative
 at 342 training sequences. Novel-allele triage is a workflow demonstration, not
 prospective validation. S181T is a computational candidate without wet-lab data.

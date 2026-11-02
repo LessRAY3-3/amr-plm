@@ -94,5 +94,8 @@
     "delta_family_era_matched_shv": "99f60ac9c55423d274f235d58d64264baca20d417c9e4dc715c1fe27ffffc232",
     "split_family_era_matched_tem": "a0712c98b89efbae9cfd0a47b461395af692cad4ccf50ee8de8a254cef85d412",
     "delta_family_era_matched_tem": "99f60ac9c55423d274f235d58d64264baca20d417c9e4dc715c1fe27ffffc232"
-  }
+  },
+  "rf_canonical_status": "m4_local_stand_in_superseded_by_canonical_win4070 (2026-11-02)",
+  "canonical_dir": "results/rescue_dose_response_canonical",
+  "reconciliation": "results/rf_canonical_v20261102/RECONCILIATION.md"
 }

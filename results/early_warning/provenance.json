@@ -249,5 +249,8 @@
     "era_quality_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning/era_quality.csv",
     "figure": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning/fig_early_warning.png",
     "report": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning/early_warning.md"
-  }
+  },
+  "rf_canonical_status": "m4_local_stand_in_superseded_by_canonical_win4070 (2026-11-02)",
+  "canonical_dir": "results/early_warning_canonical",
+  "reconciliation": "results/rf_canonical_v20261102/RECONCILIATION.md"
 }

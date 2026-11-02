@@ -234,5 +234,8 @@
     "indel columns are not in needed.subs and stay unscored (zs_06 convention)",
     "scheme prefix indep_ in entry names is the zs_09 taxonomy requirement; these are annotation scores, not masked marginals",
     "no git commit (task red line)"
-  ]
+  ],
+  "rf_canonical_status": "struct allele scores verified machine-independent: recomputed on win4070 2026-11-02, byte-identical to the tables used by the m4-local D4 run",
+  "canonical_check_dir": "results/zs_rescue_struct_canonical",
+  "reconciliation": "results/rf_canonical_v20261102/RECONCILIATION.md"
 }

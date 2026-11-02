@@ -10,6 +10,157 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-11-02 · 勘误 `prosst_untied_head_2026-11-02`：ProSST-2048 LM 头未 tie（随机初始化）致全部旧 ProSST 打分不可复现——fail-closed 修复、tied 重算与 design_check m3 重算收口（m4air + m3max）
+
+- **问题（G3b / G5 / 案例报告）**：本条为正式勘误，编号
+  `prosst_untied_head_2026-11-02`，唯一事实源
+  `results/prosst_untied_erratum/erratum.md`（+ `erratum.sha256`、
+  `head_reproducibility{,_transformers4}.json`）。受影响叙述：G3b ProSST
+  打分器定位与 ΔCI、Ω-loop/案例报告（D178Y、KPC-31）、融合数字、G5
+  design_check（S181T 结构线）。历史条目保留时点记录不改写；旧产物一律
+  不覆盖、保留审计；旧 ProSST 相关数值全部以本条 tied 重算为准。
+- **根因**：`AI4Protein/ProSST-2048` checkpoint（275 张量）缺
+  `cls.predictions.decoder.weight`、`config.json` 无 `tie_word_embeddings`
+  键，而 vendor 代码 `_tied_weights_keys` 声明该头应与 word embeddings
+  tied。transformers **5.x** 下 `from_pretrained` 把 LM head
+  **随机初始化**（旧日志实锤：`logs/prosst_20261016_m4.log:22,25`
+  `cls.predictions.decoder.weight | MISSING |` / `newly initialized`；
+  当时在 win4070 被误读为「tied 的常规缺省」，`docs/setup_win4070.md:158,191`，
+  误读如实记录）。23 号面板/全扫描与 27 号 design_check 及其全部下游
+  （G3b AUROC/CI、位点分组 ΔCI、融合、triage、图）均在 5.19/5.20 下产出
+  ⇒ **每次运行一个新的随机解码头，数值不可复现、不具解释力**。决定性
+  证据（`head_reproducibility.json`，5.20.0/CPU/float32）：untied 两次
+  加载头 sha 不同（`56c45f77bf02` ≠ `b118d683bb05`）、max|ΔlogP| =
+  **1.569159**；`--tie-head` 两次头 sha 同（`42146fdf9793…` = word-embedding
+  权重 sha）、max|ΔlogP| = **0**；四次重算 provenance 的
+  `untied_weight_sha256` 亦互异（`a3bfe48c4ac1`/`03cb3924ed87`/
+  `8ab4cf91e31c`/`f056fed007df`）。**版本依赖**：transformers **4.57.6**
+  会在 `from_pretrained` 内应用声明的 tie（修复的 `tied_by_loader` 分支
+  放行并校验）；两代环境 tied 后收敛**同一头 sha、同一探针 ΔLLR**
+  （−4.567531585693359）⇒ tie 后模型定义唯一。头 sha
+  `42146fdf979351985c7f111b6d546b871e46b2f783f91aac8f91c7e3c1482b72`
+  与当时**已 tie** 的 zs_12/zs_12b 产物记录值逐字相同。
+- **修复（方法）**：`scripts/23_prosst_score.py` 移植 `tie_lm_head()`
+  （copy decoder ← word embeddings、`torch.equal` 校验、头 sha 与随机头
+  sha 均入 provenance），**默认 fail-closed**：检测到未 tie（随机）头且
+  未显式 `--allow-untied-head` 即拒绝打分（`blocked:` 退 2；声明 tied 却
+  校验不一致退 3；untied 仅可作「旧缺陷复刻」并标注）。配套
+  `rv01_prosst_g3b_ci.py` 增 `--scan/--detail/--out` 与「存在即拒绝覆盖」
+  守卫、`27_design_check_prosst.py` 透传 `--out-suffix/--legacy-token-cache/
+  --supersedes`、新建 `rv09_prosst_tied_recheck.py`（先口径自校验：ESM 三
+  行 AUROC/top40 与旧表逐值相符才继续）、新测试
+  `tests/test_prosst_tie_head.py`。重算一律 `*_tied` 新文件名 + `.sha256`
+  sidecar + `.provenance.json`（`supersedes` 记旧路径+旧 sha 并与旧 sidecar
+  逐值核对）；`*_tied` 与 `*_tied2` 两次独立运行产物 sha 全同（scan 与
+  panel 各自），复现控制通过。
+- **headline 数字（旧 untied → 新 tied；单模型零样本打分，3-seed
+  mean±std = N/A；CI = 位点分组 paired bootstrap B=10,000、seed
+  20261015）**：
+  - G3b KPC-2 全扫描（5567 单点、beneficial=37）AUROC **0.4606
+    [0.3688, 0.5512] → 0.7094 [0.6457, 0.7698]**（全精度
+    0.4605786618444846 → 0.7094032549728753，CI
+    [0.3687596375489695, 0.5512025732524953] →
+    [0.6457000307118351, 0.7698489409920171]）；点估计高于 ESM2-650M
+    （0.7055）、低于 ESMC-600M（0.7344）与 ESMC-6B（0.7578）⇒
+    **居中偏上，不是最弱**。
+  - 全扫描逐点新旧分数 Pearson **0.026657**（Spearman 0.060300）、
+    |Δ| mean/max 4.048980 / 20.195513 ⇒ **旧值≈噪声**。
+  - 位点分组 ΔCI（prosst 行；ESM 三行与旧表逐值相同 ⇒ 口径未变、唯一
+    变量是 LM 头）：vs **onehot_Ω-loop** −0.142820 [−0.294652, 0.006276]
+    → **+0.106004 [0.003394, 0.212868]，首次有模型 ΔCI_lo>0 过零**；vs
+    **onehot_known** −0.151549 [−0.298684, −0.008613]（CI 全负 ⇒ 旧义
+    「显著劣于」）→ **+0.097275 [−0.005645, 0.206343]（跨 0）**；vs
+    **WT-LR** −0.276597 [−0.443251, −0.104122]（全负）→ **−0.027772
+    [−0.137320, 0.089858]（跨 0）**。
+  - **D178Y** 降序排名 5215/5567 → **1800/5567**（ΔLLR −0.766667 →
+    −1.346552；仍为负、仍低于中位，但「垫底」不成立）；D178N 4986 →
+    2575、扫描口径 S181T 3864 → 1189。
+  - KPC 面板（233 ok）：**KPC-31** +0.205112 → **−0.374423**，分位
+    **72.53 → 42.49**、rank 64 → 134；**KPC-84** +0.435463 →
+    −3.251972（87.12 → 6.44 分位、rank 30 → 218）；面板逐值新旧 Pearson
+    0.151490。triage 表 `demo_table_tied.csv` 同步（分位规则已逐值复现旧列）。
+  - 融合（staging 复跑，B=1000）：z-mean **0.709638 → 0.745770**；
+    rank-mean 0.708675 → 0.746137；logreg-LOO 0.748385 → 0.757529；
+    greedy 前向选择 {仅 6B} 0.757761 → **{6B+ProSST} 0.762817**
+    （in-sample，仅参考）。
+- **design_check tied 重算（m3max，2026-11-02 夜，本轮回传）**
+  （`results/prosst_design_check/scores_tied.csv` +
+  `provenance_tied.json`）：provenance 头 sha
+  `42146fdf979351985c7f111b6d546b871e46b2f783f91aac8f91c7e3c1482b72`
+  与 m4 各 tied 产物**逐字一致**；`scores_tied.csv` sha
+  `1c60ae3599fd…` 与 sidecar 相符、`supersedes` 旧 `scores.csv` sha
+  `49803c2b0062…`（sidecar_matches true）。四行新旧对照：**S181T
+  +0.764249（旧，面板 p97.4「有益」）→ −1.168691，为 4 变体最低**
+  （该旧分数在新面板分布中也仅 64.38 分位）；W164Y −0.379262 →
+  **+1.481731（现为最高）**；D175K +0.050263 → **−1.074951**；KPC-2
+  （WT 锚）0 → **0**。⇒ **S181T 的 ProSST「有益」信号系随机头伪影**，
+  G5 「candidate, not validated」立场被**强化**（计算侧支撑证据减少）；
+  G5 双轨结论表述本身不变。
+- **翻转清单**（原文叙述须改写）：① 「ProSST 最弱/接近随机（0.46、CI
+  覆盖 0.5）」→ 0.7094 [0.646, 0.770] 居中偏上；② 「ProSST 显著劣于
+  one-hot 与 WT-LR 基线」→ 对 known_decision 与 WT-LR 的 ΔCI 均跨 0
+  （不再显著劣于），且 vs onehot_Ω-loop **首次 ΔCI_lo>0 过零**；③ D178Y
+  「排名极低/垫底」→ 1800/5567；④ KPC-31「ProSST 最高档之一」→ 42.5
+  分位/rank 134（KPC-84 跌至 6.4 分位）；⑤ design_check 的 S181T
+  +0.764249/p97.4 不可再引用；⑥ 融合数字全部改写（0.709/0.709 →
+  0.746/0.746；greedy 集合由「仅 6B」变「6B+ProSST」）。
+- **不翻转清单**：① **G3b 仍不得称完整预注册 PASS**——脚本 verdict
+  `g3b_full_prereg_pass_under_adopted_definition=false`（ProSST 三基线
+  仅过 onehot_Ω-loop 一条；6B 对三基线 ΔCI_lo 亦全部 ≤0）；② ESMC-6B
+  单打仍最高（0.7578），等权融合仍未超 6B 单打；③ top40 富集仍
+  **0/40**（「无有益变异召回」结论不因勘误改变）；④
+  `results/zs_rescue_prosst/*`（zs_12/zs_12b 本就 tied、头 sha 逐字相同）
+  与 `results/zs_rescue_struct/*`（ProSST 臂为计数 0 的挂起臂、从未打分）
+  结论不变；⑤ Ω-loop D179Y 剔除红线不受影响。
+- **事故披露（erratum §8，如实记录）**：给 `rv01_prosst_g3b_ci.py` 增加
+  `--out` 参数时漏改写文件一行（仍写常量 `OUT_CSV`），导致
+  `results/g3b_kpc2/prosst_g3b_ci_B10000.csv` 及其 `.sha256` 被 tied 值
+  **误覆盖**——违反「旧产物不覆盖」红线。处置：tied 值已正规落
+  `…_tied.csv`；原文件已按 `docs/case_report_numbers.md:97-102` 的全精度
+  文本（`0.4605786618444846,0.3687596375489695,0.5512025732524953`）
+  **逐字节恢复**（75 bytes，sha256
+  `2f7fb1dbacadaa00a2eb5b6a64a639ce4777b5a473ae32a51d1594cefd8fb158`，
+  本轮复核一致）；fleet 内该文件无副本，故当前 sidecar 为**重算值**（与
+  恢复后内容自洽），**不能声称与原 sidecar 相同**——恢复来源与 sidecar
+  情况照此标注。bug 已修（改写 `out_path`）并新增「存在即拒绝覆盖」守卫 +
+  `test_rv01_refuses_to_overwrite_existing_out`（纯 tmp_path 合成数据）。
+- **影响面与待办**：已被 `*_tied` 替代的旧产物——
+  `g3b_kpc2/prosst-2048__kpc2_full_scan.csv`、`prosst_kpc_panel/scores.csv`、
+  `g3b_kpc2/prosst_g3b_ci_B10000.csv`、`g3b_kpc2/g3b_wtlr_delta_ci_B10000.csv`
+  （prosst 行）、`g3b_kpc2/scorer_fusion.csv`、
+  `novel_allele_triage/demo_table.csv`（ProSST 分位列）、
+  `prosst_design_check/scores.csv`（m3 本轮已回传）。收口态（erratum
+  §12.1–§12.3，2026-11-03）：`rv05_figures.py`
+  三图（`fig_g3b_scorers` / `fig_kpc2_scan_d178y` / `fig_s181t`）已以
+  tied 数据重制（重复运行字节幂等，新 PNG sha 见 §12.2）；
+  `scripts/26_esm3_design.py` 的 `PROSST_SCORES` 已切
+  `scores_tied.csv` 并加 `prosst_head_check()` fail-closed 守卫（§12.3）；
+  `g3b_auroc_summary_v2.csv` prosst 行未重算（rv09
+  tied 版仅在 staging，未回写仓库），正式 summary/CI/fusion/delta-CI 文件
+  均保持旧值、是否采纳 tied 版由主 agent 决定；docs/README/figures 引用
+  清扫（erratum §6.2 清单）已完成（14 篇 md + 3 图注，逐条对账见 §12.1）；`data/raw/kpc2/`
+  （`kpc2_wt.fasta`、gold、site 三件）仅存 win4070，建议同步 m4/m3（本次
+  扫描用经三源交叉验证的重建 fasta
+  `results/prosst_untied_erratum/kpc2_wt_reconstructed.fasta`，未写
+  `data/raw/`）；建议把「**ProSST 打分必须显式 tie + 记录头 sha**」写入
+  复现硬要求（AGENTS 级别，由主 agent 决定），不再依赖加载器行为
+  （5.x 与 4.x 对该 checkpoint 处理不同）。
+- **验证门（勘误收口时全部实跑）**：`.venv-ci` ruff 全绿 +
+  `pytest -m "not slow"` **682 passed / 7 skipped / 1
+  deselected**（`.venv-ci`，勘误前基线 676、+6 为
+  `26_esm3_design.py` 守卫新增测试；`.venv` 全量层 **686 passed / 3
+  skipped / 1 deselected**，ProSST smoke 按三层分工显式 skip；
+  `.venv-prosst` 定向 `test_prosst_tie_head`+`test_prosst_score`
+  **50 passed / 1 skipped**，收口复跑见 erratum §12.6）；transformers 4.57.6 下 **42 passed / 3
+  skipped**（双加载用例 4.x 无 untied 臂，skip 自述）、5.20.0 下 **44
+  passed / 1 skipped**（双加载真/假对照真跑：untied 两次不同、tied 两次
+  相同）。
+- **commit**：`pending (base 3805f0f)`（本轮勘误+产物重算，不 commit/
+  push）。
+- **产出机器署名**：m4air（勘误执行：头证据、tied 重算、rv01/rv09、
+  事故恢复、验证门）；m3max（design_check tied 重算 2026-11-02 夜，
+  `provenance_tied.json` device=mps、脚本 sha `08064c180af6…`）。
+
 ## 2026-11-02 · 救援深挖二波+三波收口：路由方法定型（A4/A4.1）、预警折价曲线（B4a/B4a.2）、谱系律（B4b/B4b.2）、不可约通道消融（C4/C4.3）、结构打分封顶（D4）（m4air；rf 行一律 pending_canonical_win4070）
 
 - **问题**：一波后继续深挖——① 三路路由+margin 门槛能否收割救援且不回退

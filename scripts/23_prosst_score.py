@@ -17,6 +17,32 @@ structure embedding is undefined, so the planned foldseek wiring was replaced
 with the official GVP quantizer. ``foldseek`` is still reported by ``--check``
 for provenance but is NOT required for this chain.
 
+LM head tying (erratum 2026-11-02): the released ``AI4Protein/ProSST-2048``
+checkpoint ships 275 tensors but NOT ``cls.predictions.decoder.weight``, and
+its config carries no ``tie_word_embeddings`` flag, so ``from_pretrained``
+initialises that head randomly on every load (``initializer_range`` normal).
+The vendor modelling code lists the decoder in ``_tied_weights_keys`` and says
+"the output weights are the same as the input embeddings", so an untied load
+turns every masked-LM log-prob into a draw from a random matrix — two loads of
+the same weights moved one logP by 1.39 nat and two panel-scale runs disagreed
+on allele ΔLLR by up to 2.21 (results/zs_rescue_prosst/zs_rescue_prosst.md
+§3.1). ``ProSSTScorer`` therefore ties the decoder to the input embeddings
+after loading and verifies the tie element-wise (fail-closed); pass
+``--allow-untied-head`` only to reproduce that legacy defect for the erratum
+evidence. Products written after the fix must say so (``--out-suffix`` +
+provenance ``lm_head`` block) and never overwrite a pre-fix file.
+
+This is version-dependent, not model-dependent: transformers <5 applies the
+declared tie inside ``from_pretrained`` (the decoder is then the *same tensor
+object* as the input embeddings, so it never appears in ``named_parameters()``),
+while transformers 5.x leaves it a separate random tensor. ``ProSSTScorer``
+handles both — it ties when there is a head to tie (``lm_head=tied``) and only
+verifies object identity/equality when the loader already tied it
+(``lm_head=tied_by_loader``); both give the same head sha256
+``42146fdf97935198…``. The pre-fix artifacts were produced under 5.x (see the
+``cls.predictions.decoder.weight | MISSING |`` load report in
+``logs/prosst_20261016_m4.log``), which is why they are not reproducible.
+
 Outputs:
   results/prosst_kpc_panel/3di_cache/<variant>.json   quantizer tokens (cached;
       name kept from the stage-5 plan; contents are GVP tokens, see "quantizer"
@@ -27,12 +53,17 @@ Outputs:
   results/g3b_kpc2/prosst-2048__kpc2_full_scan.csv    KPC-2 full scan in the
       zs_01 schema so zs_02 --task g3b recomputes AUROC for all four scorers
       with the identical gold-standard口径 (data/raw/kpc2 gold, seed 20261015)
+  ``--out-suffix S`` writes ``scores{S}.csv`` / ``prosst-2048__kpc2_full_scan
+  {S}.csv`` + ``provenance{S}.json`` instead (used by the untied-head erratum;
+  an existing file is never overwritten unless ``--allow-overwrite``)
 
 Usage:
   python scripts/23_prosst_score.py --check
+  python scripts/23_prosst_score.py --self-check-head    # tied vs untied loads
   python scripts/23_prosst_score.py --limit 5            # panel smoke
   python scripts/23_prosst_score.py                      # full panel
   python scripts/23_prosst_score.py --scan-kpc2          # DE full scan (G3b)
+  python scripts/23_prosst_score.py --scan-kpc2 --out-suffix _tied   # erratum
 """
 from __future__ import annotations
 
@@ -69,6 +100,25 @@ FOLDSEEK_NOTE = (
 CLS_ID, EOS_ID, MASK_ID = 1, 2, 24
 SS_WRAP_CLS, SS_WRAP_EOS, SS_TOKEN_OFFSET = 1, 2, 3
 
+# LM-head tying (see module docstring) and the erratum it caused
+LM_HEAD_DECODER_SUFFIX = "cls.predictions.decoder.weight"
+LM_HEAD_EMBEDDINGS_SUFFIX = "word_embeddings.weight"
+LM_HEAD_DECODER_MODULE_SUFFIX = "cls.predictions.decoder"
+LM_HEAD_EMBEDDINGS_MODULE_SUFFIX = "word_embeddings"
+UNTIED_HEAD_DEFECT = (
+    "checkpoint omits cls.predictions.decoder.weight and config sets no "
+    "tie_word_embeddings, so from_pretrained initialises it randomly; vendor "
+    "code intends it tied to word_embeddings (_tied_weights_keys)"
+)
+LOADER_TIED_HEAD_NOTE = (
+    "this transformers release applies ProSSTForMaskedLM._tied_weights_keys "
+    "during from_pretrained, so the decoder IS the input-embedding tensor "
+    "(identity verified before scoring) and no copy was needed"
+)
+#: head states that may be scored on; anything else stops the run
+TIED_HEAD_STATUSES = ("tied", "tied_by_loader")
+ERRATUM_ID = "prosst_untied_head_2026-11-02"
+
 # GVP quantizer hyper-parameters, copied verbatim from
 # prosst/structure/get_sst_seq.py SSTPredictor.__init__ defaults
 GVP_NODE_IN_DIM = (20, 3)
@@ -92,6 +142,16 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _pkg_version(name: str) -> str:
+    """Installed version of a heavy dependency, without importing it."""
+    from importlib.metadata import PackageNotFoundError, version
+
+    try:
+        return version(name)
+    except PackageNotFoundError:
+        return "absent"
 
 
 def read_fasta_records(path: Path) -> dict[str, str]:
@@ -125,8 +185,8 @@ def read_fasta_record(path: Path, seq_id: str) -> str:
     return records[seq_id]
 
 
-def load_kpc2_wt() -> str:
-    records = read_fasta_records(KPC_WT_FASTA)
+def load_kpc2_wt(path: Path | None = None) -> str:
+    records = read_fasta_records(Path(path) if path is not None else KPC_WT_FASTA)
     seq = records.get("KPC-2") or next(iter(records.values()))
     if len(seq) != 293 or seq[177] != "D":
         raise SystemExit(
@@ -218,6 +278,163 @@ def mutations_from_alignment(
 def tokenize_structure_sequence(tokens: list[int]) -> list[int]:
     """Official wrap: [1, tok+3 ..., 2] (proteingym_benchmark.py)."""
     return [SS_WRAP_CLS, *[t + SS_TOKEN_OFFSET for t in tokens], SS_WRAP_EOS]
+
+
+def lm_head_tie_plan(params: dict) -> dict:
+    """Locate the MLM decoder + input-embedding tensors in a named-parameter map.
+
+    Pure (no torch) so the fail-closed guards are testable in the CI layer.
+    ``params`` maps parameter name -> tensor (anything with a ``.shape``).
+    """
+    dec_key = next((k for k in params if k.endswith(LM_HEAD_DECODER_SUFFIX)), None)
+    emb_key = next((k for k in params if k.endswith(LM_HEAD_EMBEDDINGS_SUFFIX)), None)
+    if dec_key is None or emb_key is None:
+        raise SystemExit(
+            "cannot locate MLM head / input embeddings for tying "
+            f"(decoder={dec_key}, embeddings={emb_key})"
+        )
+    dec_shape = tuple(params[dec_key].shape)
+    emb_shape = tuple(params[emb_key].shape)
+    if dec_shape != emb_shape:
+        raise SystemExit(
+            f"cannot tie MLM head: decoder {dec_shape} != word_embeddings {emb_shape}"
+        )
+    return {"decoder_key": dec_key, "embeddings_key": emb_key,
+            "decoder_shape": list(dec_shape)}
+
+
+def sha256_tensor(tensor) -> str:
+    """sha256 over the float32 bytes of a parameter (provenance fingerprint)."""
+    h = hashlib.sha256()
+    h.update(tensor.detach().float().cpu().numpy().tobytes())
+    return h.hexdigest()
+
+
+def untied_head_is_random(model, torch_mod=None) -> bool:
+    """True when the decoder still looks freshly initialised (not tied)."""
+    torch = torch_mod if torch_mod is not None else _load_torch()[0]
+    params = dict(model.named_parameters())
+    plan = lm_head_tie_plan(params)
+    return not torch.equal(params[plan["decoder_key"]], params[plan["embeddings_key"]])
+
+
+def loader_tied_head_report(model, torch_mod) -> dict:
+    """Verify a head that the loader already tied, instead of copying anything.
+
+    transformers <5 applies ``_tied_weights_keys`` inside ``from_pretrained``, so
+    the decoder holds the *same* tensor object as the input embeddings and never
+    appears as a separate entry in ``named_parameters()`` — ``lm_head_tie_plan``
+    therefore finds no decoder to tie. There is nothing to copy, but the head is
+    still proven (object identity, else element-wise equality) before any score
+    is trusted, with the same fail-closed behaviour as ``tie_lm_head``.
+    """
+    head = None
+    emb = None
+    for name, module in model.named_modules():
+        weight = getattr(module, "weight", None)
+        if weight is None:
+            continue
+        if name.endswith(LM_HEAD_DECODER_MODULE_SUFFIX):
+            head = (name, weight)
+        elif name.endswith(LM_HEAD_EMBEDDINGS_MODULE_SUFFIX):
+            emb = (name, weight)
+    if head is None or emb is None:
+        raise SystemExit(
+            "cannot verify the MLM head: decoder or input-embedding module "
+            f"not found (decoder={head is not None}, embeddings={emb is not None})"
+        )
+    dec_name, dec = head
+    emb_name, emb_w = emb
+    if tuple(dec.shape) != tuple(emb_w.shape):
+        raise SystemExit(
+            f"MLM head is not tied: decoder {tuple(dec.shape)} "
+            f"!= word_embeddings {tuple(emb_w.shape)}"
+        )
+    if dec is not emb_w and not torch_mod.equal(dec, emb_w):
+        raise SystemExit(
+            "MLM head is a separate untied tensor and this loader did not apply "
+            "the declared tie — refusing to score a random decoder"
+        )
+    return {
+        "status": "tied_by_loader",
+        "decoder_key": f"{dec_name}.weight",
+        "embeddings_key": f"{emb_name}.weight",
+        "decoder_shape": list(tuple(dec.shape)),
+        "weight_sha256": sha256_tensor(dec),
+        "reason": LOADER_TIED_HEAD_NOTE,
+    }
+
+
+def _scored_head_report(model, torch_mod, *, tie_head: bool = True) -> dict:
+    """Tie by default; with tie_head=False describe (and require) the legacy head."""
+    params = dict(model.named_parameters())
+    try:
+        plan = lm_head_tie_plan(params)
+    except SystemExit as exc:
+        # No separate decoder parameter in named_parameters(): transformers<5
+        # already tied it at load. Verify that tie rather than refusing to score.
+        if "decoder=None" not in str(exc):
+            raise
+        if not tie_head:
+            raise SystemExit(
+                "--allow-untied-head asked for the legacy (random) decoder but "
+                "this loader ties the head at load — nothing to reproduce, "
+                "refusing to score"
+            ) from exc
+        return loader_tied_head_report(model, torch_mod)
+    if tie_head:
+        return tie_lm_head(model, torch_mod=torch_mod)
+    if untied_head_is_random(model, torch_mod=torch_mod):
+        return {
+            "status": "untied_legacy",
+            "decoder_key": plan["decoder_key"],
+            "embeddings_key": plan["embeddings_key"],
+            "decoder_shape": plan["decoder_shape"],
+            "weight_sha256": sha256_tensor(params[plan["decoder_key"]]),
+            "reason": UNTIED_HEAD_DEFECT,
+        }
+    raise SystemExit(
+        "--allow-untied-head asked for the legacy (random) decoder but the "
+        "head is already tied — nothing to reproduce, refusing to score"
+    )
+
+
+def tie_lm_head(model, torch_mod=None) -> dict:
+    """Point the MLM decoder at the checkpoint's input embeddings. Fail-closed.
+
+    Ported from ``scripts/zs_12_prosst_allele_scores.py`` (agent-258, 2026-11-02):
+    ``AI4Protein/ProSST-2048`` ships 275 tensors but NOT
+    ``cls.predictions.decoder.weight`` and its config carries no
+    ``tie_word_embeddings``, so ``from_pretrained`` leaves that head randomly
+    initialised on every load — every masked-LM log-prob becomes a draw from a
+    random matrix (two loads moved one logP by 1.39 nat; two full panel-scale
+    runs disagreed on allele ΔLLR by up to 2.21). The vendor modelling code
+    intends the head tied (``_tied_weights_keys``), so tying restores
+    bit-reproducibility. Raises ``SystemExit`` unless the tie is verified
+    element-wise after the copy.
+    """
+    torch = torch_mod if torch_mod is not None else _load_torch()[0]
+    params = dict(model.named_parameters())
+    plan = lm_head_tie_plan(params)
+    dec, emb = params[plan["decoder_key"]], params[plan["embeddings_key"]]
+    before = sha256_tensor(dec)
+    with torch.no_grad():
+        dec.copy_(emb.detach().to(device=dec.device, dtype=dec.dtype))
+    live = dict(model.named_parameters())[plan["decoder_key"]]
+    if not torch.equal(live, emb):
+        raise SystemExit(
+            "LM head tie was requested but the decoder is not the input "
+            "embeddings — refusing to score an untied head"
+        )
+    return {
+        "status": "tied",
+        "decoder_key": plan["decoder_key"],
+        "embeddings_key": plan["embeddings_key"],
+        "decoder_shape": plan["decoder_shape"],
+        "weight_sha256": sha256_tensor(live),
+        "untied_weight_sha256": before,
+        "reason": UNTIED_HEAD_DEFECT,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -514,11 +731,20 @@ class ProSSTScorer:
 
     name = SCAN_MODEL_NAME
 
-    def __init__(self, model_id: str = MODEL_ID, device: str = "mps", dtype: str = "float32"):
+    def __init__(
+        self,
+        model_id: str = MODEL_ID,
+        device: str = "mps",
+        dtype: str = "float32",
+        *,
+        tie_head: bool = True,
+    ):
         torch, _ = _load_torch()
         from transformers import AutoModelForMaskedLM, AutoTokenizer
 
+        self.model_id = model_id
         self.device = torch.device(device)
+        self.tie_head = tie_head
         torch_dtype = getattr(torch, dtype)
         t0 = time.time()
         self.tokenizer = AutoTokenizer.from_pretrained(
@@ -527,6 +753,11 @@ class ProSSTScorer:
         self.model = AutoModelForMaskedLM.from_pretrained(
             model_id, trust_remote_code=True, local_files_only=True, dtype=torch_dtype
         ).to(self.device).eval()
+        # The checkpoint ships no cls.predictions.decoder.weight (module
+        # docstring), so the freshly loaded head is random. Default path ties it
+        # and verifies element-wise; --allow-untied-head exists only to
+        # reproduce the legacy defect for the erratum evidence.
+        self.lm_head_tie = _scored_head_report(self.model, torch, tie_head=tie_head)
         self.aa_to_id = {aa: int(self.tokenizer.convert_tokens_to_ids(aa)) for aa in AA20}
         for aa, tid in self.aa_to_id.items():
             if tid <= CLS_ID or tid >= MASK_ID:
@@ -539,9 +770,17 @@ class ProSSTScorer:
         n_params = sum(p.numel() for p in self.model.parameters())
         print(
             f"[{self.name}] loaded in {self.load_s:.1f}s params={n_params / 1e6:.1f}M "
-            f"device={self.device} dtype={dtype}",
+            f"device={self.device} dtype={dtype} "
+            f"lm_head={self.lm_head_tie['status']} "
+            f"({self.lm_head_tie.get('weight_sha256', '')[:12]})",
             flush=True,
         )
+        if self.lm_head_tie["status"] not in TIED_HEAD_STATUSES:
+            print(
+                f"[{self.name}] WARNING: scoring on the UNTIED (random) decoder — "
+                "these scores are not reproducible across loads",
+                flush=True,
+            )
 
     @_lazy_no_grad
     def log_probs_at_masked_positions(
@@ -595,6 +834,86 @@ class ProSSTScorer:
 
 
 # ---------------------------------------------------------------------------
+# two-load head check (the fail-closed proof that scoring is reproducible)
+# ---------------------------------------------------------------------------
+
+
+def head_probe(seq_len: int = 64) -> tuple[str, list[int], list[int]]:
+    """Deterministic (sequence, structure tokens, positions) probe, no artifacts.
+
+    A fresh KPC-2 prefix when ``data/processed/allele_seqs.fa`` is present, else
+    a fixed synthetic peptide; structure tokens come from a seeded RNG so the
+    probe itself is reproducible and needs neither PDBs nor the token cache.
+    """
+    seq = ""
+    if REF_FASTA.is_file():
+        try:
+            seq = read_fasta_record(REF_FASTA, REF_SEQ_ID)[:seq_len]
+        except (KeyError, ValueError):
+            seq = ""
+    if not seq:
+        seq = (AA20 * 4)[:seq_len]
+    import random
+
+    rng = random.Random(20261102)
+    tokens = [rng.randrange(2048) for _ in range(len(seq))]
+    positions = sorted({1, len(seq) // 2, len(seq) - 1, len(seq)})
+    return seq, tokens, positions
+
+
+def two_load_head_check(
+    model_id: str = MODEL_ID,
+    device: str = "cpu",
+    dtype: str = "float32",
+    *,
+    tie_head: bool = True,
+) -> dict:
+    """Score the same probe on two independent loads and compare.
+
+    ``tie_head=True`` must give bit-identical log-probs (max abs delta == 0);
+    anything else means the LM head is not pinned to the checkpoint embeddings
+    and the whole scoring chain is unreproducible.
+    """
+    torch, _ = _load_torch()
+    seq, tokens, positions = head_probe()
+    probe_pos = positions[0]
+    probe_wt = seq[probe_pos - 1]
+    probe_mut = "W" if probe_wt != "W" else "A"
+    loads: list[dict] = []
+    for _ in range(2):
+        scorer = ProSSTScorer(
+            model_id=model_id, device=device, dtype=dtype, tie_head=tie_head
+        )
+        lps = scorer.log_probs_at_masked_positions(seq, positions, tokens)
+        loads.append(
+            {
+                "head_status": scorer.lm_head_tie.get("status"),
+                "head_sha256": scorer.lm_head_tie.get("weight_sha256", ""),
+                "logp": {pos: lps[pos] for pos in positions},
+                "dllr_example": scorer.dllr_batch(
+                    seq, [(probe_pos, probe_mut, probe_wt)], tokens
+                )[0],
+            }
+        )
+    max_delta = 0.0
+    for pos in positions:
+        delta = (loads[0]["logp"][pos] - loads[1]["logp"][pos]).abs()
+        max_delta = max(max_delta, float(delta.max()))
+    return {
+        "tie_head": tie_head,
+        "device": device,
+        "dtype": dtype,
+        "probe": {"seq_len": len(seq), "positions": positions},
+        "head_status": [loads[i]["head_status"] for i in range(2)],
+        "head_sha256": [loads[i]["head_sha256"] for i in range(2)],
+        "heads_identical": loads[0]["head_sha256"] == loads[1]["head_sha256"],
+        "max_abs_delta_logp": max_delta,
+        "identical_logp": max_delta == 0.0,
+        "dllr_example": [loads[i]["dllr_example"] for i in range(2)],
+    }
+
+
+# ---------------------------------------------------------------------------
 # structure token cache
 # ---------------------------------------------------------------------------
 
@@ -603,13 +922,20 @@ def cache_path(variant: str) -> Path:
     return CACHE_DIR / f"{variant}.json"
 
 
-def load_cached_tokens(variant: str, pdb_path: Path | None = None) -> dict | None:
+def load_cached_tokens(
+    variant: str, pdb_path: Path | None = None, *, allow_legacy: bool = False
+) -> dict | None:
     """Cached token payload, or None on any miss.
 
     A cache entry is only valid for the exact PDB bytes it was quantized from:
     the payload carries that file's sha256 and a mismatch (re-fold, re-run of
     stage 5) is a miss, never a silent reuse. Pre-fingerprint caches are
-    equally unusable.
+    equally unusable **by default**; ``allow_legacy=True`` (CLI
+    ``--legacy-token-cache``) accepts them when the caller takes over the
+    verification — the payload's ``sequence`` must still equal the construct it
+    is scored against (run_panel / run_kpc2_scan assert that). The accepted
+    entry is annotated ``_legacy_pre_fingerprint`` plus the hash of the PDB that
+    sits at that path now, and the provenance records ``token_cache_mode``.
     """
     path = cache_path(variant)
     if not path.exists() or path.stat().st_size == 0:
@@ -624,7 +950,15 @@ def load_cached_tokens(variant: str, pdb_path: Path | None = None) -> dict | Non
         return None
     recorded = data.get("pdb_sha256")
     if not recorded:
-        return None
+        if not allow_legacy:
+            return None
+        data["_legacy_pre_fingerprint"] = True
+        now = Path(pdb_path) if pdb_path is not None else Path(str(data.get("pdb", "")))
+        try:
+            data["_pdb_sha256_now"] = sha256_file(now) if now.is_file() else None
+        except OSError:
+            data["_pdb_sha256_now"] = None
+        return data
     pdb = Path(pdb_path) if pdb_path is not None else Path(str(data.get("pdb", "")))
     if not pdb.is_file():
         return None
@@ -656,13 +990,20 @@ def save_tokens(variant: str, pdb_path: Path, sequence: str, tokens: list[int]) 
 
 
 def ensure_structure_tokens(
-    quantizer: "ProSSTQuantizer | None", variant: str, pdb_path: Path, force: bool = False
+    quantizer: "ProSSTQuantizer | None",
+    variant: str,
+    pdb_path: Path,
+    force: bool = False,
+    *,
+    allow_legacy: bool = False,
 ) -> dict:
     """Return cached token payload; quantize+cache on miss (breakpoint resume).
 
     ``force`` skips the cache lookup entirely and re-quantizes ``pdb_path``.
+    ``allow_legacy`` lets a pre-fingerprint cache entry through (see
+    ``load_cached_tokens``); it never re-writes the cache.
     """
-    cached = None if force else load_cached_tokens(variant, pdb_path)
+    cached = None if force else load_cached_tokens(variant, pdb_path, allow_legacy=allow_legacy)
     if cached is not None:
         return cached
     if quantizer is None:
@@ -675,6 +1016,48 @@ def ensure_structure_tokens(
         flush=True,
     )
     return payload
+
+
+def token_fingerprint(pairs: list[tuple[str, list[int]]]) -> str:
+    """Order-independent sha256 over (variant, tokens) — pins the structure tokens.
+
+    Two runs with the same fingerprint scored on byte-identical structure
+    tokens, so any difference in their scores is attributable to the LM side.
+    """
+    h = hashlib.sha256()
+    for variant, tokens in sorted(pairs):
+        h.update(variant.encode())
+        h.update(b"=")
+        h.update(",".join(str(int(t)) for t in tokens).encode())
+        h.update(b"\n")
+    return h.hexdigest()
+
+
+def legacy_artifact_note(path: Path | None) -> dict | None:
+    """Describe the pre-fix artifact this recompute supersedes (sha if present)."""
+    if path is None or not Path(path).is_file():
+        return None
+    path = Path(path)
+    sidecar = path.with_name(path.stem + ".sha256")
+    recorded = sidecar.read_text().split()[0] if sidecar.is_file() else None
+    actual = sha256_file(path)
+    return {
+        "path": str(path),
+        "sha256": actual,
+        "sha256_recorded_in_sidecar": recorded,
+        "sidecar_matches": recorded == actual if recorded else None,
+        "n_rows": max(sum(1 for _ in path.open()) - 1, 0),
+    }
+
+
+def write_provenance(path: Path, payload: dict, allow_overwrite: bool) -> None:
+    if path.exists() and not allow_overwrite:
+        raise SystemExit(f"refusing to overwrite existing {path} (use --allow-overwrite)")
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n")
+    tmp.rename(path)
+    digest = sha256_file(path)
+    path.with_name(path.stem + ".sha256").write_text(f"{digest}  {path.name}\n")
 
 
 # ---------------------------------------------------------------------------
@@ -734,7 +1117,21 @@ def run_panel(
     summary_path: Path,
     limit: int | None = None,
     force: bool = False,
+    *,
+    out_dir: Path | None = None,
+    suffix: str = "",
+    allow_legacy_cache: bool = False,
+    allow_overwrite: bool = False,
+    superseded: Path | None = None,
+    extra_provenance: dict | None = None,
 ) -> Path:
+    out_dir = Path(out_dir) if out_dir is not None else OUT_DIR
+    out_path = out_dir / f"scores{suffix}.csv"
+    if out_path.exists() and not allow_overwrite:
+        raise SystemExit(
+            f"refusing to overwrite existing {out_path} — pass --out-suffix for a "
+            "new file or --allow-overwrite to replace it deliberately"
+        )
     ref = read_fasta_record(REF_FASTA, REF_SEQ_ID)
     if len(ref) != 293:
         raise SystemExit(f"panel reference {REF_SEQ_ID} length {len(ref)} != 293")
@@ -749,6 +1146,8 @@ def run_panel(
 
     out_rows: list[dict] = []
     counts = {"ok": 0, "error": 0}
+    token_pairs: list[tuple[str, list[int]]] = []
+    legacy_tokens = 0
     for row in ok_rows:
         variant = row["variant"]
         pdb_path = structures / f"{variant}.pdb"
@@ -760,8 +1159,13 @@ def run_panel(
                 raise ValueError(
                     f"summary seq_len={row['seq_len']} != fasta {len(construct)}"
                 )
-            payload = ensure_structure_tokens(quantizer, variant, pdb_path, force=force)
+            payload = ensure_structure_tokens(
+                quantizer, variant, pdb_path, force=force,
+                allow_legacy=allow_legacy_cache,
+            )
             tokens = [int(t) for t in payload["tokens"]]
+            if payload.get("_legacy_pre_fingerprint"):
+                legacy_tokens += 1
             pdb_seq = payload.get("sequence", "")
             if pdb_seq and pdb_seq != construct:
                 raise ValueError("quantized PDB sequence != variants.fasta construct")
@@ -782,6 +1186,7 @@ def run_panel(
                 score = sum(scorer.dllr_batch(construct, triples, tokens))
             else:
                 score = 0.0  # WT baseline
+            token_pairs.append((variant, tokens))
             out_rows.append(
                 {
                     "variant": variant,
@@ -807,14 +1212,46 @@ def run_panel(
             counts["error"] += 1
             print(f"[error] {variant}: {exc}", flush=True)
 
-    out_path = OUT_DIR / "scores.csv"
+    out_path = out_dir / f"scores{suffix}.csv"
+    if out_path.exists() and not allow_overwrite:
+        raise SystemExit(
+            f"refusing to overwrite existing {out_path} — pass --out-suffix for a "
+            "new file or --allow-overwrite to replace it deliberately"
+        )
     write_csv_atomic(
         out_path,
         out_rows,
         ["variant", "prosst_score", "n_tokens", "structure_source", "status"],
     )
     digest = sha256_file(out_path)
-    (OUT_DIR / "scores.sha256").write_text(f"{digest}  {out_path.name}\n")
+    (out_dir / f"scores{suffix}.sha256").write_text(f"{digest}  {out_path.name}\n")
+    provenance = {
+        "flow": "kpc_panel",
+        "erratum": ERRATUM_ID,
+        "produced_utc": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "script": {"path": str(Path(__file__).resolve()),
+                   "sha256": sha256_file(Path(__file__).resolve())},
+        "lm_head": getattr(scorer, "lm_head_tie", {"status": "unknown"}),
+        "model_id": getattr(scorer, "model_id", MODEL_ID),
+        "device": str(getattr(scorer, "device", "")),
+        "token_cache": {
+            "dir": str(CACHE_DIR),
+            "mode": ("legacy_pre_fingerprint_accepted" if allow_legacy_cache
+                     else "pdb_sha256_required"),
+            "n_legacy_entries_used": legacy_tokens,
+            "tokens_sha256": token_fingerprint(token_pairs),
+        },
+        "structures": {"dir": str(structures), "summary": str(summary_path),
+                       "summary_sha256": sha256_file(summary_path)},
+        "counts": {"rows": len(out_rows), "ok": counts["ok"], "error": counts["error"]},
+        "outputs": {"scores_csv": str(out_path), "scores_sha256": digest},
+        "supersedes": legacy_artifact_note(superseded),
+    }
+    if extra_provenance:
+        provenance.update(extra_provenance)
+    write_provenance(
+        out_dir / f"provenance{suffix or '_panel'}.json", provenance, allow_overwrite
+    )
     print(
         f"[done] {out_path} ok={counts['ok']} error={counts['error']} "
         f"sha256={digest[:12]}",
@@ -824,28 +1261,56 @@ def run_panel(
 
 
 def run_kpc2_scan(
-    scorer: ProSSTScorer, structures: Path, force: bool = False
+    scorer: ProSSTScorer,
+    structures: Path,
+    force: bool = False,
+    *,
+    suffix: str = "",
+    allow_legacy_cache: bool = False,
+    allow_overwrite: bool = False,
+    superseded: Path | None = None,
+    extra_provenance: dict | None = None,
+    wt_fasta: Path | None = None,
 ) -> Path:
-    """KPC-2 single-mutant full scan (G3b口径), WT structure context."""
-    out_path = G3B_DIR / f"{scorer.name}__kpc2_full_scan.csv"
+    """KPC-2 single-mutant full scan (G3b口径), WT structure context.
+
+    ``wt_fasta`` overrides ``data/raw/kpc2/kpc2_wt.fasta`` — that raw input only
+    exists on win4070 (see ``data/raw/sha256sums.txt`` note), so a recompute on
+    another machine needs a copy of the same 293-aa construct. Whatever file is
+    used, the WT baseline construct in ``variants.fasta`` must match it residue
+    for residue, so the sequence is never taken on faith.
+    """
+    wt_path = Path(wt_fasta) if wt_fasta is not None else KPC_WT_FASTA
+    out_path = G3B_DIR / f"{scorer.name}__kpc2_full_scan{suffix}.csv"
     if out_path.exists() and out_path.stat().st_size > 0 and not force:
         print(f"[skip] {out_path.name} exists", flush=True)
         return out_path
+    if out_path.exists() and not allow_overwrite:
+        raise SystemExit(
+            f"refusing to overwrite existing {out_path} — pass --out-suffix for a "
+            "new file or --allow-overwrite to replace it deliberately"
+        )
 
-    wt = load_kpc2_wt()
+    wt = load_kpc2_wt(wt_path)
     constructs = read_fasta_records(structures / "variants.fasta")
     wt_construct = constructs.get(WT_BASELINE_VARIANT)
     if wt_construct is None:
         raise SystemExit(f"WT baseline {WT_BASELINE_VARIANT} missing from variants.fasta")
     if wt_construct != wt:
         raise SystemExit(
-            f"WT baseline construct != {KPC_WT_FASTA} sequence "
+            f"WT baseline construct != {wt_path} sequence "
             "(panel reference and G3b gold WT diverge)"
         )
     pdb_path = structures / f"{WT_BASELINE_VARIANT}.pdb"
     quantizer = _quantizer_or_none()
-    payload = ensure_structure_tokens(quantizer, WT_BASELINE_VARIANT, pdb_path, force=force)
+    payload = ensure_structure_tokens(
+        quantizer, WT_BASELINE_VARIANT, pdb_path, force=force,
+        allow_legacy=allow_legacy_cache,
+    )
     tokens = [int(t) for t in payload["tokens"]]
+    if payload.get("_legacy_pre_fingerprint"):
+        print("[warn] WT tokens are a pre-fingerprint cache entry (no pdb sha256)",
+              flush=True)
     if payload.get("sequence") and payload["sequence"] != wt:
         raise SystemExit("cached WT tokens were quantized from a different sequence")
     if len(tokens) != len(wt):
@@ -878,8 +1343,40 @@ def run_kpc2_scan(
         ["model", "mutant", "sequential_pos", "wt_aa", "mut_aa", "dllr"],
     )
     digest = sha256_file(out_path)
-    (G3B_DIR / f"{scorer.name}__kpc2_full_scan.sha256").write_text(
+    (G3B_DIR / f"{scorer.name}__kpc2_full_scan{suffix}.sha256").write_text(
         f"{digest}  {out_path.name}\n"
+    )
+    provenance = {
+        "flow": "kpc2_full_scan",
+        "erratum": ERRATUM_ID,
+        "produced_utc": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "script": {"path": str(Path(__file__).resolve()),
+                   "sha256": sha256_file(Path(__file__).resolve())},
+        "lm_head": getattr(scorer, "lm_head_tie", {"status": "unknown"}),
+        "model_id": getattr(scorer, "model_id", MODEL_ID),
+        "device": str(getattr(scorer, "device", "")),
+        "token_cache": {
+            "dir": str(CACHE_DIR),
+            "mode": ("legacy_pre_fingerprint_accepted" if allow_legacy_cache
+                     else "pdb_sha256_required"),
+            "wt_tokens_sha256": token_fingerprint([(WT_BASELINE_VARIANT, tokens)]),
+        },
+        "structures": {"dir": str(structures), "wt_pdb": str(pdb_path),
+                       "wt_pdb_sha256": sha256_file(pdb_path) if pdb_path.is_file() else None},
+        "kpc2_wt": {"path": str(wt_path), "sha256": sha256_file(wt_path),
+                    "n_residues": len(wt),
+                    "matches_panel_reference": wt_construct == wt},
+        "counts": {"rows": len(out_rows), "masked_forwards": len(set(p for p, _, _ in triples))},
+        "outputs": {"scan_csv": str(out_path), "scan_sha256": digest},
+        "supersedes": legacy_artifact_note(superseded),
+        "timing": {"score_s": round(dt, 1)},
+    }
+    if extra_provenance:
+        provenance.update(extra_provenance)
+    write_provenance(
+        G3B_DIR / f"{scorer.name}__kpc2_full_scan{suffix or '_scan'}.provenance.json",
+        provenance,
+        allow_overwrite,
     )
     print(
         f"[done] {out_path.name} n={len(out_rows)} wall={dt:.1f}s sha256={digest[:12]}",
@@ -895,30 +1392,162 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model-id", default=MODEL_ID)
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--check", action="store_true", help="readiness report only")
+    parser.add_argument(
+        "--self-check-head", action="store_true",
+        help="load the scorer twice and compare probe log-probs: the tied arm "
+             "must be bit-identical (fail-closed); the untied arm documents the "
+             "legacy random-head defect",
+    )
+    parser.add_argument(
+        "--head-check-out", type=Path, default=None,
+        help="where to write the --self-check-head JSON (default stdout only)",
+    )
     parser.add_argument("--scan-kpc2", action="store_true", help="G3b full scan")
     parser.add_argument("--no-panel", action="store_true", help="skip panel scoring")
     parser.add_argument("--device", default="mps", choices=["mps", "cpu"])
     parser.add_argument("--dtype", default="float32", choices=["float32", "bfloat16"])
     parser.add_argument("--force", action="store_true")
+    parser.add_argument(
+        "--out-suffix", default="",
+        help="append to every output name (e.g. _tied -> scores_tied.csv) so an "
+             "existing artifact is never replaced",
+    )
+    parser.add_argument(
+        "--out-dir", type=Path, default=None,
+        help="panel output directory (default results/prosst_kpc_panel)",
+    )
+    parser.add_argument(
+        "--allow-overwrite", action="store_true",
+        help="permit replacing an existing output (never needed with --out-suffix)",
+    )
+    parser.add_argument(
+        "--legacy-token-cache", action="store_true",
+        help="accept pre-fingerprint structure-token cache entries (no "
+             "pdb_sha256 field): the tokens are quantizer output and are not "
+             "affected by the LM-head defect, so an erratum recompute can reuse "
+             "them. Recorded in the provenance as token_cache.mode.",
+    )
+    parser.add_argument(
+        "--allow-untied-head", action="store_true",
+        help="LEGACY DEFECT REPRODUCTION ONLY: score without tying the LM head, "
+             "i.e. on the randomly initialised decoder. Output is stamped "
+             "lm_head.status=untied_legacy and must never be cited.",
+    )
+    parser.add_argument(
+        "--supersedes", type=Path, default=None,
+        help="pre-fix artifact this run replaces; its sha256 is recorded in the "
+             "provenance for the before/after comparison",
+    )
+    parser.add_argument(
+        "--provenance-note", default="",
+        help="free-text note stored in the provenance JSON",
+    )
+    parser.add_argument(
+        "--kpc-wt-fasta", type=Path, default=None,
+        help=f"KPC-2 WT construct fasta for --scan-kpc2 (default {KPC_WT_FASTA}, "
+             "which only exists on win4070); the sequence is still cross-checked "
+             "against variants.fasta before anything is scored",
+    )
     args = parser.parse_args(argv)
 
     report = readiness(args.structures)
     print(json.dumps(report, indent=2))
+
+    if args.self_check_head:
+        if not report["score_ready"]:
+            print("blocked: ProSST-2048 weights or ProSST code missing", file=sys.stderr)
+            return 2
+        tied = two_load_head_check(
+            args.model_id, device=args.device, dtype=args.dtype, tie_head=True
+        )
+        legacy_defect: bool | None
+        try:
+            untied = two_load_head_check(
+                args.model_id, device=args.device, dtype=args.dtype, tie_head=False
+            )
+            legacy_defect = bool(not untied["identical_logp"])
+        except SystemExit as exc:
+            # transformers<5 ties the head inside from_pretrained, so the legacy
+            # random-decoder arm cannot be reproduced there. Report the tied arm,
+            # but exit blocked rather than claim a defect we could not show.
+            untied = {"status": "untied_arm_unavailable", "reason": str(exc)}
+            legacy_defect = None
+        payload = {
+            "erratum": ERRATUM_ID,
+            "model_id": args.model_id,
+            "produced_utc": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "env": {
+                "python": sys.version.split()[0],
+                "transformers": _pkg_version("transformers"),
+                "torch": _pkg_version("torch"),
+                "numpy": _pkg_version("numpy"),
+            },
+            "tied": tied,
+            "untied_legacy": untied,
+            "verdict": {
+                "fix_restores_reproducibility": bool(tied["identical_logp"]),
+                "legacy_defect_reproduced": legacy_defect,
+            },
+        }
+        print(json.dumps(payload, indent=2), flush=True)
+        if args.head_check_out is not None:
+            args.head_check_out.parent.mkdir(parents=True, exist_ok=True)
+            args.head_check_out.write_text(
+                json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+            )
+            d = sha256_file(args.head_check_out)
+            args.head_check_out.with_name(
+                args.head_check_out.stem + ".sha256"
+            ).write_text(f"{d}  {args.head_check_out.name}\n")
+        if not tied["identical_logp"]:
+            print(
+                "FAIL-CLOSED: two tied loads still disagree — the head is not "
+                "pinned to the checkpoint embeddings",
+                file=sys.stderr,
+            )
+            return 3
+        if legacy_defect is None:
+            print(
+                "blocked: the untied legacy arm is unavailable here (this "
+                "transformers release already ties the head at load)",
+                file=sys.stderr,
+            )
+            return 2
+        return 0
+
     if args.check:
         return 0 if report["score_ready"] else 2
     if not report["score_ready"]:
         print("blocked: ProSST-2048 weights or ProSST code missing", file=sys.stderr)
         return 2
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_dir = Path(args.out_dir) if args.out_dir is not None else OUT_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     scorer = ProSSTScorer(
-        model_id=args.model_id, device=args.device, dtype=args.dtype
+        model_id=args.model_id, device=args.device, dtype=args.dtype,
+        tie_head=not args.allow_untied_head,
     )
+    extra = {
+        "cli": {k: (str(v) if isinstance(v, Path) else v)
+                for k, v in vars(args).items() if k != "self_check_head"},
+        "note": args.provenance_note,
+    }
     if not args.no_panel:
-        run_panel(scorer, args.structures, args.summary, limit=args.limit, force=args.force)
+        run_panel(
+            scorer, args.structures, args.summary, limit=args.limit, force=args.force,
+            out_dir=out_dir, suffix=args.out_suffix,
+            allow_legacy_cache=args.legacy_token_cache,
+            allow_overwrite=args.allow_overwrite, superseded=args.supersedes,
+            extra_provenance=extra,
+        )
     if args.scan_kpc2:
-        run_kpc2_scan(scorer, args.structures, force=args.force)
+        run_kpc2_scan(
+            scorer, args.structures, force=args.force, suffix=args.out_suffix,
+            allow_legacy_cache=args.legacy_token_cache,
+            allow_overwrite=args.allow_overwrite, superseded=args.supersedes,
+            extra_provenance=extra, wt_fasta=args.kpc_wt_fasta,
+        )
     return 0
 
 

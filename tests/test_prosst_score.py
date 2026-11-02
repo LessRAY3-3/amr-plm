@@ -385,7 +385,7 @@ def test_run_panel_plumbing(tmp_path, monkeypatch, s23):
     monkeypatch.setattr(s23, "OUT_DIR", tmp_path / "out")
     monkeypatch.setattr(s23, "_quantizer_or_none", lambda: None)
 
-    def fake_tokens(quantizer, variant, pdb_path, force=False):
+    def fake_tokens(quantizer, variant, pdb_path, force=False, *, allow_legacy=False):
         seq = ref if variant != "KPC-2__D178Y" else mut
         return {"sequence": seq, "tokens": [7] * len(seq)}
 

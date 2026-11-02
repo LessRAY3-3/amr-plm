@@ -50,10 +50,28 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--n-boot", type=int, default=10_000)
     p.add_argument("--seed", type=int, default=20_261_015)
+    # Erratum 2026-11-02: the same口径 must be reusable on a recomputed scan
+    # (tied LM head) without touching the pre-fix artifacts, so the three paths
+    # that used to be constants are now optional arguments with the old defaults.
+    p.add_argument("--scan", type=Path, default=PROSST_SCAN,
+                   help="prosst-2048 KPC-2 full-scan csv (mutant,dllr,...)")
+    p.add_argument("--detail", type=Path, default=ESMC6B_DETAIL,
+                   help="eval-detail csv carrying the shared gold label column")
+    p.add_argument("--out", type=Path, default=OUT_CSV,
+                   help="output csv (a .sha256 sidecar is written next to it)")
+    p.add_argument("--allow-overwrite", action="store_true",
+                   help="replace an existing --out (prefer a new file name)")
     args = p.parse_args()
 
-    scan = pd.read_csv(PROSST_SCAN)
-    detail = pd.read_csv(ESMC6B_DETAIL)
+    out_path = Path(args.out)
+    if out_path.exists() and not args.allow_overwrite:
+        raise SystemExit(
+            f"refusing to overwrite existing {out_path} — choose a new --out name "
+            "or pass --allow-overwrite"
+        )
+
+    scan = pd.read_csv(args.scan)
+    detail = pd.read_csv(args.detail)
     if scan["mutant"].duplicated().any() or detail["mutant"].duplicated().any():
         raise SystemExit("duplicate mutants in scan/detail; join would not be 1:1")
     merged = scan[["mutant", "dllr"]].merge(
@@ -70,12 +88,13 @@ def main() -> None:
     auc, lo, hi = bootstrap_auroc(y, s, args.n_boot, args.seed)
 
     out = pd.DataFrame([{"auroc": auc, "ci_lo": lo, "ci_hi": hi}])
-    out.to_csv(OUT_CSV, index=False)
-    digest = sha256_file(OUT_CSV)
-    (OUT_CSV.parent / f"{OUT_CSV.stem}.sha256").write_text(f"{digest}  {OUT_CSV.name}\n")
+    out.to_csv(out_path, index=False)
+    digest = sha256_file(out_path)
+    (out_path.parent / f"{out_path.stem}.sha256").write_text(
+        f"{digest}  {out_path.name}\n")
     print(f"n_joined={len(merged)} n_beneficial={int(y.sum())}")
     print(f"auroc={auc:.6f} ci_lo={lo:.6f} ci_hi={hi:.6f}")
-    print(f"wrote {OUT_CSV} (+ .sha256)")
+    print(f"wrote {out_path} (+ .sha256)")
 
 
 if __name__ == "__main__":

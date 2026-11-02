@@ -1,5 +1,7 @@
 # B4a 历史回溯预警模拟：「当年有嵌入能不能提前预警 CTX-M？」
 
+> **canonical 对账（2026-11-02）**：本文件数字为 **m4 本地代跑原值**（含 rf 跨机漂移），逐字未改写；win4070 canonical 复跑读数见 `results/early_warning_canonical/`，逐格差异见 `results/rf_canonical_v20261102/diff_*.csv`。
+
 **性质**：论文图 1 级叙事实验（受控回溯，非预注册检验）。新切分 `data/processed/splits_early_warning/`（33 号脚本、15 号冻结契约），train 信息集冻结在 ≤2009（pure TEM/SHV，绝不含 CTX-M 或 2010+ 样本），test = 2010–2017 CTX-M 流行化窗口的 pure CTX-M。评测协议与 G2/B2 完全一致（21 号 cell_rows：seeds 42/43/44、presence DictVectorizer、冻结 ESMC-600M 基因组嵌入、grouped paired bootstrap B=10,000）。对照锚 = 原 family 折 + era_matched 的 family_era_matched（只引用、不重训）。
 
 **一句话结论**：在「只有 ≤2009 信息」的预警设定下（train 1223 个 pure TEM/SHV、test 392 个 pure CTX-M 2010–2017、year-TVD 1.0），logreg 嵌入对 presence 的显著翻转 = 2/6 OK 格，且**全部落在 min(R,S)=1 的退化格**（pip-tazo presence 0.415 → embedding 0.673，Δ+0.259 [+0.190, +0.328]；reportable 格 0/3 无翻转）——塌方格救援**方向保留但对事后明显折价**：pip-tazo Δ 链 family 折 +0.814 → era-matched +0.544 → 预警 +0.259；ertapenem 因 train 侧 0 个 R 样本不可评（UNAVAILABLE，pre-2010 的 TEM/SHV 池没有 ertapenem 耐药株）；cephalosporin 格 presence 仍强（0.76–0.87）且嵌入更差。

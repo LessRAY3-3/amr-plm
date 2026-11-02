@@ -1,5 +1,7 @@
 # 研究 D4：结构/机制先验 zs 打分 × family 救援评测（zs_rescue_struct，m4 本地 logreg+xgb）
 
+> **canonical 对账（2026-11-02）**：本文件数字为 **m4 本地代跑原值**（含 rf 跨机漂移），逐字未改写；win4070 canonical 复跑读数见 `results/zs_rescue_struct_canonical/`，逐格差异见 `results/rf_canonical_v20261102/diff_*.csv`。
+
 - 切分：family（frozen，labels sha `38a5a4f6ea59016c…`）；物种：Escherichia coli；模型：logreg, xgb；seeds 42,43,44；grouped paired bootstrap B=10000（seed 42，单位 genome_id）；执行机 localhost。
 - 四路特征与 Δ 定义、质量闸（presence/embedding vs 研究 A canonical，容差 ±1e-03）与 zs_07 完全一致；质量闸全部通过。
 - 方案条目 5 个：indep_ambdist, indep_ambloop, indep_ctxm14dms, indep_esmc-600m, joint_esmc-6b。

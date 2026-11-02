@@ -1,14 +1,19 @@
 #!/usr/bin/env python
-"""Review-hardening P2: three main figures (matplotlib, English labels, dpi>=200).
+"""Review-hardening P2: main figures (matplotlib, English labels, dpi>=200).
 
-a) fig_g4_forest.png     G4 five-tier forest of ΔAUROC(ft − presence) with
-                         grouped paired-bootstrap 95% CI, 39 cells (best
-                         auroc_presence row per cell).
-b) fig_crossprotein.png  Cross-protein zero-shot Spearman: TEM-1 ×4 +
-                         zero_shot_extended 8 assays × 3 models (12 unique
-                         assays; data contain no duplicate — see caption).
-c) fig_s181t.png         S181T positioning across the three evidence lines
-                         (600M full scan / 6B full scan / ProSST panel).
+a) fig_g4_forest.png        G4 five-tier forest of ΔAUROC(ft − presence) with
+                            grouped paired-bootstrap 95% CI, 39 cells (best
+                            auroc_presence row per cell).
+b) fig_crossprotein.png     Cross-protein zero-shot Spearman: TEM-1 ×4 +
+                            zero_shot_extended 8 assays × 3 models (12 unique
+                            assays; data contain no duplicate — see caption).
+c) fig_s181t.png            S181T positioning across the three evidence lines
+                            (600M full scan / 6B full scan / ProSST panel).
+d) fig_g3b_scorers.png      G3b four-scorer AUROC bars + CI + baseline lines.
+e) fig_kpc2_scan_d178y.png  D178Y in the 6B and ProSST full-scan distributions.
+
+(c)–(e) read ProSST from the ``*_tied`` artifacts only — erratum
+``prosst_untied_head_2026-11-02`` retired every pre-tied ProSST number.
 """
 from __future__ import annotations
 
@@ -28,7 +33,16 @@ FIG = REPO / "figures"
 G3B = REPO / "results" / "g3b_kpc2"
 ZS_EXT = REPO / "results" / "zero_shot_extended"
 ZS_TEM1 = REPO / "results" / "zero_shot_tem1_calibration"
-PANEL = REPO / "results" / "prosst_kpc_panel" / "scores.csv"
+# Erratum prosst_untied_head_2026-11-02: ProSST artifacts are read from the *_tied
+# files. The pre-tied CSVs (scores.csv, prosst-2048__kpc2_full_scan.csv,
+# prosst_g3b_ci_B10000.csv, prosst_design_check/scores.csv) came from a randomly
+# initialised LM head and are audit-only — never plot from them.
+PANEL = REPO / "results" / "prosst_kpc_panel" / "scores_tied.csv"
+DESIGN = REPO / "results" / "prosst_design_check" / "scores_tied.csv"
+AUROC_V2 = REPO / "results" / "g3b_kpc2" / "g3b_auroc_summary_v2.csv"
+PROSST_CI_TIED = REPO / "results" / "g3b_kpc2" / "prosst_g3b_ci_B10000_tied.csv"
+PROSST_SCAN_TIED = REPO / "results" / "g3b_kpc2" / "prosst-2048__kpc2_full_scan_tied.csv"
+ERRATUM_ID = "prosst_untied_head_2026-11-02"
 
 TIER_FILES = [
     ("ft_tier1", "tier1 frozen-600M+head", "paired_delta_ft_tier1_vs_presence.csv"),
@@ -75,6 +89,8 @@ ASSAY_GROUP = {
     "RASH_HUMAN_Bandaru_2017": "human",
 }
 SPECIES_SHORT = {"Escherichia coli": "Ec", "Klebsiella pneumoniae": "Kp"}
+
+FIG_BUILDERS: dict = {}  # populated after the builders are defined
 
 
 def load_forest_cells() -> pd.DataFrame:
@@ -261,14 +277,20 @@ def fig_s181t() -> dict:
     scan600 = pd.read_csv(G3B / "esmc-600m__kpc2_full_scan.csv")
     scan6b = pd.read_csv(G3B / "esmc-6b__kpc2_full_scan.csv")
     panel = pd.read_csv(PANEL)
+    design = pd.read_csv(DESIGN)
     panel_ok = panel[panel["status"] == "ok"]
+    if len(panel_ok) != 233:
+        raise SystemExit(f"expected 233 ok panel rows from {PANEL.name}, got {len(panel_ok)}")
 
     v600 = float(scan600.loc[scan600["mutant"] == "S181T", "dllr"].iloc[0])
     v6b = float(scan6b.loc[scan6b["mutant"] == "S181T", "dllr"].iloc[0])
     rank600 = int((scan600["dllr"] > v600).sum() + 1)
     rank6b = int((scan6b["dllr"] > v6b).sum() + 1)
     n_scan = len(scan600)
-    vp = 0.764249
+    # Tied design-check score (erratum prosst_untied_head_2026-11-02). The legacy
+    # untied value was +0.764249 / p97.4; the tied head puts S181T *below* the WT
+    # anchor, so the third axis no longer supports the candidate.
+    vp = float(design.loc[design["variant"] == "S181T", "prosst_score"].iloc[0])
     pct = (panel_ok["prosst_score"] < vp).mean() * 100
     n_higher = int((panel_ok["prosst_score"] > vp).sum())
     k31 = float(panel_ok.loc[panel_ok["variant"] == "KPC-31", "prosst_score"].iloc[0])
@@ -306,24 +328,35 @@ def fig_s181t() -> dict:
         fontsize=8.5,
         va="top",
     )
+    # Under the tied head S181T and KPC-31 sit close together left of centre, so
+    # the KPC-31 label goes right of its line at a different height (the old
+    # -58pt offset made the two labels overlap once both values turned negative).
     ax.annotate(
         f"KPC-31 {k31:+.3f}\np{k31_pct:.0f}",
         xy=(k31, ax.get_ylim()[1] * 0.55),
-        xytext=(-58, 0),
+        xytext=(8, 0),
         textcoords="offset points",
         fontsize=8,
         color="grey",
         va="top",
     )
-    ax.set_title("ProSST-2048 clinical panel (n=233 ok)\nprosst score (WT KPC-2 = 0)", fontsize=9.5)
+    ax.set_title(
+        "ProSST-2048 clinical panel, tied LM head (n=233 ok)\nprosst score (WT KPC-2 = 0)",
+        fontsize=9.5,
+    )
     ax.set_xlabel("prosst score")
-    fig.suptitle("S181T positioning across three evidence lines", fontsize=12)
+    fig.suptitle(
+        "S181T across three evidence lines — structural axis flipped under the tied LM head "
+        f"(erratum {ERRATUM_ID})",
+        fontsize=11,
+    )
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     out = FIG / "fig_s181t.png"
     fig.savefig(out, dpi=220, bbox_inches="tight")
     plt.close(fig)
     return {
         "path": out,
+        "vp": vp,
         "v600": v600,
         "v6b": v6b,
         "rank600": rank600,
@@ -333,27 +366,167 @@ def fig_s181t() -> dict:
         "n_higher": n_higher,
         "k31": k31,
         "k31_pct": k31_pct,
+        "panel_source": PANEL.name,
+        "design_source": DESIGN.name,
     }
+
+
+def fig_g3b_scorers() -> dict:
+    """Four-scorer G3b AUROC bars with bootstrap CI and the baseline lines.
+
+    ESM rows come from g3b_auroc_summary_v2.csv (unchanged by the erratum); the
+    ProSST row is read from prosst_g3b_ci_B10000_tied.csv, so all four rows are
+    on one B=10,000 site-grouped bootstrap definition.
+    """
+    v2 = pd.read_csv(AUROC_V2)
+    rows = v2[v2["baseline"] == "masked_marginal_dllr"].copy()
+    tied = pd.read_csv(PROSST_CI_TIED).iloc[0]
+    rows = rows[rows["model"] != "prosst-2048"]
+    rows = pd.concat(
+        [
+            rows,
+            pd.DataFrame(
+                [
+                    {
+                        "model": "prosst-2048",
+                        "baseline": "masked_marginal_dllr",
+                        "auroc": float(tied["auroc"]),
+                        "ci95_lo": float(tied["ci_lo"]),
+                        "ci95_hi": float(tied["ci_hi"]),
+                    }
+                ]
+            ),
+        ],
+        ignore_index=True,
+    )
+    order = ["esm2-650m", "esmc-600m", "esmc-6b", "prosst-2048"]
+    rows["ord"] = rows["model"].map({m: i for i, m in enumerate(order)})
+    rows = rows.sort_values("ord")
+
+    base = v2[v2["model"] == "esm2-650m"].set_index("baseline")["auroc"]
+    lines = {
+        "random 0.5": float(base["random_expectation"]),
+        "Ω-loop one-hot": float(base["onehot_omega_loop"]),
+        "known-decision one-hot": float(base["onehot_known_decision"]),
+    }
+
+    fig, ax = plt.subplots(figsize=(7.2, 4.4))
+    colors = {"esm2-650m": "#4C78A8", "esmc-600m": "#F28E2B", "esmc-6b": "#59A14F", "prosst-2048": "#B07AA1"}
+    for i, (_, r) in enumerate(rows.iterrows()):
+        err = [[r["auroc"] - r["ci95_lo"]], [r["ci95_hi"] - r["auroc"]]]
+        ax.bar(i, r["auroc"], color=colors[r["model"]], alpha=0.85, width=0.62)
+        ax.errorbar(i, r["auroc"], yerr=err, fmt="none", ecolor="black", elinewidth=1.2, capsize=4)
+        ax.text(i, r["auroc"] + 0.012, f"{r['auroc']:.3f}", ha="center", fontsize=9)
+    for label, val in lines.items():
+        ax.axhline(val, color="grey", lw=1.0, ls="--", zorder=0)
+    from matplotlib.lines import Line2D
+
+    handles = [
+        Line2D([0], [0], color="grey", lw=1.0, ls="--", label=f"{label} = {val:.3f}")
+        for label, val in lines.items()
+    ]
+    ax.legend(
+        handles=handles,
+        loc="upper left",
+        fontsize=7.5,
+        framealpha=0.9,
+        borderpad=0.5,
+        labelspacing=0.35,
+    )
+    ax.set_xticks(range(len(rows)))
+    ax.set_xticklabels(rows["model"], fontsize=9)
+    ax.set_ylabel("AUROC (beneficial vs rest)")
+    ax.set_ylim(0.3, 0.9)
+    ax.set_xlabel("B=10,000 site-grouped paired bootstrap 95% CI, seed 20261015")
+    ax.set_title(
+        f"KPC-2 full scan (n=5,567; 37 beneficial): four scorers\n"
+        f"ProSST row = tied LM head (erratum {ERRATUM_ID})",
+        fontsize=11,
+    )
+    ax.grid(axis="y", alpha=0.25, zorder=0)
+    fig.tight_layout()
+    out = FIG / "fig_g3b_scorers.png"
+    fig.savefig(out, dpi=220, bbox_inches="tight")
+    plt.close(fig)
+    return {
+        "path": out,
+        "auroc": dict(zip(rows["model"], rows["auroc"].round(6), strict=True)),
+        "prosst_ci": [float(tied["ci_lo"]), float(tied["ci_hi"])],
+        "baselines": lines,
+    }
+
+
+def fig_kpc2_scan_d178y() -> dict:
+    """Where D178Y sits in the 6B and tied-ProSST full-scan distributions."""
+    scan6b = pd.read_csv(G3B / "esmc-6b__kpc2_full_scan.csv")
+    scanp = pd.read_csv(PROSST_SCAN_TIED)
+    fig, axes = plt.subplots(1, 2, figsize=(11.0, 3.9))
+    specs = [
+        (axes[0], scan6b, "esmc-6b", "#59A14F", "ESMC-6B masked-marginal ΔLLR"),
+        (axes[1], scanp, "prosst-2048", "#B07AA1", "ProSST-2048 structural-token ΔLLR (tied LM head)"),
+    ]
+    readout = {}
+    for ax, df, mut_col, color, title in specs:
+        v = float(df.loc[df["mutant"] == "D178Y", "dllr"].iloc[0])
+        rank = int((df["dllr"] > v).sum() + 1)
+        n = len(df)
+        ax.hist(df["dllr"], bins=60, color=color, alpha=0.65, edgecolor="white", linewidth=0.3)
+        ax.axvline(v, color="black", lw=1.6)
+        ax.annotate(
+            f"D178Y {v:+.3f}\nrank {rank:,}/{n:,}",
+            xy=(v, ax.get_ylim()[1] * 0.92),
+            xytext=(8, 0),
+            textcoords="offset points",
+            fontsize=8.5,
+            va="top",
+        )
+        ax.set_title(title, fontsize=9.5)
+        ax.set_xlabel("ΔLLR")
+        ax.set_ylabel("single mutants" if ax is axes[0] else "")
+        readout[mut_col] = {"dllr": v, "rank": rank, "n": n}
+    fig.suptitle(
+        "D178Y (Ambler D179Y) in the KPC-2 single-mutant scan — both scorers place it "
+        "below the median",
+        fontsize=11,
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    out = FIG / "fig_kpc2_scan_d178y.png"
+    fig.savefig(out, dpi=220, bbox_inches="tight")
+    plt.close(fig)
+    return {"path": out, "readout": readout, "prosst_source": PROSST_SCAN_TIED.name}
+
+
+FIG_BUILDERS.update(
+    {
+        "fig_g4_forest": fig_g4_forest,
+        "fig_crossprotein": fig_crossprotein,
+        "fig_s181t": fig_s181t,
+        "fig_g3b_scorers": fig_g3b_scorers,
+        "fig_kpc2_scan_d178y": fig_kpc2_scan_d178y,
+    }
+)
 
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--skip-s181t", action="store_true")
+    p.add_argument(
+        "--figs",
+        nargs="+",
+        choices=sorted(FIG_BUILDERS),
+        default=list(FIG_BUILDERS),
+        help="which figures to (re)build; default all",
+    )
+    p.add_argument("--skip-s181t", action="store_true", help="deprecated alias of --figs without fig_s181t")
     args = p.parse_args()
     FIG.mkdir(parents=True, exist_ok=True)
 
-    forest = fig_g4_forest()
-    print(f"[fig_g4_forest] {forest['path']}")
-    print(" ", forest["summary"])
-
-    cross = fig_crossprotein()
-    print(f"[fig_crossprotein] {cross['path']}")
-    print(cross["table"].round(3).to_string())
-
-    if not args.skip_s181t:
-        s = fig_s181t()
-        print(f"[fig_s181t] {s['path']}")
-        print(" ", {k: (round(v, 4) if isinstance(v, float) else v) for k, v in s.items() if k != "path"})
+    names = [n for n in FIG_BUILDERS if n in set(args.figs)]
+    if args.skip_s181t:
+        names = [n for n in names if n != "fig_s181t"]
+    for name in names:
+        result = FIG_BUILDERS[name]()
+        print(f"[{name}] {result.pop('path')}")
+        print(" ", {k: (round(v, 4) if isinstance(v, float) else v) for k, v in result.items()})
 
 
 if __name__ == "__main__":

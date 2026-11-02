@@ -1,5 +1,7 @@
 # 剂量-反应探索性初测（B4b-A 部分，2026-11-02，m4air 本地）
 
+> **canonical 对账（2026-11-02）**：本文件数字为 **m4 本地代跑原值**（含 rf 跨机漂移），逐字未改写；win4070 canonical 复跑读数见 `results/rescue_dose_response_canonical/`，逐格差异见 `results/rf_canonical_v20261102/diff_*.csv`。
+
 > 状态：**探索性初测，不构成结论**。触发条件：深挖二波五路因 402 余额中断、
 > m3/win4070 断连，仅本地数据可及；per-genome 级正式剂量-反应（B4b 原设计）
 > 留待机器/配额恢复后跑。

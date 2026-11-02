@@ -1,5 +1,7 @@
 # B4-1 per-genome 剂量-反应（探索性，2026-11-02，m4air 本地）
 
+> **canonical 对账（2026-11-02）**：本文件数字为 **m4 本地代跑原值**（含 rf 跨机漂移），逐字未改写；win4070 canonical 复跑读数见 `results/rescue_dose_response_canonical/`，逐格差异见 `results/rf_canonical_v20261102/diff_*.csv`。
+
 > 性质：**探索性描述 + 回归系数照实报**；确认性判定见 `results/prereg_confirm/`（盲态预注册，计划先行）。rf/xgb 数字 `canonical_status=pending_canonical_win4070`（SSH 断连，本地算，不作 canonical）。不改任何既有数字。
 
 ## 0. fail-closed 输入自洽

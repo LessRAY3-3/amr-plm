@@ -140,7 +140,10 @@ git clone --depth 1 https://github.com/Biohub/esm ~/esm     # HEAD 43b4548 = esm
   并拖入 ~20 个 CUDA-13 轮子（nvidia-*-cu13、cuda-toolkit-13 等）、transformers 降到 <5——会破坏已验证的
   cu126 环境，故改用 `--no-deps` + 手动补装。`pip check` 现存 4 条违规：
   1. esm 要求 torch≥2.11,<2.12，实际 2.14.1+cu126（**保留，不降级**）
-  2. esm 要求 transformers≥4.57.6,<5，实际 5.19.0（**保留**；esm/ProSST 实测加载均正常）
+  2. esm 要求 transformers≥4.57.6,<5，实际 5.19.0（**保留**；esm/ProSST 实测加载均正常——
+     **注意此「正常」仅指不报错**：5.x 下 ProSST 的 `cls.predictions.decoder.weight` 被
+     **随机初始化**（checkpoint 缺该头），打分不可复现，见勘误
+     `prosst_untied_head_2026-11-02` 与本文上方 ProSST 条目更正）
   3. esm 要求 cuequivariance-torch（未装）
   4. esm 要求 cuequivariance-ops-torch-cu13（未装）
   - 3/4 是 ESMFold2 可选 GPU kernel 后端（`set_kernel_backend("cuequivariance")`）；cu13 轮子与
@@ -189,7 +192,16 @@ SMOKE OK
 - 加载报告：`lm_head.*` UNEXPECTED（MLM 头，用 EsmModel 时正常）、`pooler.*` MISSING（随机初始化）
   → 取表征用 `last_hidden_state`，不要用 `pooler_output`
 - 附带验证 ProSST-2048：`AutoModelForMaskedLM + trust_remote_code` 在 transformers 5.19 下可加载
-  （ProSSTForMaskedLM，117.2M 参数；`cls.predictions.decoder.weight` 为 tied 权重的常规缺省）；
+  （ProSSTForMaskedLM，117.2M 参数）；
+  **本行原写「`cls.predictions.decoder.weight` 为 tied 权重的常规缺省」是误读，特此更正
+  （勘误 `prosst_untied_head_2026-11-02`）**：该 checkpoint 275 张量里**没有**这个头、
+  config 也无 `tie_word_embeddings`，而 vendor 代码 `_tied_weights_keys` 声明它本应 tied；
+  transformers **5.x** 下 `from_pretrained` 会把它**随机初始化**（日志
+  `MISSING ... newly initialized`），**每次加载一个新头** ⇒ 当时的打分不可复现。
+  transformers **4.57.6** 才会在加载内应用声明的 tie。正确做法见
+  `scripts/23_prosst_score.py`（显式 tie + fail-closed）与
+  `results/prosst_untied_erratum/erratum.md` §2；tied 头 sha 恒为
+  `42146fdf9793…`（= word-embedding 权重 sha）；
   完整零样本打分还需结构 token（Foldseek/DSSP），阶段 5 再接
 
 ### Smoke：biohub ESMC-600M / ESMC-300M @ RTX 4070（脚本 ~/smoke_esmc.py，TEM-1 264aa）

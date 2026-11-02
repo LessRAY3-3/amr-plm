@@ -1,4 +1,5 @@
-# 已知问题与口径备忘（2026-10-26 终审后；当日深夜随代码批交付更新）
+# 已知问题与口径备忘（2026-10-26 终审后；当日深夜随代码批交付更新；
+# 2026-11-02 追加 ProSST LM 头勘误 `prosst_untied_head_2026-11-02`）
 
 > 两轮四域只读终审（6 个审查代理）后的剩余清单。2026-10-26 两轮修复：
 > ① 文档/日志/科学口径（Batch A）已收口；② 代码与工程批（Batch B–F）
@@ -6,6 +7,45 @@
 > analysis producers / RQ5 三 seed）。下文按"本轮已修 / 今晚补跑与外部待办 /
 > 刻意的口径决定 / 测试覆盖备注"分列；"高危与中危已全部修复"这类全称表述
 > **不再使用**——剩余项如实列。
+
+## 2026-11-02 · ProSST LM 头未 tie 勘误（`prosst_untied_head_2026-11-02`）
+
+唯一事实源 `results/prosst_untied_erratum/erratum.md`。要点与**剩余项**：
+
+1. **已修**：`scripts/23_prosst_score.py` 显式把 `cls.predictions.decoder.weight`
+   tie 到 word embeddings（copy + `torch.equal` + 头 sha 入 provenance），并
+   **默认 fail-closed**——检测到未 tie（随机）头且未显式传 `--allow-untied-head`
+   即拒绝打分（退码 2/3）；`--self-check-head` 双加载真/假对照可自证。
+   配套 `rv01_prosst_g3b_ci.py`（`--scan/--detail/--out` + 存在即拒绝覆盖）、
+   `27_design_check_prosst.py`（`--out-suffix/--legacy-token-cache/--supersedes`）、
+   新增 `rv09_prosst_tied_recheck.py`；测试 `tests/test_prosst_tie_head.py`。
+2. **版本依赖是环境级风险，不是已根除**：transformers **5.x** 会对该 checkpoint
+   随机初始化该头，**4.57.6** 会在 `from_pretrained` 内应用声明的 tie。两代环境
+   tied 后收敛同一头 sha `42146fdf9793…`，但**任何未经本脚本的裸
+   `from_pretrained` 打分在 5.x 下仍会静默出错**。引用 ProSST 数字必须核对
+   provenance 里的 `lm_head.status ∈ {tied, tied_by_loader}` 与头 sha。
+   暂未把 transformers 钉版（`docs/reproduce.md` §0 写了硬要求，钉版仍待决定）。
+3. **未回写项（保持旧值，禁止引用）**：`results/g3b_kpc2/g3b_auroc_summary_v2.csv`
+   与 `g3b_auroc_summary.csv` 的 prosst 行仍是 untied 值（tied 版只在 staging
+   `/tmp/fusion_tied_stage/g3b_auroc_summary_v2_tied.csv` 生成过，未回写仓库）。
+   ~~design_check 需 m3 重算~~ **已收口（2026-11-02 夜，m3 回传）**：
+   `results/prosst_design_check/scores_tied.csv`（sha `1c60ae3599fd…`、sidecar
+   校验 OK、头 sha 与 m4 tied 产物逐字一致）——S181T **+0.764249 →
+   −1.168691**（tied 面板 25.8 分位、四变体最低）、W164Y −0.379262 →
+   **+1.481731**、D175K +0.050263 → **−1.074951**：S181T 的结构线正向支撑消失，
+   旧 `scores.csv` 仅作审计留档。
+4. **旧产物不覆盖**：`prosst-2048__kpc2_full_scan.csv` / `scores.csv` /
+   `prosst_g3b_ci_B10000.csv` / `g3b_wtlr_delta_ci_B10000.csv` /
+   `scorer_fusion.csv` / `demo_table.csv` 全部保留原值仅作审计，引用一律改指
+   `*_tied` 版本。**唯一例外**：`prosst_g3b_ci_B10000.csv` 曾被误覆盖（`--out`
+   漏改写盘行），已按文档全精度文本逐字节恢复（75 bytes，sha
+   `2f7fb1dbacadaa00…`），但**其 `.sha256` sidecar 是重算的**，不能声称与原
+   sidecar 相同（erratum §8）。
+5. **不受本勘误影响**：`results/zs_rescue_prosst/*`（zs_12/zs_12b 加载时本就
+   tied，头 sha 与 tied 值逐字相同）；`results/zs_rescue_struct/*`（ProSST 臂
+   计数 0、从未打分，只是挂起臂）。
+
+
 
 ## 本轮已修（Batch B–F，2026-10-26 交付，scoped 测试绿）
 
@@ -270,11 +310,21 @@
 `test_rq5_three_seed.py`（RQ5 三 seed CLI，8 项）+ **fold 队列专项 45 项**。
 完整门（2026-10-26，测试新增后）：ruff 通过、`.venv-ci` **433 passed / 7 skipped
 / 1 deselected**、`.venv` **438 passed / 2 skipped / 1 deselected**。
+ProSST 勘误后完整门（2026-11-02）：ruff 通过、`.venv-ci` **676 passed / 7 skipped
+/ 1 deselected**；定向子集 `test_prosst_tie_head + test_prosst_score +
+test_ci_hygiene` **50 passed / 2 skipped**；`.venv`（transformers 4.57.6）
+**42 passed / 3 skipped**（双加载用例按设计 skip：4.x 加载即 tie，无法复刻旧缺陷）；
+`.venv-prosst`（5.20.0）**44 passed / 1 skipped**（双加载真证明**真跑通过**：
+untied 两次不同、tied 两次相同）。
 
 **仍无测试的关键脚本（完整清单，已剔除本轮补上覆盖的脚本）**：
 03/04/05（数据获取，逻辑薄且已过抽查）、09_bldb_scrape（抓取，缓存可重建）、
 17_v4_rejudgment（重判留痕）、`rv0x` 一次性图件/汇总（rv03/rv05/rv06/rv07；
-rv01/rv02/rv02b 已有产物级校验）、`embed_02_genome_pool` 之外的
+rv01/rv02/rv02b 已有产物级校验，rv01 另有覆盖守卫
+`test_rv01_refuses_to_overwrite_existing_out`；rv09 无单测，但脚本内置**口径自校验**
+`validate_kou_jing()`——ESM 三行复算必须与 `g3b_auroc_summary_v2.csv` 逐值相符否则
+abort；`23_prosst_score.py` 自 2026-11-02 勘误起**已有测试**
+（`tests/test_prosst_tie_head.py` subprocess 模式 + `tests/test_prosst_score.py`））、`embed_02_genome_pool` 之外的
 `embed_02_*` 变体（ablation/lofo/ctxm 池化脚本，被 embed_baseline 间接覆盖；
 `embed_02_genome_pool` 已由 `test_pipeline_reproducibility` 直接覆盖）、
 `embed_03_*` / `fusion_0*` / `zs_03/04/05` /

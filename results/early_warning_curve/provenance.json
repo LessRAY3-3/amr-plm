@@ -1791,5 +1791,8 @@
     "curve_logreg_pip_tazo.csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning_curve/curve_logreg_pip_tazo.csv",
     "arm_summary.csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning_curve/arm_summary.csv",
     "figure": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning_curve/fig_early_warning_curve.png"
-  }
+  },
+  "rf_canonical_status": "m4_local_stand_in_superseded_by_canonical_win4070 (2026-11-02)",
+  "canonical_dir": "results/early_warning_curve_canonical",
+  "reconciliation": "results/rf_canonical_v20261102/RECONCILIATION.md"
 }

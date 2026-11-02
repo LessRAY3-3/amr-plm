@@ -1,5 +1,7 @@
 # A4.1 zs 否决器主表：presence / embedding / embedding+zs + OOF zs-veto（四折 + era-matched）
 
+> **canonical 对账（2026-11-02）**：本文件数字为 **m4 本地代跑原值**（含 rf 跨机漂移），逐字未改写；win4070 canonical 复跑读数见 `results/gated_routing_v3_canonical/`，逐格差异见 `results/rf_canonical_v20261102/diff_*.csv`。
+
 - 切分：frozen audit_v3 四折 + `family_era_matched`（labels sha `38a5a4f6ea59016c…`）；模型：logreg / rf / xgb；seeds (42, 43, 44)；OOF = StratifiedGroupKFold（folds=5，组 = 合同 group_key，fold seed=42）；门控标量 = novel_family_frac；**A4-1 zs 否决（本表新增，预注册 docstring 冻结）**：cell×model×seed 上 若 AUROC(oof_ez) ≤ AUROC(oof_e)（或非有限）则整格否决 zs （secondary_source=veto_oof_zs，n_zs_oof=0）；通过后仍走 D2 画像三条件 canon_delta_oof ≤ thr_delta 且 n_mut ≤ thr_mut 且 presence_margin ≥ thr_pm（indep_esmc-600m），阈值 OOF 网格学得，D2 默认 (0.85, 0.35, 0.0)；**A4-2 margin**：t=-1 需 OOF 领先 Δ_AUROC ≥ 0.02；grouped paired bootstrap B=10000（seed 42）。
 - zs 方案：indep_esmc-600m（D2 最优，4/14 补活）；分数表 sha 验签 fail-closed。
 - 执行机：localhost（m4 本地）；**rf 读数标 pending_canonical_win4070（非 canonical）**；logreg/xgb 为主读数。

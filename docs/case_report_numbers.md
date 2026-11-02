@@ -2,17 +2,29 @@
 
 所有数字原样摘自下列来源，不重算、不编造；补算项单独标注。缺数据源的写"缺"。
 
+> **勘误 `prosst_untied_head_2026-11-02`（2026-11-02 更新）**：本卷宗全部
+> ProSST 数字的**正式口径 = tied LM head 重算产物**（`*_tied` 系列，见
+> `results/prosst_untied_erratum/erratum.md`）。旧 untied 值系 checkpoint 缺
+> `cls.predictions.decoder.weight`、transformers 5.x 加载时随机初始化所致，
+> **不可复现、已废止**，仅按卷宗惯例保留作审计痕迹。`results/zs_rescue_prosst/*`
+> （zs_12/zs_12b）本就 tied，不受影响。
+
 来源缩写：
 - **LOG** = `experiments/LOG.md`（条目日期见各节）
 - **v2** = `results/g3b_kpc2/g3b_auroc_summary_v2.csv`（本卷宗配套新表；原表
-  `g3b_auroc_summary.csv` 15 行 + prosst-2048 4 行）
+  `g3b_auroc_summary.csv` 15 行 + prosst-2048 4 行。**注（勘误
+  prosst_untied_head_2026-11-02）**：v2/原表内 prosst 行仍是旧 untied 值、
+  **未回写重算**（erratum §9.3，正式引用以 `prosst_g3b_ci_B10000_tied.csv`
+  等新产物为准））
 - **G3a csv** = `results/zero_shot_tem1_calibration/g3a_spearman_summary.csv`
 - **tiers** = `experiments/g4_tiers_summary.md`
 - **pd3** = `results/ft_paired_delta/paired_delta_ft03_vs_presence.csv`
 - **wrapup** = `results/ft03/wrapup_vs_presence.csv`、`wrapup_rq5_*`、
   `s43|s44/joint_summary_random.csv`
 - **dump** = `results/ft_paired_delta/presence_preds/`（本卷宗配套补产物，见 §6 说明）
-- **panel** = `results/prosst_kpc_panel/scores.csv`
+- **panel** = `results/prosst_kpc_panel/scores.csv`（旧 untied 审计痕迹）；
+  **正式口径 = `results/prosst_kpc_panel/scores_tied.csv`**（勘误
+  prosst_untied_head_2026-11-02）
 - **dedup95 / ANI99** = `results/dedup95_balanced/`、
   `data/processed/splits_dedup95_balanced/`、`results/dedup95/`、
   `data/processed/splits_dedup95_purged/`、`results/dedup95_time/`、
@@ -83,19 +95,31 @@ Fig.5B 37 unique）。标签口径：beneficial = raw 金标
 **Join**：prosst 逐行按 `mutant` 字符串（如 D178Y）与
 `esmc-6b__kpc2_eval_detail.csv` join，**5567/5567 全中，0 丢失**；无需
 sequential_pos+wt_aa+mut_aa 组合键（已核对组合键字段 0 冲突）。
+tied 重算表 `prosst-2048__kpc2_full_scan_tied.csv` 与旧表**同一 mutant 集合、
+同一行序**（勘误 prosst_untied_head_2026-11-02，join 口径不变）。
 
 | model | baseline | auroc | 95% CI | n_total | n_beneficial |
 |---|---|---|---|---|---|
 | esm2-650m | masked_marginal_dllr | 0.7055 | [0.6118, 0.7930] | 5567 | 37 |
 | esmc-600m | masked_marginal_dllr | 0.7344 | [0.6439, 0.8163] | 5567 | 37 |
 | esmc-6b | masked_marginal_dllr | **0.7578** | [0.6690, 0.8374] | 5567 | 37 |
-| **prosst-2048** | masked_marginal_dllr | **0.4606** | **[0.3688, 0.5512]**（B=10,000，现行口径） | 5567 | 37 |
+| **prosst-2048（正式=tied）** | masked_marginal_dllr | **0.7094** | **[0.6457, 0.7698]**（B=10,000，现行口径；勘误 prosst_untied_head_2026-11-02：旧 untied 值 **0.4606 [0.3688, 0.5512]** 系随机 LM head、不可复现、废止仅留审计） | 5567 | 37 |
 
 共享基线（四模型行值相同，v2 中照抄）：onehot_omega_loop 0.6034、
 onehot_known_decision 0.6121、random_expectation 0.5。
 
-prosst-2048 行全精度（**现行口径**，`results/g3b_kpc2/prosst_g3b_ci_B10000.csv`，
+prosst-2048 行全精度（**现行口径 = tied**，
+`results/g3b_kpc2/prosst_g3b_ci_B10000_tied.csv`，
 B=10,000、seed=20261015、`zs_02_g3_stats.py::g3b_auroc` 同款全量索引 bootstrap）：
+
+```
+auroc,ci_lo,ci_hi
+0.7094032549728753,0.6457000307118351,0.7698489409920171
+```
+
+旧 untied 值（**已废止、不可复现，保留作审计痕迹**；
+`results/g3b_kpc2/prosst_g3b_ci_B10000.csv`，勘误 prosst_untied_head_2026-11-02——
+该文件曾被 tied 值误覆盖后按本节全精度文本逐字节恢复，见 erratum §8）：
 
 ```
 auroc,ci_lo,ci_hi
@@ -104,16 +128,23 @@ auroc,ci_lo,ci_hi
 
 **补算口径备忘**：v2 表 prosst 行 CI 曾为 B=**1000** 补算（[0.3714, 0.5570]），
 2026-10-26 起**废止**；四行 CI 统一 **B=10,000**（producer
-`scripts/rv01_prosst_g3b_ci.py`）。行键 `masked_marginal_dllr` 沿用原表
+`scripts/rv01_prosst_g3b_ci.py`）；**ProSST 打分本身再经勘误
+prosst_untied_head_2026-11-02**：旧 untied 随机 LM head 产物全部废止，正式=tied。
+行键 `masked_marginal_dllr` 沿用原表
 "打分器 dllr 行"语义，ProSST 实为结构 token ΔLLR（非序列 masked-marginal），
 行名只为表格可并。另：预注册 G3b 判据含的 **WT-LR 基线与差值 CI 已补跑
 （2026-10-31，阴性）**：WT-LR OOF AUROC 0.7372；6B（0.7578）vs WT-LR
 Δ=**+0.0206 [−0.1404, 0.1672]**，对 onehot_Ω-loop / onehot_known-decision
 两口径 ΔCI_lo 亦 ≤0，`g3b_full_prereg_pass=False`——G3b **仍不称完整预注册
-PASS**（基线齐、判定不通过）。
+PASS**（基线齐、判定不通过）。prosst 行的位点分组 ΔCI tied 重算
+（`results/g3b_kpc2/g3b_wtlr_delta_ci_B10000_tied.csv`，ESM 三行与旧表逐值相同、
+口径未变）：vs onehot_Ω-loop Δ=**+0.106 [0.003, 0.213]（ΔCI_lo>0，首次通过）**、
+vs known-decision Δ=+0.097 [−0.006, 0.206]、vs WT-LR Δ=−0.028 [−0.137, 0.090]；
+旧 untied 表（对 known-decision 与 WT-LR 两条 ΔCI 全负="显著劣于"）废止。
 
 top-40 富集（位置报告）：esm2 1/40、600m 2/40、6b 3/40（原表）；
-**prosst 0/40（本卷宗补算，未入 v2 表——任务未要求该行）**。
+**prosst 0/40（本卷宗补算，未入 v2 表——任务未要求该行；tied 口径仍 0/40，
+勘误不改变"无有益变异召回"结论）**。
 
 ### D178Y 在各打分器全扫中的位置
 
@@ -122,9 +153,11 @@ top-40 富集（位置报告）：esm2 1/40、600m 2/40、6b 3/40（原表）；
 | esm2-650m | −13.15625 | 缺（未逐行算，csv 可查） |
 | esmc-600m | −10.3125 | 缺（同上） |
 | esmc-6b | −11.03125 | 4840/5567（本卷宗补算） |
-| **prosst-2048** | **−0.766667** | **5215/5567**（与 LOG 10-17 一致；本卷宗从 csv 复核） |
+| **prosst-2048（正式=tied）** | **−1.346552** | **1800/5567**（`prosst-2048__kpc2_full_scan_tied.csv`；勘误 prosst_untied_head_2026-11-02：旧值 −0.766667、排名 5215/5567 系随机 LM head、废止——仍为负、仍低于中位，但"垫底"叙述不成立） |
 
-LOG 10-17 原文："D178Y dllr=−0.767，排名 5215/5567（偏低侧）——ProSST 亦
+LOG 10-17 原文（历史引文，untied 口径已由勘误 prosst_untied_head_2026-11-02
+废止；tied 结论方向不变——"仍不认为单 D178Y 有益"，但排名 5215 为随机头伪值）：
+"D178Y dllr=−0.767，排名 5215/5567（偏低侧）——ProSST 亦
 不认为单 D178Y 有益"。
 
 ## 3. 微调总判（G4 经济学）+ RQ5
@@ -169,16 +202,23 @@ family 两格正向、time 0 superior/6 equiv/1 inferior，**已验收（2026-10
   降为敏感性参考）、17.7±2.4%（fleet）、18.0±2.4%（ddof=0）均已废止；
   `wrapup_rq5_per_seed.csv` 缺 s44 行（该表不作引用源）。
 
-## 4. ProSST-2048 临床面板关键等位（panel scores.csv 原样）
+## 4. ProSST-2048 临床面板关键等位（正式口径 = `panel scores_tied.csv`；
+旧 `scores.csv` untied 值系随机 LM head，勘误 prosst_untied_head_2026-11-02
+废止、仅留审计）
 
-| variant | prosst_score | 备注 |
-|---|---|---|
-| KPC-2（WT 基线） | 0.000000 | 每变体 dllr 和分，WT 基线 0 |
-| KPC-31（D178Y+H272Y） | **+0.205112** | 案例正向最高档（LOG +0.205） |
-| KPC-3（仅 H272Y） | **−0.068571** | ≈中性（LOG −0.069），"KPC-3 非 D179Y 型"口径相容 |
+| variant | prosst_score（tied） | 分位→排名（/233） | 旧 untied 值（废止） | 备注 |
+|---|---|---|---|---|
+| KPC-2（WT 基线） | 0.000000 | 49.8→117 | 0.000000 | 每变体 dllr 和分，WT 构造性基线 0（两代一致） |
+| KPC-31（D178Y+H272Y） | **−0.374423** | 42.5→**134** | +0.205112（72.5/rank 64） | 旧"案例正向最高档"叙述**废止**：tied 仅居 42.5 分位；仍高于 KPC-3 |
+| KPC-3（仅 H272Y） | **−0.914463** | 30.0→163 | −0.068571 | 旧"≈中性"不再成立；"KPC-3 非 D179Y 型"口径本体不受影响 |
+| KPC-47 | +1.630694 | 73.8→61 | +0.059315 | 对照行（tied 后上移） |
+| KPC-84 | **−3.251972** | **6.4→218** | +0.435463（87.1/rank 30） | 对照行：旧"面板最高档之一"翻转至低档 |
+| KPC-110 | −5.490192 | 1.7→229 | −0.276592 | 对照行 |
+
+（具名等位新旧对照全表见 `results/prosst_untied_erratum/recheck_summary.md`。）
 
 面板总况（LOG 10-16）：233 ok / 2 error（KPC-197/KPC-260：构建序列解析
-sub 数与 summary n_variants 不符，入 error 行不硬编）。
+sub 数与 summary n_variants 不符，入 error 行不硬编；tied 重算同集合）。
 
 ## 5. Boltz-2 结构侧（来源：LOG 2026-10-15 条目；`results/boltz2_kpc_case/summary.csv` 在本 checkout **缺**——目录下仅 `msa/`，下述数字全部照抄 LOG，未从 csv 复核）
 
@@ -247,3 +287,21 @@ CI_lo=0 贴线，严格判定**不算翻盘**（LOG 10-16、tiers）。
    （`scripts/rv01_prosst_g3b_ci.py`，见 §2）。
 6. prosst-2048 未加 top40_by_dllr_enrichment 行（任务未列该行；补算值
    0/40 见 §2）。
+7. **勘误 `prosst_untied_head_2026-11-02`（本卷宗 2026-11-02 更新）**：全部
+   untied ProSST 数字（G3b CI、D178Y 排名、面板分数、design_check、ΔCI、
+   融合、triage ProSST 分位列）系随机 LM head 产物、不可复现、废止；正式口径
+   = `*_tied` 重算产物（`prosst-2048__kpc2_full_scan_tied.csv`、
+   `scores_tied.csv`、`prosst_g3b_ci_B10000_tied.csv`、
+   `g3b_wtlr_delta_ci_B10000_tied.csv`、`scorer_fusion_tied.csv`、
+   `demo_table_tied.csv`；对照表 `results/prosst_untied_erratum/
+   recheck_summary.md`）。design_check 亦已由 m3 tied 重算收口
+   （`results/prosst_design_check/scores_tied.csv`，sha
+   `1c60ae3599fd24e8…`，sidecar 校验 OK，头 sha
+   `42146fdf9793…` 与 m4 各 tied 产物逐字一致，`supersedes` 旧 `scores.csv`
+   sha `49803c2b0062…` sidecar_matches true）：**S181T +0.764249/p97.4 →
+   −1.168691**（tied 临床面板 25.8 分位/rank 174/233，低于 WT 锚 0、四变体
+   最低）；W164Y −0.379262 → **+1.481731**（73.4 分位，现最高）；D175K
+   +0.050263 → **−1.074951**（27.5 分位）；KPC-2（WT 锚）0 → 0。⇒
+   **S181T 的 ProSST"有益"信号系随机头伪影**，旧"三线复核"降为两线＋文献
+   无反证，G5「candidate, not validated」立场被**强化**；`g3b_auroc_summary_v2.csv`
+   的 prosst 行仍未回写（旧值保持，引用侧以 tied 产物为准）。

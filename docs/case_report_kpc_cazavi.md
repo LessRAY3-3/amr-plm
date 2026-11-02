@@ -1,6 +1,9 @@
 # KPC × CAZ-AVI 临床案例研究：pLM 打分器、规则工具与结构证据的对照
 
-> 阶段 7 案例报告（工作稿 2026-10-18）。数字来源：`docs/case_report_numbers.md` 卷宗
+> 阶段 7 案例报告（工作稿 2026-10-18；2026-11-02 按勘误
+> `prosst_untied_head_2026-11-02`（`results/prosst_untied_erratum/erratum.md`）
+> 更新全部 ProSST 叙述与数字：旧 untied 随机 LM head 值废止、正式口径 = tied）。
+> 数字来源：`docs/case_report_numbers.md` 卷宗
 > （全部可溯源至 results/ 与 experiments/LOG.md）；图见 `figures/fig_*.png`。
 > 口径红线见附录 A，任何引用不得越过。
 
@@ -11,8 +14,11 @@
 ProSST-2048）、规则工具基线（presence + 逻辑回归）与两类结构证据（Boltz-2
 复合物、ESMFold2 单体）放在同一案例上对照。结论三层：（1）零样本功能打分上
 ESMC-6B 最稳（KPC-2 全扫描 AUROC 0.758），但**没有任何打分器把单突变 D178Y
-判为有益**——案例变异的有害性体现在**组合背景**上（KPC-31 = D178Y+H272Y 在
-ProSST 面板 +0.205 居最高档）；（2）规则工具仍是全场最强：presence 基线在
+判为有益**——案例变异的有害性体现在**组合背景**上（KPC-31 = D178Y+H272Y 为文献
+记载的 CAZ-AVI 逃逸等位；勘误 prosst_untied_head_2026-11-02：旧"ProSST 面板
++0.205 居最高档"系随机 LM head 产物，废止——tied 口径 KPC-31 仅 −0.374、
+42.5 分位、rank 134/233，组合背景的解读改以 dllr/临床证据线为准，
+见 `results/prosst_untied_erratum/erratum.md`）；（2）规则工具仍是全场最强：presence 基线在
 CAZ-AVI 格 AUROC 0.968，五档微调 39 格严格翻盘 **0/39**；（3）多任务微调头会把
 "CAZ-AVI 耐药 ∧ 碳青霉烯敏感"的 trade-off 模式**系统性高估**（预测 18.16%±2.42pp
 vs 实测 0/46），临床上直接采信会出错。现阶段诚实建议：KPC 基因型预警用
@@ -43,7 +49,7 @@ KPC-31（D178Y+H272Y）等。
 
 ## 3. 结果
 
-### 3.1 零样本功能打分：6B 最稳，ProSST 垫底
+### 3.1 零样本功能打分：6B 最稳，ProSST 居中偏上（勘误后）
 
 **G3a（TEM-1 校准，ΔSpearman，6B−ESM2）**：4/4 assay 显著为正、CI 下界全正
 （+0.020~+0.056）——ESMC 零样本可用性成立，且 6B > 600M。
@@ -54,26 +60,33 @@ KPC-31（D178Y+H272Y）等。
 |---|---|
 | ESMC-6B | **0.758 [0.669, 0.837]** |
 | ESMC-600M | 0.734 [0.644, 0.816] |
+| ProSST-2048 | **0.709 [0.646, 0.770]**（tied 口径；勘误 prosst_untied_head_2026-11-02：旧值 0.461 [0.369, 0.551] 系 checkpoint 缺 LM head 被 transformers 5.x 随机初始化，不可复现、废止，仅留审计痕迹；tied 值 0.709） |
 | ESM2-650M | 0.706 [0.612, 0.793] |
-| ProSST-2048 | 0.461 [0.369, 0.551] |
 
-（图 `fig_g3b_scorers.png`。四行 CI 统一 **B=10,000**（ProSST 行经
-`scripts/rv01_prosst_g3b_ci.py` 重算，见附录 B）；预注册的 WT-LR 基线与
+（图 `fig_g3b_scorers.png`（已按 tied 口径重制）。四行 CI 统一 **B=10,000**（ProSST 行经
+`scripts/rv01_prosst_g3b_ci.py` 重算、tied 产物
+`results/g3b_kpc2/prosst_g3b_ci_B10000_tied.csv`，见附录 B）；预注册的 WT-LR 基线与
 差值 CI **已跑（2026-10-31，阴性**：vs WT-LR OOF 0.7372 Δ=+0.021
 [−0.140, 0.167]，ΔCI_lo≤0），G3b **仍不称完整预注册 PASS**（基线齐、
-判定不通过）。）
+判定不通过；勘误注：tied ProSST 行对 onehot_Ω-loop 首次 ΔCI_lo>0
+（+0.106 [0.003, 0.213]），但三条基线须全过才算完整 PASS，照旧不称）。）
 
 ### 3.2 案例变异的多打分器分歧——本案例的核心发现
 
 单突变 **D178Y 在所有序列打分器与 ProSST 的全扫描中都排在偏低侧**
-（6B dllr=−11.03，排名 4,840/5,567；ProSST −0.767，排名 5,215/5,567）；
-ProSST top-40 富集 0/40。即：**没有任何一个打分器认为孤立的 D178Y 是有益突变**
-（图 `fig_kpc2_scan_d178y.png`）。
+（6B dllr=−11.03，排名 4,840/5,567；ProSST tied dllr=−1.347，排名
+1,800/5,567——勘误 prosst_untied_head_2026-11-02：旧值 −0.767、排名 5,215
+系随机 LM head、废止；tied 后仍为负、仍低于中位，但"垫底"叙述废止）；
+ProSST top-40 富集 0/40（tied 口径不变）。即：**没有任何一个打分器认为孤立的 D178Y 是有益突变**
+（图 `fig_kpc2_scan_d178y.png`，已按 tied 口径重制）。
 
-但在**等位组合面板**上（ProSST 对 233 个 KPC 临床等位打分）：
-**KPC-31（D178Y+H272Y）+0.205 居案例相关等位最高档**，而 KPC-3（仅 H272Y）
-−0.069 ≈ 中性。D178Y 的临床效应是**组合背景依赖**的——单点扫描与等位面板
-给出互补而非矛盾的证据，案例预警必须以"等位组合"为单位解读。
+但在**等位组合面板**上（ProSST 对 233 个 KPC 临床等位打分），勘误
+prosst_untied_head_2026-11-02 后叙述改写：旧"KPC-31（D178Y+H272Y）+0.205
+居案例相关等位最高档"废止（随机 LM head 产物），**tied 口径 KPC-31
+−0.374、42.5 分位、rank 134/233**，KPC-3（仅 H272Y）tied −0.914（30.0 分位）
+——KPC-31 仍高于 KPC-3，但已非"最高档"，ProSST 面板的"案例级判别"叙述随之废止；
+D178Y 的组合背景效应以临床文献（KPC-31 为 CAZ-AVI 逃逸等位）与 dllr 证据线为准。
+单点扫描与等位面板给出互补而非矛盾的证据，案例预警必须以"等位组合"为单位解读。
 
 Boltz-2 结构侧同向：18/18 复合物 ipTM ≥0.91；D178Y 携带等位的亲和力 Δ
 全为负（KPC-31：caz_avi −0.074 / mero −0.109），**但 KPC-3（H272Y）对照同量级
@@ -116,12 +129,17 @@ ESMFold2 单体 235 结构（plDDT 0.969）为 ProSST/下游提供输入；Boltz
 ## 4. 讨论
 
 **打分器层次在案例上分化**。序列 masked-marginal 路线（6B > 600M > ESM2）
-在 DMS 金标准上单调有序；结构 token 路线（ProSST）在 DMS 排序上接近随机
-（0.461），但在临床等位组合面板上有案例级判别（KPC-31 最高档）。两条路线
-测的不是同一件事：前者测"单突变功能扰动"，后者测"该等位在进化/结构空间中
-的异常度"。案例报告的写法应是**并列表述、不强行调和**。
+在 DMS 金标准上单调有序；结构 token 路线（ProSST）在 tied 口径下 AUROC 0.709，
+**居中偏上（>ESM2 0.706、<600M 0.734、<6B 0.758）**，不再是"最弱/接近随机"
+——勘误 prosst_untied_head_2026-11-02：旧"接近随机（0.461）但面板有案例级
+判别（KPC-31 最高档）"两段叙述均废止（随机 LM head 产物；tied 面板 KPC-31
+仅 42.5 分位）。两条路线测的不是同一件事：前者测"单突变功能扰动"，后者测
+"该等位在进化/结构空间中的异常度"。案例报告的写法应是**并列表述、不强行调和**。
 
-**epistasis 是案例预警的第一教训**。D178Y 孤立有害、组合有益（KPC-31），
+**epistasis 是案例预警的第一教训**。D178Y 孤立打分不为有益、案例效应落在组合
+等位 KPC-31（勘误 prosst_untied_head_2026-11-02：旧佐证"组合有益（KPC-31）"
+所引 ProSST 面板 +0.205 已废止，tied 仅 42.5 分位——组合背景依赖的结论改以
+临床文献与 dllr 证据线支撑），
 任何单突变打分器都无法独立支撑案例结论；等位面板 + 组合注释是下限要求。
 
 **规则工具的天花板比预期高**。presence 特征 + 逻辑回归在 17 个主表药格
@@ -131,7 +149,8 @@ AUROC 0.96–0.98，案例药格 0.968。pLM 监督微调在该任务上没有�
 **局限**（如实清单）：BV-BRC 公开库 2024+ 为零，时间叙事只有回顾性边界，
 前瞻表述仅对预训练 cutoff 早于边界的 ESM2 成立；ESMC 同源物可能在预训练集，
 G3a Spearman 按上界解读；CAZ-AVI 案例格 n=49 小样本，不进微调主表；
-ProSST 的 G3b CI 已统一 B=10,000；Boltz-2 亲和力头对共价/可水解底物 OOD；
+ProSST 的 G3b CI 已统一 B=10,000 且改用 tied-LM-head 口径（勘误
+prosst_untied_head_2026-11-02）；Boltz-2 亲和力头对共价/可水解底物 OOD；
 G3b 的 WT-LR 基线与差值 CI 已补跑（2026-10-31，阴性：Δ=+0.021 [−0.140, 0.167]，ΔCI_lo≤0，仍不称完整预注册 PASS）；RQ5 为双 seed 辅助口径。
 
 ## 5. 结论
@@ -164,12 +183,21 @@ pLM 的增量在零样本功能排序（6B 对 DMS 金标准 0.758、对 ESM2 �
   time 已于 2026-10-31 收齐
   （补跑方案 `docs/rerun_plan_2026-10-26.md`）——**已验收（2026-10-31）：四切分 as-executed 收口**（random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11）；TOST 为 3-seed、等价界 ±0.01（预注册 10-seed ±0.02）。
 - G3a 指标为 Spearman ρ（非 AUROC）。
-- ProSST G3b 行 CI：**已统一 B=10,000** → 0.461 [0.369, 0.551]
-  （`scripts/rv01_prosst_g3b_ci.py`）；B=1000 的旧补算 [0.371, 0.557] 废止。
+- ProSST G3b 行 CI：**已统一 B=10,000，正式口径 = tied LM head** →
+  **0.709 [0.646, 0.770]**（`scripts/rv01_prosst_g3b_ci.py`，产物
+  `results/g3b_kpc2/prosst_g3b_ci_B10000_tied.csv`；勘误
+  prosst_untied_head_2026-11-02：旧值 0.461 [0.369, 0.551] 系 checkpoint 缺
+  LM head 被 transformers 5.x 随机初始化，不可复现、废止，仅留审计痕迹）；
+  B=1000 的旧补算 [0.371, 0.557] 照旧废止。
   另：预注册 G3b 要求的 WT-LR 基线与差值 CI **已补跑（2026-10-31，阴性**：
   6B vs WT-LR OOF 0.7372 Δ=+0.021 [−0.140, 0.167]，对 one-hot 两口径
   ΔCI_lo 亦 ≤0，`g3b_full_prereg_pass=False`），故**仍不称完整 PASS**
   （基线齐、判定不通过；见 rerun_plan §4 状态注记与 LOG 2026-10-31）。
+  tied ProSST 行的位点分组 ΔCI（`g3b_wtlr_delta_ci_B10000_tied.csv`）：
+  vs onehot_Ω-loop Δ=+0.106 [0.003, 0.213]（**ΔCI_lo>0，首次通过**）、
+  vs known-decision Δ=+0.097 [−0.006, 0.206]、vs WT-LR Δ=−0.028
+  [−0.137, 0.090]（两条 CI 跨 0——旧"显著劣于 one-hot 与 WT-LR"的
+  ΔCI 全负结论废止）。
 - RQ5 引用值 **18.16%±2.42pp**（3-seed，s42-filtered/s43/s44、ddof=1，
   n_carrier=334/折；`results/ft03/rq5_3seed/rq5_final_3seed.txt`）。历史口径：
   17.96%±3.4pp（s43/s44 双 seed，`results/ft03/rq5_final.txt` 留档）、

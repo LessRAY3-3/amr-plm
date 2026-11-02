@@ -632,5 +632,8 @@
   ],
   "strata_rule": "median split over the 14 edge cells; descriptive only",
   "machine": "localhost",
-  "python": "3.12.14"
+  "python": "3.12.14",
+  "rf_canonical_status": "m4_local_stand_in_superseded_by_canonical_win4070 (2026-11-02)",
+  "canonical_dir": "results/zs_rescue_struct_canonical",
+  "reconciliation": "results/rf_canonical_v20261102/RECONCILIATION.md"
 }

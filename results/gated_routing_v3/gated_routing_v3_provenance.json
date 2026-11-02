@@ -1038,5 +1038,8 @@
     "time_regression_stack_lr": 0,
     "source": "recomputed in-run from results/stacking_v2/paired_delta.csv",
     "source_kind": "recomputed"
-  }
+  },
+  "rf_canonical_status": "m4_local_stand_in_superseded_by_canonical_win4070 (2026-11-02)",
+  "canonical_dir": "results/gated_routing_v3_canonical",
+  "reconciliation": "results/rf_canonical_v20261102/RECONCILIATION.md"
 }

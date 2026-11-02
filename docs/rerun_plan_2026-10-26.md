@@ -254,6 +254,13 @@ s43/s44 回归一致；任何断言失败 exit 非 0、无输出文件（原子�
 - **统计单元 = sequential_pos（位点分组）**：paired grouped bootstrap
   **B=10,000**，按位点有放回抽样（同一位点的全部替换同进同出），打分器与基线用
   **同一组重采样**；单类重采样跳过并计数（沿用 `rv01_prosst_g3b_ci.py` 口径）。
+  **2026-11-02 注**：`rv01_prosst_g3b_ci.py` 现接受 `--scan/--detail/--out`
+  并带「存在即拒绝覆盖」守卫；ProSST 行须用 tied 输入
+  `prosst-2048__kpc2_full_scan_tied.csv`（勘误 `prosst_untied_head_2026-11-02`：
+  旧 untied 扫描 0.461 [0.369, 0.551] → tied 0.709 [0.646, 0.770]；本节 PASS
+  判据本身**不变**，6B 对三基线 ΔCI_lo 仍全部 ≤0）。另 §9 所记
+  `kpc2_wt.fasta` 仅存 win4070 的问题仍未解，建议同步到 m4/m3
+  （本次重算靠三源交叉验证重建，见 erratum §5）。
 - **PASS 判据**：面板最优打分器（6B，AUROC 0.758）对**每一个**基线
   （`onehot_omega_loop`、`onehot_known_decision`、`wt_lr_family_homology`）的
   ΔAUROC 95% CI **下界 > 0** 才算 G3b 完整预注册 PASS；4 个打分器全部同表输出

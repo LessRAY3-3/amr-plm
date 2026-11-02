@@ -16,8 +16,10 @@ Screen (each round, on accepted children):
   3. Consistency constraints — identity-to-WT >= threshold, n_mut <= cap,
      only standard amino acids, no duplicate sequences.
   4. ProSST panel score — attached only when the candidate already has a
-     structure on disk (``results/prosst_kpc_panel/scores.csv``); de-novo
-     designs are skipped (no structure fold in this stage).
+     structure on disk (``results/prosst_kpc_panel/scores_tied.csv``; the tied
+     LM head only — erratum ``prosst_untied_head_2026-11-02`` retires the
+     legacy ``scores.csv``); de-novo designs are skipped (no structure fold in
+     this stage).
 
 Outputs (results/esm3_design/):
   candidates.csv    every accepted candidate: round / mutations / sequences /
@@ -57,7 +59,13 @@ REPO = Path(os.environ.get("AMR_PLM_ROOT", Path(__file__).resolve().parents[1]))
 ESM_REPO = Path.home() / "esm"
 FASTA = REPO / "data" / "processed" / "allele_seqs.fa"
 G3B_6B_SCAN = REPO / "results" / "g3b_kpc2" / "esmc-6b__kpc2_full_scan.csv"
-PROSST_SCORES = REPO / "results" / "prosst_kpc_panel" / "scores.csv"
+PROSST_SCORES = REPO / "results" / "prosst_kpc_panel" / "scores_tied.csv"
+PROSST_PANEL_PROVENANCE = REPO / "results" / "prosst_kpc_panel" / "provenance_tied.json"
+# Audit-only: produced with a randomly initialised LM head (see ERRATUM_ID).
+PROSST_SCORES_LEGACY = REPO / "results" / "prosst_kpc_panel" / "scores.csv"
+ERRATUM_ID = "prosst_untied_head_2026-11-02"
+TIED_HEAD_STATUSES = ("tied", "tied_by_loader")
+TIED_HEAD_SHA = "42146fdf979351985c7f111b6d546b871e46b2f783f91aac8f91c7e3c1482b72"
 OUT_DIR = REPO / "results" / "esm3_design"
 LOG_DIR = REPO / "logs"
 LICENSE_SNAPSHOT = REPO / "licenses" / "ESM3-open.LICENSE"
@@ -167,6 +175,46 @@ def dllr6b_additive(
     muts: list[tuple[int, str, str]], table: dict[tuple[int, str], float]
 ) -> float:
     return sum(table[(p, m)] for p, _w, m in muts)
+
+
+def prosst_head_check(path: Path | None = None, provenance: Path | None = None) -> dict:
+    """Fail closed on anything but a tied-head ProSST panel (erratum ERRATUM_ID).
+
+    Returns the lm_head block recorded by script 23. An absent panel is not an
+    error (de-novo runs simply carry no prosst column); a *legacy* untied panel
+    sitting there without the tied one is, because silently reading it would put
+    irreproducible numbers back into candidates.csv.
+    """
+    if path is None:
+        path = PROSST_SCORES
+    if provenance is None:
+        provenance = PROSST_PANEL_PROVENANCE
+    if not path.exists():
+        if PROSST_SCORES_LEGACY.exists():
+            raise SystemExit(
+                f"blocked: {PROSST_SCORES_LEGACY} exists but {path.name} does not. The untied "
+                f"panel came from a randomly initialised LM head and is audit-only — rerun "
+                f"scripts/23_prosst_score.py --out-suffix _tied (erratum {ERRATUM_ID}); "
+                "reading the legacy file is not supported."
+            )
+        return {}
+    if not provenance.exists():
+        raise SystemExit(
+            f"blocked: {path.name} present without {provenance.name}; the tied panel must carry "
+            f"its lm_head provenance (erratum {ERRATUM_ID})"
+        )
+    head = (json.loads(provenance.read_text(encoding="utf-8")) or {}).get("lm_head") or {}
+    if head.get("status") not in TIED_HEAD_STATUSES:
+        raise SystemExit(
+            f"blocked: {provenance.name} lm_head status={head.get('status')!r} is not one of "
+            f"{TIED_HEAD_STATUSES} (erratum {ERRATUM_ID})"
+        )
+    if head.get("weight_sha256") != TIED_HEAD_SHA:
+        raise SystemExit(
+            f"blocked: {provenance.name} lm_head weight_sha256={head.get('weight_sha256')!r} "
+            f"!= tied head sha {TIED_HEAD_SHA} (erratum {ERRATUM_ID})"
+        )
+    return head
 
 
 def parse_prosst_scores(path: Path = PROSST_SCORES) -> dict[str, float]:
@@ -362,6 +410,15 @@ def self_check(args: argparse.Namespace) -> int:
         chk(False, f"KPC-2 load: {e}")
         wt = ""
     chk(G3B_6B_SCAN.exists(), f"6B scan {G3B_6B_SCAN}")
+    try:
+        head = prosst_head_check()
+        chk(
+            not head or head.get("weight_sha256") == TIED_HEAD_SHA,
+            f"ProSST panel tied head ({PROSST_SCORES.name}, "
+            f"status={head.get('status', 'panel absent')})",
+        )
+    except SystemExit as e:  # fail-closed guard reports through chk
+        chk(False, f"ProSST panel: {e}")
     if G3B_6B_SCAN.exists():
         try:
             table = load_dllr6b_scan()
@@ -419,6 +476,7 @@ def main(argv: list[str] | None = None) -> int:
 
     wt = load_kpc2()
     table = load_dllr6b_scan()
+    prosst_head = prosst_head_check()
     prosst = parse_prosst_scores()
 
     # ---- header -----------------------------------------------------------
@@ -675,7 +733,11 @@ def main(argv: list[str] | None = None) -> int:
                 "status": "attached_only_if_structure_exists",
                 "scores_file": str(PROSST_SCORES),
                 "scores_present": PROSST_SCORES.exists(),
-                "note": "de-novo designs skipped: no structure fold in stage 9",
+                "scores_sha256": sha256_file(PROSST_SCORES) if PROSST_SCORES.exists() else None,
+                "erratum": ERRATUM_ID,
+                "lm_head": prosst_head or None,
+                "note": "de-novo designs skipped: no structure fold in stage 9; the tied panel is "
+                        "the only sanctioned input (the legacy untied scores.csv is audit-only)",
             },
             "constraints": {
                 "design_pool_sequential": DESIGN_POOL,

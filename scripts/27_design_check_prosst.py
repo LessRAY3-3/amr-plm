@@ -18,6 +18,10 @@ Phases (two interpreters on m3):
 Usage:
   python scripts/27_design_check_prosst.py --phase fold  --muts S181T,W164Y,D175K
   python scripts/27_design_check_prosst.py --phase score
+  # erratum re-score on the tied LM head (m3; keeps the pre-fix scores.csv intact):
+  #   .venv-prosst/bin/python scripts/27_design_check_prosst.py --phase score \
+  #     --out-suffix _tied --legacy-token-cache \
+  #     --supersedes results/prosst_design_check/scores.csv
 
 --muts is a comma-separated list of constructs; one construct may carry several
 substitutions joined with ';' and is folded as a single multi-mutant (e.g.
@@ -137,7 +141,9 @@ def phase_fold(mut_tokens: list[str]) -> int:
     return 0 if all(v.status == "ok" for v in variants) else 1
 
 
-def phase_score() -> int:
+def phase_score(out_suffix: str = "", legacy_token_cache: bool = False,
+                allow_overwrite: bool = False,
+                supersedes: "Path | None" = None) -> int:
     mod = _load_module("sp23_prosst", SCRIPT23)
     cache_dir = OUT_BASE / "structure_tokens"
     # zs_03-style rebinding: keep the panel cache/out dirs untouched.
@@ -152,7 +158,16 @@ def phase_score() -> int:
     OUT_BASE.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
     scorer = mod.ProSSTScorer(device="mps", dtype="float32")
-    out = mod.run_panel(scorer, STRUCTURES, summary)
+    # erratum 2026-11-02: run_panel no longer replaces an existing artifact, so
+    # a re-score needs --out-suffix (and --legacy-token-cache when the design
+    # structures were quantized before the token cache pinned pdb_sha256).
+    out = mod.run_panel(
+        scorer, STRUCTURES, summary, suffix=out_suffix,
+        allow_legacy_cache=legacy_token_cache, allow_overwrite=allow_overwrite,
+        superseded=supersedes,
+        extra_provenance={"flow": "design_check",
+                          "note": "script 27 design-check panel (27 loads 23 in-process)"},
+    )
     print(f"[score] wrote {out}", flush=True)
 
     with open(out, newline="", encoding="utf-8") as fh:
@@ -173,11 +188,26 @@ def main(argv: list[str] | None = None) -> int:
         help='comma-separated constructs; ";" joins substitutions within one '
              "multi-mutant construct (position conflicts rejected)",
     )
+    p.add_argument("--out-suffix", default="",
+                   help="append to the panel output names (scores{S}.csv) so an "
+                        "existing artifact is never replaced")
+    p.add_argument("--legacy-token-cache", action="store_true",
+                   help="accept structure-token entries quantized before the "
+                        "cache pinned pdb_sha256")
+    p.add_argument("--allow-overwrite", action="store_true",
+                   help="permit replacing an existing output")
+    p.add_argument("--supersedes", type=Path, default=None,
+                   help="pre-fix artifact to record (sha256) in the provenance")
     args = p.parse_args(argv)
     tokens = [t.strip() for t in args.muts.split(",") if t.strip()]
     if args.phase == "fold":
         return phase_fold(tokens)
-    return phase_score()
+    return phase_score(
+        out_suffix=args.out_suffix,
+        legacy_token_cache=args.legacy_token_cache,
+        allow_overwrite=args.allow_overwrite,
+        supersedes=args.supersedes,
+    )
 
 
 if __name__ == "__main__":

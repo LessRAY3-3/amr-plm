@@ -265,7 +265,12 @@ source of record——每条说法的依据都在 `docs/proposal.md` **v4**、
 - **RQ5 报 18.16%±2.42pp（3-seed 主口径，s42-filtered/s43/s44、ddof=1）**；
   17.96%±3.4pp 为历史双 seed 敏感性参考，17.7±2.4%（fleet）与 18.0±2.4%
   （ddof=0）废止；s42 是 joint 口径复算、不是重训。
-- **ProSST G3b CI 用 B=10,000 [0.369, 0.551]**（0.461）；B=1000 旧值废止。
+- **ProSST G3b CI 用 B=10,000 tied 口径 0.709 [0.646, 0.770]**；旧随机 LM 头值
+  0.461 [0.369, 0.551] 与 B=1000 旧值一并废止（勘误 `prosst_untied_head_2026-11-02`：
+  checkpoint 缺 `cls.predictions.decoder.weight`，transformers 5.x 随机初始化该头
+  ⇒ 旧值不可复现；tied 后 ProSST 从"最弱/近随机"改为**居中偏上**，且对
+  onehot_omega 首次通过 ΔCI_lo>0，但 G3b 仍不因此变 PASS）。引用 ProSST 必须
+  用 `*_tied` 产物并核对头 sha `42146fdf9793…`。
 - **G3b 不得称完整预注册 PASS**（2026-10-31 已补 WT-LR 基线与 ΔCI，阴性：vs WT-LR OOF 0.7372 Δ=+0.021 [−0.140, 0.167]，ΔCI_lo≤0——**基线齐、判定不通过**，不再是"缺基线"）。
 - **G5 = GO for exploratory hypothesis generation；NO-GO for validated/adopted
   design**：ESM3 生成线作为低成本探索工具正式保留（可入展望/后续候选生成）；
