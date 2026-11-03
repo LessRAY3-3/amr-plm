@@ -1,0 +1,72 @@
+{
+  "artifact": "/Users/lessray/Desktop/kimi code/amr-plm/results/gene_sequences/pooled_kmer_canonical_vs_proxy.csv",
+  "produced_utc": "2026-11-02T13:43:53Z",
+  "task": "C4.3 sequence channel: real observed per-locus proteins vs allele-reconstruction proxy",
+  "machine": {
+    "host": "localhost",
+    "python": "3.12.14"
+  },
+  "script": {
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/35c_gene_sequences_channel_ab.py",
+    "sha256": "6594f081034458f2b1f74c3bd2b87863d20e01b980124f66f4d9e0b6a0ed38a4"
+  },
+  "evaluation": {
+    "splits_dir": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_era_matched",
+    "splits": "family_era_matched",
+    "models": "logreg,xgb",
+    "seeds": "42,43,44",
+    "n_boot": 10000,
+    "feature_mode": "pooled_kmer",
+    "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+    "commands": [
+      "/Users/lessray/Desktop/kimi code/amr-plm/.venv/bin/python /Users/lessray/Desktop/kimi code/amr-plm/scripts/16_kmer_baseline.py --labels /Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/labels_genome_drug.csv --splits-dir /Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_era_matched --inventory /Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv --feature-mode pooled_kmer --fasta /Users/lessray/Desktop/kimi code/amr-plm/data/processed/gene_sequences.fa --out /Users/lessray/Desktop/kimi code/amr-plm/results/gene_sequences/metrics_pooled_kmer_canonical.csv --splits family_era_matched --models logreg,xgb --seeds 42,43,44 --n-boot 10000",
+      "/Users/lessray/Desktop/kimi code/amr-plm/.venv/bin/python /Users/lessray/Desktop/kimi code/amr-plm/scripts/16_kmer_baseline.py --labels /Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/labels_genome_drug.csv --splits-dir /Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_era_matched --inventory /Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv --feature-mode pooled_kmer --fasta /Users/lessray/Desktop/kimi code/amr-plm/results/gene_sequences/proxy_loci.fa --out /Users/lessray/Desktop/kimi code/amr-plm/results/gene_sequences/metrics_pooled_kmer_proxy.csv --splits family_era_matched --models logreg,xgb --seeds 42,43,44 --n-boot 10000"
+    ]
+  },
+  "regeneration_anchor": {
+    "rerun": true,
+    "canonical": {
+      "fresh_sha256": "46ee732ea5b58f83474f2fd65e319cc52cb4a90b3eee703058e719f581496e65",
+      "stored_sha256": "46ee732ea5b58f83474f2fd65e319cc52cb4a90b3eee703058e719f581496e65",
+      "byte_identical": true
+    },
+    "proxy": {
+      "fresh_sha256": "d8175b0ea8fd192a273694c2720649ee471a7354d223f0ca32302fd6de17d526",
+      "stored_sha256": "d8175b0ea8fd192a273694c2720649ee471a7354d223f0ca32302fd6de17d526",
+      "byte_identical": true
+    }
+  },
+  "cells": {
+    "n_cells_total": 44,
+    "n_cells_compared_both_ok": 14,
+    "n_cells_not_comparable": 30,
+    "status_breakdown": {
+      "canonical": {
+        "UNAVAILABLE_CLASS_COUNTS": 30,
+        "OK": 14
+      },
+      "proxy": {
+        "UNAVAILABLE_CLASS_COUNTS": 30,
+        "OK": 14
+      }
+    }
+  },
+  "hashes": {
+    "canonical_fasta_sha256": "cae21a648e8f898c4970c50363c37935dea3e9b7e0bb3d0e3a729d8f923d032f",
+    "proxy_fasta_sha256": "3c0dd10e0eab0d4853a58cf4bd795adcfbd5abfddcc7dcec2f959fd94474dd65",
+    "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+    "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+    "canonical_metrics_sha256": "46ee732ea5b58f83474f2fd65e319cc52cb4a90b3eee703058e719f581496e65",
+    "proxy_metrics_sha256": "d8175b0ea8fd192a273694c2720649ee471a7354d223f0ca32302fd6de17d526",
+    "comparison_sha256": "84595a8340a5676b0c716858ed559e77e4de6a1cc22543ea5c66f0af2cea1dfe",
+    "summary_sha256": "2e4c5e8a06fc9e9fffc4dc4951eef49bf9d60353b174ba0200bb169ddce814a7",
+    "canonical_metrics_sidecar": "46ee732ea5b58f83474f2fd65e319cc52cb4a90b3eee703058e719f581496e65",
+    "proxy_metrics_sidecar": "d8175b0ea8fd192a273694c2720649ee471a7354d223f0ca32302fd6de17d526"
+  },
+  "contract": {
+    "comparable_only_if": "identical ['split', 'species', 'drug', 'model'] grid and identical ['n_train', 'n_test', 'threshold', 'seeds', 'n_boot', 'feature_mode', 'bootstrap_unit', 'labels_sha256'] per cell; otherwise abort",
+    "delta_convention": "canonical minus proxy; positive = real sequence channel scores higher",
+    "macro_note": "macro is the unweighted mean over cells both channels could evaluate; cells one channel could not evaluate are excluded from that channel's macro, so macros are only comparable within the both-OK subset",
+    "rf_note": "contains no rf rows \u2014 rf stays pending_canonical_win4070"
+  }
+}

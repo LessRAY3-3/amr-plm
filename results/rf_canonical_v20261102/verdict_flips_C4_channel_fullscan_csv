@@ -1,0 +1,4 @@
+split,species,drug,budget,variant,model,measure,m4,canonical
+family_era_matched,Escherichia coli,ceftriaxone,-1,coarse_pooled_fampost,rf,delta,ns,sig+
+family_era_matched,Escherichia coli,ertapenem,0,pooled_kmer,knn5,delta,sig-,ns
+family_era_matched,Escherichia coli,piperacillin/tazobactam,-1,pooled_kmer,rf,delta,ns,sig+

@@ -1,0 +1,29 @@
+{
+  "protocol": "21_g2_paired_delta (cell_rows reused verbatim)",
+  "delta_definition": "auroc_embedding - auroc_presence, paired grouped bootstrap",
+  "n_boot": 10000,
+  "seeds": "42,43,44",
+  "models": "logreg,rf,xgb",
+  "primary_model": "logreg",
+  "bootstrap_unit": "group_ids from frozen split (paired, BOOT_SEED 42)",
+  "presence": "per-cell DictVectorizer on feature_records (16/21 identical)",
+  "embedding": "genome_features_esmc600m.npz lookup, zero-fill for unseen",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "features": "/home/lessray/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+  "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+  "new_splits": {
+    "family_era_matched_shv": "/home/lessray/amr-plm/results/multi_family_holdout/splits/family_era_matched_shv.npz",
+    "family_era_matched_tem": "/home/lessray/amr-plm/results/multi_family_holdout/splits/family_era_matched_tem.npz"
+  },
+  "new_splits_npz_sha256": {
+    "family_era_matched_shv": "8aab7438333e8362f10045405d714045d951f2c37da10ad8dd6642fa85de0039",
+    "family_era_matched_tem": "a0712c98b89efbae9cfd0a47b461395af692cad4ccf50ee8de8a254cef85d412"
+  },
+  "replication_rules": {
+    "flip": "status OK and delta_ci_lo > 0",
+    "reportable": "min(n_test_R, n_test_S) >= 2 and n_test >= 10",
+    "train_fragile": "n_train < 10 or min(n_train_R, n_train_S) < 2",
+    "credible_flip": "flip and reportable and not train_fragile",
+    "arm_replicates": "at least one credible_flip (logreg primary)"
+  }
+}

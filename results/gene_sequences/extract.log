@@ -1,0 +1,59 @@
+[extract] loci=19701 genomes=9486 raw_dir=/home/lessray/bvbrc_assemblies host=lessray-JiguangX-Series-GM6AQ7C
+[extract] 200/9486 genomes ok=569 excluded=0 2s
+[extract] 400/9486 genomes ok=794 excluded=0 4s
+[extract] 600/9486 genomes ok=1017 excluded=0 5s
+[extract] 800/9486 genomes ok=1401 excluded=0 7s
+[extract] 1000/9486 genomes ok=1852 excluded=0 9s
+[extract] 1200/9486 genomes ok=2150 excluded=0 10s
+[extract] 1400/9486 genomes ok=2368 excluded=0 12s
+[extract] 1600/9486 genomes ok=2615 excluded=0 15s
+[extract] 1800/9486 genomes ok=2853 excluded=0 17s
+[extract] 2000/9486 genomes ok=3177 excluded=0 20s
+[extract] 2200/9486 genomes ok=3525 excluded=0 23s
+[extract] 2400/9486 genomes ok=3815 excluded=0 25s
+[extract] 2600/9486 genomes ok=4139 excluded=1 28s
+[extract] 2800/9486 genomes ok=4457 excluded=1 31s
+[extract] 3000/9486 genomes ok=4695 excluded=1 33s
+[extract] 3200/9486 genomes ok=4930 excluded=1 35s
+[extract] 3400/9486 genomes ok=5171 excluded=1 37s
+[extract] 3600/9486 genomes ok=5428 excluded=1 38s
+[extract] 3800/9486 genomes ok=5712 excluded=1 40s
+[extract] 4000/9486 genomes ok=5964 excluded=1 41s
+[extract] 4200/9486 genomes ok=6179 excluded=1 42s
+[extract] 4400/9486 genomes ok=6390 excluded=1 44s
+[extract] 4600/9486 genomes ok=6609 excluded=1 45s
+[extract] 4800/9486 genomes ok=6833 excluded=1 47s
+[extract] 5000/9486 genomes ok=7158 excluded=1 48s
+[extract] 5200/9486 genomes ok=7627 excluded=1 51s
+[extract] 5400/9486 genomes ok=8157 excluded=1 53s
+[extract] 5600/9486 genomes ok=8694 excluded=1 56s
+[extract] 5800/9486 genomes ok=9220 excluded=1 58s
+[extract] 6000/9486 genomes ok=9767 excluded=1 60s
+[extract] 6200/9486 genomes ok=10268 excluded=1 63s
+[extract] 6400/9486 genomes ok=10805 excluded=1 65s
+[extract] 6600/9486 genomes ok=11406 excluded=1 68s
+[extract] 6800/9486 genomes ok=11932 excluded=1 70s
+[extract] 7000/9486 genomes ok=12717 excluded=2 73s
+[extract] 7200/9486 genomes ok=13313 excluded=2 76s
+[extract] 7400/9486 genomes ok=13667 excluded=2 78s
+[extract] 7600/9486 genomes ok=14270 excluded=2 80s
+[extract] 7800/9486 genomes ok=14798 excluded=2 83s
+[extract] 8000/9486 genomes ok=15553 excluded=3 86s
+[extract] 8200/9486 genomes ok=16178 excluded=3 89s
+[extract] 8400/9486 genomes ok=16931 excluded=3 92s
+[extract] 8600/9486 genomes ok=17321 excluded=3 94s
+[extract] 8800/9486 genomes ok=17640 excluded=3 96s
+[extract] 9000/9486 genomes ok=17923 excluded=3 97s
+[extract] 9200/9486 genomes ok=18572 excluded=3 100s
+[extract] 9400/9486 genomes ok=19345 excluded=3 103s
+[extract] 9486/9486 genomes ok=19698 excluded=3 105s
+[extract] done ok=19698 excluded=3 statuses={'translate_failed': 3} elapsed=105s
+{
+  "require_complete_failed": 3,
+  "first": [
+    "562.57276|562.57276.con.0228|264|1166|blaTEM",
+    "573.1722|573.1722.con.0027|149750|150607|blaSHV-12",
+    "573.5661|573.5661.con.0012|50608|51456|blaCTX-M"
+  ]
+}
+eligible loci not extracted — refusing a partial channel

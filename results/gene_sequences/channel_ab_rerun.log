@@ -1,0 +1,46 @@
+{
+  "cells": {
+    "n_cells_total": 44,
+    "n_cells_compared_both_ok": 14,
+    "n_cells_not_comparable": 30,
+    "status_breakdown": {
+      "canonical": {
+        "UNAVAILABLE_CLASS_COUNTS": 30,
+        "OK": 14
+      },
+      "proxy": {
+        "UNAVAILABLE_CLASS_COUNTS": 30,
+        "OK": 14
+      }
+    }
+  },
+  "summary": [
+    {
+      "model": "logreg",
+      "species": "Escherichia coli",
+      "n_cells_compared": 7,
+      "macro_auroc_canonical": 0.602613,
+      "macro_auroc_proxy": 0.525362,
+      "delta_macro_auroc": 0.077251,
+      "n_cells_canonical_higher": 4,
+      "n_cells_proxy_higher": 1,
+      "n_cells_tied": 2,
+      "min_delta": -0.045833,
+      "max_delta": 0.349398
+    },
+    {
+      "model": "xgb",
+      "species": "Escherichia coli",
+      "n_cells_compared": 7,
+      "macro_auroc_canonical": 0.506906,
+      "macro_auroc_proxy": 0.5,
+      "delta_macro_auroc": 0.006906,
+      "n_cells_canonical_higher": 2,
+      "n_cells_proxy_higher": 0,
+      "n_cells_tied": 5,
+      "min_delta": 0.0,
+      "max_delta": 0.046667
+    }
+  ]
+}
+[35c] wrote /Users/lessray/Desktop/kimi code/amr-plm/results/gene_sequences/pooled_kmer_canonical_vs_proxy.csv, /Users/lessray/Desktop/kimi code/amr-plm/results/gene_sequences/pooled_kmer_channel_ab_summary.csv, /Users/lessray/Desktop/kimi code/amr-plm/results/gene_sequences/gene_sequences_channel_ab.provenance.json

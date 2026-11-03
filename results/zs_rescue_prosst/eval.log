@@ -1,0 +1,15 @@
+[cell] ampicillin: 60 rows
+[cell] aztreonam: 60 rows
+[cell] cefotaxime: 60 rows
+[cell] cefpodoxime: 48 rows
+[cell] ceftazidime: 60 rows
+[cell] ceftazidime/avibactam: 48 rows
+[cell] ceftriaxone: 60 rows
+[cell] ertapenem: 60 rows
+[cell] imipenem: 48 rows
+[cell] meropenem: 60 rows
+[cell] piperacillin/tazobactam: 60 rows
+[d1-gate] 10 edge cells within 1e-06
+[zs_09] 624 rows (480 OK) -> results/zs_rescue_prosst/paired_delta.csv
+[gate] presence 16/16, embedding 16/16
+[edge] 14 edge cells; md -> results/zs_rescue_prosst/zs_rescue_prosst_eval.md

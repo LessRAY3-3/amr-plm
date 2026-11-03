@@ -1,0 +1,25 @@
+[zs_12] alleles=92 refs=9 sampling=[('3', '15')] device=mps
+[zs_12] quantize CTX-M: hit n_tokens=291 (0.0s)
+[zs_12] quantize CTX-M-1: hit n_tokens=291 (0.0s)
+[zs_12] quantize CTX-M-15: hit n_tokens=291 (0.0s)
+[zs_12] quantize CTX-M-200: hit n_tokens=291 (0.0s)
+[zs_12] quantize CTX-M-32: hit n_tokens=291 (0.0s)
+[zs_12] quantize CTX-M-40: hit n_tokens=290 (0.0s)
+[zs_12] quantize CTX-M-9: hit n_tokens=291 (0.0s)
+[zs_12] quantize SHV-1: hit n_tokens=286 (0.0s)
+[zs_12] quantize TEM-1: hit n_tokens=286 (0.0s)
+W1102 21:27:27.880000 64516 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+/Users/lessray/Desktop/kimi code/amr-plm/.venv-prosst/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Loading weights:   0%|          | 0/275 [00:00<?, ?it/s]Loading weights: 100%|██████████| 275/275 [00:00<00:00, 21996.56it/s]
+[transformers] [1mProSSTForMaskedLM LOAD REPORT[0m from: AI4Protein/ProSST-2048
+Key                            | Status  | 
+-------------------------------+---------+-
+cls.predictions.decoder.weight | MISSING | 
+
+Notes:
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[prosst-2048] loaded in 3.6s params=117.2M device=mps dtype=float32
+[transformers] `use_return_dict` is deprecated! Use `return_dict` instead!
+[zs_12] wrote /Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue_prosst/scores/allele_score_indep_prosst2048.csv n=92 distinct_dllr=86 zero_sub=6 masked_forwards=71
+[zs_12] provenance /Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue_prosst/prosst_allele_scores.provenance.json

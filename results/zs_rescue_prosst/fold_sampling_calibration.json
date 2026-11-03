@@ -1,0 +1,110 @@
+{
+  "task": "D4b fold-sampling calibration (3x15 CPU vs canonical 10x50)",
+  "produced_utc": "2026-11-02T13:41:09.483174+00:00",
+  "machine": {
+    "host": "localhost",
+    "python": "3.12.14",
+    "device": "mps"
+  },
+  "script": {
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/zs_12b_fold_sampling_calibration.py",
+    "sha256": "bfaa59798840bbe9bfe0a960d32b4788e02ba204b30e37d80582a5066dbb3e94"
+  },
+  "quantizer": {
+    "model_id": "AI4Protein/ProSST-2048",
+    "code_root": "/Users/lessray/Desktop/kimi code/amr-plm/third_party/ProSST",
+    "snapshot": "/Users/lessray/.cache/huggingface/hub/models--AI4Protein--ProSST-2048/snapshots/e94ffee7846d7f55c1bf5efa8ec7372a336ac4b8"
+  },
+  "lm_head": {
+    "status": "tied",
+    "decoder_key": "cls.predictions.decoder.weight",
+    "embeddings_key": "prosst.embeddings.word_embeddings.weight",
+    "decoder_shape": [
+      25,
+      768
+    ],
+    "weight_sha256": "42146fdf979351985c7f111b6d546b871e46b2f783f91aac8f91c7e3c1482b72",
+    "reason": "checkpoint omits cls.predictions.decoder.weight and config sets no tie_word_embeddings, so from_pretrained initialises it randomly; vendor code intends it tied to word_embeddings"
+  },
+  "sequence": {
+    "name": "KPC-2",
+    "aa_length": 293,
+    "aa_seq_sha256": "f7f7916a0140ab477eb14bca7e999a8f667eb93198caadb0dd253c38737e43a2"
+  },
+  "folds": {
+    "canonical_mps_10x50": {
+      "pdb": "/Users/lessray/Desktop/kimi code/amr-plm/results/structures_kpc_panel/KPC-2.pdb",
+      "pdb_sha256": "d10672c60a3efc72e5bf9469cf516a3d2ea09fa2ee76b4f74a0225eeeb926326",
+      "aa_seq": "MSLYRRLVLLSCLSWPLAGFSATALTNLVAEPFAKLEQDFGGSIGVYAMDTGSGATVSYRAEERFPLCSSFKGFLAAAVLARSQQQAGLLDTPIRYGKNALVPWSPISEKYLTTGMTVAELSAAAVQYSDNAAANLLLKELGGPAGLTAFMRSIGDTTFRLDRWELELNSAIPGDARDTSSPRAVTESLQKLTLGSALAAPQRQQFVDWLKGNTTGNHRIRAAVPADWAVGDKTGTCGVYGTANDYAVVWPTGRAPIVLAVYTRAPNKDDKHSEAVIAAAARLALEGLGVNGQ",
+      "n_tokens": 293,
+      "tokens_sha256": "a2be01b9d1451739257be0a9ea9466c2380ff29eb6b8613e285988a06f0d48a3"
+    },
+    "cpu_fp32_10x50": {
+      "pdb": "/tmp/kpc_calib/cpu_10x50/KPC-2.pdb",
+      "pdb_sha256": "3add270d23e0bce400a85b3bc149bf5820d199bb016c7c20da70c1cb9509e3d9",
+      "aa_seq": "MSLYRRLVLLSCLSWPLAGFSATALTNLVAEPFAKLEQDFGGSIGVYAMDTGSGATVSYRAEERFPLCSSFKGFLAAAVLARSQQQAGLLDTPIRYGKNALVPWSPISEKYLTTGMTVAELSAAAVQYSDNAAANLLLKELGGPAGLTAFMRSIGDTTFRLDRWELELNSAIPGDARDTSSPRAVTESLQKLTLGSALAAPQRQQFVDWLKGNTTGNHRIRAAVPADWAVGDKTGTCGVYGTANDYAVVWPTGRAPIVLAVYTRAPNKDDKHSEAVIAAAARLALEGLGVNGQ",
+      "n_tokens": 293,
+      "tokens_sha256": "5ef8c67d2b161b62655f02fbbc94f99e035d4524e7d2ac433d5cfb9f237848a0"
+    },
+    "cpu_fp32_3x15": {
+      "pdb": "/tmp/kpc_calib/cpu_3x15_KPC-2.pdb",
+      "pdb_sha256": "4c06dd475b3f4c22e79ac885c904b1ad8336a7a12a0c45d0ece41b1632c776da",
+      "aa_seq": "MSLYRRLVLLSCLSWPLAGFSATALTNLVAEPFAKLEQDFGGSIGVYAMDTGSGATVSYRAEERFPLCSSFKGFLAAAVLARSQQQAGLLDTPIRYGKNALVPWSPISEKYLTTGMTVAELSAAAVQYSDNAAANLLLKELGGPAGLTAFMRSIGDTTFRLDRWELELNSAIPGDARDTSSPRAVTESLQKLTLGSALAAPQRQQFVDWLKGNTTGNHRIRAAVPADWAVGDKTGTCGVYGTANDYAVVWPTGRAPIVLAVYTRAPNKDDKHSEAVIAAAARLALEGLGVNGQ",
+      "n_tokens": 293,
+      "tokens_sha256": "83d1d35542152161f1c9cf83be63b8f10ec1be58cddbbaf3cb1bcaba1a1afd1a"
+    }
+  },
+  "token_agreement": {
+    "canonical_mps_10x50 vs cpu_fp32_10x50": {
+      "comparable": true,
+      "n_residues": 293,
+      "n_identical": 150,
+      "fraction_identical": 0.511945,
+      "n_differing": 143
+    },
+    "canonical_mps_10x50 vs cpu_fp32_3x15": {
+      "comparable": true,
+      "n_residues": 293,
+      "n_identical": 155,
+      "fraction_identical": 0.52901,
+      "n_differing": 138
+    },
+    "cpu_fp32_10x50 vs cpu_fp32_3x15": {
+      "comparable": true,
+      "n_residues": 293,
+      "n_identical": 241,
+      "fraction_identical": 0.822526,
+      "n_differing": 52
+    }
+  },
+  "probe_positions": {
+    "ranges": "24-40,60-70,160-167,230-240",
+    "n_positions": 47,
+    "first": 24,
+    "last": 240
+  },
+  "logp_shift": {
+    "cpu_fp32_3x15 - canonical_mps_10x50": {
+      "n_logp_comparisons": 940,
+      "abs_dlogp_mean": 0.50154,
+      "abs_dlogp_max": 3.54278,
+      "abs_dllr_mean": 0.679586,
+      "abs_dllr_max": 4.249254
+    },
+    "cpu_fp32_10x50 - canonical_mps_10x50": {
+      "n_logp_comparisons": 940,
+      "abs_dlogp_mean": 0.580358,
+      "abs_dlogp_max": 5.419254,
+      "abs_dllr_mean": 0.814793,
+      "abs_dllr_max": 6.973254
+    },
+    "cpu_fp32_3x15 - cpu_fp32_10x50": {
+      "n_logp_comparisons": 940,
+      "abs_dlogp_mean": 0.306255,
+      "abs_dlogp_max": 5.937061,
+      "abs_dllr_mean": 0.484797,
+      "abs_dllr_max": 8.018524
+    }
+  },
+  "reading": "3x15 CPU fold keeps 0.52901 of structure tokens identical to the canonical MPS 10x50 fold, vs 0.511945 for a CPU fold at canonical 10x50 sampling \u2014 the CPU/fp32 port costs more token identity than the sampling downgrade does (the two CPU folds agree with each other at 0.822526); mean |dLLR| 0.679586, max 4.249254"
+}

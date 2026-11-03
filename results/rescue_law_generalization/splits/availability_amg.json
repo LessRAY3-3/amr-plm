@@ -1,0 +1,60 @@
+{
+  "generated_by": "scripts/40_nonbla_holdout_splits.py",
+  "space": "amg",
+  "label_filter": {
+    "labels_in": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_amg_genome_drug.csv",
+    "rows_in": 21270,
+    "rows_out": 13311,
+    "genomes_in": 11916,
+    "genomes_out": 6898,
+    "genomes_dropped_unusable": 5018,
+    "dropped_examples": [
+      "1284834.3",
+      "1328384.3",
+      "1328385.3",
+      "1328386.3",
+      "1328415.3",
+      "1328432.3",
+      "1438686.3",
+      "1438727.3",
+      "562.100002",
+      "562.100005"
+    ],
+    "out": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_amg_extractable_genome_drug.csv",
+    "out_sha256": "88a3b57dafc96fe3ec684ee63220907380f26ad8ce26de2947f6c3ef3a409e42"
+  },
+  "year_cap_ratio": 5.0,
+  "pool_npz": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_amg_esmc600m.npz",
+  "pool_npz_sha256": "b3976a5b53f533c119e7592726e4c2a9968b93ad8e909b2e6a83805602af3b19",
+  "splits": {
+    "aac(3)-IIe": {
+      "split": "amg_era_matched_aac-3-iie",
+      "holdout_symbol": "aac(3)-IIe",
+      "space": "amg",
+      "status": "READY",
+      "n_train_rows": 1894,
+      "n_test_rows": 511,
+      "n_excluded_rows": 10906,
+      "n_train_families": 75,
+      "npz_sha256": "6c78b06dcaf99fd2c7ace630b9cc7cb507605bf1ca94cb5350cbab1dcdb93c13",
+      "json_sha256": "e819524cbeca70998f9f436818e3659585323b07fbdf536a7c2e9a7b6ff50cfa",
+      "n_train_candidate": 5552,
+      "n_test_candidate": 211,
+      "n_train_final": 1025,
+      "n_test_final": 205,
+      "era_window": [
+        2006,
+        2018
+      ],
+      "year_tvd_final": 0.0,
+      "year_support_dropped_train_genomes": 363,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 211
+    }
+  },
+  "pool_npz_refreshed": {
+    "reason": "scripts/39 re-pool: npz now carries the 20_embed_baseline reader keys (genome_ids/features alongside ids/embedding) and labels_sha256 of the extractable label table; genome universe unchanged",
+    "previous_sha256": "2693607d4921e6ac5b338a594a3444ef8e12da147a9b39c2dab1519f5347e2c9"
+  },
+  "labels_extractable_sha256_verified": true
+}

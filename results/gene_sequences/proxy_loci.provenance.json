@@ -1,0 +1,66 @@
+{
+  "artifact": "/Users/lessray/Desktop/kimi code/amr-plm/results/gene_sequences/proxy_loci.fa",
+  "produced_utc": "2026-11-02T12:58:14Z",
+  "machine": {
+    "host": "localhost",
+    "python": "3.12.14"
+  },
+  "script": {
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/35b_proxy_loci_fasta.py",
+    "sha256": "6b00409e91904e62b7fbc7d29e9b0e5bc0b40296b782cf8056571936450f0f02"
+  },
+  "purpose": "express the 27\u53f7 allele-level proxy in per-locus FASTA form so 16\u53f7 pooled_kmer can run on identical loci/k/models and differ only in sequence source",
+  "inputs": {
+    "canonical_fasta": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/gene_sequences.fa",
+      "sha256": "cae21a648e8f898c4970c50363c37935dea3e9b7e0bb3d0e3a729d8f923d032f",
+      "n_loci": 19698
+    },
+    "inventory": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+    },
+    "variant_labels": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/bla_variant_labels.csv",
+      "sha256": "a3de01d340172eb3dde530d07c9bc3c38dab00e324c1e12a0466bce216fa1b7d"
+    },
+    "allele_fasta": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/allele_seqs.fa",
+      "sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026"
+    },
+    "proxy_rebuild_stats": {
+      "n_variant_labeled": 204,
+      "n_recon_ok": 170,
+      "n_recon_indel_skipped": 7,
+      "n_fallback_ref": 0,
+      "n_fallback_allele": 27,
+      "n_unlabeled_direct_fa": 150,
+      "n_no_sequence": 0,
+      "n_recon_matches_fa": 170,
+      "n_recon_differs_fa": 7,
+      "n_alleles_with_sequence": 354,
+      "n_alleles_total": 354,
+      "n_unique_sequences": 342,
+      "n_recon_compared_fa": 177,
+      "recon_differs_fa_rate": 0.03954802259887006
+    }
+  },
+  "proxy_byte_anchor": {
+    "stored": null,
+    "n_alleles": 354,
+    "note": "no stored reconstruction artifact to compare"
+  },
+  "counts": {
+    "loci_in_both_channels": 19698,
+    "loci_canonical_only_excluded": 0,
+    "n_loci_differing_from_proxy": 403,
+    "fraction_loci_differing": 0.020459,
+    "unique_canonical_sequences": 405,
+    "unique_proxy_sequences": 239,
+    "collapse_ratio": 1.6946
+  },
+  "hashes": {
+    "proxy_fasta_sha256": "3c0dd10e0eab0d4853a58cf4bd795adcfbd5abfddcc7dcec2f959fd94474dd65",
+    "collapsed_sha256": "b3af040b65f6599e59fe01a30255335c0d52c412293f7d856efd9b75f3517ca5"
+  }
+}

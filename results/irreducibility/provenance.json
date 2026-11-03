@@ -514,7 +514,7 @@
     "figure": "/Users/lessray/Desktop/kimi code/amr-plm/results/irreducibility/fig_irreducibility.png",
     "report": "/Users/lessray/Desktop/kimi code/amr-plm/results/irreducibility/irreducibility.md"
   },
-  "rf_canonical_status": "m4_local_stand_in; win4070 canonical rerun did not produce this dir (2026-11-02; see results/rf_canonical_v20261102/CANONICAL_PROGRESS.md)",
+  "rf_canonical_status": "m4_local_stand_in_superseded_by_canonical_win4070 (2026-11-02)",
   "canonical_dir": "results/irreducibility_canonical",
   "reconciliation": "results/rf_canonical_v20261102/RECONCILIATION.md"
 }

@@ -1,0 +1,7 @@
+S_ID="HS"
+S_STATE="DONE"
+S_RC="0"
+S_STARTED="2026-11-02T22:45:26Z"
+S_FINISHED="2026-11-02T22:50:01Z"
+S_LOG="logs/rf_canonical_20261102/HS.log"
+S_DESC="锚链 HS head_start_eval → results/head_start_canonical（k=0 锚点取 canonical ERA）"

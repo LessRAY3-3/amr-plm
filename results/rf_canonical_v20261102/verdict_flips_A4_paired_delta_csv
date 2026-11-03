@@ -1,0 +1,6 @@
+split,species,drug,model,measure,m4,canonical
+family,Escherichia coli,ceftazidime,rf,delta_embedding_vs_presence,ns,sig-
+family,Escherichia coli,ampicillin,rf,delta_route_vs_embedding,sig+,ns
+family,Escherichia coli,piperacillin/tazobactam,rf,delta_route_vs_embedding_zs,sig-,ns
+family,Escherichia coli,ceftazidime,rf,delta_route_vs_presence,sig+,sig-
+family,Escherichia coli,piperacillin/tazobactam,rf,delta_route_vs_presence,ns,sig+

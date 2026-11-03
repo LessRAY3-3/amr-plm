@@ -1,0 +1,3 @@
+model,species,n_cells_compared,macro_auroc_canonical,macro_auroc_proxy,delta_macro_auroc,n_cells_canonical_higher,n_cells_proxy_higher,n_cells_tied,min_delta,max_delta
+logreg,Escherichia coli,7,0.602613,0.525362,0.077251,4,1,2,-0.045833,0.349398
+xgb,Escherichia coli,7,0.506906,0.5,0.006906,2,0,5,0.0,0.046667

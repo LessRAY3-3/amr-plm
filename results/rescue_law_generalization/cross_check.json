@@ -1,0 +1,56 @@
+{
+  "ok": true,
+  "checks": {
+    "audit_row_counts": {
+      "chromosomal_point": 58688,
+      "bla_protein": 43256,
+      "bla_promoter_point": 681
+    },
+    "reparse_row_counts": {
+      "chromosomal_point": 58688,
+      "bla_protein": 43256,
+      "bla_promoter_point": 681
+    },
+    "rows_chromosomal_point": {
+      "audit": 58688,
+      "reparse": 58688,
+      "ok": true
+    },
+    "rows_bla_protein": {
+      "audit": 43256,
+      "reparse": 43256,
+      "ok": true
+    },
+    "rows_bla_promoter_point": {
+      "audit": 681,
+      "reparse": 681,
+      "ok": true
+    },
+    "sequence_ids_bla_protein": {
+      "n_audit": 43256,
+      "n_reparse": 43256,
+      "audit_only": 0,
+      "reparse_only": 0,
+      "ok": true
+    },
+    "sequence_ids_chromosomal_point": {
+      "n_audit": 58688,
+      "n_reparse": 58688,
+      "audit_only": 0,
+      "reparse_only": 0,
+      "ok": true
+    },
+    "sequence_ids_bla_promoter_point": {
+      "n_audit": 681,
+      "n_reparse": 681,
+      "audit_only": 0,
+      "reparse_only": 0,
+      "ok": true
+    },
+    "feature_eligible": {
+      "n_matched_rows": 102625,
+      "n_mismatch": 0,
+      "ok": true
+    }
+  }
+}

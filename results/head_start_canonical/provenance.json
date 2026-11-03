@@ -1,0 +1,246 @@
+{
+  "generated_by": "experiments/head_start_eval.py",
+  "generated_at": "2026-11-02T22:50:00.802269+00:00",
+  "question": "C2 head-start: labelled CTX-M carriers presence needs to catch the zero-label embedding on family_era_matched",
+  "inputs": {
+    "labels": {
+      "path": "/home/lessray/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+      "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "inventory": {
+      "path": "/home/lessray/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+    },
+    "features": {
+      "path": "/home/lessray/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+      "sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+      "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "split_npz": {
+      "path": "/home/lessray/amr-plm/data/processed/splits_era_matched/family_era_matched.npz",
+      "sha256": "927b21114a16951a7653d9e92a0408c9e119cf15752ea9d67abaab7e57efa139"
+    },
+    "split_json": {
+      "path": "/home/lessray/amr-plm/data/processed/splits_era_matched/family_era_matched.json",
+      "sha256": "d6af66c2a20fe149b417dbcf0f8e21c7a7c26b9b038dc779adf8fbbc0ea73a8a"
+    },
+    "stored_delta": {
+      "path": "/home/lessray/amr-plm/results/era_matched_canonical/paired_delta_era_matched.csv",
+      "sha256": "3518c2a890bc4fd76880a58d5e2f68032e847e5b23fc6745f7b9c3366181cbf4"
+    }
+  },
+  "protocol": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "models": [
+      "logreg",
+      "rf",
+      "xgb"
+    ],
+    "primary_model": "logreg",
+    "k_grid": [
+      0,
+      2,
+      5,
+      10,
+      20,
+      50,
+      100,
+      845
+    ],
+    "k_unit": "labelled CTX-M co-carrier GENOMES injected to train",
+    "nested_subsets": "per-seed rng.default_rng(seed).permutation prefix, nested in k; injected block sorted by label index so the fitted data depends only on the subset set",
+    "k0_and_full_seed_note": "subsets identical across seeds at k=0 and k=full; seed spread there is model randomness only",
+    "presence": "per (cell,k,seed) DictVectorizer fit on augmented train (16/21 identical)",
+    "embedding": "genome_features_esmc600m.npz lookup, zero-fill for unseen",
+    "curve_estimator": "per-seed AUROC, summarised as 3-seed mean +/- std (data_efficiency precedent)",
+    "k0_reproduction_and_bootstrap_estimator": "AUROC of mean-over-seed scores (21_g2 estimator)",
+    "catchup_definition": "smallest k with presence mean AUROC >= the embed0 reference; macro scope: all-cell embed0 macro; leading scope: the leading set's own embed0 macro (same cells)",
+    "leading_cells_scope": "per model, stored k=0 embed > presence among status-OK rows of the family_era_matched split ONLY (family_era_double_new excluded)",
+    "advantage_auc": "trapezoid of (embed0 - presence(k)) over log10(k+1), normalised by the log-span, using the scope's own embed0 reference; negative = presence leads",
+    "bootstrap": "per-cell paired grouped bootstrap B=10000, BOOT_SEED 42, Delta(k)=presence(k)-embed0; no macro bootstrap",
+    "complete_case_cells": [
+      "Escherichia coli/ampicillin",
+      "Escherichia coli/aztreonam",
+      "Escherichia coli/cefotaxime",
+      "Escherichia coli/ceftazidime",
+      "Escherichia coli/ceftriaxone",
+      "Escherichia coli/ertapenem",
+      "Escherichia coli/piperacillin/tazobactam"
+    ]
+  },
+  "pool_census": {
+    "n_pool": 845,
+    "species": "Escherichia coli",
+    "era_window": [
+      2003,
+      2017
+    ],
+    "full_pool_by_species": {
+      "Klebsiella pneumoniae": 2014,
+      "Escherichia coli": 845
+    },
+    "n_pure_ctxm_window": 417,
+    "n_train_genomes": 1635,
+    "n_test_genomes": 417,
+    "total_label_rows": 3639,
+    "labels_per_genome_mean": 4.306508875739645,
+    "per_drug": {
+      "ampicillin": {
+        "rows": 625,
+        "genomes": 625,
+        "R": 621,
+        "S": 4
+      },
+      "aztreonam": {
+        "rows": 154,
+        "genomes": 154,
+        "R": 132,
+        "S": 22
+      },
+      "cefotaxime": {
+        "rows": 589,
+        "genomes": 589,
+        "R": 581,
+        "S": 8
+      },
+      "cefpodoxime": {
+        "rows": 40,
+        "genomes": 40,
+        "R": 40,
+        "S": 0
+      },
+      "ceftazidime": {
+        "rows": 582,
+        "genomes": 582,
+        "R": 440,
+        "S": 142
+      },
+      "ceftazidime/avibactam": {
+        "rows": 8,
+        "genomes": 8,
+        "R": 0,
+        "S": 8
+      },
+      "ceftriaxone": {
+        "rows": 203,
+        "genomes": 203,
+        "R": 198,
+        "S": 5
+      },
+      "ertapenem": {
+        "rows": 203,
+        "genomes": 203,
+        "R": 58,
+        "S": 145
+      },
+      "imipenem": {
+        "rows": 185,
+        "genomes": 185,
+        "R": 8,
+        "S": 177
+      },
+      "meropenem": {
+        "rows": 510,
+        "genomes": 510,
+        "R": 24,
+        "S": 486
+      },
+      "piperacillin/tazobactam": {
+        "rows": 540,
+        "genomes": 540,
+        "R": 117,
+        "S": 423
+      }
+    },
+    "selection": "holdout-free in-window CTX-M co-carriers of the scored species, disjoint from frozen train/test; pure CTX-M is the frozen test itself and can never be injected; the full window pool is Kp-dominated but every scored cell on this split is Escherichia coli, so the pool is Ec-only"
+  },
+  "anchor_checks": {
+    "era_matched_logreg_ok_rows": {
+      "expected": 7,
+      "actual": 7,
+      "ok": true
+    },
+    "era_matched_logreg_flips": {
+      "expected": 2,
+      "actual": 2,
+      "ok": true
+    },
+    "ertapenem_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "ertapenem_presence": {
+      "expected": 0.356,
+      "actual": 0.356,
+      "ok": true
+    },
+    "ertapenem_embedding": {
+      "expected": 0.753,
+      "actual": 0.753,
+      "ok": true
+    },
+    "piperacillin/tazobactam_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "piperacillin/tazobactam_presence": {
+      "expected": 0.087,
+      "actual": 0.087,
+      "ok": true
+    },
+    "piperacillin/tazobactam_embedding": {
+      "expected": 0.631,
+      "actual": 0.631,
+      "ok": true
+    }
+  },
+  "k0_reproduction": {
+    "n_ok_cells_compared": 21,
+    "max_abs_diff_presence": 8.326672684688674e-17,
+    "max_abs_diff_embedding": 1.1102230246251565e-16,
+    "n_train_mismatches": 0,
+    "tolerance": 1e-09,
+    "ok": true
+  },
+  "leading_cells": {
+    "logreg": [
+      "Escherichia coli/ceftriaxone",
+      "Escherichia coli/ertapenem",
+      "Escherichia coli/piperacillin/tazobactam"
+    ],
+    "rf": [
+      "Escherichia coli/ampicillin",
+      "Escherichia coli/ertapenem",
+      "Escherichia coli/piperacillin/tazobactam"
+    ],
+    "xgb": [
+      "Escherichia coli/ampicillin",
+      "Escherichia coli/ceftazidime",
+      "Escherichia coli/ceftriaxone",
+      "Escherichia coli/piperacillin/tazobactam"
+    ]
+  },
+  "embed0_macro_refs": {
+    "logreg": 0.4536591904012797,
+    "rf": 0.5052426796941255,
+    "xgb": 0.6187285915310513
+  },
+  "outputs": {
+    "curves": "/home/lessray/amr-plm/results/head_start_canonical/curves.csv",
+    "summary": "/home/lessray/amr-plm/results/head_start_canonical/summary.csv",
+    "catchup": "/home/lessray/amr-plm/results/head_start_canonical/catchup_points.csv",
+    "delta": "/home/lessray/amr-plm/results/head_start_canonical/paired_delta_vs_embed0.csv",
+    "figure": "/home/lessray/amr-plm/results/head_start_canonical/fig_head_start.png",
+    "report": "/home/lessray/amr-plm/results/head_start_canonical/head_start.md"
+  },
+  "rf_canonical_status": "lane C same-box anchor: canonical_win4070 re-run from 2026-11-02T22:30Z (frozen inputs byte-identical to m4; the m4 published values are kept, not superseded)",
+  "same_box_anchor_for": "B4b rescue_dose_response_eval / C4 irreducibility_eval same-box reproduction gates",
+  "anchor_of_m4_dir": "results/head_start",
+  "reconciliation": "results/rf_canonical_v20261102/RECONCILE_REPORT.md"
+}

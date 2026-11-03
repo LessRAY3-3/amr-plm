@@ -1,0 +1,7 @@
+S_ID="B4A"
+S_STATE="DONE"
+S_RC="0"
+S_STARTED="2026-11-02T12:07:26Z"
+S_FINISHED="2026-11-02T12:13:33Z"
+S_LOG="logs/rf_canonical_20261102/B4A.log"
+S_DESC="B4a 历史预警折价 early_warning_eval → results/early_warning_canonical"

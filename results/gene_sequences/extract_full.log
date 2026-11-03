@@ -1,0 +1,66 @@
+[extract] loci=19701 genomes=9486 raw_dir=/home/lessray/bvbrc_assemblies host=lessray-JiguangX-Series-GM6AQ7C
+[extract] 200/9486 genomes ok=569 excluded=0 3s
+[extract] 400/9486 genomes ok=794 excluded=0 5s
+[extract] 600/9486 genomes ok=1017 excluded=0 8s
+[extract] 800/9486 genomes ok=1401 excluded=0 11s
+[extract] 1000/9486 genomes ok=1852 excluded=0 14s
+[extract] 1200/9486 genomes ok=2150 excluded=0 16s
+[extract] 1400/9486 genomes ok=2368 excluded=0 19s
+[extract] 1600/9486 genomes ok=2615 excluded=0 21s
+[extract] 1800/9486 genomes ok=2853 excluded=0 24s
+[extract] 2000/9486 genomes ok=3177 excluded=0 27s
+[extract] 2200/9486 genomes ok=3525 excluded=0 29s
+[extract] 2400/9486 genomes ok=3815 excluded=0 32s
+[extract] 2600/9486 genomes ok=4139 excluded=1 35s
+[extract] 2800/9486 genomes ok=4457 excluded=1 37s
+[extract] 3000/9486 genomes ok=4695 excluded=1 40s
+[extract] 3200/9486 genomes ok=4930 excluded=1 42s
+[extract] 3400/9486 genomes ok=5171 excluded=1 44s
+[extract] 3600/9486 genomes ok=5428 excluded=1 46s
+[extract] 3800/9486 genomes ok=5712 excluded=1 48s
+[extract] 4000/9486 genomes ok=5964 excluded=1 49s
+[extract] 4200/9486 genomes ok=6179 excluded=1 51s
+[extract] 4400/9486 genomes ok=6390 excluded=1 53s
+[extract] 4600/9486 genomes ok=6609 excluded=1 55s
+[extract] 4800/9486 genomes ok=6833 excluded=1 57s
+[extract] 5000/9486 genomes ok=7158 excluded=1 59s
+[extract] 5200/9486 genomes ok=7627 excluded=1 61s
+[extract] 5400/9486 genomes ok=8157 excluded=1 63s
+[extract] 5600/9486 genomes ok=8694 excluded=1 66s
+[extract] 5800/9486 genomes ok=9220 excluded=1 68s
+[extract] 6000/9486 genomes ok=9767 excluded=1 71s
+[extract] 6200/9486 genomes ok=10268 excluded=1 73s
+[extract] 6400/9486 genomes ok=10805 excluded=1 76s
+[extract] 6600/9486 genomes ok=11406 excluded=1 78s
+[extract] 6800/9486 genomes ok=11932 excluded=1 81s
+[extract] 7000/9486 genomes ok=12717 excluded=2 84s
+[extract] 7200/9486 genomes ok=13313 excluded=2 87s
+[extract] 7400/9486 genomes ok=13667 excluded=2 89s
+[extract] 7600/9486 genomes ok=14270 excluded=2 92s
+[extract] 7800/9486 genomes ok=14798 excluded=2 95s
+[extract] 8000/9486 genomes ok=15553 excluded=3 97s
+[extract] 8200/9486 genomes ok=16178 excluded=3 100s
+[extract] 8400/9486 genomes ok=16931 excluded=3 103s
+[extract] 8600/9486 genomes ok=17321 excluded=3 105s
+[extract] 8800/9486 genomes ok=17640 excluded=3 107s
+[extract] 9000/9486 genomes ok=17923 excluded=3 109s
+[extract] 9200/9486 genomes ok=18572 excluded=3 112s
+[extract] 9400/9486 genomes ok=19345 excluded=3 115s
+[extract] 9486/9486 genomes ok=19698 excluded=3 116s
+[extract] done ok=19698 excluded=3 statuses={'translate_failed': 3} elapsed=116s
+{
+  "loci_selected": 19701,
+  "genomes_selected": 9486,
+  "loci_ok": 19698,
+  "loci_excluded": 3,
+  "excluded_by_status": {
+    "translate_failed": 3
+  },
+  "proteins_written": 19698,
+  "unique_protein_sequences": 405,
+  "unique_protein_sha256": 405,
+  "aa_length_min": 246,
+  "aa_length_max": 390,
+  "genomes_with_any_extraction": 9485
+}
+[extract] wrote data/processed/gene_sequences.fa (cae21a648e8f898c…)

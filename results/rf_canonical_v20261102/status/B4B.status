@@ -1,0 +1,7 @@
+S_ID="B4B"
+S_STATE="FAILED"
+S_RC="1"
+S_STARTED="2026-11-02T12:39:58Z"
+S_FINISHED="2026-11-02T13:10:36Z"
+S_LOG="logs/rf_canonical_20261102/B4B.log"
+S_DESC="B4b 剂量-反应 rescue_dose_response_eval --mode dose（原位覆盖，快照已留）"

@@ -1,0 +1,503 @@
+{
+ "gated_routing_v2_canonical": {
+  "role": "canonical",
+  "partner": "gated_routing_v2",
+  "md": {
+   "results/gated_routing_v2_canonical/gated_routing_v2_summary.md": {
+    "note": "inserted",
+    "replacements_fired": [
+     "（m4 本地）；**rf 为非 canonical 读数，待 win4070 恢复后补终评**",
+     "；**rf 待 win4070 canonical 复评**"
+    ],
+    "residual_labels": [],
+    "sidecar": "written",
+    "git_tracked": false
+   }
+  },
+  "provenance": {
+   "results/gated_routing_v2_canonical/gated_routing_v2_provenance.json": {
+    "added_keys": [
+     "rf_canonical_status",
+     "reconciliation",
+     "supersedes_m4_local_dir"
+    ],
+    "rewritten_label_keys": [
+     "canonical_machine"
+    ],
+    "existing_status_keys_left_unchanged": [
+     "canonical_machine"
+    ],
+    "git_tracked": false
+   }
+  }
+ },
+ "gated_routing_v2": {
+  "role": "local",
+  "partner": "gated_routing_v2_canonical",
+  "md": {
+   "results/gated_routing_v2/gated_routing_v2_summary.md": {
+    "note": "refreshed",
+    "replacements_fired": [],
+    "residual_labels": [
+     "待 win4070"
+    ],
+    "sidecar": "present",
+    "git_tracked": true
+   }
+  },
+  "provenance": {
+   "results/gated_routing_v2/gated_routing_v2_provenance.json": {
+    "added_keys": [],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [
+     "canonical_machine"
+    ],
+    "git_tracked": true
+   }
+  }
+ },
+ "gated_routing_v3_canonical": {
+  "role": "canonical",
+  "partner": "gated_routing_v3",
+  "md": {
+   "results/gated_routing_v3_canonical/gated_routing_v3_summary.md": {
+    "note": "inserted",
+    "replacements_fired": [
+     "（m4 本地）；**rf 读数标 pending_canonical_win4070（非 can",
+     "；**rf 标 pending_canonical_win4070**",
+     "；rf 行标 pending_canonical_win4070。"
+    ],
+    "residual_labels": [],
+    "sidecar": "written",
+    "git_tracked": false
+   }
+  },
+  "provenance": {
+   "results/gated_routing_v3_canonical/gated_routing_v3_provenance.json": {
+    "added_keys": [
+     "rf_canonical_status",
+     "reconciliation",
+     "supersedes_m4_local_dir"
+    ],
+    "rewritten_label_keys": [
+     "canonical_machine"
+    ],
+    "existing_status_keys_left_unchanged": [
+     "canonical_machine"
+    ],
+    "git_tracked": false
+   }
+  }
+ },
+ "gated_routing_v3": {
+  "role": "local",
+  "partner": "gated_routing_v3_canonical",
+  "md": {
+   "results/gated_routing_v3/gated_routing_v3_summary.md": {
+    "note": "refreshed",
+    "replacements_fired": [],
+    "residual_labels": [
+     "pending_canonical_win4070",
+     "（非 canonical）"
+    ],
+    "sidecar": "present",
+    "git_tracked": true
+   }
+  },
+  "provenance": {
+   "results/gated_routing_v3/gated_routing_v3_provenance.json": {
+    "added_keys": [],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [
+     "canonical_machine"
+    ],
+    "git_tracked": true
+   }
+  }
+ },
+ "early_warning_canonical": {
+  "role": "canonical",
+  "partner": "early_warning",
+  "md": {
+   "results/early_warning_canonical/early_warning.md": {
+    "note": "inserted",
+    "replacements_fired": [
+     "1. **rf 行非 canonical**：win4070 断连，rf 为 m4air 本地产",
+     "⚠ rf rows are PROVISIONAL (local m4air run); can",
+     "（pending canonical）"
+    ],
+    "residual_labels": [],
+    "sidecar": "written",
+    "git_tracked": false
+   }
+  },
+  "provenance": {
+   "results/early_warning_canonical/provenance.json": {
+    "added_keys": [
+     "rf_canonical_status",
+     "reconciliation",
+     "supersedes_m4_local_dir"
+    ],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [
+     "rf_canonical"
+    ],
+    "git_tracked": false
+   }
+  }
+ },
+ "early_warning": {
+  "role": "local",
+  "partner": "early_warning_canonical",
+  "md": {
+   "results/early_warning/early_warning.md": {
+    "note": "refreshed",
+    "replacements_fired": [],
+    "residual_labels": [
+     "PROVISIONAL (local m4air run)",
+     "pending canonical"
+    ],
+    "sidecar": "present",
+    "git_tracked": true
+   }
+  },
+  "provenance": {
+   "results/early_warning/provenance.json": {
+    "added_keys": [],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [
+     "rf_canonical"
+    ],
+    "git_tracked": true
+   }
+  }
+ },
+ "early_warning_curve_canonical": {
+  "role": "canonical",
+  "partner": "early_warning_curve",
+  "md": {
+   "results/early_warning_curve_canonical/early_warning_curve.md": {
+    "note": "inserted",
+    "replacements_fired": [
+     "⚠ rf rows are PROVISIONAL (local m4air run), pen",
+     "rf OK/翻转/rep 翻转（临时）",
+     "rf 只在本地临时跑（pending_canonical_win4070）",
+     "rf 全档为本地临时值（pending_canonical_win4070）"
+    ],
+    "residual_labels": [],
+    "sidecar": "written",
+    "git_tracked": false
+   }
+  },
+  "provenance": {
+   "results/early_warning_curve_canonical/provenance.json": {
+    "added_keys": [
+     "rf_canonical_status",
+     "reconciliation",
+     "supersedes_m4_local_dir"
+    ],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [
+     "rf_canonical"
+    ],
+    "git_tracked": false
+   }
+  }
+ },
+ "early_warning_curve": {
+  "role": "local",
+  "partner": "early_warning_curve_canonical",
+  "md": {
+   "results/early_warning_curve/early_warning_curve.md": {
+    "note": "refreshed",
+    "replacements_fired": [],
+    "residual_labels": [
+     "pending_canonical_win4070",
+     "PROVISIONAL (local m4air run)",
+     "本地临时值",
+     "翻转（临时）"
+    ],
+    "sidecar": "present",
+    "git_tracked": true
+   }
+  },
+  "provenance": {
+   "results/early_warning_curve/provenance.json": {
+    "added_keys": [],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [
+     "rf_canonical"
+    ],
+    "git_tracked": true
+   }
+  }
+ },
+ "rescue_dose_response_canonical": {
+  "role": "canonical",
+  "partner": "rescue_dose_response",
+  "md": {
+   "results/rescue_dose_response_canonical/dose_response_report.md": {
+    "note": "inserted",
+    "replacements_fired": [
+     "（探索性，2026-11-02，m4air 本地）",
+     "rf/xgb 数字 `canonical_status=pending_canonical_wi",
+     "（rf/xgb 不复现记 cross-machine drift，不致命，pending can",
+     "rf/xgb 本地数字 pending canonical，聚合与确认以 logreg 为准"
+    ],
+    "residual_labels": [],
+    "sidecar": "written",
+    "git_tracked": false
+   }
+  },
+  "provenance": {
+   "results/rescue_dose_response_canonical/provenance.json": {
+    "added_keys": [
+     "rf_canonical_status",
+     "reconciliation",
+     "supersedes_m4_local_dir"
+    ],
+    "rewritten_label_keys": [
+     "rf_xgb_canonical_status"
+    ],
+    "existing_status_keys_left_unchanged": [
+     "rf_xgb_canonical_status"
+    ],
+    "git_tracked": false
+   }
+  }
+ },
+ "rescue_dose_response": {
+  "role": "local",
+  "partner": "rescue_dose_response_canonical",
+  "md": {
+   "results/rescue_dose_response/dose_response.md": {
+    "note": "refreshed",
+    "replacements_fired": [],
+    "residual_labels": [],
+    "sidecar": "present",
+    "git_tracked": true
+   },
+   "results/rescue_dose_response/dose_response_report.md": {
+    "note": "refreshed",
+    "replacements_fired": [],
+    "residual_labels": [
+     "pending_canonical_win4070",
+     "不作 canonical",
+     "pending canonical"
+    ],
+    "sidecar": "present",
+    "git_tracked": true
+   }
+  },
+  "provenance": {
+   "results/rescue_dose_response/provenance.json": {
+    "added_keys": [],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [
+     "rf_xgb_canonical_status"
+    ],
+    "git_tracked": true
+   }
+  }
+ },
+ "irreducibility_canonical": {
+  "role": "canonical",
+  "partner": "irreducibility",
+  "md": {
+   "results/irreducibility_canonical/irreducibility.md": {
+    "note": "inserted",
+    "replacements_fired": [
+     "2. **rf 全部行 pending canonical（win4070 SSH 断连）**：",
+     "（rf 行见 `ablation_channels.csv`，标注 `pending_canon",
+     "（rf 仅点估计，pending canonical）",
+     "但 rf 行仍 pending canonical",
+     "rf 行标注 `pending_canonical_win4070`（win4070/m3 SS"
+    ],
+    "residual_labels": [],
+    "sidecar": "written",
+    "git_tracked": false
+   }
+  },
+  "provenance": {
+   "results/irreducibility_canonical/provenance.json": {
+    "added_keys": [
+     "rf_canonical_status",
+     "reconciliation",
+     "supersedes_m4_local_dir"
+    ],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [],
+    "git_tracked": false
+   }
+  }
+ },
+ "irreducibility": {
+  "role": "local",
+  "partner": "irreducibility_canonical",
+  "md": {
+   "results/irreducibility/irreducibility.md": {
+    "note": "refreshed",
+    "replacements_fired": [],
+    "residual_labels": [
+     "pending_canonical_win4070",
+     "pending canonical"
+    ],
+    "sidecar": "written",
+    "git_tracked": true
+   }
+  },
+  "provenance": {
+   "results/irreducibility/provenance.json": {
+    "added_keys": [
+     "rf_canonical_status (revised)"
+    ],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [],
+    "git_tracked": true
+   }
+  }
+ },
+ "zs_rescue_struct_canonical": {
+  "role": "canonical",
+  "partner": "zs_rescue_struct",
+  "md": {
+   "results/zs_rescue_struct_canonical/zs_rescue_eval.md": {
+    "note": "inserted",
+    "replacements_fired": [],
+    "residual_labels": [],
+    "sidecar": "written",
+    "git_tracked": false
+   }
+  },
+  "provenance": {
+   "results/zs_rescue_struct_canonical/provenance.json": {
+    "added_keys": [
+     "rf_canonical_status",
+     "reconciliation",
+     "supersedes_m4_local_dir"
+    ],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [],
+    "git_tracked": false
+   }
+  }
+ },
+ "zs_rescue_struct": {
+  "role": "local",
+  "partner": "zs_rescue_struct_canonical",
+  "md": {
+   "results/zs_rescue_struct/zs_rescue_eval.md": {
+    "note": "refreshed",
+    "replacements_fired": [],
+    "residual_labels": [],
+    "sidecar": "present",
+    "git_tracked": true
+   },
+   "results/zs_rescue_struct/zs_rescue_struct.md": {
+    "note": "refreshed",
+    "replacements_fired": [],
+    "residual_labels": [
+     "pending canonical"
+    ],
+    "sidecar": "present",
+    "git_tracked": true
+   }
+  },
+  "provenance": {
+   "results/zs_rescue_struct/provenance.json": {
+    "added_keys": [],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [],
+    "git_tracked": true
+   },
+   "results/zs_rescue_struct/struct_allele_scores.provenance.json": {
+    "added_keys": [],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [],
+    "git_tracked": true
+   }
+  }
+ },
+ "era_matched_canonical": {
+  "role": "canonical",
+  "partner": "era_matched",
+  "md": {
+   "results/era_matched_canonical/era_matched.md": {
+    "note": "inserted",
+    "replacements_fired": [],
+    "residual_labels": [],
+    "sidecar": "written",
+    "git_tracked": false
+   }
+  },
+  "provenance": {
+   "results/era_matched_canonical/provenance.json": {
+    "added_keys": [
+     "rf_canonical_status",
+     "reconciliation",
+     "anchor_of_m4_dir",
+     "same_box_anchor_for"
+    ],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [],
+    "git_tracked": false
+   }
+  }
+ },
+ "multi_family_holdout_canonical": {
+  "role": "canonical",
+  "partner": "multi_family_holdout",
+  "md": {
+   "results/multi_family_holdout_canonical/multi_family_report.md": {
+    "note": "inserted",
+    "replacements_fired": [],
+    "residual_labels": [],
+    "sidecar": "written",
+    "git_tracked": false
+   }
+  },
+  "provenance": {
+   "results/multi_family_holdout_canonical/provenance.json": {
+    "added_keys": [
+     "rf_canonical_status",
+     "reconciliation",
+     "anchor_of_m4_dir",
+     "same_box_anchor_for"
+    ],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [],
+    "git_tracked": false
+   }
+  }
+ },
+ "head_start_canonical": {
+  "role": "canonical",
+  "partner": "head_start",
+  "md": {
+   "results/head_start_canonical/head_start.md": {
+    "note": "inserted",
+    "replacements_fired": [],
+    "residual_labels": [],
+    "sidecar": "written",
+    "git_tracked": false
+   }
+  },
+  "provenance": {
+   "results/head_start_canonical/provenance.json": {
+    "added_keys": [
+     "rf_canonical_status",
+     "reconciliation",
+     "anchor_of_m4_dir",
+     "same_box_anchor_for"
+    ],
+    "rewritten_label_keys": [],
+    "existing_status_keys_left_unchanged": [],
+    "git_tracked": false
+   }
+  }
+ }
+}
+
+manifest -> /Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/ANNOTATION_MANIFEST.json
+
+MODE = APPLIED

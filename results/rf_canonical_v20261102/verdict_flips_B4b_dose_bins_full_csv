@@ -1,0 +1,6 @@
+arm,model,axis,half,bin,measure,m4,canonical
+family,rf,mean_n_mut,all,0.0,y,ns,sig-
+family,rf,mean_n_mut,all,2.0,y,ns,sig+
+family,rf,mean_oov_frac,all,0.0,y,sig+,ns
+family,rf,mean_seqdist,all,0.0,y,ns,sig-
+family,rf,mean_seqdist,all,2.0,y,ns,sig+

@@ -1,0 +1,213 @@
+{
+  "entry": "indep_prosst2048",
+  "scheme": "indep",
+  "model": "prosst-2048",
+  "method": "independent_marginal_family_wt_ref_prosst2048_structure_conditioned",
+  "produced_utc": "2026-11-02T13:35:18.866665+00:00",
+  "machine": {
+    "host": "localhost",
+    "system": "Darwin",
+    "machine": "arm64",
+    "python": "3.12.14",
+    "torch": "2.14.1",
+    "device": "mps",
+    "dtype": "float32"
+  },
+  "script": {
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/zs_12_prosst_allele_scores.py",
+    "sha256": "39e5738349367b2cf98a84b239877afac1afd6e9fc1008be651882f794556393",
+    "reused_chain": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/23_prosst_score.py",
+      "sha256": "54639486a69055019438dd6da630cee56b098fa78b7b90f52c806a73ecc82d68"
+    }
+  },
+  "inputs": {
+    "needed": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue/needed_alleles.csv",
+      "sha256": "680b69f40b99b97001e785b39cf561e6a4aed2277c1caddc70971c16c6e55704",
+      "n_alleles": 92
+    },
+    "jobs": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/fusion_features/allele_dllr_jobs.csv",
+      "sha256": "2cd8f9bae0eaeaec1106180ec64e01d2ef80bf2549e2caf1c9454f26d846d7e2"
+    },
+    "fasta": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/allele_seqs.fa",
+      "sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026"
+    },
+    "struct_dir": "/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue_prosst/structures",
+    "fold_ledger": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue_prosst/structures/summary.csv",
+      "sha256": "3c399c549fa1f4dbd8e720489f17cc086923e5dd2e6a88a033489aa93f65ba0e"
+    },
+    "model_id": "AI4Protein/ProSST-2048",
+    "prosst_snapshot": "/Users/lessray/.cache/huggingface/hub/models--AI4Protein--ProSST-2048/snapshots/e94ffee7846d7f55c1bf5efa8ec7372a336ac4b8"
+  },
+  "lm_head": {
+    "status": "tied",
+    "decoder_key": "cls.predictions.decoder.weight",
+    "embeddings_key": "prosst.embeddings.word_embeddings.weight",
+    "decoder_shape": [
+      25,
+      768
+    ],
+    "weight_sha256": "42146fdf979351985c7f111b6d546b871e46b2f783f91aac8f91c7e3c1482b72",
+    "reason": "checkpoint omits cls.predictions.decoder.weight and config sets no tie_word_embeddings, so from_pretrained initialises it randomly; vendor code intends it tied to word_embeddings"
+  },
+  "references": {
+    "CTX-M": {
+      "cache": "hit",
+      "n_tokens": 291,
+      "n_residues": 291,
+      "plddt_mean": 0.977178,
+      "pdb_sha256": "b25df35f85d164cc78827e028dda9336003f5dd03ef4fdd8da2c1fd62083d0be",
+      "fold_s": "247.2",
+      "num_loops": "3",
+      "num_sampling_steps": "15",
+      "fold_device": "cpu",
+      "fold_precision": "fp32"
+    },
+    "CTX-M-1": {
+      "cache": "hit",
+      "n_tokens": 291,
+      "n_residues": 291,
+      "plddt_mean": 0.977628,
+      "pdb_sha256": "6a30a45f61b304041f3dd4482b9362fc2a9eb1c6431254d570b062ef49bafecf",
+      "fold_s": "227.5",
+      "num_loops": "3",
+      "num_sampling_steps": "15",
+      "fold_device": "cpu",
+      "fold_precision": "fp32"
+    },
+    "CTX-M-15": {
+      "cache": "hit",
+      "n_tokens": 291,
+      "n_residues": 291,
+      "plddt_mean": 0.977178,
+      "pdb_sha256": "b25df35f85d164cc78827e028dda9336003f5dd03ef4fdd8da2c1fd62083d0be",
+      "fold_s": "225.4",
+      "num_loops": "3",
+      "num_sampling_steps": "15",
+      "fold_device": "cpu",
+      "fold_precision": "fp32"
+    },
+    "CTX-M-200": {
+      "cache": "hit",
+      "n_tokens": 291,
+      "n_residues": 291,
+      "plddt_mean": 0.97351,
+      "pdb_sha256": "fae7a456c0f8de18bdce40bcf696673e304a95b3a4f088a1a970bde9afa3e6a5",
+      "fold_s": "221.8",
+      "num_loops": "3",
+      "num_sampling_steps": "15",
+      "fold_device": "cpu",
+      "fold_precision": "fp32"
+    },
+    "CTX-M-32": {
+      "cache": "hit",
+      "n_tokens": 291,
+      "n_residues": 291,
+      "plddt_mean": 0.977794,
+      "pdb_sha256": "25d8b6f3b35d04e803b7b8189c0e08b4a3a5f9f2fdfa43f6636ba3a925752dfa",
+      "fold_s": "220.3",
+      "num_loops": "3",
+      "num_sampling_steps": "15",
+      "fold_device": "cpu",
+      "fold_precision": "fp32"
+    },
+    "CTX-M-40": {
+      "cache": "hit",
+      "n_tokens": 290,
+      "n_residues": 290,
+      "plddt_mean": 0.975334,
+      "pdb_sha256": "4fab02e2d5a569f166d29301aa174b30b742736bb00148e4a30e3eb66ecdb192",
+      "fold_s": "229.3",
+      "num_loops": "3",
+      "num_sampling_steps": "15",
+      "fold_device": "cpu",
+      "fold_precision": "fp32"
+    },
+    "CTX-M-9": {
+      "cache": "hit",
+      "n_tokens": 291,
+      "n_residues": 291,
+      "plddt_mean": 0.975041,
+      "pdb_sha256": "9eddfac82381e4c37db26fed2d3673a989336f99f9431fccefc56b5c92e22447",
+      "fold_s": "222.3",
+      "num_loops": "3",
+      "num_sampling_steps": "15",
+      "fold_device": "cpu",
+      "fold_precision": "fp32"
+    },
+    "SHV-1": {
+      "cache": "hit",
+      "n_tokens": 286,
+      "n_residues": 286,
+      "plddt_mean": 0.978111,
+      "pdb_sha256": "ff4ebcd8233316d8560cd4f4660502a6ba4929144bd825fbf6ff85cf10d72e22",
+      "fold_s": "220.1",
+      "num_loops": "3",
+      "num_sampling_steps": "15",
+      "fold_device": "cpu",
+      "fold_precision": "fp32"
+    },
+    "TEM-1": {
+      "cache": "hit",
+      "n_tokens": 286,
+      "n_residues": 286,
+      "plddt_mean": 0.975453,
+      "pdb_sha256": "e0a79e1025bcbd3e10ae705cd76f4acad05288f2926b32e4a86aaf254b78a7ac",
+      "fold_s": "223.6",
+      "num_loops": "3",
+      "num_sampling_steps": "15",
+      "fold_device": "cpu",
+      "fold_precision": "fp32"
+    }
+  },
+  "counts": {
+    "n_alleles": 92,
+    "n_refs": 9,
+    "n_mutations": 159,
+    "n_zero_substitution_alleles": 6,
+    "distinct_dllr": 86,
+    "dllr_min": -8.900052,
+    "dllr_max": 7.547817,
+    "masked_forwards": 71
+  },
+  "hashes": {
+    "table_sha256": "95db239a0772aa5b0c921743dc2ebd94e295ce00571299762faceb6716499fdd",
+    "mutations_sha256": "3fd080f459627a1c103cb223b0687e82d103f3de856ff0a5551421d185e07e6c"
+  },
+  "timing": {
+    "quantize_s": 0.0,
+    "score_s": 15.8,
+    "scorer_load_s": 3.4
+  },
+  "sampling_note": "CPU fp32 ESMFold2 3 loops x 15 sampling steps (downgraded from canonical 10x50); KPC-2 calibration: pLDDT 0.9700 at 3x15 vs 0.96948 canonical MPS 10x50",
+  "contract": {
+    "columns": [
+      "allele",
+      "gene_family",
+      "wt_allele",
+      "jobs_ref_allele",
+      "ref_allele",
+      "pos_rule",
+      "n_mut",
+      "n_indel",
+      "n_scored",
+      "plddt_mean",
+      "fold_loops",
+      "fold_steps",
+      "structure_sha256",
+      "dllr",
+      "model",
+      "scheme",
+      "method"
+    ],
+    "dllr_definition": "\u03a3 over job substitutions of logP(mut | reference with ref_pos masked, structure tokens) \u2212 logP(wt | same); scored on the family-WT reference background (zs_08 indep)",
+    "zero_substitution_alleles": "dllr = 0.0",
+    "structure_scope": "reference structures only \u2014 the indep scheme never forwards an allele sequence, so per-allele folds would belong to a joint-scheme variant of this arm",
+    "token_cache": "/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue_prosst/sst_tokens",
+    "sidecar_format": "sha256sum text (digest\u2423\u2423filename)"
+  }
+}

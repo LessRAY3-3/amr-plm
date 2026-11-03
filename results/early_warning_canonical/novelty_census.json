@@ -1,0 +1,35 @@
+{
+  "early_warning": {
+    "n_train_genomes": 4888,
+    "n_test_genomes": 1591,
+    "train_vocab_keys": 225,
+    "train_families": 27,
+    "test_frac_any_oov": 1.0,
+    "test_frac_novel_family_oov": 1.0,
+    "novel_family_oov_keys": {
+      "bla_protein:blaCTX-M-15": 700,
+      "bla_protein:blaCTX-M-27": 408,
+      "bla_protein:blaCTX-M-14": 216,
+      "bla_protein:blaCTX-M-55": 99,
+      "bla_protein:blaCTX-M-1": 95,
+      "bla_protein:blaCTX-M": 57,
+      "bla_protein:blaCTX-M-8": 6,
+      "bla_protein:blaCTX-M-19": 5,
+      "bla_protein:blaCTX-M-32": 5,
+      "bla_protein:blaCTX-M-65": 4,
+      "bla_protein:blaCTX-M-189": 1
+    },
+    "oov_family_carry_counts": {
+      "CTX-M": 1596,
+      "CHR:nfsB": 71,
+      "CHR:cirA": 57,
+      "CHR:acrR": 51,
+      "CHR:nfsA": 46,
+      "CHR:ompF": 24,
+      "CHR:parE": 21,
+      "CHR:ompC": 8,
+      "CHR:marR": 6,
+      "CHR:pmrB": 5
+    }
+  }
+}

@@ -1,0 +1,525 @@
+{
+  "generated_by": "experiments/multi_family_holdout_eval.py",
+  "generated_at": "2026-11-02T22:35:02.101547+00:00",
+  "preregistered": false,
+  "controlled_experiment": "B3 cross-family replication of the B2 era-matched rescue: same protocol, two new pure-family holdouts (SHV, TEM) beside the cited CTX-M arm",
+  "inputs": {
+    "labels": {
+      "path": "/home/lessray/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+      "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "inventory": {
+      "path": "/home/lessray/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+    },
+    "features": {
+      "path": "/home/lessray/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+      "sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+      "cache_sha256": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+      "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    "family_delta": {
+      "path": "/home/lessray/amr-plm/results/embed_baseline/paired_delta_vs_presence_family.csv",
+      "sha256": "8b6c30ddaf9420a9e9a8059e04a476dee58a96d5f019c58ab533107355b8bb19"
+    },
+    "time_delta": {
+      "path": "/home/lessray/amr-plm/results/embed_baseline/paired_delta_vs_presence_time.csv",
+      "sha256": "3c804faeada4c155c43b9315c1444beace0dc87dc1bd4bbdb61d95f78a1a05bf"
+    },
+    "g4_time_tost": {
+      "path": "/home/lessray/amr-plm/results/ft_paired_delta/g4_tost_summary_time.csv",
+      "sha256": "c1af2e2453bb469850de5121f30131723ebd2853853fe99b9d16cf78311174ce"
+    },
+    "cited_delta": {
+      "path": "/home/lessray/amr-plm/results/era_matched_canonical/paired_delta_era_matched.csv",
+      "sha256": "3518c2a890bc4fd76880a58d5e2f68032e847e5b23fc6745f7b9c3366181cbf4"
+    },
+    "cited_era_q": {
+      "path": "/home/lessray/amr-plm/results/era_matched_canonical/era_matching_quality.csv",
+      "sha256": "35e2d68a7f3543593e629280eabc29b452622347e6ad868d3ce31f112b6e2ecf"
+    },
+    "cited_census": {
+      "path": "/home/lessray/amr-plm/results/era_matched_canonical/novelty_census.json",
+      "sha256": "f0b0c9e2b08d1532319d8fc38212aae267e1355cff75ad1221d597f78d8af6f5"
+    },
+    "new_splits": {
+      "family_era_matched_shv": {
+        "npz": "/home/lessray/amr-plm/results/multi_family_holdout/splits/family_era_matched_shv.npz",
+        "npz_sha256": "8aab7438333e8362f10045405d714045d951f2c37da10ad8dd6642fa85de0039",
+        "json_sha256": "2b2f26700f3a4c6e76fa39b0648013a2edaad1231d51b837ed211a01c2fb3f49"
+      },
+      "family_era_matched_tem": {
+        "npz": "/home/lessray/amr-plm/results/multi_family_holdout/splits/family_era_matched_tem.npz",
+        "npz_sha256": "a0712c98b89efbae9cfd0a47b461395af692cad4ccf50ee8de8a254cef85d412",
+        "json_sha256": "80eadb3d73963458d4ae9279962dd5be1b959c65acb54c391a7c8beeca2395b3"
+      }
+    }
+  },
+  "protocol": {
+    "protocol": "21_g2_paired_delta (cell_rows reused verbatim)",
+    "delta_definition": "auroc_embedding - auroc_presence, paired grouped bootstrap",
+    "n_boot": 10000,
+    "seeds": "42,43,44",
+    "models": "logreg,rf,xgb",
+    "primary_model": "logreg",
+    "bootstrap_unit": "group_ids from frozen split (paired, BOOT_SEED 42)",
+    "presence": "per-cell DictVectorizer on feature_records (16/21 identical)",
+    "embedding": "genome_features_esmc600m.npz lookup, zero-fill for unseen",
+    "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+    "features": "/home/lessray/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+    "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+    "new_splits": {
+      "family_era_matched_shv": "/home/lessray/amr-plm/results/multi_family_holdout/splits/family_era_matched_shv.npz",
+      "family_era_matched_tem": "/home/lessray/amr-plm/results/multi_family_holdout/splits/family_era_matched_tem.npz"
+    },
+    "new_splits_npz_sha256": {
+      "family_era_matched_shv": "8aab7438333e8362f10045405d714045d951f2c37da10ad8dd6642fa85de0039",
+      "family_era_matched_tem": "a0712c98b89efbae9cfd0a47b461395af692cad4ccf50ee8de8a254cef85d412"
+    },
+    "replication_rules": {
+      "flip": "status OK and delta_ci_lo > 0",
+      "reportable": "min(n_test_R, n_test_S) >= 2 and n_test >= 10",
+      "train_fragile": "n_train < 10 or min(n_train_R, n_train_S) < 2",
+      "credible_flip": "flip and reportable and not train_fragile",
+      "arm_replicates": "at least one credible_flip (logreg primary)"
+    }
+  },
+  "headline_checks": {
+    "family_ok_rows": {
+      "expected": 24,
+      "actual": 24,
+      "ok": true
+    },
+    "family_flips": {
+      "expected": 10,
+      "actual": 10,
+      "ok": true
+    },
+    "pip_tazo_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "pip_tazo_presence": {
+      "expected": 0.145,
+      "actual": 0.145,
+      "ok": true
+    },
+    "pip_tazo_embedding": {
+      "expected": 0.959,
+      "actual": 0.959,
+      "ok": true
+    },
+    "time_ok_rows": {
+      "expected": 39,
+      "actual": 39,
+      "ok": true
+    },
+    "time_flips": {
+      "expected": 6,
+      "actual": 6,
+      "ok": true
+    },
+    "g4_time_superior": {
+      "expected": 0,
+      "actual": 0,
+      "ok": true
+    },
+    "g4_time_equiv": {
+      "expected": 6,
+      "actual": 6,
+      "ok": true
+    },
+    "g4_time_inferior": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "b2_em_logreg_ok_rows": {
+      "expected": 7,
+      "actual": 7,
+      "ok": true
+    },
+    "b2_em_logreg_flips": {
+      "expected": 2,
+      "actual": 2,
+      "ok": true
+    },
+    "b2_ertapenem_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "b2_ertapenem_delta": {
+      "expected": 0.397,
+      "actual": 0.397,
+      "ok": true
+    },
+    "b2_ertapenem_ci_lo": {
+      "expected": 0.199,
+      "actual": 0.199,
+      "ok": true
+    },
+    "b2_pip_tazo_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "b2_pip_tazo_delta": {
+      "expected": 0.544,
+      "actual": 0.544,
+      "ok": true
+    },
+    "b2_pip_tazo_ci_lo": {
+      "expected": 0.169,
+      "actual": 0.169,
+      "ok": true
+    },
+    "b2_em_era_quality_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "b2_em_year_tvd": {
+      "expected": 0.089,
+      "actual": 0.089,
+      "ok": true
+    }
+  },
+  "split_summaries": {
+    "family_era_matched_shv": {
+      "status": "READY",
+      "train": 9437,
+      "test": 4315,
+      "excluded": 49935,
+      "n_train_candidate": 3406,
+      "n_test_candidate": 1117,
+      "n_train_final": 2416,
+      "n_test_final": 1005,
+      "era_window": [
+        1999,
+        2019
+      ],
+      "year_tvd_final": 0.2994810714638727,
+      "year_support_dropped_train_genomes": 6,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 1117
+    },
+    "family_era_matched_tem": {
+      "status": "READY",
+      "train": 6677,
+      "test": 11033,
+      "excluded": 45977,
+      "n_train_candidate": 1787,
+      "n_test_candidate": 2641,
+      "n_train_final": 1538,
+      "n_test_final": 2610,
+      "era_window": [
+        1999,
+        2020
+      ],
+      "year_tvd_final": 0.3125475190449855,
+      "year_support_dropped_train_genomes": 0,
+      "year_support_dropped_test_genomes": 6,
+      "holdout_pure_genomes": 2641
+    }
+  },
+  "verdicts_logreg": [
+    {
+      "arm": "family_era_matched",
+      "model": "logreg",
+      "n_ok": 7,
+      "n_flips": 2,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 1,
+      "n_train_fragile_flips": 1,
+      "flip_cells": [
+        "Escherichia coli/ertapenem",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "family_era_matched_shv",
+      "model": "logreg",
+      "n_ok": 9,
+      "n_flips": 2,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 2,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Escherichia coli/cefotaxime",
+        "Escherichia coli/ceftazidime"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/cefotaxime",
+        "Escherichia coli/ceftazidime"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "logreg",
+      "n_ok": 9,
+      "n_flips": 2,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 2,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Escherichia coli/aztreonam",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/aztreonam",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    }
+  ],
+  "verdicts_all_models": [
+    {
+      "arm": "family_era_matched",
+      "model": "logreg",
+      "n_ok": 7,
+      "n_flips": 2,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 1,
+      "n_train_fragile_flips": 1,
+      "flip_cells": [
+        "Escherichia coli/ertapenem",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "family_era_matched_shv",
+      "model": "logreg",
+      "n_ok": 9,
+      "n_flips": 2,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 2,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Escherichia coli/cefotaxime",
+        "Escherichia coli/ceftazidime"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/cefotaxime",
+        "Escherichia coli/ceftazidime"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "logreg",
+      "n_ok": 9,
+      "n_flips": 2,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 2,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Escherichia coli/aztreonam",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/aztreonam",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "family_era_matched",
+      "model": "rf",
+      "n_ok": 7,
+      "n_flips": 2,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 1,
+      "n_train_fragile_flips": 1,
+      "flip_cells": [
+        "Escherichia coli/ertapenem",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "collapse_to_high_cells": [
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "family_era_matched_shv",
+      "model": "rf",
+      "n_ok": 9,
+      "n_flips": 2,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 2,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Escherichia coli/cefotaxime",
+        "Escherichia coli/ceftazidime"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/cefotaxime",
+        "Escherichia coli/ceftazidime"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "rf",
+      "n_ok": 9,
+      "n_flips": 3,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 2,
+      "n_train_fragile_flips": 1,
+      "flip_cells": [
+        "Escherichia coli/aztreonam",
+        "Escherichia coli/meropenem",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/aztreonam",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "family_era_matched",
+      "model": "xgb",
+      "n_ok": 7,
+      "n_flips": 3,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 2,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Escherichia coli/ampicillin",
+        "Escherichia coli/ceftazidime",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/ceftazidime",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "collapse_to_high_cells": [
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "family_era_matched_shv",
+      "model": "xgb",
+      "n_ok": 9,
+      "n_flips": 1,
+      "n_reportable_flips": 1,
+      "n_credible_flips": 1,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Escherichia coli/ceftazidime"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/ceftazidime"
+      ],
+      "collapse_to_high_cells": [
+        "Escherichia coli/ceftazidime"
+      ],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "xgb",
+      "n_ok": 9,
+      "n_flips": 0,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    }
+  ],
+  "era_quality": [
+    {
+      "split": "family_era_matched",
+      "n_train_rows": 6540,
+      "n_test_rows": 1685,
+      "year_tvd": 0.0891030295030031,
+      "train_year_min": 2003,
+      "train_year_max": 2017,
+      "test_year_min": 2003,
+      "test_year_max": 2017,
+      "frac_test_mass_in_train_support": 1.0,
+      "frac_train_mass_in_test_support": 1.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    },
+    {
+      "split": "time",
+      "n_train_rows": 57919,
+      "n_test_rows": 2745,
+      "year_tvd": 1.0,
+      "train_year_min": 1970,
+      "train_year_max": 2017,
+      "test_year_min": 2018,
+      "test_year_max": 2022,
+      "frac_test_mass_in_train_support": 0.0,
+      "frac_train_mass_in_test_support": 0.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    },
+    {
+      "split": "family_era_matched_shv",
+      "n_train_rows": 9437,
+      "n_test_rows": 4315,
+      "year_tvd": 0.2994810714638727,
+      "train_year_min": 2000,
+      "train_year_max": 2019,
+      "test_year_min": 2000,
+      "test_year_max": 2019,
+      "frac_test_mass_in_train_support": 1.0,
+      "frac_train_mass_in_test_support": 1.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    },
+    {
+      "split": "family_era_matched_tem",
+      "n_train_rows": 6677,
+      "n_test_rows": 11033,
+      "year_tvd": 0.3125475190449855,
+      "train_year_min": 2000,
+      "train_year_max": 2020,
+      "test_year_min": 2000,
+      "test_year_max": 2020,
+      "frac_test_mass_in_train_support": 1.0,
+      "frac_train_mass_in_test_support": 1.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    }
+  ],
+  "outputs": {
+    "paired_delta_csv": "/home/lessray/amr-plm/results/multi_family_holdout_canonical/paired_delta_multi_family.csv",
+    "replication_csv": "/home/lessray/amr-plm/results/multi_family_holdout_canonical/cross_family_replication.csv",
+    "era_quality_csv": "/home/lessray/amr-plm/results/multi_family_holdout_canonical/era_matching_quality.csv",
+    "census_json": "/home/lessray/amr-plm/results/multi_family_holdout_canonical/novelty_census.json",
+    "report": "/home/lessray/amr-plm/results/multi_family_holdout_canonical/multi_family_report.md"
+  },
+  "rf_canonical_status": "lane C same-box anchor: canonical_win4070 re-run from 2026-11-02T22:30Z (frozen inputs byte-identical to m4; the m4 published values are kept, not superseded)",
+  "same_box_anchor_for": "B4b rescue_dose_response_eval / C4 irreducibility_eval same-box reproduction gates",
+  "anchor_of_m4_dir": "results/multi_family_holdout",
+  "reconciliation": "results/rf_canonical_v20261102/RECONCILE_REPORT.md"
+}

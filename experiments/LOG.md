@@ -10,6 +10,387 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-11-04 · H 线深挖四路收口：joint ProSST 臂封顶 3/14（未破 600m 的 4/14）、融合位点分组 OOF 全阴（G3b 定 6B 单打）、救援规律划界为双条件、预警器部署回放证「新颖是必要非充分」、SAE latent 承载归因阴性＋池化特征塌缩（m4air + win4070 + m3max）
+
+- **H1-A joint ProSST-tied 臂（问题：结构→token→dllr 的联合打分能否突破
+  indep_esmc-600m 的 canonical 上限 4/14）**。
+  - **方法**：折叠 **m3max**（ESMFold2 mps **fp32**，num_loops=10 / steps=50 /
+    diffusion=1 / seed=0）出 95/95 pdb = 92 等位 ∪ 3 ref（CTX-M-9/200/40），
+    ledger `results/zs_rescue_prosst/structures_joint/summary.csv` 95 行全
+    `status=ok`（补折三条系合并自同目录 `summary.csv.bak_premissing3` 的 92 行
+    版本）；**打分 m4air**（`.venv-prosst`，`zs_12 --scheme joint`，tied LM head
+    sha `42146fdf9793…482b72` 硬门通过；counts：n_alleles=92、n_fold_keys=95、
+    n_mutations=159、zero_sub=6、distinct_dllr=87、dllr∈[−8.188187, +8.034994]、
+    masked_forwards=228）；**canonical 评测 win4070**（logreg/rf/xgb × seeds
+    42/43/44、grouped paired bootstrap B=10,000 unit=genome_id；presence 24/24
+    与 embedding 24/24 复现 gate_tol 1e-3、D1 一致性闸 14 格 within 1e-06、
+    edge=14、1092 行 / 840 OK；zs_09 脚本两机 sha 一致 `82ca997b…50bd66`）。
+  - **headline**：**canonical joint_prosst2048 = 3/14，未破 4/14**（锚
+    indep_esmc-600m 4/14）。救援格逐格 Δ(emb+zs vs presence)：**aztreonam/logreg
+    +0.2918 [0.071, 0.492]**、**ceftazidime/logreg +0.1339 [0.041, 0.225]**
+    （AUROC 0.795 vs indep 0.789）、**ceftazidime/rf +0.2556 [0.164, 0.347]**；
+    meropenem/logreg **−0.0288**（AUROC 0.327，不显著）而 600m 该格
+    **+0.5847 [0.530, 0.641]**（AUROC 0.941）为独占；xgb 全臂 0 救援。
+    joint_esmc-6b 亦 3/14（与 ProSST joint 互有攻守：ProSST 赢回
+    ceftazidime/logreg、丢掉 meropenem/logreg）。
+  - **结论**：**joint 化对 ProSST 无额外增益亦无损失**——joint 与 indep 双臂在
+    tied 口径下格集合完全一致（同 3/14 同三格），结构信息在该 backbone 上已被
+    indep 通道吸收；上限差距全部集中在 meropenem/logreg 一格。
+  - **口径注记**：本次折叠为 **fp32**、22 号 canonical 基线为 bf16+autocast；
+    同档 KPC-2 质量门 `structures_calib_kpc2_mps/` pLDDT=0.97019 vs canonical
+    bf16 0.969483 → **|Δ|≈7e-4，采样档等效**（不影响可比性结论）。joint ledger
+    实读 pLDDT 全距 **0.9286–0.9783**（中位 0.9767；94/95 条 ≥0.970，唯一离群
+    SHV-100 = 0.928603）——verdict md 摘要句写的"0.970–0.975"是主体区间。
+    本地速读树 `results/zs_rescue_prosst_joint/`（logreg/xgb、无 rf 臂）给出
+    joint 2/14、indep 2/14、600m 3/14，方向与 canonical 一致；**headline 以
+    canonical 三模型表为准**。
+  - **署名**：折叠 m3max（mps fp32，95 结构含补折 CTX-M-9/40/200、ledger 合并自
+    bak）／打分 m4air（.venv-prosst）／canonical 评测 win4070（RTX 4070 机，
+    python 3.12.15 + xgboost 3.4.1）；4070 产 → m4 回传双侧逐件 `shasum -c` OK。
+
+- **H1-B 多打分器融合的位点分组 OOF 正规验证（问题：in-sample 融合增益
+  0.7628 > 0.7578 在任何融合参数只见训练位点后是否还成立，G3b 多打分器维度）**。
+  - **方法**：`scripts/rv12_scorer_fusion_validated.py`（sha `aafdc581…db8c1`），
+    KPC-2 全扫描 n=5567（有益 37）、293 个连续位点组；外折
+    `GroupKFold(10)` 按 `sequential_pos` 分组（行按 (位点, 变异) 排序、无
+    shuffle）；z 参数 / rank ECDF / logit stack（L2 logistic C=1 balanced）/
+    greedy 前向选择（折内再套 `GroupKFold(5)` 内层位点分组 CV）**全部只在训练
+    位点学**；paired site-grouped bootstrap **B=10,000、seed 20261015**，单元=
+    位点组，单类退化抽样跳过（本次 0 退化）；口径自校验通过（重算 6B
+    0.7577611064952837 与 ProSST-tied 0.7094032549728753 均 = pinned）。
+  - **headline**：**四个可训练融合点值全部低于 6B 单打（0.757761）且 ΔCI 过零或
+    为负**——z-mean4 0.746117（Δ−0.011644 [−0.032166, +0.007051]）、rank-mean4
+    0.746305（Δ−0.011456 [−0.035339, +0.010804]）、logreg-stack4 0.737540
+    （Δ−0.020221 [−0.054110, +0.011809]）、greedy 全流程 0.739722（Δ−0.018039
+    [−0.042615, +0.006310]）。唯一点值为正的 **fixed 6B+ProSST z-mean OOF
+    0.762881 仅 Δ+0.005119 [−0.031677, +0.042469]**，且其融合集合 {6B, ProSST}
+    本身 **in-sample 选出**，只作「集合若对」的上界参照、不构成证据。单打：
+    600m 0.734375（Δ−0.023386 [−0.045710, −0.002685] 显著劣）、esm2-650m
+    0.705515（Δ−0.052246 [−0.078957, −0.027325] 显著劣）、ProSST-tied 0.709403
+    （Δ−0.048358 [−0.145781, +0.057588] 劣不显著）；WT-LR 参照点 0.737176。
+  - **greedy 选择偏差实锤**（`greedy_selections.csv`）：**9/10 折内层准则选中
+    6b+prosst-2048**（内层 OOF 0.749–0.763），仅 fold 5 选中 6B 单打（内层
+    0.817949），而全流程外折 OOF 反而降到 0.7397——内层"6B+ProSST 优于 6B"的
+    排序在留出位点上不成立，in-sample 的 0.7628 是 293 位点上同批数据既选集合
+    又评效果的选择偏差。
+  - **结论**：**G3b 多打分器维度以 6B 单打 0.7578 为准**；后续任何引用融合数字
+    必须带本验证口径（**不得引用 in-sample 0.7628 作泛化增益**）。阴性结果照实
+    记录、不改口径、不挑折。
+  - **署名**：m4air（arm64，python 3.12.14 / numpy 2.5.3 / pandas 3.0.6 /
+    sklearn 1.9.1）；日志 `logs/rv12_fusion_validated_20261104.log`。
+
+- **H2 救援规律的泛化验证（问题：era-matched「家族新颖性触发救援」能否推出
+  β-内酰胺酶空间）**。
+  - **方法**：`scripts/37_nonbla_amr_calls.py` → `38_nonbla_space.py` →
+    `39_nonbla_embeddings.py` → `40_nonbla_holdout_splits.py` →
+    `experiments/rescue_law_generalization_eval.py`；AMRFinder 位点级调用重聚合
+    247,381 行（bla_protein 43,256 / acquired_amr_protein 144,756 /
+    chromosomal_point 58,688 / bla_promoter_point 681），蛋白提取 45,306 loci
+    入选 / 45,302 成功（4 排除）/ 8,397 基因组 / **去重 801 条不同蛋白**；嵌入
+    为 biohub/ESMC-600M（win4070 单次实测 48 s）；可行性矩阵（留出整个符号家族
+    + 与 bla 臂同款 era 匹配与体量约束）**174 格中 35 格可行**（amg 15 / fq 8 /
+    sul_dfr 12，18 个符号），冻结五臂（aac(3)-IIe、qnrS1、dfrA14、sul1、sul2）
+    占 **12 可行格**；cell 计算逐字复用 21 号实现、flip/reportable/
+    train_fragile/credible_flip 与臂级复现判定复用 multi_family 与 era_matched
+    **同一段代码**（无第二套判据）；3 seed、**logreg 主口径**、paired grouped
+    bootstrap B=10,000（unit=genome，BOOT_SEED 42）。
+  - **headline**：**五臂 1/5 复现**——`amg_era_matched_aac-3-iie` 复现
+    （Kp × tobramycin：presence 0.373 → embedding 0.506，**Δ+0.134
+    [0.020, 0.242]**，n_test=118 R39/S79，flip+reportable+credible_flip）；
+    `sul1` / `sul2` / `dfrA14` / `qnrs1` 判 `not_replicated`；logreg 主口径 30 个
+    非 bla 格（17 格 OK）中 Δ 的 95% CI 整体在 0 以下共 **6 格**（qnrs1 3、
+    dfra14 2、sul1 1）。**qnrs1 三格显著负**：Ec ciprofloxacin Δ−0.443
+    [−0.484, −0.388]、levofloxacin Δ−0.406 [−0.500, −0.214]、nalidixic acid
+    Δ−0.480 [−0.500, −0.408]。
+  - **机理 = 家族内观测多样性**：bla 三个被引家族有 40–80 个不同观测等位
+    （CTX-M 47 / SHV 80 / TEM 40），本轮 145 个可嵌入符号的**中位数是 1**（实核
+    清单：留出符号 aac(3)-IIe 12、qnrS1 1、dfrA14 6、sul1 52、sul2 22）；
+    **qnrS1 单条序列 → 测试侧嵌入退化为同一个常向量 → AUROC 恒 0.500**（同期
+    presence 0.906–0.980）。
+  - **结论（规律升级）**：「家族新颖性触发救援」升级为**双条件——家族新颖性 +
+    域内序列多样性**；后者**必要而不充分**（多样性最高的 sul1=52 条仍判
+    `not_replicated`，且有 1 格 CI 整体在 0 以下；变异多 ≠ 能翻盘，还要看测试侧
+    两类标签体量与符号内实际结构）。非 bla 五臂检验的是「符号级新颖 + 家族内
+    几乎无变异」，与 bla 的「家族级新颖 + 家族内大量等位变异」**不同构，故本轮
+    不构成对原规律的证伪**，只划出适用边界；**对照有效**：同实现同判据下被引
+    bla 三臂全部 replicated（CTX-M 7 OK/2 flips/1 credible、SHV 9/2/2、
+    TEM 9/2/2）。**本实验未预注册**（provenance `preregistered: false`）、未做
+    多重比较校正；剩余 23 可行格 / 13 符号未跑臂。
+  - **署名**：调用聚合 + 蛋白提取 + 嵌入 win4070（输入
+    `/home/lessray/bvbrc_assemblies`）／切分与评测 m4air；**rf 与 xgb 为本地跑通
+    值、标 `pending_canonical_win4070`**（rf/xgb 下 aac 臂亦 `not_replicated`，
+    15 条 verdict 中唯一 replicated 行即 logreg 那一行），聚合判读以 logreg 为准。
+
+- **H3 预警器部署回放（问题：A4.1 zs 否决路由工件在真实预警设定下值不值得上
+  生产，方法 of record A4.1）**。
+  - **方法**：站在 2009 年末——train ≤2009（1223 基因组，纯 TEM/SHV）拟合工件
+    `models/rescue_router_early_warning`（manifest sha `131b23ae10164ae4…`，fit
+    86.6 s，6 格 trained），把 2010–2017 的 **392 个纯 CTX-M 基因组当作"刚送来"
+    逐 (物种, 药) 格路由**，事后核对真实 S/R；`experiments/router_deployment_replay.py`
+    → **392 基因组 × 11 药 × 3 模型 = 12,936 预警行**（有 AST 4,773、无该药 AST
+    记录 8,163 仍出预警不进命中率）；嵌入覆盖 train 1223/1223、test 392/392（零
+    填充缺口 0）；canonical 判据只读重算 `results/gated_routing_v3_canonical/`。
+  - **完整性 headline**：**工件 vs canonical route AUROC 15 项比对
+    max|diff| = 0.00e+00**（tol 1e-9）；六档漂移探针合计 **72 项比对**
+    （18+18+12+12+6+6），非跨机漂移项 worst **5.55e-17**（`headline_checks.csv`
+    实读；同量级 1.11e-16 的数字属 H4 的 G3 门，不在本目录）。
+  - **回放 headline**：新颖门 genome 级命中 **100%（392/392）**，路由档
+    NOVEL_DETECTED 5,422 行 / STRUCTURAL_GAP 7,056 行 / IN_DISTRIBUTION 458 行；
+    排名预算（容量 `ceil(10% × n)`）下 **xgb reportable_trusted recall 0.124 /
+    precision 0.948 / FPR 0.023**（presence 对照 recall 0.106 / FPR 0.086）。
+    **但 logreg 6 个可评格中 4 格显著回退、2 格显著改进，Δ(route−presence) 中位
+    −0.2736**，旗舰回退格 `E. coli / cefotaxime` **presence 0.868 → route 0.217**
+    （Δ−0.651 [−0.727, −0.560]）；rf 6 格 2 回退 / 3 改进（中位 +0.0920）、xgb
+    6 格 2 / 2（中位 −0.0222）。
+  - **结论**：**「内容新颖」是救援的必要非充分条件**——门控只看基因内容、不看
+    嵌入臂在新域是否仍有信号，于是把 presence 本来仍有信号的格也换给了更差的
+    嵌入臂；**部署前提 = 上生产前先做该域的嵌入臂 vs presence 单臂对比（B4a 型
+    基线）**，只有嵌入臂确实更好的药格才值得让路由接管。引用 A4.1 canonical：
+    family 救援保持 7/10（fail-closed）、CI 口径 10/10、family 显著回退 1 格、
+    random（51 模型格）0 回退、time（39 模型格）0 回退、Δ 中位 +0.000、family
+    DEFAULT_NO_OOF 6 格——random/time 上路由的价值仅是「不掉点」。
+  - **两个真 bug 修复**（本批随工件落地）：① **CSV 1-ULP 阈值**——`t = 1/7` 经
+    CSV 默认解析器读回低 1 ULP，而路由用严格不等式 `novelty > t`，正好压线的 17
+    个基因组被**静默切到错误的臂**（单格 AUROC 差 7.5e-2）→ 阈值改存
+    `routing_params.jsonl`（逐值 `repr`）、读回 `float_precision="round_trip"`，
+    `routing_params.csv` 降为人看的镜像，阈值纳入 bundle 完整性校验（改阈值 =
+    重新 fit）；② **并列塌陷 → 报警容量语义**——格内分数大量同分（`xgb /
+    meropenem` 全格 288 行同分、`xgb / ampicillin` 229 行、`E. coli / cefotaxime`
+    logreg 路由分 87/279 行同为 0.0268），单一 0.5 切割在这些格**静默不报警**，
+    而固定报警量口径下并列块内部谁进名单完全由行序决定 → 定义排名预算
+    （每格每臂容量 `ceil(10% × n)`）并以 `*_tie_frac_at_cut` 逐格披露压线并列占比
+    （route 臂 18 格中位 0.35、完全同分 3 格），明确该口径只用于「同格、同容量、
+    两臂对照」，且**容量 × 基率就是 recall 上限**（R 基率 99% 的格 precision 高
+    是基率不是判别力）。
+  - **署名**：m4air（`.venv`，python 3.12.14，run host `localhost`，回放 135.1 s；
+    引用 canonical 为只读重算 win4070 产物）；`USAGE.md` 记适用域与不适用清单。
+
+- **H4 救援格的 SAE latent 承载归因（问题：冻结嵌入把 family 塌方格救回
+  0.145→0.959，嵌入里哪些 SAE latent 承载了这个救援）**。
+  - **方法**：`experiments/sae_rescue_attribution.py`（sha 前 12 位
+    `174c75647dfb`）；两空间八档字典——L18 四档原样复用 `results/sae/`、LAST
+    四档同配方（batch 342 / epochs 50 / lr 3e-4）在 **m3max CPU** 独立重训
+    （dedup342 npz sha `768fe2e1…`）；救援格 = stored paired-delta 的
+    `delta_ci_lo > 0`（logreg、status OK、unit=genome_id）共 **9 个翻转格**；
+    T1 救援格 vs 非救援格 latent 使用（Mann-Whitney + within-arm BH / pooled BH，
+    敏感度含 E. coli-only 与 genome 去重）、T1b 训练集本底 + 家族语法、T2
+    relu-latent 上重训 logreg 代理、T3 分类器权重 × 字典的边际重构、T5 谱系
+    catalog 点亮对照。
+  - **门（fail-closed）**：`gates.csv` **59/59 全 pass**，其中 **G3 逐格重训
+    logreg 复现 stored score 最大绝对差 1.11e-16**（33 格；曾因 `genome_id` 的
+    float 推断丢尾零 `562.140860 → 562.14086` 而 33 格全 FAIL，修法
+    `dtype={"genome_id": str}`——坑照实记）、G4 锚点 family OK 24 / flips 10、
+    era flips 2、pip/tazo 0.145/0.959 吻合。
+  - **headline（阴性为主）**：**救援不由少数可辨识 SAE latent 承载**——T1 主检验
+    **CTX-M 臂与 TEM 臂在全部 8 档 0 显著列**（min q = 1.0）；**SHV 臂的
+    810/3229/155/145（L18 四档）与 536/3060/11/0（LAST 四档）显著性限制到
+    E. coli 物种内后 8 档全部归 0、min q = 1.0** ⇒ 属 **E. coli 救援行 vs
+    K. pneumoniae 非救援行的物种组成假象**（genome 去重后塌到 52/6/4/2 与
+    0/1/0/0）；family 折只 dict4096 出 2 列且 `q_within_arm=1.0 / q_pooled<0.05`
+    属**名义边界**、效应量 0.0774，且命中 latent 的 top 等位为 MBL(IMP/VIM) 与
+    OKP 方向、与 ESBL/IRT 救援谱系无稳定对应。**T2 代理跨字典方向翻转**：SHV
+    cefotaxime 在 `sae_last_dict4096` 给 0.0238、在 `sae_last_dict1024_l1x5` 给
+    0.9762（stored emb 0.8333）；family ampicillin 给 0.871 而 stored 只有
+    0.129；退化档 `sae_last_dict1024_l1x15` 恒 0.500（管道正确性信号）→
+    **不能用它支撑任何承载论断**。**T3 权重×字典**：中心化 R² 9 格中 4 格达
+    0.78–0.94，但**头号锚格 family pip/tazo 为负（−2.13 / −3.09）**——relu 重构
+    残差 std 0.0027 > margin std 0.0015，字典没保住这格的判别方差；**承载高度
+    弥散：top-10 latent 只占正贡献质量 2.5%–18.7%**（实核 dict4096
+    0.105–0.187 / dict32768 0.025–0.088），无任何一格由少数 latent 扛起。
+  - **结构性发现（限制头号条目）**：**池化特征塌缩**——genome 特征 = 该基因组
+    携带 bla 等位的均值池化，bla 内容相同 ⇒ 向量逐位相同，**9 个救援格 test 集
+    只有 3–21 个不同向量**（本条按报告 §10 口径即时复算核对：SHV 两格 100 行 →
+    **3 个向量**、family 与 CTX-M 的 pip/tazo 302 行 → 11 个（阳性侧 2）、
+    TEM aztreonam 377 行 → 10 个（阳性侧 1）、TEM pip/tazo 1980 行 → 21 个），
+    故"302 行的救援"有效设计点只有 11 个；这同时解释了 SHV 臂 AUROC 与其他档位
+    **逐位相同**（tie 结构使然，非"latent 空间复现了救援"）与行级 MWU 出成千上万
+    显著列。**"latent 上的探针复现了救援"的表述不成立。**
+  - **与谱系律的关系**：仅**名单级呼应**，非机制定位——承载 latent 的 top 激活
+    等位点亮 **CTX-M-27（catalog rank1、n_mut2）与 CTX-M-14（rank4、n_mut1）**
+    这类近 WT 功能改变等位，而流行远 WT 的 **CTX-M-15（rank2、n_mut60）不点亮**
+    （TEM 侧 TEM-12/39 点亮、TEM-1/30/33 反目不点亮；SHV 臂 t3 来源全空）；但
+    去重后**近 WT 富集不成立：n_mut ≤ 3 占比 0.587 < 全库 0.676**（中位 3 vs 2）。
+  - **口径衔接**：既有 `results/sae_pooledbh/` 四档 **gate 全部 NOT MET 未被推翻、
+    不翻案**（可用档 L0 217–3831 全高于 200 阈值——"可解释稀疏特征"这一前提本身
+    未满足）；新增诚实发现 **同配方不 transfer 到 LAST 空间**（last-layer MSE 小
+    约两个数量级 ⇒ 同 l1 相对过强：l1×5 档 cos 0.621、l1×15 档 cos 0.258 死字典；
+    要扫 last-space 必须按 MSE 量级重标 l1，退化两档由 T3 自动跳过）。本分析
+    **描述性、事后、非预注册**，无独立验证集，救援 Δ/AUROC/翻转格数全部读 stored
+    CSV 并经 G3/G4 复现，不改写任何既有数字。
+  - **署名**：m4air（分析；python 3.12.14 / numpy 2.5.3 / pandas 3.0.6 /
+    scipy 1.18.1 / sklearn 1.9.1，sklearn 与 CI 钉版一致是 G3 能到 bit 级复现的
+    原因）＋ m3max（LAST 四档 CPU 训练）；`.venv/bin/pytest
+    tests/test_sae_rescue_attribution.py` 1 passed（subprocess 跑 `--self-check`，
+    PYTHONHASHSEED 0/424242 一致）；provenance `git_commit` 记 `none`（红线未入库）。
+
+- **统一注记（rf 行 `pending_canonical` 照实标注）**：本条四路里 **H2 的 rf/xgb
+  全部为 m4 本地跑通值、标 `pending_canonical_win4070`**（判读以 logreg 主口径为
+  准，且 rf/xgb 下连复现的 aac 臂也不 replicated）；**H3 的 rf 有 1 格
+  embedding 对 win4070 canonical 偏差 5.97e-3**（`E. coli/ceftazidime`，run
+  0.88360 vs ref 0.87763，超 tol 2e-3 判 FAIL(1 格)）——**只披露不致命、照实标
+  `pending_canonical_win4070`，不改 canonical 数字**；**H1-A 的 rf 格本身即
+  win4070 canonical 本机产出，不属 pending**；**H4 全程 logreg 主口径**（G3 复现
+  对象就是 logreg），无 rf 读数。另：H1-A/H1-B 均为跨机或本地 3-seed/B=10,000
+  既有契约，未放容差、未改判据。
+- **headline 数字口径**：全条以 **Δ + paired bootstrap（B=10,000）95% CI** 为主
+  口径（各路 bootstrap 单元：H1-A genome_id、H1-B 位点组、H2 genome、H3
+  genome_id、H4 genome_id）；**3-seed mean ± std = N/A**（H4 的 per-seed std
+  ≈1e-16 是凸解确定性、不可当不确定性，不确定性只来自格间/档间差异）。
+- **红线自查**：未 `git commit` / `git push`；本条为**纯插入**，置于顶部维护约定
+  段之后，未改任何既有条目；四路产物均带 `.sha256` sidecar 且已验签。
+- **commit**：`pending (base 711620f)`
+- **产出机器署名**：**m4air**（H1-A 打分与本地速读、H1-B 全链、H2 切分与评测、
+  H3 工件拟合与部署回放、H4 分析）＋ **win4070**（H1-A canonical 评测、H2 调用
+  聚合/蛋白提取/嵌入、H3 所引用 canonical 树的只读重算源）＋ **m3max**（H1-A
+  结构折叠 mps fp32、H4 LAST 四档 CPU 训练）。
+
+## 2026-11-04 · rf canonical 统一收口：12 步泳道终态、跨机差异分层、17 翻转格清点、A4 vs A4.1 统一口径终值与方法 of record 拍板（win4070 canonical 执行 + m4air 对账/拍板）
+
+- **问题（canonical 收口 · 二波/三波 as-executed 遗留）**：2026-11-02
+  「救援深挖二波+三波收口」条的 as-executed 注记写明全部 rf 行为 m4 本地
+  代跑、标 `pending_canonical_win4070`（RF 跨机漂移已知），待统一
+  canonical 补跑并对账（含 A4/A4.1 判据口径差）。本条为该线终局：
+  `rf_canonical_v20261102` 批 12 步泳道收口、十棵 canonical 树逐格对账、
+  判据翻转清点、A4 vs A4.1 统一口径终值与**方法 of record 拍板**。
+  事实源：`results/rf_canonical_v20261102/RECONCILE_REPORT.md`（终版
+  2026-11-04，+ `reconcile_summary.json`、`diff_*`、`verdict_flips_*`、
+  `status/*.status` 镜像）与十棵 `*_canonical` 树。
+- **方法**：win4070 串行重跑 12 步（lane A/B：A4→A4.1、B4a→B4a.2、B4b、
+  C4、D4；lane C 同机锚点链：ERA→MF→HS→B4B2→C42），m4 侧
+  `deliver.sh` 按 DONE 闸门镜像 status/progress/logs → rsync 回传十树 →
+  `reconcile.py`（tol=0，任何非零位差计移动）逐格对账 + 判据复算（双口径）
+  → `report_md.py` 自动表 → `annotate.py --apply` 改标（只改状态标签，
+  数值不动、m4 本地旧值逐字保留）。seed 42/43/44 与 `n_boot=10000` 全程
+  预注册契约（脚本硬门拒改），**未放任何容差/判据、未改任何代码**。
+- **泳道终态（10 DONE + 2 FAILED 留证）**：A4 **DONE** rc=0
+  （12:03:17→17:56:31Z，353 min）、A4.1 **DONE**（→20:35:39Z，159 min）、
+  B4A DONE（6 min）、B4A2 DONE（26 min）、D4 DONE（60 min）、ERA DONE
+  （78 s）、MF DONE（165 s）、HS DONE（275 s）、B4B2 DONE（624 s）、
+  C42 DONE（22:50:01→23:28:43Z，38 min）。lane B 首跑 **`B4B`/`C4`
+  FAILED rc=1 留证不删**（写文件之前被 fail-closed 复现闸拦下，原位目录经
+  `diff -rq` 与快照逐字节相同、零污染），职责由 lane C 同机锚点隔离树重跑
+  取代（B4B2 logreg 硬闸 **33/33 PASS**、全模型 97/99 vs m4 基线 94/99；
+  C42 k=0 锚检查 embedding max|Δ| **1.11e-16**（tol 1e-9）+ 288/63 行对
+  canonical HS 全绿）。根因（257/264 论证、本批复核）：首跑消费的同机复现
+  闸锚点产自 m4，而 lbfgs logreg/RF 的收敛路径随 BLAS 归约顺序
+  （arm64/Accelerate vs x86/OpenBLAS）改变——失败格 35,064 对比较中恰
+  **234 对严格不等号取向翻转**（差 6.67e-03 ≫ 1e-6；1 线程压到 12 对仍
+  不过，C4 锚要求 1e-9 位级一致跨 BLAS 身份不可达）；22 个输入文件两机
+  sha256 逐字节相同、五脚本 `--self-check` 全绿 ⇒ 是**锚点产地与闸门口径
+  不匹配**，不是漏同步/缺输入/脚本 bug。修复=把锚链搬到 canonical 机上
+  恢复 same-box 前提，`REPRO_TOL` 一字未动；m4 的 era_matched/HS/MF 仍为
+  已发表 of-record 读数，lane C canonical 副本只作同机锚、锚点漂移本身进
+  对账。快照留档：4070 `~/rf_canonical_snapshots/20261102/` **保留至本批
+  commit**；`~/rf_chain/` 与 `D4_input_bytecheck/` 经产物回传+验签后本条
+  执行时已删（`~/rf_canonical_snapshots` 之外 4070 工作物清零）。
+- **差异分层（十树 vs m4 本地逐格）**：A4 374 格/2191 数值、A4.1
+  382/2977、B4a 2/8、B4a.2 19/57、B4b 139/459、C4 193/338、D4 21/50
+  （另有 260 行集差 = m4 未跑 rf 臂、canonical 补齐，共有 520 行逐位相同
+  ⇒ 嵌入分数表机器无关已证）；锚链漂移三轨 ERA 7/28、MF 11/44、HS
+  108/173 全 **0 翻转**（换锚不改结论）。已知规律精确复现：
+  **xgb≈0**（A4 paired_delta 仅 7 数值动、max 5.86e-04）、
+  **logreg ≤1.5e-3**（max 1.494e-03，末位漂移）、**rf 可达 0.486**
+  （580 数值、max|Δ| 4.860e-01）。**本批新例外 = C4 的 knn rank 型**：
+  oracle 候选 knn1/knn5 的 rank 型 AUROC 跨机 max 0.343/0.406、`k_dip`
+  rank 均值一格 ±0.5（一对比较取向）——机制与上面 234 对取向同源，
+  **归约顺序离散取向翻转，不是浮点末位、不是新数值口径**；C4 的 protocol
+  层（logreg/rf/xgb）天花板与 embed0 层**逐位不变**，「非卖品」判定维持。
+  A4/A4.1 的 `inf` 为 `sec_thr_mut` 离散阈值选择翻转（0.85↔inf 等，22
+  seed 级格、全 rf）。
+- **判据翻转清点（17 格 = 16 rf + 1 knn5）**：A4 5、A4.1 3、B4a.2 1、
+  B4b 5、C4 3。全清单中**进判据语义的仅 1 格**：**B4a.2
+  `early_warning_le2015` / E. coli / ceftazidime / rf**——嵌入臂 AUROC
+  **0.878984→0.674725**，Δ(embedding−presence) 0.235284→0.031025，CI
+  [+0.1503,+0.3177]→[−0.0685,+0.1323]，**sig+→ns**（≤2015 档预警增益
+  显著性丢失；le2011/le2009 同菌药同模型仍 sig+ 仅幅度变小）。引用该单档
+  预警读数须带敏感性注记。其余 16 格不进判据：B4b 5 格全 rf 描述性分箱、
+  C4 3 格全在 `channel_fullscan` 描述性候选枚举（其中 ertapenem/knn5 一格
+  为 sig−→ns「变不显著」）、A4/A4.1 8 格只动阵容格——但 A4 判据 1 因
+  `E. coli / piperacillin/tazobactam / rf` 一格丢失→保持使读数
+  5/10→6/10（跨机敏感性，计入 ④ 终值）。
+- **A4 vs A4.1 统一口径终值与 of record 拍板**：fail-closed 口径
+  **A4 = 6/10、A4.1 = 7/10**（3-seed mean±std 口径 N/A——本读数为阵容
+  保持格数；逐格 Δ 均带 B=10,000 paired bootstrap 95% CI）；CI 过零口径
+  **9/10 vs 10/10**；剔 rf 口径 fail-closed 4/6 vs 5/6（CI 5/6 vs 6/6）。
+  判据 1 四读数全及格，**判据 2（random17 0 回退 / time 0 回退）全成立**；
+  family 显著回退 A4 2 格 vs A4.1 1 格。**主 agent 拍板：方法 of record =
+  A4.1（fusion_08 zs 否决路由），终值取 win4070 canonical、按 fail-closed
+  报**。理由：① 判据 1 严格不劣（7/10≥6/10、CI 10/10≥9/10、剔 rf
+  5/6≥4/6）；② 上下文更干净（family 回退 1 vs 2、random17/time 双 0）；
+  ③ 跨机稳定——A4.1 两口径读数 m4/4070 完全一致，A4 判据 1 依赖 rf 行、
+  跨机 5/10→6/10 移动；④ A4.1 是预注册序列上 A4 之后的后一级（zs 否决），
+  更严格口径下更高，无「为挑数换方法」嫌疑。引用纪律：终值一律带 canonical
+  出处 + fail-closed 口径；CI 口径 8/10、9/10、10/10 只作披露的替代计数
+  并列，不单独成文；`DEFAULT_NO_OOF` 覆盖缺口（time 3 格、family 6 格、
+  全表 12 格）照旧披露、不作「无回退」正面证据。
+- **口径差根源**：两口径之差**只**在 3 个 `DEFAULT_NO_OOF` 回退格计不计入
+  （`E. coli/ertapenem/logreg`、`E. coli/ertapenem/rf`、
+  `E. coli/meropenem/rf`；fail-closed 按丢失计、CI 过零口径把回退臂自产
+  增量记给路由）；`ROUTE_FAILED` canonical 中为 0；该 3 格在 A4/A4.1 ×
+  m4/canonical 四个读数里完全同一套 ⇒ **结构性单类 train 回退，非机器
+  漂移**。此前 LOG 的 A4「8/10」即 CI 过零口径、产物 md 自报「5/10」即
+  fail-closed 口径，差值由来至此闭合。
+- **多 seed 45–49 不跑（拍板）**：`scripts/fusion_07_three_way_routing.py`
+  与 `fusion_08_zs_veto_routing.py` main() 硬门 `seeds must stay
+  (42,43,44)`、`n_boot must stay 10000`（fusion_07:1215-1219 /
+  fusion_08:1388-1392）——加 seed 收窄边际格 CI 等于改预注册契约；且统一
+  口径下 A4.1 读数已跨机完全稳定，扩展不改变任何判定 ⇒ **不跑，不动 seed
+  契约**。
+- **产物与门（收口验证）**：十棵 canonical 树 **156 件 = 78 产物 + 78
+  sidecar** 全部回传 m4、`sha256sum -c` 逐件**验签零失败**（本条撰写时
+  复跑 78/78 OK；`zs_rescue_struct_canonical` 4070 原始树缺 md sidecar，
+  annotate `mirror_sidecar` 按 m4 对照补齐后 10 件）。锚链闭合（sha256
+  交叉链接）：MF `cited_delta`/HS `stored_delta`/C42 `stored_delta` 均 =
+  `era_matched_canonical/paired_delta_era_matched.csv`（前缀
+  `3518c2a890bc4fd7`）、C42 `head_start_curves` =
+  `head_start_canonical/curves.csv`（前缀 `582e6f46049df337`），与 m4 实算
+  一致 ⇒ B4b/C4 消费同机同套锚点。测试门：**682 passed（`.venv-ci`，
+  CI 一致层）/ 686 passed（`.venv` 全量层）**（本条随附复跑确认，ruff
+  全绿）。改标边界：m4 本地树只插指针行、CSV `canonical_status` 数据列不
+  改写、`routing_definition.json` 冻结契约不改不重签。
+- **本条随附小清理（263 遗留）**：本文件 2026-11-02 勘误条目内 3 处过期
+  文字改已完成态（rv09 tied 已自 `/tmp` staging 回写仓库以 `_tied` 名入仓、
+  kpc2 三件已同步 m4/m3、「tie+头 sha」已写入 AGENTS 第 7 条）；
+  `data/raw/sha256sums.txt` 尾注「仅存 win4070」改「m4/m3 在仓 + 4070 已
+  回补」；win4070 删 `~/rf_chain/`、删 `D4_input_bytecheck/`、保留
+  `~/rf_canonical_snapshots/20261102/` 至 commit；4070 `data/raw/kpc2/`
+  三件 rsync 回补（sha256 与登记行逐字节一致）。
+- **commit**：`pending (base 711620f)`（本条不 commit/push，红线执行）。
+- **产出机器署名**：win4070（canonical 执行：12 步泳道 + lane C 重跑）；
+  m4air（deliver/对账/RECONCILE_REPORT 终版/改标/拍板：of record = A4.1、
+  B4B/C4 认 lane C 产物、多 seed 不跑）。
+
+## 2026-11-04 · G4 LoRA-6B stretch 档终止（用户砍范围）：watchdog→queue→训练干净终止、1/15 留档不作推断（m4air 决策 / m3max 执行）
+
+- **问题（G4 五档经济学 · LoRA-6B stretch 补跑）**：2026-10-31 派工的
+  LoRA-6B（stretch）档 15 job 队列（5 cells × seeds 42/43/44，random 折）
+  实际节奏远超预期，是否继续占用 m3。
+- **方法**：m3max MPS 单 worker 串行（PYTORCH_MPS 水位 1.0/0.7 加固后），
+  driver `scripts/ft_01_lora_esmc600m.py --model esmc-6b`（tier 2 同驱动、
+  不改超参）；done-marker 契约幂等续跑 + watchdog 30min 自愈。
+- **headline（单 seed，仅留档不作推断——1 seed 不构成 3-seed 契约）**：
+  s42（K. pneumoniae × meropenem）完成：early stop@epoch 9（5 epochs no
+  improvement），best valid AUROC **0.9489@4**，test AUROC 0.9649，wall
+  142,708s ≈ 39.6h；s43 partial：epoch 7 处终止，best valid **0.9437@4**
+  （~34h、~4.3h/epoch），无 done marker、无落盘产物（进度证据在其
+  append-only 任务日志）。完成度 **1/15 done + 1 partial**。
+- **决策（用户 2026-11-04 砍范围，终止）**：G4 五档门判已于 2026-10-31
+  验收（tier5=multitask 口径，**不含 LoRA-6B**），无任何门判/结论依赖此档；
+  ~2.5 天/job × 剩余 14 job ≈ 数周 m3 独占机时，性价比不成立。终止序列
+  （防看门狗拉活）：pkill watchdog → pkill queue → kill 训练（PID
+  76139/18079/81918），复核全灭、无孤儿 python；queue 绑定的
+  `caffeinate -s -w` 随队列自然退出，系统级 caffeinate 未动。m3 释放
+  （free 42,190→2,268,576 pages，约 0.66GB→34.6GB），可接 H 线任务。
+- **产出**：`results/ft_lora6b/TERMINATED.md`（m3 与 m4air 各一份：决策、
+  理由、完成度、留档清单、使用限制、重启方法）；s42 全套产物与 s43 任务
+  日志**保留不删**。文档同步：methodology 五档行注记改为"2026-11-04 决策
+  终止，1/15 留档不作推断"、known_issues 刻意口径决定 #11、rerun_plan P1
+  行同步注记。**重启路径**：marker 契约幂等（s42 marker+非空 metrics 自动
+  跳过、s43 无 marker 重跑），若未来决定补跑直接在 m3 重跑
+  `experiments/ft_queue_m3_lora6b.sh` + `experiments/ft_lora6b_watchdog.sh`。
+- **commit**：pending
+- **署名**：m4air 决策 / m3max 执行（终止与取证）
+
 ## 2026-11-02 · 勘误 `prosst_untied_head_2026-11-02`：ProSST-2048 LM 头未 tie（随机初始化）致全部旧 ProSST 打分不可复现——fail-closed 修复、tied 重算与 design_check m3 重算收口（m4air + m3max）
 
 - **问题（G3b / G5 / 案例报告）**：本条为正式勘误，编号
@@ -135,15 +516,20 @@
   tied 数据重制（重复运行字节幂等，新 PNG sha 见 §12.2）；
   `scripts/26_esm3_design.py` 的 `PROSST_SCORES` 已切
   `scores_tied.csv` 并加 `prosst_head_check()` fail-closed 守卫（§12.3）；
-  `g3b_auroc_summary_v2.csv` prosst 行未重算（rv09
-  tied 版仅在 staging，未回写仓库），正式 summary/CI/fusion/delta-CI 文件
-  均保持旧值、是否采纳 tied 版由主 agent 决定；docs/README/figures 引用
+  `g3b_auroc_summary_v2.csv` 正式文件未动（rv09
+  tied 版已自 `/tmp/fusion_tied_stage` 抢救回写仓库、以 `_tied` 名入仓
+  `results/g3b_kpc2/g3b_auroc_summary_v2_tied.csv`，随 711620f 批次收口，
+  抢救 provenance `prosst_tied_summaries.provenance.json`、sidecar 实验
+  OK），正式 summary/CI/fusion/delta-CI 文件均保持旧值、是否把 tied 行
+  并入正式文件仍由主 agent 决定；docs/README/figures 引用
   清扫（erratum §6.2 清单）已完成（14 篇 md + 3 图注，逐条对账见 §12.1）；`data/raw/kpc2/`
-  （`kpc2_wt.fasta`、gold、site 三件）仅存 win4070，建议同步 m4/m3（本次
-  扫描用经三源交叉验证的重建 fasta
-  `results/prosst_untied_erratum/kpc2_wt_reconstructed.fasta`，未写
-  `data/raw/`）；建议把「**ProSST 打分必须显式 tie + 记录头 sha**」写入
-  复现硬要求（AGENTS 级别，由主 agent 决定），不再依赖加载器行为
+  （`kpc2_wt.fasta`、gold、site 三件）已同步回 m4/m3 在仓（`711620f` 批次
+  收口，sha256 与 `data/raw/sha256sums.txt` 登记行一致；win4070 侧
+  2026-11-04 亦已回补。本次扫描用经三源交叉验证的重建 fasta
+  `results/prosst_untied_erratum/kpc2_wt_reconstructed.fasta`，当时未写
+  `data/raw/`）；「**ProSST 打分必须显式 tie + 记录头 sha**」已写入
+  复现硬要求（AGENTS.md 数据工程规范第 7 条「ProSST 打分约束」，随
+  `711620f` 批次入库），不再依赖加载器行为
   （5.x 与 4.x 对该 checkpoint 处理不同）。
 - **验证门（勘误收口时全部实跑）**：`.venv-ci` ruff 全绿 +
   `pytest -m "not slow"` **682 passed / 7 skipped / 1

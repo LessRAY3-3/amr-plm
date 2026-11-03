@@ -1,0 +1,15 @@
+[sae_rescue] G3 reproduced 33 cells (max diff 1.11e-16)
+[sae_rescue] T3 skips sae_last_dict1024_l1x5: cosine 0.621 (degenerate dictionary)
+[sae_rescue] T3 skips sae_last_dict1024_l1x15: cosine 0.258 (degenerate dictionary)
+[sae_rescue] wrote latent_cell_compare_primary.csv rows=311296
+[sae_rescue] wrote latent_cell_compare_secondary.csv rows=9145
+[sae_rescue] wrote latent_test_summary.csv rows=136
+[sae_rescue] wrote latent_train_median.csv rows=317
+[sae_rescue] wrote logreg_latents_cells.csv rows=54
+[sae_rescue] wrote logreg_latents_topcoef.csv rows=1080
+[sae_rescue] wrote wd_residuals.csv rows=18
+[sae_rescue] wrote wd_attribution_top.csv rows=900
+[sae_rescue] wrote latent_allele_top.csv rows=4760
+[sae_rescue] wrote latent_family_grammar.csv rows=476
+[sae_rescue] wrote lineage_latent_contrast.csv rows=560
+[sae_rescue] done

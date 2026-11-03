@@ -1,0 +1,32 @@
+drug,model,field,m4,canonical,delta,note
+ceftazidime,rf,rescue__indep_ambdist,0.0,1.0,1.0,
+ceftazidime,rf,rescue__indep_ambloop,0.0,1.0,1.0,
+ceftazidime,rf,rescue__indep_ctxm14dms,0.0,1.0,1.0,
+ceftazidime,rf,rescue__indep_esmc-600m,0.0,1.0,1.0,
+ceftazidime,rf,rescue__joint_esmc-6b,0.0,1.0,1.0,
+cefotaxime,xgb,presence_margin,0.4758500362526032,0.4758500375299168,1.277313588232687e-09,
+ceftazidime,logreg,presence_margin,0.4080235891137964,0.4080235891137961,-2.7755575615628914e-16,
+aztreonam,rf,presence_margin,,0.4193971631205673,NaN<->num,availability change
+aztreonam,rf,d__indep_ambdist,,-0.0845454545454545,NaN<->num,availability change
+aztreonam,rf,d__indep_ambloop,,-0.0845454545454545,NaN<->num,availability change
+aztreonam,rf,d__indep_ctxm14dms,,-0.0918181818181818,NaN<->num,availability change
+aztreonam,rf,d__indep_esmc-600m,,-0.0845454545454545,NaN<->num,availability change
+aztreonam,rf,d__joint_esmc-6b,,-0.0845454545454545,NaN<->num,availability change
+cefotaxime,rf,presence_margin,,0.4332823097824625,NaN<->num,availability change
+cefotaxime,rf,d__indep_ambdist,,0.0629194630872482,NaN<->num,availability change
+cefotaxime,rf,d__indep_ambloop,,0.0629194630872482,NaN<->num,availability change
+cefotaxime,rf,d__indep_ctxm14dms,,0.0640380313199104,NaN<->num,availability change
+cefotaxime,rf,d__indep_esmc-600m,,0.0629194630872482,NaN<->num,availability change
+cefotaxime,rf,d__joint_esmc-6b,,0.0629194630872482,NaN<->num,availability change
+ceftazidime,rf,presence_margin,,0.3747690780161933,NaN<->num,availability change
+ceftazidime,rf,d__indep_ambdist,,0.2578430277994864,NaN<->num,availability change
+ceftazidime,rf,d__indep_ambloop,,0.3019984369766663,NaN<->num,availability change
+ceftazidime,rf,d__indep_ctxm14dms,,0.3039522161437981,NaN<->num,availability change
+ceftazidime,rf,d__indep_esmc-600m,,0.2567265825611253,NaN<->num,availability change
+ceftazidime,rf,d__joint_esmc-6b,,0.2567265825611253,NaN<->num,availability change
+ceftriaxone,rf,presence_margin,,0.4171832040975922,NaN<->num,availability change
+ceftriaxone,rf,d__indep_ambdist,,-0.0120481927710843,NaN<->num,availability change
+ceftriaxone,rf,d__indep_ambloop,,-0.0120481927710843,NaN<->num,availability change
+ceftriaxone,rf,d__indep_ctxm14dms,,-0.0120481927710843,NaN<->num,availability change
+ceftriaxone,rf,d__indep_esmc-600m,,-0.0120481927710843,NaN<->num,availability change
+ceftriaxone,rf,d__joint_esmc-6b,,-0.0120481927710843,NaN<->num,availability change

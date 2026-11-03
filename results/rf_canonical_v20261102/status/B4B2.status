@@ -1,0 +1,7 @@
+S_ID="B4B2"
+S_STATE="DONE"
+S_RC="0"
+S_STARTED="2026-11-02T22:35:02Z"
+S_FINISHED="2026-11-02T22:45:26Z"
+S_LOG="logs/rf_canonical_20261102/B4B2.log"
+S_DESC="B4b 剂量-反应 rescue_dose_response_eval --mode dose（同机锚点链，隔离树）"

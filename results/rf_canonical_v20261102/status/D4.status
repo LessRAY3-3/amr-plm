@@ -1,0 +1,7 @@
+S_ID="D4"
+S_STATE="DONE"
+S_RC="0"
+S_STARTED="2026-11-02T13:58:09Z"
+S_FINISHED="2026-11-02T14:58:12Z"
+S_LOG="logs/rf_canonical_20261102/D4.log"
+S_DESC="D4 zs_09 结构打分 --models logreg,rf,xgb → results/zs_rescue_struct_canonical（14/14 口径）"

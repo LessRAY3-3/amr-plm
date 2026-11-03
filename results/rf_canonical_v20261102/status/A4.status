@@ -1,0 +1,7 @@
+S_ID="A4"
+S_STATE="DONE"
+S_RC="0"
+S_STARTED="2026-11-02T12:03:17Z"
+S_FINISHED="2026-11-02T17:56:31Z"
+S_LOG="logs/rf_canonical_20261102/A4.log"
+S_DESC="A4 三路路由 fusion_07 → results/gated_routing_v2_canonical"

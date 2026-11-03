@@ -1,0 +1,7 @@
+S_ID="C42"
+S_STATE="DONE"
+S_RC="0"
+S_STARTED="2026-11-02T22:50:01Z"
+S_FINISHED="2026-11-02T23:28:43Z"
+S_LOG="logs/rf_canonical_20261102/C42.log"
+S_DESC="C4/C4.3 不可约性通道消融 irreducibility_eval → results/irreducibility_canonical（--stored-delta/--hs-curves 取同机 canonical）"

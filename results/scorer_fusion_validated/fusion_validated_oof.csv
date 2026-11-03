@@ -1,0 +1,10 @@
+method,oof_auroc,auroc_ci_lo,auroc_ci_hi,delta_vs_6b,delta_ci_lo,delta_ci_hi,delta_ci_lo_gt_0,n,n_beneficial,n_sites,n_boot,n_boot_valid,n_boot_degenerate,bootstrap_unit,bootstrap_seed,training_note
+single__esmc-6b,0.757761,0.642922,0.857172,0.0,0.0,0.0,False,5567,37,293,10000,10000,0,sequential_pos_grouped,20261015,anchor (no training)
+single__esmc-600m,0.734375,0.625951,0.834493,-0.023386,-0.04571,-0.002685,False,5567,37,293,10000,10000,0,sequential_pos_grouped,20261015,single (no training)
+single__esm2-650m,0.705515,0.588245,0.811631,-0.052246,-0.078957,-0.027325,False,5567,37,293,10000,10000,0,sequential_pos_grouped,20261015,single (no training)
+single__prosst-2048_tied,0.709403,0.643278,0.773559,-0.048358,-0.145781,0.057588,False,5567,37,293,10000,10000,0,sequential_pos_grouped,20261015,"single (no training, tied scan)"
+fusion__zscore_mean_4_oof,0.746117,0.641476,0.841523,-0.011644,-0.032166,0.007051,False,5567,37,293,10000,10000,0,sequential_pos_grouped,20261015,z params fit per outer fold on train sites
+fusion__rank_mean_4_oof,0.746305,0.644933,0.83909,-0.011456,-0.035339,0.010804,False,5567,37,293,10000,10000,0,sequential_pos_grouped,20261015,train ECDFs per outer fold
+fusion__logreg_stack4_oof,0.73754,0.635288,0.831619,-0.020221,-0.05411,0.011809,False,5567,37,293,10000,10000,0,sequential_pos_grouped,20261015,"L2 logit(C=1,balanced) on z feats per fold"
+fusion__greedy_fwd_oof,0.739722,0.622345,0.842873,-0.018039,-0.042615,0.00631,False,5567,37,293,10000,10000,0,sequential_pos_grouped,20261015,"greedy fit per fold, inner site-grouped CV"
+fusion__fixed_6b+prosst_zmean_oof,0.762881,0.674876,0.846653,0.005119,-0.031677,0.042469,False,5567,37,293,10000,10000,0,sequential_pos_grouped,20261015,z params OOF but SET chosen in-sample (reference row)

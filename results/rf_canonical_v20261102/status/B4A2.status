@@ -1,0 +1,7 @@
+S_ID="B4A2"
+S_STATE="DONE"
+S_RC="0"
+S_STARTED="2026-11-02T12:13:33Z"
+S_FINISHED="2026-11-02T12:39:58Z"
+S_LOG="logs/rf_canonical_20261102/B4A2.log"
+S_DESC="B4a.2 预警折价曲线 early_warning_curve_eval → results/early_warning_curve_canonical（B4a 读数取 canonical）"

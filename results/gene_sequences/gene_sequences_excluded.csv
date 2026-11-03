@@ -1,0 +1,4 @@
+sequence_id,genome_id,contig,start,stop,strand,gene_symbol,species,call_kind,method,nt_length,aa_length,target_length_report,identity_report,coverage_report,alignment_length_report,closest_reference_accession,protein_sha256,status,reason
+562.57276|562.57276.con.0228|264|1166|blaTEM,562.57276,562.57276.con.0228,264,1166,+,blaTEM,Escherichia coli,bla_protein,BLASTX,903,,301,90.03,100.00,301,WP_013279314.1,,translate_failed,ambiguous or unknown codon 'NNN' at index 83
+573.1722|573.1722.con.0027|149750|150607|blaSHV-12,573.1722,573.1722.con.0027,149750,150607,+,blaSHV-12,Klebsiella pneumoniae,bla_protein,ALLELEX,858,,286,100.00,100.00,286,WP_002904004.1,,translate_failed,ambiguous or unknown codon 'GGR' at index 231
+573.5661|573.5661.con.0012|50608|51456|blaCTX-M,573.5661,573.5661.con.0012,50608,51456,-,blaCTX-M,Klebsiella pneumoniae,bla_protein,BLASTX,849,,283,95.53,100.00,291,WP_001617865.1,,translate_failed,ambiguous or unknown codon 'GAN' at index 235

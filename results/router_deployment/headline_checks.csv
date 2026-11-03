@@ -1,0 +1,7 @@
+check,model_scope,tol,n_compared,max_abs_diff,n_failed,fatal,ok,failures
+local_m4_B4a:auroc_presence,"logreg,rf,xgb",1e-06,18,5.551115123125783e-17,0,True,True,[]
+local_m4_B4a:auroc_embedding,"logreg,rf,xgb",1e-06,18,5.551115123125783e-17,0,True,True,[]
+canonical_win4070_B4a:auroc_presence,"logreg,xgb",0.002,12,5.551115123125783e-17,0,True,True,[]
+canonical_win4070_B4a:auroc_embedding,"logreg,xgb",0.002,12,0.0009494100094941116,0,True,True,[]
+canonical_win4070_B4a_pending_canonical_win4070:auroc_presence,rf,0.002,6,2.7755575615628914e-17,0,False,True,[]
+canonical_win4070_B4a_pending_canonical_win4070:auroc_embedding,rf,0.002,6,0.005967720059677162,1,False,False,"[{'split': 'early_warning', 'species': 'Escherichia coli', 'drug': 'ceftazidime', 'model': 'rf', 'auroc_embedding_run': 0.8835955513359555, 'auroc_embedding_ref': 0.8776278312762783}]"

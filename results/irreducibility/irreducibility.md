@@ -1,6 +1,6 @@
 # C4 非卖品的理论解释：标签通道的表达上限
 
-> **canonical 对账（2026-11-02）**：本文件数字为 **m4 本地代跑原值**；win4070 canonical 复跑**未产出 `results/irreducibility_canonical/`**（步骤状态与原因见 `results/rf_canonical_v20261102/CANONICAL_PROGRESS.md` 与 `RECONCILIATION.md`）。
+> **canonical 对账（2026-11-02）**：本文件数字为 **m4 本地代跑原值**（含 rf 跨机漂移），逐字未改写；win4070 canonical 复跑读数见 `results/irreducibility_canonical/`，逐格差异见 `results/rf_canonical_v20261102/diff_*.csv`。
 
 **性质**：对 C2 head_start「845 标签追不平零标签嵌入」的可量化解释（post-hoc oracle + 消融实验，非预注册）。**不改任何既有数字**：`data/processed/splits*/`、`results/embed_baseline/`、`results/era_matched/`、`results/head_start/` 全部只读；产物全部落 `results/irreducibility/`。oracle 定义 = 逐格在 {k0, k845, oracle_all} × {logreg, rf, xgb, knn1, knn5, svc_rbf} 上取 mean-over-seed AUROC 最大值（**在测试 AUROC 上择优——刻意乐观**，对 presence 是上界）。rf 行标注 `pending_canonical_win4070`（win4070/m3 SSH 断连，本机 m4 跑，SSH 恢复后可远端复核）；logreg/xgb 为主读数。
 

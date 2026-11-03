@@ -1,0 +1,88 @@
+{
+  "task": "G3b multi-scorer fusion, site-grouped OOF validation",
+  "produced_utc": "2026-11-03T19:00:42.173872+00:00",
+  "machine": {
+    "host": "bogon",
+    "machine": "arm64",
+    "python": "3.12.14",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "sklearn": "1.9.1"
+  },
+  "script": {
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/rv12_scorer_fusion_validated.py",
+    "sha256": "aafdc5810c25d2d6a5e42b3976d66279ae670830501cc0f0d500921971fdb8c1"
+  },
+  "inputs": {
+    "esmc-6b": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esmc-6b__kpc2_full_scan.csv",
+      "sha256": "813f4727be34f521d6b406ee83b8f955913cd9806e360cc91537a9d9f4d53b0f"
+    },
+    "esmc-600m": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esmc-600m__kpc2_full_scan.csv",
+      "sha256": "09d011a896687333e40d305c0ecf63874a4546943b11458422571aa1a9cdc76f"
+    },
+    "esm2-650m": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esm2-650m__kpc2_full_scan.csv",
+      "sha256": "17df2ad676884fbd8a09a25ef344c34cbc13a4a187b5c6f7c8142c72e8d4ece5"
+    },
+    "prosst-2048": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/prosst-2048__kpc2_full_scan_tied.csv",
+      "sha256": "6765e44059af03a4c0564122f58a85a9d55b01dfcc7ad3cdaa763a4019b504f6"
+    }
+  },
+  "label_file": {
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/esmc-6b__kpc2_eval_detail.csv",
+    "sha256": "53b441dd85b2deb57821a9909f19faa0b7afdd63f5d5e80d8f850e88f2b4bfde"
+  },
+  "reference_files": {
+    "wtlr_tied": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/g3b_wtlr_delta_ci_B10000_tied.csv",
+      "sha256": "53c5fdda232925648854c226035ccecdb6262a004738bafe008034c926b14214"
+    },
+    "fusion_insample_tied": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/g3b_kpc2/scorer_fusion_tied.csv",
+      "sha256": "784bb315f5e62e23496b624a29824ccecf739a86983a6a2e819c82855933e0ed"
+    }
+  },
+  "protocol": {
+    "n": 5567,
+    "n_beneficial": 37,
+    "n_sites": 293,
+    "outer_split": "GroupKFold(n_splits=10) on sequential_pos, rows sorted by (sequential_pos, mutant), no shuffle",
+    "trainable_ingredients": [
+      "z params",
+      "rank ECDF",
+      "logit stack",
+      "greedy forward selection (inner GroupKFold(5) on train sites)"
+    ],
+    "bootstrap": "paired site-grouped resample, B=10000, seed=20261015, degenerate (single-class) draws skipped",
+    "aperture_self_check": {
+      "recomputed_esmc6b": 0.7577611064952837,
+      "pinned_esmc6b": 0.7577611064952837,
+      "recomputed_prosst_tied": 0.7094032549728753,
+      "pinned_prosst_tied": 0.7094032549728753
+    },
+    "in_sample_reference_aurocs": {
+      "single__esmc-6b": 0.7577611064952837,
+      "single__esmc-600m": 0.7343751527295832,
+      "single__esm2-650m": 0.7055153707052442,
+      "single__prosst-2048": 0.7094032549728753,
+      "fusion__zscore_mean_4": 0.745770001466204,
+      "fusion__rank_mean_4": 0.7461365524656663,
+      "fusion__greedy_fwd_insample__esmc-6b+prosst-2048": 0.762817066614535,
+      "fusion__logreg_loo_oof": 0.7575289575289575
+    },
+    "wt_lr": {
+      "auroc": 0.7371756023654759,
+      "delta_6b_minus_wtlr": 0.020585504129807863,
+      "delta_greedyOOF_minus_wtlr": 0.0025463976345241335,
+      "note": "WT-LR enters as published point estimate (wt_lr_family_homology@rerun_plan_2026-10-26.md#4, as-executed, unconfirmed); per-mutant WT-LR scores are not re-derived, so fusion-vs-WT-LR \u0394 carries no CI here. The citable paired CI comparison against WT-LR remains 6B vs WT-LR in g3b_wtlr_delta_ci_B10000_tied.csv."
+    }
+  },
+  "hashes": {
+    "fusion_validated_oof.csv": "16b5117a2098f0682e34709a32f2952316a5ed9ba7b63c540e20d0322ac70c8f",
+    "oof_predictions.csv": "c1a247701cc5f04c6ba4b18c96895dfce84182b9d53c9e6aa591854d3e416217",
+    "greedy_selections.csv": "c8a57afe0c40bcca674d33bd0c920fb87c87a0ff561f306e1cd8058df800e5e6"
+  }
+}

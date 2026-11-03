@@ -1,0 +1,9 @@
+split,species,drug,model,field,m4,canonical,delta,note
+early_warning,Escherichia coli,ceftazidime,rf,delta_ci_lo,0.3867171790696884,0.3790352916620557,-0.007681887407632704,
+early_warning,Escherichia coli,ceftazidime,rf,auroc_embedding,0.8835955513359555,0.8776278312762783,-0.005967720059677162,
+early_warning,Escherichia coli,ceftazidime,rf,delta_auroc,0.4757900447579004,0.4698223246982232,-0.005967720059677162,
+early_warning,Escherichia coli,ceftazidime,rf,delta_ci_hi,0.5629942199288713,0.5577953999723942,-0.005198819956477085,
+early_warning,Escherichia coli,ceftazidime,logreg,delta_ci_hi,-0.3218603633453272,-0.3228295188948483,-0.0009691555495210946,
+early_warning,Escherichia coli,ceftazidime,logreg,auroc_embedding,0.3359894208598942,0.3350400108504001,-0.0009494100094941116,
+early_warning,Escherichia coli,ceftazidime,logreg,delta_auroc,-0.4262172792621728,-0.4271666892716669,-0.0009494100094941116,
+early_warning,Escherichia coli,ceftazidime,logreg,delta_ci_lo,-0.5294478312916034,-0.5303170943516633,-0.000869263060059855,

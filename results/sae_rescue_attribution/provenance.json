@@ -1,0 +1,369 @@
+{
+  "arms": {
+    "family": "family (era-unmatched control)",
+    "family_era_matched": "CTX-M (era-matched)",
+    "family_era_matched_shv": "SHV (era-matched)",
+    "family_era_matched_tem": "TEM (era-matched)"
+  },
+  "conventions": {
+    "fdr": "BH within (arm,test) plus pooled BH over all (arm,test)x-latent hypotheses per tier (25_sae pooled_bh_fdr); global claims use q_pooled only",
+    "rescue_cell_rule": "stored paired-delta CSVs, logreg, status OK, delta_ci_lo > 0 (rescue_lineage_catalog rule)",
+    "row_unit": "genome x cell rows (per_genome_scores); sensitivity tests restrict to species or dedup genomes",
+    "status": "exploratory/boundary evidence; descriptive; no gate overturn, no causal claim"
+  },
+  "flips": {
+    "family": [
+      [
+        "Escherichia coli",
+        "ampicillin"
+      ],
+      [
+        "Escherichia coli",
+        "ertapenem"
+      ],
+      [
+        "Escherichia coli",
+        "piperacillin/tazobactam"
+      ]
+    ],
+    "family_era_matched": [
+      [
+        "Escherichia coli",
+        "ertapenem"
+      ],
+      [
+        "Escherichia coli",
+        "piperacillin/tazobactam"
+      ]
+    ],
+    "family_era_matched_shv": [
+      [
+        "Escherichia coli",
+        "cefotaxime"
+      ],
+      [
+        "Escherichia coli",
+        "ceftazidime"
+      ]
+    ],
+    "family_era_matched_tem": [
+      [
+        "Escherichia coli",
+        "aztreonam"
+      ],
+      [
+        "Escherichia coli",
+        "piperacillin/tazobactam"
+      ]
+    ]
+  },
+  "gate_summary": {
+    "G3_cells": 33,
+    "G3_max_score_diff": 1.1102230246251565e-16,
+    "n_gates": 59,
+    "n_pass": 59
+  },
+  "generated_at": "2026-11-03T19:13:37.896870+00:00",
+  "git_commit": "none (no git commit per red line)",
+  "inputs_sha256": {
+    "allele_seqs_fasta": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+    "amrfinder_variants": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce",
+    "bla_variant_labels": "a3de01d340172eb3dde530d07c9bc3c38dab00e324c1e12a0466bce216fa1b7d",
+    "emb_l18": "cd96bb491dae1d35e1179201f2b1562afa761db439986b55ac758ec90fb71d7b",
+    "emb_last": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+    "emb_last_dedup342": "768fe2e1b6f3337144cf4be51a9625380fbadcfe1980838ba3a68e655e4e97f5",
+    "gene_inventory": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+    "genome_features": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+    "labels_genome_drug": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+    "per_genome_scores": "6a92a215194b191e3b6dfddbeb89cfc5f4c4e37b458ce23b31d8b545d1e1688e",
+    "rescue_lineage_catalog": "89fc38b6539a02e2d3c8e8e8eff2529f3494665df3b0a658bc435b8461202f94"
+  },
+  "library_versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "python": "3.12.14",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1"
+  },
+  "machine": {
+    "machine": "arm64",
+    "node": "bogon",
+    "role": "m4air analysis; LAST-space tiers trained on m3max CPU (scripts/25_sae.py train, device recorded in each meta.json)",
+    "system": "Darwin"
+  },
+  "n_ok_rows": 15332,
+  "question": "which SAE latent features carry family-fold rescue (rescue cells vs non-rescue cells; lineage carriers)",
+  "relation_to_prior_sae": "does NOT relitigate the Stage-8 four-tier gate verdict (all four failed; reported as-is). L18 tiers reused; LAST-space replicas of the same recipes trained for classifier-space decomposition; gates recorded, never raised.",
+  "report": {
+    "path": "results/sae_rescue_attribution/sae_rescue_attribution_report.md",
+    "sha256": "b25577a505a9fa2265f3c49848472c3225998ea33ac428cd7d43ae0c8eb0de81"
+  },
+  "script": "experiments/sae_rescue_attribution.py",
+  "script_sha256": "174c75647dfbe3a5cbf2451986552111f63c7ccc86524b85692bc959c0eddabe",
+  "tier_meta": {
+    "dict1024_l1x15": {
+      "batch_size": 342,
+      "created_utc": "2026-10-19T22:30:10.640807+00:00",
+      "device": "cuda",
+      "dict_size": 1024,
+      "dim": 1152,
+      "embedding_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+      "epochs": 50,
+      "final": {
+        "cosine": 0.9969821506076388,
+        "l0": 216.92690058479533,
+        "l1": 3.953016996383667,
+        "loss": 1.3997970819473267,
+        "mse": 0.21389193832874298
+      },
+      "gate": {
+        "cosine_min": 0.95,
+        "l0_max": 200.0,
+        "note": "recorded only; sub-threshold results are reported as negative",
+        "passed": false
+      },
+      "l1": 0.3,
+      "layer": 18,
+      "lr": 0.0003,
+      "model": "biohub/ESMC-600M",
+      "n_train": 342,
+      "npz": "results/embeddings/esmc600m_allele_L18.npz",
+      "npz_sha256": "cd96bb491dae1d35e1179201f2b1562afa761db439986b55ac758ec90fb71d7b",
+      "script": "25_sae.py",
+      "seed": 42,
+      "weights": "results/sae/dict1024_l1x15/sae_weights.npz",
+      "weights_sha256": "fc298e9ebf819f54c99c73c73c45899f7ffdb1b7126d1dbcc6656719457d0caf"
+    },
+    "dict1024_l1x5": {
+      "batch_size": 342,
+      "created_utc": "2026-10-19T22:29:37.830425+00:00",
+      "device": "cuda",
+      "dict_size": 1024,
+      "dim": 1152,
+      "embedding_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+      "epochs": 50,
+      "final": {
+        "cosine": 0.9968350951434576,
+        "l0": 231.09649122807016,
+        "l1": 4.207858085632324,
+        "loss": 0.6873515248298645,
+        "mse": 0.2665657103061676
+      },
+      "gate": {
+        "cosine_min": 0.95,
+        "l0_max": 200.0,
+        "note": "recorded only; sub-threshold results are reported as negative",
+        "passed": false
+      },
+      "l1": 0.1,
+      "layer": 18,
+      "lr": 0.0003,
+      "model": "biohub/ESMC-600M",
+      "n_train": 342,
+      "npz": "results/embeddings/esmc600m_allele_L18.npz",
+      "npz_sha256": "cd96bb491dae1d35e1179201f2b1562afa761db439986b55ac758ec90fb71d7b",
+      "script": "25_sae.py",
+      "seed": 42,
+      "weights": "results/sae/dict1024_l1x5/sae_weights.npz",
+      "weights_sha256": "1f21b57caabfdde0a9af82b4501ee7590a9833b49483c5db1a128aaf66093cf1"
+    },
+    "dict32768": {
+      "batch_size": 342,
+      "created_utc": "2026-10-19T17:07:27.089933+00:00",
+      "device": "cuda",
+      "dict_size": 32768,
+      "dim": 1152,
+      "embedding_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+      "epochs": 50,
+      "final": {
+        "cosine": 0.9965267962182475,
+        "l0": 3419.345029239766,
+        "l1": 0.3018995225429535,
+        "loss": 0.16497963666915894,
+        "mse": 0.15894164144992828
+      },
+      "gate": {
+        "cosine_min": 0.95,
+        "l0_max": 200.0,
+        "note": "recorded only; sub-threshold results are reported as negative",
+        "passed": false
+      },
+      "l1": 0.02,
+      "layer": 18,
+      "lr": 0.0003,
+      "model": "biohub/ESMC-600M",
+      "n_train": 342,
+      "npz": "/home/lessray/amr-plm/results/embeddings/esmc600m_allele_L18.npz",
+      "npz_sha256": "cd96bb491dae1d35e1179201f2b1562afa761db439986b55ac758ec90fb71d7b",
+      "script": "25_sae.py",
+      "seed": 42,
+      "weights": "results/sae/dict32768/sae_weights.npz",
+      "weights_sha256": "ebc0b485f2d6f6bfa5a3f3dcb93f0fcab2edbf0839a4b3370002a00aef83ab99"
+    },
+    "dict4096": {
+      "batch_size": 342,
+      "created_utc": "2026-10-19T17:07:18.518129+00:00",
+      "device": "cuda",
+      "dict_size": 4096,
+      "dim": 1152,
+      "embedding_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+      "epochs": 50,
+      "final": {
+        "cosine": 0.9979044596354166,
+        "l0": 1006.9649122807018,
+        "l1": 2.0914931297302246,
+        "loss": 0.14477181434631348,
+        "mse": 0.10294196009635925
+      },
+      "gate": {
+        "cosine_min": 0.95,
+        "l0_max": 200.0,
+        "note": "recorded only; sub-threshold results are reported as negative",
+        "passed": false
+      },
+      "l1": 0.02,
+      "layer": 18,
+      "lr": 0.0003,
+      "model": "biohub/ESMC-600M",
+      "n_train": 342,
+      "npz": "/home/lessray/amr-plm/results/embeddings/esmc600m_allele_L18.npz",
+      "npz_sha256": "cd96bb491dae1d35e1179201f2b1562afa761db439986b55ac758ec90fb71d7b",
+      "script": "25_sae.py",
+      "seed": 42,
+      "weights": "results/sae/dict4096/sae_weights.npz",
+      "weights_sha256": "45186507d9fafe61a36e3b0d34387f5a6d7c9274676e61fa93f28967c7c42811"
+    },
+    "sae_last_dict1024_l1x15": {
+      "batch_size": 342,
+      "created_utc": "2026-11-03T16:44:07.762368+00:00",
+      "device": "cpu",
+      "dict_size": 1024,
+      "dim": 1152,
+      "embedding_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+      "epochs": 50,
+      "final": {
+        "cosine": 0.25831566080015306,
+        "l0": 0.04678362573099415,
+        "last_batch_l1": 1.8025839665369858e-07,
+        "last_batch_loss": 0.0006381029379554093,
+        "last_batch_mse": 0.0006380488630384207
+      },
+      "gate": {
+        "cosine_min": 0.95,
+        "l0_max": 200.0,
+        "note": "recorded only; sub-threshold results are reported as negative",
+        "passed": false
+      },
+      "l1": 0.3,
+      "layer": 36,
+      "lr": 0.0003,
+      "model": "biohub/ESMC-600M",
+      "n_train": 342,
+      "npz": "results/embeddings/esmc600m_allele_last_dedup342.npz",
+      "npz_sha256": "768fe2e1b6f3337144cf4be51a9625380fbadcfe1980838ba3a68e655e4e97f5",
+      "script": "25_sae.py",
+      "seed": 42,
+      "weights": "results/sae_rescue_attribution/sae_last_dict1024_l1x15/sae_weights.npz",
+      "weights_sha256": "89430214cb7ca37202f358bb6441fcaacf57cc71a59833966d409b55dfc0a171"
+    },
+    "sae_last_dict1024_l1x5": {
+      "batch_size": 342,
+      "created_utc": "2026-11-03T16:44:06.389288+00:00",
+      "device": "cpu",
+      "dict_size": 1024,
+      "dim": 1152,
+      "embedding_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+      "epochs": 50,
+      "final": {
+        "cosine": 0.6212577596742507,
+        "l0": 14.169590643274853,
+        "last_batch_l1": 0.0010087412083521485,
+        "last_batch_loss": 0.0005602683522738516,
+        "last_batch_mse": 0.0004593942139763385
+      },
+      "gate": {
+        "cosine_min": 0.95,
+        "l0_max": 200.0,
+        "note": "recorded only; sub-threshold results are reported as negative",
+        "passed": false
+      },
+      "l1": 0.1,
+      "layer": 36,
+      "lr": 0.0003,
+      "model": "biohub/ESMC-600M",
+      "n_train": 342,
+      "npz": "results/embeddings/esmc600m_allele_last_dedup342.npz",
+      "npz_sha256": "768fe2e1b6f3337144cf4be51a9625380fbadcfe1980838ba3a68e655e4e97f5",
+      "script": "25_sae.py",
+      "seed": 42,
+      "weights": "results/sae_rescue_attribution/sae_last_dict1024_l1x5/sae_weights.npz",
+      "weights_sha256": "ba0944c172c74bf7364ec891b458bf92241fc6b934d81cf027cba39dc8551f7c"
+    },
+    "sae_last_dict32768": {
+      "batch_size": 342,
+      "created_utc": "2026-11-03T16:44:04.870299+00:00",
+      "device": "cpu",
+      "dict_size": 32768,
+      "dim": 1152,
+      "embedding_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+      "epochs": 50,
+      "final": {
+        "cosine": 0.9864937408625731,
+        "l0": 3830.5994152046783,
+        "last_batch_l1": 0.0014420583611354232,
+        "last_batch_loss": 5.1415721827652305e-05,
+        "last_batch_mse": 2.257455707876943e-05
+      },
+      "gate": {
+        "cosine_min": 0.95,
+        "l0_max": 200.0,
+        "note": "recorded only; sub-threshold results are reported as negative",
+        "passed": false
+      },
+      "l1": 0.02,
+      "layer": 36,
+      "lr": 0.0003,
+      "model": "biohub/ESMC-600M",
+      "n_train": 342,
+      "npz": "results/embeddings/esmc600m_allele_last_dedup342.npz",
+      "npz_sha256": "768fe2e1b6f3337144cf4be51a9625380fbadcfe1980838ba3a68e655e4e97f5",
+      "script": "25_sae.py",
+      "seed": 42,
+      "weights": "results/sae_rescue_attribution/sae_last_dict32768/sae_weights.npz",
+      "weights_sha256": "14bb75fe70e0126c4a453858a9c3fe746653a5f6a102b0b0985b06cebc53d8ba"
+    },
+    "sae_last_dict4096": {
+      "batch_size": 342,
+      "created_utc": "2026-11-03T16:43:57.481586+00:00",
+      "device": "cpu",
+      "dict_size": 4096,
+      "dim": 1152,
+      "embedding_sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+      "epochs": 50,
+      "final": {
+        "cosine": 0.9864168222884686,
+        "l0": 645.8216374269006,
+        "last_batch_l1": 0.005207084584981203,
+        "last_batch_loss": 0.00012676484766416252,
+        "last_batch_mse": 2.2623160475632176e-05
+      },
+      "gate": {
+        "cosine_min": 0.95,
+        "l0_max": 200.0,
+        "note": "recorded only; sub-threshold results are reported as negative",
+        "passed": false
+      },
+      "l1": 0.02,
+      "layer": 36,
+      "lr": 0.0003,
+      "model": "biohub/ESMC-600M",
+      "n_train": 342,
+      "npz": "results/embeddings/esmc600m_allele_last_dedup342.npz",
+      "npz_sha256": "768fe2e1b6f3337144cf4be51a9625380fbadcfe1980838ba3a68e655e4e97f5",
+      "script": "25_sae.py",
+      "seed": 42,
+      "weights": "results/sae_rescue_attribution/sae_last_dict4096/sae_weights.npz",
+      "weights_sha256": "29588bccb44a2cb98c1d92d8ca7a10f3fb9c4303943c850bdd22ddaa98b3204e"
+    }
+  }
+}

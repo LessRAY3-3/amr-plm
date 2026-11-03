@@ -1,0 +1,13 @@
+scope,tier,species,drug,field,m4,canonical,delta,note
+cell,full,Escherichia coli,piperacillin/tazobactam,delta_ci_hi,0.7026578073089701,0.4983388704318936,-0.20431893687707647,
+cell,full,Escherichia coli,ceftriaxone,delta_ci_hi,0.2804878048780488,0.475609756097561,0.1951219512195122,
+cell,full,Escherichia coli,piperacillin/tazobactam,delta_ci_lo,-0.4601328903654485,-0.3190431893687708,0.14108970099667772,
+cell,full,Escherichia coli,ampicillin,delta_ci_lo,0.6927710843373495,0.5690707185411935,-0.12370036579615595,
+cell,full,Escherichia coli,ceftriaxone,delta_ci_lo,-0.2865853658536585,-0.3950617283950617,-0.10847636254140319,
+cell,full,Escherichia coli,ampicillin,ceiling_auroc,0.8594377510040161,0.7590361445783133,-0.10040160642570284,
+cell,full,Escherichia coli,ampicillin,delta_ceiling_minus_embed0,0.7309236947791165,0.6305220883534137,-0.10040160642570273,
+cell,full,Escherichia coli,ampicillin,delta_ci_hi,0.7690763052208835,0.6907630522088353,-0.07831325301204828,
+cell,full,Escherichia coli,ceftriaxone,ceiling_auroc,0.5916666666666667,0.6520833333333333,0.060416666666666674,
+cell,full,Escherichia coli,ceftriaxone,delta_ceiling_minus_embed0,0.0625,0.1229166666666666,0.060416666666666605,
+cell,full,Escherichia coli,piperacillin/tazobactam,ceiling_auroc,0.745,0.7233333333333333,-0.021666666666666723,
+cell,full,Escherichia coli,piperacillin/tazobactam,delta_ceiling_minus_embed0,0.1141666666666666,0.0925,-0.021666666666666598,

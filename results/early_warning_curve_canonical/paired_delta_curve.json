@@ -1,0 +1,23 @@
+{
+  "protocol": "21_g2_paired_delta (cell_rows reused verbatim)",
+  "delta_definition": "auroc_embedding - auroc_presence, paired grouped bootstrap",
+  "n_boot": 10000,
+  "seeds": "42,43,44",
+  "models": "logreg,rf,xgb",
+  "primary_model": "logreg",
+  "control_model": "xgb",
+  "bootstrap_unit": "group_ids from frozen split (paired, BOOT_SEED 16)",
+  "presence": "per-cell DictVectorizer on feature_records (16/21 identical)",
+  "embedding": "genome_features_esmc600m.npz lookup, zero-fill for unseen",
+  "test_side": "pure CTX-M 2010-2017, byte-identical at every tier (verified, see tier_identity)",
+  "family_oov": "constant along the curve: train is pure TEM/SHV at every cap, no CTX-M genome of any year ever enters train",
+  "tier_le2009": "cited from results/early_warning (arrays_sha256 verified identical to the frozen B4a split), never retrained",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "features": "/home/lessray/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+  "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+  "anchor_levels": {
+    "era_matched_pip_tazo_logreg": 0.544,
+    "family_pip_tazo_logreg": 0.814
+  },
+  "rf_canonical": "rf rows are PROVISIONAL (local m4air run), pending_canonical_win4070: win4070 was unreachable at execution time. Primary readings: logreg (main) and xgb (control)."
+}

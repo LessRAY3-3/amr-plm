@@ -36,10 +36,17 @@ Usage (m3, CPU, backgrounded):
       zs_11_fold_prosst_structures.py --fasta /tmp/prosst_refs.fa \
       --out-dir /tmp/prosst_structs --threads 4 \
       > /tmp/prosst_fold.log 2>&1 &
+
+Usage (m3, MPS canonical档 = scripts/22 recipe: bf16 trunk + outer autocast
++ linalg.det->fp32 patch, loops=10 steps=50, default flags below):
+  nohup nice -n 5 ~/miniforge3/envs/amr/bin/python scripts/zs_11_fold_prosst_structures.py \
+      --fasta ... --out-dir ... --device mps --precision bf16 \
+      > logs/... 2>&1 &
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -244,6 +251,9 @@ def main(argv: list[str] | None = None) -> int:
 
     import torch
 
+    if args.device == "mps":
+        apply_mps_patches(torch)
+    mps_autocast = args.device == "mps" and args.precision == "bf16"
     torch.set_num_threads(args.threads)
     from esm.models.esmfold2 import (
         ESMFold2InputBuilder,
@@ -271,7 +281,12 @@ def main(argv: list[str] | None = None) -> int:
         t1 = time.perf_counter()
         try:
             spi = StructurePredictionInput(sequences=[ProteinInput(id="A", sequence=seq)])
-            with torch.inference_mode():
+            autocast = (
+                torch.autocast(device_type="mps", dtype=torch.bfloat16)
+                if mps_autocast
+                else contextlib.nullcontext()
+            )
+            with torch.inference_mode(), autocast:
                 result = builder.fold(
                     model,
                     spi,
@@ -335,6 +350,22 @@ def main(argv: list[str] | None = None) -> int:
     n_fail = sum(1 for r in rows if r["status"] == "failed")
     print(f"[fold] done ok={n_ok} failed={n_fail} ledger={ledger_path}", flush=True)
     return 0 if n_fail == 0 else 1
+
+
+def apply_mps_patches(torch_mod) -> None:
+    """MPS must-patches mirroring scripts/22_structures_kpc_panel.py.
+
+    docs/setup_m3max.md: under the outer bf16 autocast ``torch.linalg.det``
+    receives bf16 input and crashes on MPS (Kabsch det(U @ Vh)); promote the
+    input to fp32. Applied only on the mps device path; the CPU fp32 path
+    needs no patches.
+    """
+    original_det = torch_mod.linalg.det
+
+    def det_fp32(input, *args, **kwargs):  # noqa: PT001 - mirrors torch.linalg.det
+        return original_det(input.to(dtype=torch_mod.float32), *args, **kwargs)
+
+    torch_mod.linalg.det = det_fp32
 
 
 def resource_max_rss_gib() -> float:

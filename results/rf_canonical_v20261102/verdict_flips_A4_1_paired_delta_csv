@@ -1,0 +1,4 @@
+split,species,drug,model,measure,m4,canonical
+family,Escherichia coli,ceftazidime,rf,delta_embedding_vs_presence,ns,sig-
+family,Escherichia coli,ceftriaxone,rf,delta_route_vs_embedding_zs,ns,sig+
+family,Escherichia coli,ceftazidime,rf,delta_route_vs_presence,sig+,ns

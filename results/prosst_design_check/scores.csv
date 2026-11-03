@@ -1,0 +1,5 @@
+variant,prosst_score,n_tokens,structure_source,status
+KPC-2,0.000000,293,esmfold2:KPC-2.pdb,ok
+S181T,0.764249,293,esmfold2:S181T.pdb,ok
+W164Y,-0.379262,293,esmfold2:W164Y.pdb,ok
+D175K,0.050263,293,esmfold2:D175K.pdb,ok

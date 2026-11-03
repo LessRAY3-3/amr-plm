@@ -5,23 +5,32 @@ This fills the arm zs_10 had to declare blocked: a structure-conditioned
 substitution score over the 92 family-split needed alleles (SHV 55 / TEM 24 /
 CTX-M 13), scored with the official ProSST-2048 chain from
 ``scripts/23_prosst_score.py`` and handed to ``scripts/zs_09_rescue_scheme_eval.py``
-as ``indep_prosst2048``.
+as ``indep_prosst2048`` (``--scheme indep``, the original leg) or
+``joint_prosst2048`` (``--scheme joint``, added 2026-11-04).
 
-Why 9 folds and not 92: the arm follows the zs_08 ``indep`` scheme, and that
-scheme's forward pass is on the **jobs family-WT reference** sequence —
-``scheme_ref_choice(row, "indep")`` returns ``(kind="allele", ref_id=
+Why 9 folds and not 92 for ``indep``: the arm follows the zs_08 ``indep``
+scheme, and that scheme's forward pass is on the **jobs family-WT reference**
+sequence — ``scheme_ref_choice(row, "indep")`` returns ``(kind="allele", ref_id=
 jobs_ref_allele, rule="ref_pos")`` and the scorer only ever sees ``rseq``.
 ProSST's structure tokens must match the scored sequence, so the structure the
 chain needs is the structure of the reference protein. The 92 alleles share 9
 distinct references (SHV-1, TEM-1, CTX-M-15, CTX-M-32, CTX-M-9, CTX-M,
-CTX-M-200, CTX-M-1, CTX-M-40), so 9 folds cover the arm; per-allele structures
-would be the ``joint``-scheme variant of this arm and stay follow-up work.
+CTX-M-200, CTX-M-1, CTX-M-40), so 9 folds cover the arm.
+
+``joint`` mirrors the zs_06 D1 contract per substitution:
+    ΔLLR = logP(mut | allele with mut_pos masked, allele SST)
+         − logP(wt  | ref   with ref_pos  masked, ref   SST)
+so it needs the per-allele structures on top of the 9 references: the fold
+set is the union (92 alleles + 3 refs outside the needed set = 95 PDBs),
+expected under ``--struct-dir`` (default
+``results/zs_rescue_prosst/structures_joint``) with m3 MPS 10×50 fp32
+sampling (canonical sampling档; the KPC-2 calibration fold of the same run
+gives pLDDT 0.9702 vs the panel's 0.96948).
 
 Chain (classes imported from scripts/23 so the wiring cannot drift):
-  reference PDB (scripts/zs_11_fold_prosst_structures.py, CPU fp32)
+  reference/allele PDB (scripts/zs_11_fold_prosst_structures.py)
     -> ProSSTQuantizer (GVP AE.pt + 2048.joblib)  -> structure tokens
-    -> ProSSTScorer masked marginal on the reference:
-         ΔLLR = logP(mut | ref with ref_pos masked, SST) − logP(wt | ..., SST)
+    -> ProSSTScorer masked marginal on the scheme background
     -> allele score = Σ over that allele's job substitutions
        (alleles with no substitution score 0.0, the zs_06/zs_08/zs_10 rule)
 
@@ -30,25 +39,30 @@ Fail-closed gates:
   2. every allele and every reference exists in the allele FASTA; every
      substitution satisfies ref_seq[ref_pos-1] == wt and
      allele_seq[mut_pos-1] == mut and wt != mut;
-  3. every reference has an ``ok`` row in the fold ledger, its PDB exists, and
-     the PDB bytes match the ledger sha256;
+  3. every scored structure (references for ``indep``; the allele ∪ reference
+     union for ``joint``) has an ``ok`` row in the fold ledger, its PDB exists,
+     and the PDB bytes match the ledger sha256;
   4. the quantizer's own view of the structure (aa_seq read out of the PDB)
-     must equal allele_seqs.fa[reference] residue for residue — a fold of a
+     must equal allele_seqs.fa[owner] residue for residue — a fold of a
      different sequence would otherwise silently renumber every position;
-  5. token count == reference length;
-  6. the output table covers all 92 alleles with finite scores.
+  5. token count == sequence length;
+  6. the LM head tie must land on the pinned tied-head sha256
+     (``EXPECTED_TIED_HEAD_SHA``, erratum ``prosst_untied_head_2026-11-02``);
+  7. the output table covers all 92 alleles with finite scores.
 
-Structure-token cache: <out-dir>/../sst_tokens/<reference>.json, keyed by the
-quantized PDB's sha256 (a re-fold is a cache miss), same rule as scripts/23.
+Structure-token cache: <out-dir>/../sst_tokens[_joint]/<name>.json, keyed by
+the quantized PDB's sha256 (a re-fold is a cache miss), same rule as scripts/23.
 
-Outputs (under --out-dir, default results/zs_rescue_prosst/scores):
-  allele_score_indep_prosst2048.csv (+ .sha256)   zs_06 column contract
-  indep_prosst2048_mutations.csv     (+ .sha256)  per-substitution ΔLLR
-  ../prosst_allele_scores.provenance.json (+ .sha256)
+Outputs (scheme-tagged; under --out-dir, default results/zs_rescue_prosst/scores):
+  allele_score_<scheme>_prosst2048.csv (+ .sha256)     zs_06 column contract
+  <scheme>_prosst2048_mutations.csv    (+ .sha256)     per-substitution ΔLLR
+  ../prosst_allele_scores[_<scheme>_prosst2048].provenance.json (+ .sha256)
 
 Usage (repo root, m4; .venv-prosst pins the numpy the ProSST chain needs):
   .venv-prosst/bin/python scripts/zs_12_prosst_allele_scores.py --dry-run
   .venv-prosst/bin/python scripts/zs_12_prosst_allele_scores.py --device mps
+  .venv-prosst/bin/python scripts/zs_12_prosst_allele_scores.py \
+      --scheme joint --device mps --sampling-note "m3 MPS bf16 10x50 canonical"
 """
 from __future__ import annotations
 
@@ -71,10 +85,22 @@ DEFAULT_NEEDED = REPO / "results" / "zs_rescue" / "needed_alleles.csv"
 DEFAULT_JOBS = REPO / "results" / "fusion_features" / "allele_dllr_jobs.csv"
 DEFAULT_FASTA = REPO / "data" / "processed" / "allele_seqs.fa"
 DEFAULT_STRUCT_DIR = REPO / "results" / "zs_rescue_prosst" / "structures"
+DEFAULT_STRUCT_DIR_JOINT = REPO / "results" / "zs_rescue_prosst" / "structures_joint"
 DEFAULT_OUT_DIR = REPO / "results" / "zs_rescue_prosst" / "scores"
-ENTRY = "indep_prosst2048"
 MODEL_NAME = "prosst-2048"
-METHOD = "independent_marginal_family_wt_ref_prosst2048_structure_conditioned"
+METHODS = {
+    "indep": "independent_marginal_family_wt_ref_prosst2048_structure_conditioned",
+    # zs_06 D1 contract, structure-conditioned: mut on the masked allele
+    # background, wt on the masked family-WT reference background.
+    "joint": "joint_masked_marginal_multi_mutant_prosst2048_structure_conditioned",
+}
+SCHEMES = ("indep", "joint")
+# Erratum prosst_untied_head_2026-11-02: the tied LM head (decoder <-
+# word_embeddings) is a unique model definition — transformers 5.20 and 4.57
+# converge on this sha. Scoring on any other head is fail-closed.
+EXPECTED_TIED_HEAD_SHA = (
+    "42146fdf979351985c7f111b6d546b871e46b2f783f91aac8f91c7e3c1482b72"
+)
 EXPECTED_N_ALLELES = 92
 TABLE_COLUMNS = [
     "allele", "gene_family", "wt_allele", "jobs_ref_allele", "ref_allele",
@@ -275,7 +301,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--needed", type=Path, default=DEFAULT_NEEDED)
     ap.add_argument("--jobs", type=Path, default=DEFAULT_JOBS)
     ap.add_argument("--fasta", type=Path, default=DEFAULT_FASTA)
-    ap.add_argument("--struct-dir", type=Path, default=DEFAULT_STRUCT_DIR)
+    ap.add_argument("--scheme", choices=SCHEMES, default="indep",
+                    help="indep = score on the family-WT reference background "
+                         "(9 folds); joint = zs_06 D1 contract, mut on the "
+                         "masked allele + wt on the masked reference "
+                         "(95 folds = 92 alleles ∪ 9 refs)")
+    ap.add_argument("--struct-dir", type=Path, default=None,
+                    help="fold ledger dir; default per scheme "
+                         "(indep: results/zs_rescue_prosst/structures, "
+                         "joint: results/zs_rescue_prosst/structures_joint92)")
     ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     ap.add_argument("--device", default="mps", help="mps | cpu")
     ap.add_argument("--dtype", default="float32")
@@ -285,6 +319,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sampling-note", default="",
                     help="provenance note on the fold sampling (e.g. calibration result)")
     args = ap.parse_args(argv)
+    scheme = args.scheme
+    entry = f"{scheme}_prosst2048"
+    method = METHODS[scheme]
+    struct_dir = args.struct_dir if args.struct_dir is not None else (
+        DEFAULT_STRUCT_DIR if scheme == "indep" else DEFAULT_STRUCT_DIR_JOINT
+    )
 
     # ---- gate 1: needed table ----------------------------------------------
     for path in (args.needed, args.jobs, args.fasta):
@@ -336,22 +376,30 @@ def main(argv: list[str] | None = None) -> int:
     if args.limit:
         plans = plans[: args.limit]
     refs = sorted({p["ref_allele"] for p in plans})
+    if scheme == "indep":
+        # the indep forward only ever sees the family-WT reference sequence
+        fold_keys = refs
+    else:
+        # joint needs the allele background (mut term) AND the reference
+        # background (wt term) — the union of both
+        fold_keys = sorted({p["allele"] for p in plans} | set(refs))
 
     # ---- gate 3: folds ------------------------------------------------------
-    folds = load_folds(args.struct_dir)
-    no_fold = [r for r in refs if r not in folds]
+    folds = load_folds(struct_dir)
+    no_fold = [r for r in fold_keys if r not in folds]
     if no_fold:
-        raise SystemExit(f"references without an ok fold in {args.struct_dir}: {no_fold}")
-    print(f"[zs_12] alleles={len(plans)} refs={len(refs)} "
-          f"sampling={sorted({(folds[r]['num_loops'], folds[r]['num_sampling_steps']) for r in refs})} "
+        raise SystemExit(f"structures without an ok fold in {struct_dir}: {no_fold}")
+    print(f"[zs_12] scheme={scheme} alleles={len(plans)} fold_keys={len(fold_keys)} "
+          f"refs={len(refs)} "
+          f"sampling={sorted({(folds[r]['num_loops'], folds[r]['num_sampling_steps']) for r in fold_keys})} "
           f"device={args.device}", flush=True)
 
     out_dir = args.out_dir
-    cache_dir = out_dir.parent / "sst_tokens"
+    cache_dir = out_dir.parent / ("sst_tokens" if scheme == "indep" else "sst_tokens_joint")
     if args.dry_run:
-        for ref in refs:
-            print(f"[dry-run] would quantize {ref} ({Path(folds[ref]['pdb']).name}, "
-                  f"{len(seqs[ref])} aa) and score on the reference background", flush=True)
+        for key in fold_keys:
+            print(f"[dry-run] would quantize {key} ({Path(folds[key]['pdb']).name}, "
+                  f"{len(seqs[key])} aa) and score on the {scheme} background", flush=True)
         print(f"[dry-run] {len(plans)} alleles, "
               f"{sum(len(p['pairs']) for p in plans)} substitutions", flush=True)
         return 0
@@ -362,7 +410,7 @@ def main(argv: list[str] | None = None) -> int:
     t0 = time.perf_counter()
     tokens_by_ref: dict[str, list[int]] = {}
     token_report: dict[str, dict] = {}
-    for ref in refs:
+    for ref in fold_keys:
         tokens, info = structure_tokens(ps, ref, seqs[ref], folds[ref], cache_dir, args.force)
         tokens_by_ref[ref] = tokens
         token_report[ref] = {**info, "n_residues": len(seqs[ref]),
@@ -380,57 +428,100 @@ def main(argv: list[str] | None = None) -> int:
     t1 = time.perf_counter()
     scorer = ps.ProSSTScorer(model_id=ps.MODEL_ID, device=args.device, dtype=args.dtype)
     head_report = tie_lm_head(scorer)
+    # gate 6: the tied head is a unique model definition (erratum 2026-11-02);
+    # any other digest means the copy did not land on THIS checkpoint's
+    # word_embeddings — scoring would be irreproducible, so refuse.
+    if head_report.get("weight_sha256") != EXPECTED_TIED_HEAD_SHA:
+        raise SystemExit(
+            f"tied LM head sha256 {head_report.get('weight_sha256')} != "
+            f"expected {EXPECTED_TIED_HEAD_SHA} — fail closed, refusing to score")
     print(f"[zs_12] lm_head {head_report['status']}: "
-          f"decoder<-word_embeddings ({head_report.get('weight_sha256', '')[:12]})",
-          flush=True)
+          f"decoder<-word_embeddings ({head_report.get('weight_sha256', '')[:12]}) "
+          f"== expected tied-head sha", flush=True)
 
-    # one masked forward per (reference, position) shared by every allele on it
+    # One masked forward per (scored sequence, position). indep: only reference
+    # backgrounds (wt term would be the same table); joint: the wt term on the
+    # reference at ref_pos AND the mut term on the allele at mut_pos, per zs_06.
     logp_cache: dict[tuple[str, int], object] = {}
-    for ref in refs:
-        positions = sorted({pos for p in plans if p["ref_allele"] == ref
-                            for pos, _, _, _ in p["pairs"]})
-        if not positions:
-            continue
+
+    def _forward(owner: str, positions: list[int]) -> None:
         batch: dict[int, object] = {}
+        positions = sorted(positions)
         chunk = positions[:64]
         rest = positions[64:]
         while chunk:
-            batch.update(scorer.log_probs_at_masked_positions(seqs[ref], chunk, tokens_by_ref[ref]))
+            batch.update(scorer.log_probs_at_masked_positions(
+                seqs[owner], chunk, tokens_by_ref[owner]))
             chunk = rest[:64]
             rest = rest[64:]
         for pos in positions:
-            logp_cache[(ref, pos)] = batch[pos]
+            logp_cache[(owner, pos)] = batch[pos]
+
+    need: dict[str, set[int]] = {}
+    if scheme == "indep":
+        # single reference background, positions in ref coordinates
+        for p in plans:
+            positions = {pos for pos, _, _, _ in p["pairs"]}
+            if positions:
+                need.setdefault(p["ref_allele"], set()).update(positions)
+    else:
+        # wt term on the reference at ref_pos + mut term on the allele at
+        # mut_pos (zs_06); a name that is both allele and reference merges
+        # into one forward namespace (same sequence, same structure)
+        for p in plans:
+            wt_pos = {pos for pos, _, _, _ in p["pairs"]}
+            mut_pos = {mpos for _, mpos, _, _ in p["pairs"]}
+            if wt_pos:
+                need.setdefault(p["ref_allele"], set()).update(wt_pos)
+            if mut_pos:
+                need.setdefault(p["allele"], set()).update(mut_pos)
+    for owner, positions in sorted(need.items()):
+        todo_pos = [q for q in sorted(positions) if (owner, q) not in logp_cache]
+        if todo_pos:
+            _forward(owner, todo_pos)
     score_s = time.perf_counter() - t1
 
     aa_to_id = scorer.aa_to_id
     table_rows: list[dict] = []
     mut_rows: list[dict] = []
     for plan in plans:
-        ref = plan["ref_allele"]
+        ref, allele = plan["ref_allele"], plan["allele"]
+        # per-row structure attribution: indep scores on the reference,
+        # joint's scored background (mut term) is the allele itself
+        bg = ref if scheme == "indep" else allele
         total = 0.0
         for (ref_pos, mut_pos, wt, mut), ambler in zip(plan["pairs"], plan["ambler"]):
-            lp = logp_cache[(ref, ref_pos)]
-            d = float(lp[aa_to_id[mut]] - lp[aa_to_id[wt]])
+            if scheme == "indep":
+                lp = logp_cache[(ref, ref_pos)]
+                d = float(lp[aa_to_id[mut]] - lp[aa_to_id[wt]])
+                pos_for_plddt = ref_pos
+            else:
+                d = float(
+                    logp_cache[(allele, mut_pos)][aa_to_id[mut]]
+                    - logp_cache[(ref, ref_pos)][aa_to_id[wt]]
+                )
+                pos_for_plddt = mut_pos
             if not (d == d and abs(d) != float("inf")):
                 raise SystemExit(f"{plan['allele']}: non-finite ΔLLR at {ref}:{ref_pos}")
             total += d
             mut_rows.append({
-                "allele": plan["allele"], "gene_family": plan["gene_family"],
+                "allele": allele, "gene_family": plan["gene_family"],
                 "ref_allele": ref, "pos_rule": "ref_pos", "ref_pos": ref_pos,
                 "mut_pos": mut_pos, "wt": wt, "mut": mut, "ambler": ambler,
                 "dllr": round(d, 6),
-                "plddt_at_pos": plddt_at(Path(folds[ref]["pdb"]), ref_pos),
-                "model": MODEL_NAME, "scheme": "indep",
+                "plddt_at_pos": plddt_at(Path(folds[bg]["pdb"]), pos_for_plddt),
+                "model": MODEL_NAME, "scheme": scheme,
             })
         if not (total == total and abs(total) != float("inf")):
             raise SystemExit(f"{plan['allele']}: non-finite allele dllr")
         table_rows.append({**{k: plan[k] for k in TABLE_COLUMNS if k in plan},
-                           "plddt_mean": round(float(folds[ref]["plddt_mean"]), 6),
-                           "fold_loops": folds[ref].get("num_loops"),
-                           "fold_steps": folds[ref].get("num_sampling_steps"),
-                           "structure_sha256": folds[ref]["pdb_sha256"],
+                           "pos_rule": "ref_pos" if scheme == "indep" else "mut_pos",
+                           "plddt_mean": round(float(folds[bg]["plddt_mean"]), 6),
+                           "fold_loops": folds[bg].get("num_loops"),
+                           "fold_steps": folds[bg].get("num_sampling_steps"),
+                           "structure_sha256": folds[bg]["pdb_sha256"],
                            "dllr": round(total, 6), "model": MODEL_NAME,
-                           "scheme": "indep", "method": METHOD})
+                           "scheme": scheme, "method": method})
 
     if len(table_rows) != len(plans):
         raise SystemExit(f"table rows {len(table_rows)} != alleles {len(plans)}")
@@ -440,8 +531,10 @@ def main(argv: list[str] | None = None) -> int:
     if not table.dllr.map(lambda x: x == x and abs(x) != float("inf")).all():
         raise SystemExit("non-finite dllr in table")
 
-    table_path = out_dir / f"allele_score_{ENTRY}.csv"
-    mut_path = out_dir / f"{ENTRY}_mutations.csv"
+    table_path = out_dir / f"allele_score_{entry}.csv"
+    mut_path = out_dir / f"{entry}_mutations.csv"
+    if table_path.exists():
+        raise SystemExit(f"refusing to overwrite existing artifact: {table_path}")
 
     def write_csv(path: Path, frame: pd.DataFrame) -> str:
         tmp = path.with_suffix(".csv.tmp")
@@ -455,7 +548,7 @@ def main(argv: list[str] | None = None) -> int:
     import torch
 
     provenance = {
-        "entry": ENTRY, "scheme": "indep", "model": MODEL_NAME, "method": METHOD,
+        "entry": entry, "scheme": scheme, "model": MODEL_NAME, "method": method,
         "produced_utc": datetime.now(timezone.utc).isoformat(),
         "machine": {"host": platform.node(), "system": platform.system(),
                     "machine": platform.machine(), "python": platform.python_version(),
@@ -469,16 +562,18 @@ def main(argv: list[str] | None = None) -> int:
                        "n_alleles": int(len(needed))},
             "jobs": {"path": str(args.jobs), "sha256": sha256_file(args.jobs)},
             "fasta": {"path": str(args.fasta), "sha256": sha256_file(args.fasta)},
-            "struct_dir": str(args.struct_dir),
-            "fold_ledger": {"path": str(args.struct_dir / "summary.csv"),
-                            "sha256": sha256_file(args.struct_dir / "summary.csv")},
+            "struct_dir": str(struct_dir),
+            "fold_ledger": {"path": str(struct_dir / "summary.csv"),
+                            "sha256": sha256_file(struct_dir / "summary.csv")},
             "model_id": ps.MODEL_ID,
             "prosst_snapshot": str(psf_snapshot(ps)),
         },
         "lm_head": head_report,
-        "references": token_report,
+        "expected_tied_head_sha256": EXPECTED_TIED_HEAD_SHA,
+        ("references" if scheme == "indep" else "structures"): token_report,
         "counts": {
             "n_alleles": int(len(table)), "n_refs": len(refs),
+            "n_fold_keys": len(fold_keys),
             "n_mutations": int(len(mut_rows)),
             "n_zero_substitution_alleles": int((table.n_scored == 0).sum()),
             "distinct_dllr": int(table.dllr.nunique()),
@@ -491,18 +586,30 @@ def main(argv: list[str] | None = None) -> int:
         "sampling_note": args.sampling_note,
         "contract": {
             "columns": TABLE_COLUMNS,
-            "dllr_definition": "Σ over job substitutions of logP(mut | reference with "
-                               "ref_pos masked, structure tokens) − logP(wt | same); "
-                               "scored on the family-WT reference background (zs_08 indep)",
+            "dllr_definition": (
+                "Σ over job substitutions of logP(mut | reference with "
+                "ref_pos masked, structure tokens) − logP(wt | same); "
+                "scored on the family-WT reference background (zs_08 indep)"
+                if scheme == "indep" else
+                "Σ over job substitutions of logP(mut | allele with mut_pos masked, "
+                "allele structure tokens) − logP(wt | reference with ref_pos masked, "
+                "reference structure tokens) — zs_06 joint contract, both terms "
+                "structure-conditioned"),
             "zero_substitution_alleles": "dllr = 0.0",
-            "structure_scope": "reference structures only — the indep scheme never "
-                               "forwards an allele sequence, so per-allele folds would "
-                               "belong to a joint-scheme variant of this arm",
+            "structure_scope": (
+                "reference structures only — the indep scheme never "
+                "forwards an allele sequence, so per-allele folds would "
+                "belong to a joint-scheme variant of this arm"
+                if scheme == "indep" else
+                "per-allele structures (mut term) + reference structures "
+                "(wt term), all from --struct-dir"),
             "token_cache": str(cache_dir),
             "sidecar_format": "sha256sum text (digest␣␣filename)",
         },
     }
-    prov_path = out_dir.parent / "prosst_allele_scores.provenance.json"
+    prov_path = out_dir.parent / (
+        "prosst_allele_scores.provenance.json" if scheme == "indep"
+        else f"prosst_allele_scores_{entry}.provenance.json")
     write_json_atomic(prov_path, provenance)
     write_sidecar(prov_path)
     print(f"[zs_12] wrote {table_path} n={len(table)} distinct_dllr="

@@ -1,0 +1,7 @@
+S_ID="A41"
+S_STATE="DONE"
+S_RC="0"
+S_STARTED="2026-11-02T17:56:31Z"
+S_FINISHED="2026-11-02T20:35:39Z"
+S_LOG="logs/rf_canonical_20261102/A41.log"
+S_DESC="A4.1 zs 否决路由 fusion_08 → results/gated_routing_v3_canonical（--a4-paired 指向 canonical A4）"

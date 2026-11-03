@@ -1,0 +1,1214 @@
+{
+  "generated_by": "experiments/rescue_law_generalization_eval.py",
+  "generated_at": "2026-11-03T17:44:01.772779+00:00",
+  "preregistered": false,
+  "controlled_experiment": "phase B of the rescue-law generalization: era-matched family holdouts outside bla (sul1/sul2/dfrA14, aac(3)-IIe, qnrS1) under the frozen B2/B3 protocol, beside the cited CTX-M/SHV/TEM arms",
+  "red_lines": {
+    "git_commit_push": "not performed",
+    "experiments_log_md": "not written",
+    "existing_split_or_result_dirs": "untouched; all outputs land in results/rescue_law_generalization/",
+    "audit_v3": "read-only",
+    "d179y_omega_loop_rule": "not triggered: it constrains bla allele-level training data; these arms hold out whole non-bla genes and carry no bla alleles"
+  },
+  "inputs": {
+    "inventory_nonbla": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/gene_inventory_nonbla.csv",
+      "sha256": "b823338b48bd8b374222ddfa60216a2a2c3a8a2ac6a229a4f5bb103f489625cd"
+    },
+    "cross_check": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/cross_check.json",
+      "sha256": "a873b7099d15b3f504797a464957c0e125e7668e1437c26ca554a7c75c227cd2"
+    },
+    "audit_inventory": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+    },
+    "feasibility_matrix": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/feasibility_matrix.csv",
+      "sha256": "7486e30f170a61b487e3617176162d5f5a79689eba8665800bd5514bf3a8ef6c"
+    },
+    "multi_family_replication": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/multi_family_holdout/cross_family_replication.csv",
+      "sha256": "ebf42a12c50d88467a968a088841b656e616a0dcc9ebd4f696e0577fc67540d3"
+    },
+    "cited_delta": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/era_matched/paired_delta_era_matched.csv",
+      "sha256": "51a8742a5747b73cfb32c73a8d218f7bdbd59f3de593bb4ca51b7781a30f9532"
+    },
+    "cited_era_q": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/era_matched/era_matching_quality.csv",
+      "sha256": "35e2d68a7f3543593e629280eabc29b452622347e6ad868d3ce31f112b6e2ecf"
+    },
+    "splits_dir": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/splits",
+    "splits": {
+      "sul_dfr_era_matched_sul2": {
+        "npz": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/splits/sul_dfr_era_matched_sul2.npz",
+        "npz_sha256": "90a3238a80e4869b7976f876079f74ed96052c88707196cda5d6a843650f2b51",
+        "json_sha256": "a4046a6e411757ee9b9bc79d20249737860089c37ed6a5c8a4a2545472001cf6"
+      },
+      "sul_dfr_era_matched_sul1": {
+        "npz": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/splits/sul_dfr_era_matched_sul1.npz",
+        "npz_sha256": "a203cd3f1131be9554d1395c78e90a533e5685459ef0149806d9c02c0fc2a85a",
+        "json_sha256": "e2b17e52bedbc2789e090489d366452292bf70a4cd4f470b7385d21c1b31da1c"
+      },
+      "sul_dfr_era_matched_dfra14": {
+        "npz": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/splits/sul_dfr_era_matched_dfra14.npz",
+        "npz_sha256": "014fe89257dcfebc3197fc31310c42200a33a09d8552bc83d2a6c29d68906812",
+        "json_sha256": "7dae7708f9c05d693416d547c3a34c49c4c6aba993e58663f18bd4f1f8c85aad"
+      },
+      "amg_era_matched_aac-3-iie": {
+        "npz": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/splits/amg_era_matched_aac-3-iie.npz",
+        "npz_sha256": "6c78b06dcaf99fd2c7ace630b9cc7cb507605bf1ca94cb5350cbab1dcdb93c13",
+        "json_sha256": "e819524cbeca70998f9f436818e3659585323b07fbdf536a7c2e9a7b6ff50cfa"
+      },
+      "fq_era_matched_qnrs1": {
+        "npz": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/splits/fq_era_matched_qnrs1.npz",
+        "npz_sha256": "f65c328fcef6b866f07e843d4c98a8eaa0cceda9f0f0ff473fc6ebcb56f98ac7",
+        "json_sha256": "bffed047c2a37b62d74b66bcf249d7f64a1d8c8dd0e93371c44907f4a98ef300"
+      }
+    },
+    "protein_embedding_cache": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/embeddings/esmc600m_nonbla_protein.npz",
+      "sha256": "f3fb02138d7fce83b3e43af7eec00900e91363067c4957deff1b4b8151516710"
+    }
+  },
+  "protocol": {
+    "protocol": "21_g2_paired_delta (cell_rows reused verbatim)",
+    "delta_definition": "auroc_embedding - auroc_presence, paired grouped bootstrap",
+    "n_boot": 10000,
+    "seeds": [
+      "42",
+      "43",
+      "44"
+    ],
+    "models": "logreg,rf,xgb",
+    "primary_model": "logreg",
+    "secondary_model_status": "pending_canonical_win4070",
+    "bootstrap_unit": "group_ids from frozen split (paired, BOOT_SEED 42)",
+    "presence": "per-cell DictVectorizer on 16.feature_records of gene_inventory_nonbla.csv (every AMRFinder call except bla)",
+    "embedding": "scripts/39 genome-level mean of ESMC-600M embeddings of each genome's distinct observed in-space proteins; zero-fill only for genomes outside the cache (none in the extractable universe)",
+    "spaces": {
+      "sul_dfr": {
+        "labels": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_sul_dfr_extractable_genome_drug.csv",
+        "labels_sha256": "31de8815ea99a946e6a2db69a40be5e492bad59f881084e93b44790622cb5b50",
+        "features": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_sul_dfr_esmc600m.npz",
+        "features_sha256": "e25f4654bc1705330421b8094e5ad9a42a53c53119e6297081b17b01f4597b28",
+        "feature_cache_sha256": "2a58d41c2aa62b4d58f60175fa79a49e34ec1a810f980ddc898c978f52e0e4c2",
+        "feature_dim": 1152,
+        "drugs": [
+          "trimethoprim/sulfamethoxazole",
+          "trimethoprim",
+          "sulfamethoxazole"
+        ],
+        "n_space_symbols": 37,
+        "space_symbols": [
+          "dfrA",
+          "dfrA1",
+          "dfrA10",
+          "dfrA12",
+          "dfrA14",
+          "dfrA15",
+          "dfrA16",
+          "dfrA17",
+          "dfrA18",
+          "dfrA19",
+          "dfrA21",
+          "dfrA22",
+          "dfrA23",
+          "dfrA25",
+          "dfrA26",
+          "dfrA27",
+          "dfrA29",
+          "dfrA30",
+          "dfrA32",
+          "dfrA33",
+          "dfrA35",
+          "dfrA36",
+          "dfrA4",
+          "dfrA44",
+          "dfrA45",
+          "dfrA5",
+          "dfrA50",
+          "dfrA7",
+          "dfrA8",
+          "dfrB1",
+          "dfrB3",
+          "dfrB9",
+          "dfrF",
+          "dfrG",
+          "sul1",
+          "sul2",
+          "sul3"
+        ],
+        "species": [
+          "Escherichia coli",
+          "Klebsiella pneumoniae"
+        ],
+        "n_label_rows": 5523,
+        "availability_pool_npz_sha256": "e25f4654bc1705330421b8094e5ad9a42a53c53119e6297081b17b01f4597b28",
+        "availability_label_filter": {
+          "labels_in": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_sul_dfr_genome_drug.csv",
+          "rows_in": 9756,
+          "rows_out": 5523,
+          "genomes_in": 8976,
+          "genomes_out": 5151,
+          "genomes_dropped_unusable": 3825,
+          "dropped_examples": [
+            "1284789.4",
+            "1284797.4",
+            "1284800.4",
+            "1284807.4",
+            "1284808.4",
+            "1284815.3",
+            "1284821.3",
+            "1284834.3",
+            "1304917.4",
+            "1304919.4"
+          ],
+          "out": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_sul_dfr_extractable_genome_drug.csv",
+          "out_sha256": "31de8815ea99a946e6a2db69a40be5e492bad59f881084e93b44790622cb5b50"
+        }
+      },
+      "amg": {
+        "labels": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_amg_extractable_genome_drug.csv",
+        "labels_sha256": "88a3b57dafc96fe3ec684ee63220907380f26ad8ce26de2947f6c3ef3a409e42",
+        "features": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_amg_esmc600m.npz",
+        "features_sha256": "b3976a5b53f533c119e7592726e4c2a9968b93ad8e909b2e6a83805602af3b19",
+        "feature_cache_sha256": "2a58d41c2aa62b4d58f60175fa79a49e34ec1a810f980ddc898c978f52e0e4c2",
+        "feature_dim": 1152,
+        "drugs": [
+          "gentamicin",
+          "amikacin",
+          "tobramycin"
+        ],
+        "n_space_symbols": 76,
+        "space_symbols": [
+          "aac(2')-IIa",
+          "aac(3)-IId",
+          "aac(3)-IIe",
+          "aac(3)-IIg",
+          "aac(3)-IV",
+          "aac(3)-IVa",
+          "aac(3)-Ia",
+          "aac(3)-Ib",
+          "aac(3)-VIa",
+          "aac(6')",
+          "aac(6')-31",
+          "aac(6')-33",
+          "aac(6')-F309",
+          "aac(6')-IIa",
+          "aac(6')-IIc",
+          "aac(6')-Ia",
+          "aac(6')-Ian",
+          "aac(6')-Ib",
+          "aac(6')-Ib'",
+          "aac(6')-Ib-cr",
+          "aac(6')-Ib-cr5",
+          "aac(6')-Ib11",
+          "aac(6')-Ib3",
+          "aac(6')-Ib4",
+          "aac(6')-If",
+          "aac(6')-Il",
+          "aac(6')-Im",
+          "aacA16",
+          "aadA1",
+          "aadA11",
+          "aadA12",
+          "aadA13",
+          "aadA15",
+          "aadA16",
+          "aadA2",
+          "aadA22",
+          "aadA25",
+          "aadA3",
+          "aadA31",
+          "aadA37",
+          "aadA4",
+          "aadA5",
+          "aadA6",
+          "aadA7",
+          "aadA8",
+          "aadD1",
+          "ant(2'')-Ia",
+          "ant(3'')-IIa",
+          "ant(3'')-Ia",
+          "ant(6)-Ia",
+          "ant(9)-Ia",
+          "aph(2'')-IIa",
+          "aph(3'')-Ib",
+          "aph(3')-IIIa",
+          "aph(3')-IIa",
+          "aph(3')-Ia",
+          "aph(3')-Ib",
+          "aph(3')-VI",
+          "aph(3')-VIa",
+          "aph(3')-VIb",
+          "aph(3')-XV",
+          "aph(4)-Ia",
+          "aph(6)-Ic",
+          "aph(6)-Id",
+          "aphA16",
+          "armA",
+          "rmtB",
+          "rmtB1",
+          "rmtC",
+          "rmtD1",
+          "rmtD2",
+          "rmtF",
+          "rmtF1",
+          "rmtG",
+          "rmtH",
+          "spw"
+        ],
+        "species": [
+          "Escherichia coli",
+          "Klebsiella pneumoniae"
+        ],
+        "n_label_rows": 13311,
+        "availability_pool_npz_sha256": "b3976a5b53f533c119e7592726e4c2a9968b93ad8e909b2e6a83805602af3b19",
+        "availability_label_filter": {
+          "labels_in": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_amg_genome_drug.csv",
+          "rows_in": 21270,
+          "rows_out": 13311,
+          "genomes_in": 11916,
+          "genomes_out": 6898,
+          "genomes_dropped_unusable": 5018,
+          "dropped_examples": [
+            "1284834.3",
+            "1328384.3",
+            "1328385.3",
+            "1328386.3",
+            "1328415.3",
+            "1328432.3",
+            "1438686.3",
+            "1438727.3",
+            "562.100002",
+            "562.100005"
+          ],
+          "out": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_amg_extractable_genome_drug.csv",
+          "out_sha256": "88a3b57dafc96fe3ec684ee63220907380f26ad8ce26de2947f6c3ef3a409e42"
+        }
+      },
+      "fq": {
+        "labels": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_fq_extractable_genome_drug.csv",
+        "labels_sha256": "dec37b60dc64e04284385143c6118e72fcc6a4c215dd3ddc39abe6c95b402f63",
+        "features": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_fq_esmc600m.npz",
+        "features_sha256": "43ccd8624fd30266af70b0f778bc138f5b8db3fb9850706a13b22212b5eab403",
+        "feature_cache_sha256": "2a58d41c2aa62b4d58f60175fa79a49e34ec1a810f980ddc898c978f52e0e4c2",
+        "feature_dim": 1152,
+        "drugs": [
+          "ciprofloxacin",
+          "levofloxacin",
+          "nalidixic acid"
+        ],
+        "n_space_symbols": 61,
+        "space_symbols": [
+          "aac(6')-Ib-cr",
+          "aac(6')-Ib-cr5",
+          "oqxA",
+          "oqxA10",
+          "oqxA11",
+          "oqxA2",
+          "oqxA3",
+          "oqxA4",
+          "oqxA5",
+          "oqxA6",
+          "oqxB",
+          "oqxB10",
+          "oqxB14",
+          "oqxB15",
+          "oqxB17",
+          "oqxB19",
+          "oqxB2",
+          "oqxB20",
+          "oqxB21",
+          "oqxB22",
+          "oqxB25",
+          "oqxB27",
+          "oqxB31",
+          "oqxB32",
+          "oqxB5",
+          "oqxB6",
+          "oqxB9",
+          "qepA",
+          "qepA1",
+          "qepA4",
+          "qepA8",
+          "qepA9",
+          "qnrA1",
+          "qnrA3",
+          "qnrA6",
+          "qnrB",
+          "qnrB1",
+          "qnrB10",
+          "qnrB17",
+          "qnrB19",
+          "qnrB2",
+          "qnrB38",
+          "qnrB4",
+          "qnrB52",
+          "qnrB6",
+          "qnrB65",
+          "qnrB7",
+          "qnrB9",
+          "qnrB91",
+          "qnrB95",
+          "qnrD",
+          "qnrD1",
+          "qnrE",
+          "qnrE1",
+          "qnrE2",
+          "qnrS",
+          "qnrS1",
+          "qnrS13",
+          "qnrS2",
+          "qnrS4",
+          "qnrVC4"
+        ],
+        "species": [
+          "Escherichia coli",
+          "Klebsiella pneumoniae"
+        ],
+        "n_label_rows": 6934,
+        "availability_pool_npz_sha256": "43ccd8624fd30266af70b0f778bc138f5b8db3fb9850706a13b22212b5eab403",
+        "availability_label_filter": {
+          "labels_in": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_fq_genome_drug.csv",
+          "rows_in": 15106,
+          "rows_out": 6934,
+          "genomes_in": 11372,
+          "genomes_out": 4613,
+          "genomes_dropped_unusable": 6759,
+          "dropped_examples": [
+            "1328432.3",
+            "1328433.3",
+            "1328434.3",
+            "1438684.3",
+            "1438685.3",
+            "1438686.3",
+            "562.100001",
+            "562.100002",
+            "562.100003",
+            "562.100004"
+          ],
+          "out": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_fq_extractable_genome_drug.csv",
+          "out_sha256": "dec37b60dc64e04284385143c6118e72fcc6a4c215dd3ddc39abe6c95b402f63"
+        }
+      }
+    },
+    "replication_rules": {
+      "flip": "status OK and delta_ci_lo > 0",
+      "reportable": "min(n_test_R, n_test_S) >= 2 and n_test >= 10",
+      "train_fragile": "n_train < 10 or min(n_train_R, n_train_S) < 2",
+      "credible_flip": "flip and reportable and not train_fragile",
+      "arm_replicates": "at least one credible_flip (logreg primary)"
+    }
+  },
+  "headline_checks": {
+    "family_ok_rows": {
+      "expected": 24,
+      "actual": 24,
+      "ok": true
+    },
+    "family_flips": {
+      "expected": 10,
+      "actual": 10,
+      "ok": true
+    },
+    "pip_tazo_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "pip_tazo_presence": {
+      "expected": 0.145,
+      "actual": 0.145,
+      "ok": true
+    },
+    "pip_tazo_embedding": {
+      "expected": 0.959,
+      "actual": 0.959,
+      "ok": true
+    },
+    "time_ok_rows": {
+      "expected": 39,
+      "actual": 39,
+      "ok": true
+    },
+    "time_flips": {
+      "expected": 6,
+      "actual": 6,
+      "ok": true
+    },
+    "g4_time_superior": {
+      "expected": 0,
+      "actual": 0,
+      "ok": true
+    },
+    "g4_time_equiv": {
+      "expected": 6,
+      "actual": 6,
+      "ok": true
+    },
+    "g4_time_inferior": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "b2_em_logreg_ok_rows": {
+      "expected": 7,
+      "actual": 7,
+      "ok": true
+    },
+    "b2_em_logreg_flips": {
+      "expected": 2,
+      "actual": 2,
+      "ok": true
+    },
+    "b2_ertapenem_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "b2_ertapenem_delta": {
+      "expected": 0.397,
+      "actual": 0.397,
+      "ok": true
+    },
+    "b2_ertapenem_ci_lo": {
+      "expected": 0.199,
+      "actual": 0.199,
+      "ok": true
+    },
+    "b2_pip_tazo_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "b2_pip_tazo_delta": {
+      "expected": 0.544,
+      "actual": 0.544,
+      "ok": true
+    },
+    "b2_pip_tazo_ci_lo": {
+      "expected": 0.169,
+      "actual": 0.169,
+      "ok": true
+    },
+    "b2_em_era_quality_rows": {
+      "expected": 1,
+      "actual": 1,
+      "ok": true
+    },
+    "b2_em_year_tvd": {
+      "expected": 0.089,
+      "actual": 0.089,
+      "ok": true
+    },
+    "cross_check_ok": {
+      "expected": true,
+      "actual": true,
+      "ok": true
+    },
+    "audit_rows_bla_promoter_point": {
+      "expected": 681,
+      "actual": 681,
+      "ok": true
+    },
+    "audit_rows_bla_protein": {
+      "expected": 43256,
+      "actual": 43256,
+      "ok": true
+    },
+    "audit_rows_chromosomal_point": {
+      "expected": 58688,
+      "actual": 58688,
+      "ok": true
+    }
+  },
+  "split_summaries": {
+    "sul_dfr_era_matched_sul2": {
+      "space": "sul_dfr",
+      "holdout_family": "sul2",
+      "era_window": [
+        1998,
+        2021
+      ],
+      "year_tvd_final": 0.14921345494100913,
+      "n_train_rows": 1354,
+      "n_test_rows": 345,
+      "n_excluded_rows": 3824,
+      "holdout_pure_genomes": 364,
+      "train_family_count": 36,
+      "labels_sha256": "31de8815ea99a946e6a2db69a40be5e492bad59f881084e93b44790622cb5b50",
+      "npz_sha256": "90a3238a80e4869b7976f876079f74ed96052c88707196cda5d6a843650f2b51",
+      "json_sha256": "a4046a6e411757ee9b9bc79d20249737860089c37ed6a5c8a4a2545472001cf6"
+    },
+    "sul_dfr_era_matched_sul1": {
+      "space": "sul_dfr",
+      "holdout_family": "sul1",
+      "era_window": [
+        1999,
+        2021
+      ],
+      "year_tvd_final": 0.0428520470849352,
+      "n_train_rows": 1273,
+      "n_test_rows": 232,
+      "n_excluded_rows": 4018,
+      "holdout_pure_genomes": 236,
+      "train_family_count": 36,
+      "labels_sha256": "31de8815ea99a946e6a2db69a40be5e492bad59f881084e93b44790622cb5b50",
+      "npz_sha256": "a203cd3f1131be9554d1395c78e90a533e5685459ef0149806d9c02c0fc2a85a",
+      "json_sha256": "e2b17e52bedbc2789e090489d366452292bf70a4cd4f470b7385d21c1b31da1c"
+    },
+    "sul_dfr_era_matched_dfra14": {
+      "space": "sul_dfr",
+      "holdout_family": "dfrA14",
+      "era_window": [
+        2003,
+        2017
+      ],
+      "year_tvd_final": 0.0,
+      "n_train_rows": 1246,
+      "n_test_rows": 248,
+      "n_excluded_rows": 4029,
+      "holdout_pure_genomes": 250,
+      "train_family_count": 36,
+      "labels_sha256": "31de8815ea99a946e6a2db69a40be5e492bad59f881084e93b44790622cb5b50",
+      "npz_sha256": "014fe89257dcfebc3197fc31310c42200a33a09d8552bc83d2a6c29d68906812",
+      "json_sha256": "7dae7708f9c05d693416d547c3a34c49c4c6aba993e58663f18bd4f1f8c85aad"
+    },
+    "amg_era_matched_aac-3-iie": {
+      "space": "amg",
+      "holdout_family": "aac(3)-IIe",
+      "era_window": [
+        2006,
+        2018
+      ],
+      "year_tvd_final": 0.0,
+      "n_train_rows": 1894,
+      "n_test_rows": 511,
+      "n_excluded_rows": 10906,
+      "holdout_pure_genomes": 211,
+      "train_family_count": 75,
+      "labels_sha256": "88a3b57dafc96fe3ec684ee63220907380f26ad8ce26de2947f6c3ef3a409e42",
+      "npz_sha256": "6c78b06dcaf99fd2c7ace630b9cc7cb507605bf1ca94cb5350cbab1dcdb93c13",
+      "json_sha256": "e819524cbeca70998f9f436818e3659585323b07fbdf536a7c2e9a7b6ff50cfa"
+    },
+    "fq_era_matched_qnrs1": {
+      "space": "fq",
+      "holdout_family": "qnrS1",
+      "era_window": [
+        2004,
+        2021
+      ],
+      "year_tvd_final": 0.025670591091151874,
+      "n_train_rows": 1134,
+      "n_test_rows": 201,
+      "n_excluded_rows": 5599,
+      "holdout_pure_genomes": 159,
+      "train_family_count": 60,
+      "labels_sha256": "dec37b60dc64e04284385143c6118e72fcc6a4c215dd3ddc39abe6c95b402f63",
+      "npz_sha256": "f65c328fcef6b866f07e843d4c98a8eaa0cceda9f0f0ff473fc6ebcb56f98ac7",
+      "json_sha256": "bffed047c2a37b62d74b66bcf249d7f64a1d8c8dd0e93371c44907f4a98ef300"
+    }
+  },
+  "verdicts_primary_model": [
+    {
+      "arm": "family_era_matched",
+      "model": "logreg",
+      "n_ok": 7,
+      "n_flips": 2,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 1,
+      "n_train_fragile_flips": 1,
+      "flip_cells": [
+        "Escherichia coli/ertapenem",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "family_era_matched_shv",
+      "model": "logreg",
+      "n_ok": 9,
+      "n_flips": 2,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 2,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Escherichia coli/cefotaxime",
+        "Escherichia coli/ceftazidime"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/cefotaxime",
+        "Escherichia coli/ceftazidime"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "logreg",
+      "n_ok": 9,
+      "n_flips": 2,
+      "n_reportable_flips": 2,
+      "n_credible_flips": 2,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Escherichia coli/aztreonam",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "credible_flip_cells": [
+        "Escherichia coli/aztreonam",
+        "Escherichia coli/piperacillin/tazobactam"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "sul_dfr_era_matched_sul2",
+      "model": "logreg",
+      "n_ok": 5,
+      "n_flips": 1,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 1,
+      "flip_cells": [
+        "Klebsiella pneumoniae/trimethoprim"
+      ],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "sul_dfr_era_matched_sul1",
+      "model": "logreg",
+      "n_ok": 2,
+      "n_flips": 0,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "sul_dfr_era_matched_dfra14",
+      "model": "logreg",
+      "n_ok": 3,
+      "n_flips": 0,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "amg_era_matched_aac-3-iie",
+      "model": "logreg",
+      "n_ok": 3,
+      "n_flips": 2,
+      "n_reportable_flips": 1,
+      "n_credible_flips": 1,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Klebsiella pneumoniae/gentamicin",
+        "Klebsiella pneumoniae/tobramycin"
+      ],
+      "credible_flip_cells": [
+        "Klebsiella pneumoniae/tobramycin"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "fq_era_matched_qnrs1",
+      "model": "logreg",
+      "n_ok": 4,
+      "n_flips": 1,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Klebsiella pneumoniae/ciprofloxacin"
+      ],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    }
+  ],
+  "verdicts_all_models": [
+    {
+      "arm": "sul_dfr_era_matched_sul2",
+      "model": "logreg",
+      "n_ok": 5,
+      "n_flips": 1,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 1,
+      "flip_cells": [
+        "Klebsiella pneumoniae/trimethoprim"
+      ],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "sul_dfr_era_matched_sul1",
+      "model": "logreg",
+      "n_ok": 2,
+      "n_flips": 0,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "sul_dfr_era_matched_dfra14",
+      "model": "logreg",
+      "n_ok": 3,
+      "n_flips": 0,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "amg_era_matched_aac-3-iie",
+      "model": "logreg",
+      "n_ok": 3,
+      "n_flips": 2,
+      "n_reportable_flips": 1,
+      "n_credible_flips": 1,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Klebsiella pneumoniae/gentamicin",
+        "Klebsiella pneumoniae/tobramycin"
+      ],
+      "credible_flip_cells": [
+        "Klebsiella pneumoniae/tobramycin"
+      ],
+      "collapse_to_high_cells": [],
+      "verdict": "replicated"
+    },
+    {
+      "arm": "fq_era_matched_qnrs1",
+      "model": "logreg",
+      "n_ok": 4,
+      "n_flips": 1,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Klebsiella pneumoniae/ciprofloxacin"
+      ],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "sul_dfr_era_matched_sul2",
+      "model": "rf",
+      "n_ok": 5,
+      "n_flips": 1,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 1,
+      "flip_cells": [
+        "Klebsiella pneumoniae/trimethoprim"
+      ],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "sul_dfr_era_matched_sul1",
+      "model": "rf",
+      "n_ok": 2,
+      "n_flips": 0,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "sul_dfr_era_matched_dfra14",
+      "model": "rf",
+      "n_ok": 3,
+      "n_flips": 0,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "amg_era_matched_aac-3-iie",
+      "model": "rf",
+      "n_ok": 3,
+      "n_flips": 1,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Klebsiella pneumoniae/amikacin"
+      ],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "fq_era_matched_qnrs1",
+      "model": "rf",
+      "n_ok": 4,
+      "n_flips": 0,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "sul_dfr_era_matched_sul2",
+      "model": "xgb",
+      "n_ok": 5,
+      "n_flips": 0,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "sul_dfr_era_matched_sul1",
+      "model": "xgb",
+      "n_ok": 2,
+      "n_flips": 0,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "sul_dfr_era_matched_dfra14",
+      "model": "xgb",
+      "n_ok": 3,
+      "n_flips": 0,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "amg_era_matched_aac-3-iie",
+      "model": "xgb",
+      "n_ok": 3,
+      "n_flips": 1,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [
+        "Klebsiella pneumoniae/amikacin"
+      ],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    },
+    {
+      "arm": "fq_era_matched_qnrs1",
+      "model": "xgb",
+      "n_ok": 4,
+      "n_flips": 0,
+      "n_reportable_flips": 0,
+      "n_credible_flips": 0,
+      "n_train_fragile_flips": 0,
+      "flip_cells": [],
+      "credible_flip_cells": [],
+      "collapse_to_high_cells": [],
+      "verdict": "not_replicated"
+    }
+  ],
+  "era_quality": [
+    {
+      "split": "sul_dfr_era_matched_sul2",
+      "space": "sul_dfr",
+      "holdout_family": "sul2",
+      "n_train_rows": 1354,
+      "n_test_rows": 345,
+      "year_tvd": 0.14921345494100913,
+      "train_year_min": 2001,
+      "train_year_max": 2021,
+      "test_year_min": 2001,
+      "test_year_max": 2021,
+      "frac_test_mass_in_train_support": 1.0,
+      "frac_train_mass_in_test_support": 1.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    },
+    {
+      "split": "sul_dfr_era_matched_sul1",
+      "space": "sul_dfr",
+      "holdout_family": "sul1",
+      "n_train_rows": 1273,
+      "n_test_rows": 232,
+      "year_tvd": 0.0428520470849352,
+      "train_year_min": 1999,
+      "train_year_max": 2021,
+      "test_year_min": 1999,
+      "test_year_max": 2021,
+      "frac_test_mass_in_train_support": 1.0,
+      "frac_train_mass_in_test_support": 1.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    },
+    {
+      "split": "sul_dfr_era_matched_dfra14",
+      "space": "sul_dfr",
+      "holdout_family": "dfrA14",
+      "n_train_rows": 1246,
+      "n_test_rows": 248,
+      "year_tvd": 0.0,
+      "train_year_min": 2003,
+      "train_year_max": 2017,
+      "test_year_min": 2003,
+      "test_year_max": 2017,
+      "frac_test_mass_in_train_support": 1.0,
+      "frac_train_mass_in_test_support": 1.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    },
+    {
+      "split": "amg_era_matched_aac-3-iie",
+      "space": "amg",
+      "holdout_family": "aac(3)-IIe",
+      "n_train_rows": 1894,
+      "n_test_rows": 511,
+      "year_tvd": 0.0,
+      "train_year_min": 2006,
+      "train_year_max": 2018,
+      "test_year_min": 2006,
+      "test_year_max": 2018,
+      "frac_test_mass_in_train_support": 1.0,
+      "frac_train_mass_in_test_support": 1.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    },
+    {
+      "split": "fq_era_matched_qnrs1",
+      "space": "fq",
+      "holdout_family": "qnrS1",
+      "n_train_rows": 1134,
+      "n_test_rows": 201,
+      "year_tvd": 0.025670591091151874,
+      "train_year_min": 2004,
+      "train_year_max": 2021,
+      "test_year_min": 2004,
+      "test_year_max": 2021,
+      "frac_test_mass_in_train_support": 1.0,
+      "frac_train_mass_in_test_support": 1.0,
+      "n_train_missing_year": 0,
+      "n_test_missing_year": 0
+    }
+  ],
+  "novelty_census": {
+    "sul_dfr_era_matched_sul2": {
+      "holdout_family": "sul2",
+      "held_key": "acquired_amr_protein:sul2",
+      "held_key_in_train_vocab": false,
+      "n_train_genomes": 1292,
+      "n_test_genomes": 333,
+      "train_vocab_keys": 403,
+      "n_space_symbol_keys": 37,
+      "test_frac_carries_held": 1.0,
+      "test_frac_any_oov": 1.0,
+      "test_frac_held_is_only_in_space_gene": 1.0,
+      "test_frac_no_features": 0.0,
+      "test_median_known_key_share": 0.75,
+      "test_median_out_of_space_acquired_genes": 3.0,
+      "test_median_chromosomal_point_keys": 1.0,
+      "oov_key_counts_top15": {
+        "acquired_amr_protein:sul2": 333,
+        "chromosomal_point:nfsA_L43FfsTer4": 10,
+        "chromosomal_point:nfsB_K119IfsTer11": 9,
+        "chromosomal_point:nfsA_Q67Ter": 3,
+        "chromosomal_point:ramR_L154CfsTer43": 3,
+        "chromosomal_point:acrR_C117Ter": 2,
+        "chromosomal_point:cirA_V471GfsTer1": 2,
+        "chromosomal_point:cirA_W243Ter": 2,
+        "acquired_amr_protein:aac(6')-Ib-cr": 1,
+        "acquired_amr_protein:aac(6')-Im": 1,
+        "acquired_amr_protein:aph(2'')-IIa": 1,
+        "chromosomal_point:acrR_A163QfsTer11": 1,
+        "chromosomal_point:acrR_E64Ter": 1,
+        "chromosomal_point:acrR_T32HfsTer4": 1,
+        "chromosomal_point:cirA_E313Ter": 1
+      }
+    },
+    "sul_dfr_era_matched_sul1": {
+      "holdout_family": "sul1",
+      "held_key": "acquired_amr_protein:sul1",
+      "held_key_in_train_vocab": false,
+      "n_train_genomes": 1097,
+      "n_test_genomes": 230,
+      "train_vocab_keys": 318,
+      "n_space_symbol_keys": 37,
+      "test_frac_carries_held": 1.0,
+      "test_frac_any_oov": 1.0,
+      "test_frac_held_is_only_in_space_gene": 1.0,
+      "test_frac_no_features": 0.0,
+      "test_median_known_key_share": 0.7142857142857143,
+      "test_median_out_of_space_acquired_genes": 3.0,
+      "test_median_chromosomal_point_keys": 0.0,
+      "oov_key_counts_top15": {
+        "acquired_amr_protein:sul1": 230,
+        "acquired_amr_protein:cmlA5": 11,
+        "acquired_amr_protein:ere(A)": 9,
+        "acquired_amr_protein:arr-3": 5,
+        "acquired_amr_protein:rmtC": 5,
+        "chromosomal_point:mgrB_G37YfsTer1": 5,
+        "chromosomal_point:ompK35_P255QfsTer5": 5,
+        "acquired_amr_protein:aac(3)-VIa": 4,
+        "acquired_amr_protein:armA": 4,
+        "acquired_amr_protein:mph(E)": 4,
+        "acquired_amr_protein:msr(E)": 4,
+        "chromosomal_point:acrR_P182RfsTer62": 4,
+        "chromosomal_point:ftsI_N337NYRIN": 4,
+        "chromosomal_point:ompK35_Y76Ter": 4,
+        "chromosomal_point:ramR_I115PfsTer40": 4
+      }
+    },
+    "sul_dfr_era_matched_dfra14": {
+      "holdout_family": "dfrA14",
+      "held_key": "acquired_amr_protein:dfrA14",
+      "held_key_in_train_vocab": false,
+      "n_train_genomes": 1215,
+      "n_test_genomes": 243,
+      "train_vocab_keys": 361,
+      "n_space_symbol_keys": 37,
+      "test_frac_carries_held": 1.0,
+      "test_frac_any_oov": 1.0,
+      "test_frac_held_is_only_in_space_gene": 1.0,
+      "test_frac_no_features": 0.0,
+      "test_median_known_key_share": 0.9090909090909091,
+      "test_median_out_of_space_acquired_genes": 4.0,
+      "test_median_chromosomal_point_keys": 6.0,
+      "oov_key_counts_top15": {
+        "acquired_amr_protein:dfrA14": 243,
+        "chromosomal_point:oqxR_L45TerfsTer0": 8,
+        "chromosomal_point:crrB_P151L": 4,
+        "acquired_amr_protein:oqxB20": 3,
+        "chromosomal_point:oqxR_P94GfsTer18": 3,
+        "chromosomal_point:ompK35_G62AfsTer1": 2,
+        "acquired_amr_protein:oqxB14": 1,
+        "acquired_amr_protein:oqxB22": 1,
+        "chromosomal_point:acrR_M109I": 1,
+        "chromosomal_point:acrR_R45C": 1,
+        "chromosomal_point:cirA_A251EfsTer26": 1,
+        "chromosomal_point:cirA_G166YfsTer15": 1,
+        "chromosomal_point:cirA_Q361Ter": 1,
+        "chromosomal_point:cirA_T221PfsTer71": 1,
+        "chromosomal_point:cirA_W21Ter": 1
+      }
+    },
+    "amg_era_matched_aac-3-iie": {
+      "holdout_family": "aac(3)-IIe",
+      "held_key": "acquired_amr_protein:aac(3)-IIe",
+      "held_key_in_train_vocab": false,
+      "n_train_genomes": 1025,
+      "n_test_genomes": 205,
+      "train_vocab_keys": 345,
+      "n_space_symbol_keys": 76,
+      "test_frac_carries_held": 1.0,
+      "test_frac_any_oov": 1.0,
+      "test_frac_held_is_only_in_space_gene": 1.0,
+      "test_frac_no_features": 0.0,
+      "test_median_known_key_share": 0.9090909090909091,
+      "test_median_out_of_space_acquired_genes": 4.0,
+      "test_median_chromosomal_point_keys": 6.0,
+      "oov_key_counts_top15": {
+        "acquired_amr_protein:aac(3)-IIe": 205,
+        "chromosomal_point:oqxR_L45TerfsTer0": 8,
+        "chromosomal_point:crrB_P151L": 4,
+        "chromosomal_point:oqxR_P94GfsTer18": 3,
+        "acquired_amr_protein:dfrB3": 2,
+        "chromosomal_point:cirA_G192Ter": 2,
+        "chromosomal_point:oqxR_P94RfsTer25": 2,
+        "chromosomal_point:ramR_I115KfsTer5": 2,
+        "acquired_amr_protein:qnrD": 1,
+        "chromosomal_point:cirA_D72Ter": 1,
+        "chromosomal_point:marR_E85GfsTer11": 1,
+        "chromosomal_point:nfsB_A64SfsTer11": 1,
+        "chromosomal_point:ompK36_I339SfsTer34": 1,
+        "chromosomal_point:ompK36_W125Ter": 1,
+        "chromosomal_point:oqxR_E135Ter": 1
+      }
+    },
+    "fq_era_matched_qnrs1": {
+      "holdout_family": "qnrS1",
+      "held_key": "acquired_amr_protein:qnrS1",
+      "held_key_in_train_vocab": false,
+      "n_train_genomes": 749,
+      "n_test_genomes": 154,
+      "train_vocab_keys": 260,
+      "n_space_symbol_keys": 61,
+      "test_frac_carries_held": 1.0,
+      "test_frac_any_oov": 1.0,
+      "test_frac_held_is_only_in_space_gene": 1.0,
+      "test_frac_no_features": 0.0,
+      "test_median_known_key_share": 0.8333333333333334,
+      "test_median_out_of_space_acquired_genes": 6.0,
+      "test_median_chromosomal_point_keys": 1.0,
+      "oov_key_counts_top15": {
+        "acquired_amr_protein:qnrS1": 154,
+        "acquired_amr_protein:mef(B)": 16,
+        "acquired_amr_protein:aadA25": 6,
+        "chromosomal_point:cirA_S90YfsTer15": 6,
+        "acquired_amr_protein:tet(X4)": 4,
+        "chromosomal_point:parE_E460D": 4,
+        "acquired_amr_protein:mcr-3.1": 3,
+        "chromosomal_point:cirA_Q56Ter": 3,
+        "acquired_amr_protein:aac(6')-Ib4": 2,
+        "acquired_amr_protein:fosA4": 2,
+        "acquired_amr_protein:mph(B)": 2,
+        "chromosomal_point:acrR_R192HfsTer53": 2,
+        "chromosomal_point:cirA_D258RfsTer5": 2,
+        "chromosomal_point:nfsA_C90Ter": 2,
+        "chromosomal_point:nfsA_E75LfsTer8": 2
+      }
+    }
+  },
+  "outputs": {
+    "paired_delta_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/paired_delta_nonbla.csv",
+    "replication_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/cross_domain_replication.csv",
+    "era_quality_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/era_matching_quality_nonbla.csv",
+    "census_json": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/novelty_census_nonbla.json"
+  }
+}

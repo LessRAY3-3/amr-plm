@@ -1,0 +1,5 @@
+variant,n_variants,seq_len,plddt_mean,pdb_path,status
+KPC-2,0,293,0.9701231718063354,/Users/leisirui/amr-plm/results/prosst_design_check/structures/KPC-2.pdb,ok
+S181T,1,293,0.9704164862632751,/Users/leisirui/amr-plm/results/prosst_design_check/structures/S181T.pdb,ok
+W164Y,1,293,0.9703764915466309,/Users/leisirui/amr-plm/results/prosst_design_check/structures/W164Y.pdb,ok
+D175K,1,293,0.9697232246398926,/Users/leisirui/amr-plm/results/prosst_design_check/structures/D175K.pdb,ok

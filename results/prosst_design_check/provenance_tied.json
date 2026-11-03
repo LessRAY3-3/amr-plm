@@ -1,0 +1,51 @@
+{
+  "flow": "design_check",
+  "erratum": "prosst_untied_head_2026-11-02",
+  "produced_utc": "2026-11-02T23:07:22+0800",
+  "script": {
+    "path": "/Users/leisirui/amr-plm/scripts/23_prosst_score.py",
+    "sha256": "08064c180af601c362f01bd5e3bfa4bc4b56a22a6799cc3bfb99f7540941c527"
+  },
+  "lm_head": {
+    "status": "tied",
+    "decoder_key": "cls.predictions.decoder.weight",
+    "embeddings_key": "prosst.embeddings.word_embeddings.weight",
+    "decoder_shape": [
+      25,
+      768
+    ],
+    "weight_sha256": "42146fdf979351985c7f111b6d546b871e46b2f783f91aac8f91c7e3c1482b72",
+    "untied_weight_sha256": "ac388d8f6f89d75eaf4e52f256f86fc8b2bf75c8149d9e6f9727a94d738f00fd",
+    "reason": "checkpoint omits cls.predictions.decoder.weight and config sets no tie_word_embeddings, so from_pretrained initialises it randomly; vendor code intends it tied to word_embeddings (_tied_weights_keys)"
+  },
+  "model_id": "AI4Protein/ProSST-2048",
+  "device": "mps",
+  "token_cache": {
+    "dir": "/Users/leisirui/amr-plm/results/prosst_design_check/structure_tokens",
+    "mode": "legacy_pre_fingerprint_accepted",
+    "n_legacy_entries_used": 4,
+    "tokens_sha256": "25c217474a2029d7e9eb008527102324e5eaebb3b54493ab5c1b711ddf492d9c"
+  },
+  "structures": {
+    "dir": "/Users/leisirui/amr-plm/results/prosst_design_check/structures",
+    "summary": "/Users/leisirui/amr-plm/results/prosst_design_check/structures/summary.csv",
+    "summary_sha256": "764736ee66e38cd9425b81c66c4b63ce08ed4718a31c73ff4c41de476ebf25a1"
+  },
+  "counts": {
+    "rows": 4,
+    "ok": 4,
+    "error": 0
+  },
+  "outputs": {
+    "scores_csv": "/Users/leisirui/amr-plm/results/prosst_design_check/scores_tied.csv",
+    "scores_sha256": "1c60ae3599fd24e8cba4391072f33c98b651f227767799b4226814c39e6b00e5"
+  },
+  "supersedes": {
+    "path": "results/prosst_design_check/scores.csv",
+    "sha256": "49803c2b0062f1a03bb58323928f3f0c6c990a51e3c7e7ac273c99568013dadf",
+    "sha256_recorded_in_sidecar": "49803c2b0062f1a03bb58323928f3f0c6c990a51e3c7e7ac273c99568013dadf",
+    "sidecar_matches": true,
+    "n_rows": 4
+  },
+  "note": "script 27 design-check panel (27 loads 23 in-process)"
+}

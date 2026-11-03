@@ -1,0 +1,17 @@
+{
+  "protocol": "21_g2_paired_delta (cell_rows reused verbatim)",
+  "delta_definition": "auroc_embedding - auroc_presence, paired grouped bootstrap",
+  "n_boot": 10000,
+  "seeds": "42,43,44",
+  "models": "logreg,rf,xgb",
+  "primary_model": "logreg",
+  "bootstrap_unit": "group_ids from frozen split (paired, BOOT_SEED 16)",
+  "presence": "per-cell DictVectorizer on feature_records (16/21 identical)",
+  "embedding": "genome_features_esmc600m.npz lookup, zero-fill for unseen",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "features": "/home/lessray/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+  "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+  "new_split": "/home/lessray/amr-plm/data/processed/splits_early_warning/early_warning.npz",
+  "new_split_npz_sha256": "03315bc26562fbd23acd280288472a18112d81d6fe7e942daf57d6ee3e3ac798",
+  "rf_canonical": "rf rows are PROVISIONAL (local m4air run); canonical rf numbers pending win4070 re-run \u2014 win4070 was unreachable at execution time. Primary readings: logreg (main) and xgb."
+}

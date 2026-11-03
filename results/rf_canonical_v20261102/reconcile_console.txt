@@ -1,0 +1,650 @@
+{
+ "A4": {
+  "old": "gated_routing_v2",
+  "new": "gated_routing_v2_canonical",
+  "files": {
+   "paired_delta.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_A4_paired_delta_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_A4_paired_delta_csv",
+    "rows_m4": 330,
+    "rows_canon": 330,
+    "cells_moved": 68,
+    "numbers_moved": 717,
+    "availability_changes": 0,
+    "max_abs_move": 0.4859834983498338,
+    "verdict_flips": 5,
+    "rowset_issues": 0
+   },
+   "routing_thresholds.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_A4_routing_thresholds_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_A4_routing_thresholds_csv",
+    "rows_m4": 729,
+    "rows_canon": 729,
+    "cells_moved": 306,
+    "numbers_moved": 1474,
+    "availability_changes": 0,
+    "max_abs_move": Infinity,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   }
+  },
+  "totals": {
+   "cells_moved": 374,
+   "numbers_moved": 2191,
+   "verdict_flips": 5,
+   "rowset_issues": 0
+  }
+ },
+ "A4.1": {
+  "old": "gated_routing_v3",
+  "new": "gated_routing_v3_canonical",
+  "files": {
+   "paired_delta.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_A4_1_paired_delta_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_A4_1_paired_delta_csv",
+    "rows_m4": 330,
+    "rows_canon": 330,
+    "cells_moved": 66,
+    "numbers_moved": 686,
+    "availability_changes": 0,
+    "max_abs_move": 0.4859834983498338,
+    "verdict_flips": 3,
+    "rowset_issues": 0
+   },
+   "routing_thresholds.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_A4_1_routing_thresholds_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_A4_1_routing_thresholds_csv",
+    "rows_m4": 729,
+    "rows_canon": 729,
+    "cells_moved": 316,
+    "numbers_moved": 2291,
+    "availability_changes": 0,
+    "max_abs_move": Infinity,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   }
+  },
+  "totals": {
+   "cells_moved": 382,
+   "numbers_moved": 2977,
+   "verdict_flips": 3,
+   "rowset_issues": 0
+  }
+ },
+ "B4a": {
+  "old": "early_warning",
+  "new": "early_warning_canonical",
+  "files": {
+   "paired_delta_early_warning.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_B4a_paired_delta_early_warning_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_B4a_paired_delta_early_warning_csv",
+    "rows_m4": 66,
+    "rows_canon": 66,
+    "cells_moved": 2,
+    "numbers_moved": 8,
+    "availability_changes": 0,
+    "max_abs_move": 0.007681887407632704,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "era_quality.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_B4a_era_quality_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_B4a_era_quality_csv",
+    "rows_m4": 3,
+    "rows_canon": 3,
+    "cells_moved": 0,
+    "numbers_moved": 0,
+    "availability_changes": 0,
+    "max_abs_move": 0.0,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   }
+  },
+  "totals": {
+   "cells_moved": 2,
+   "numbers_moved": 8,
+   "verdict_flips": 0,
+   "rowset_issues": 0
+  }
+ },
+ "B4a.2": {
+  "old": "early_warning_curve",
+  "new": "early_warning_curve_canonical",
+  "files": {
+   "paired_delta_curve.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_B4a_2_paired_delta_curve_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_B4a_2_paired_delta_curve_csv",
+    "rows_m4": 330,
+    "rows_canon": 330,
+    "cells_moved": 10,
+    "numbers_moved": 39,
+    "availability_changes": 0,
+    "max_abs_move": 0.2188622359827392,
+    "verdict_flips": 1,
+    "rowset_issues": 0
+   },
+   "arm_summary.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_B4a_2_arm_summary_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_B4a_2_arm_summary_csv",
+    "rows_m4": 15,
+    "rows_canon": 15,
+    "cells_moved": 4,
+    "numbers_moved": 6,
+    "availability_changes": 0,
+    "max_abs_move": 1.0,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "time_to_value.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_B4a_2_time_to_value_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_B4a_2_time_to_value_csv",
+    "rows_m4": 66,
+    "rows_canon": 66,
+    "cells_moved": 5,
+    "numbers_moved": 12,
+    "availability_changes": 0,
+    "max_abs_move": 0.7443324317680435,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "curve_by_tier.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_B4a_2_curve_by_tier_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_B4a_2_curve_by_tier_csv",
+    "rows_m4": 5,
+    "rows_canon": 5,
+    "cells_moved": 0,
+    "numbers_moved": 0,
+    "availability_changes": 0,
+    "max_abs_move": 0.0,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   }
+  },
+  "totals": {
+   "cells_moved": 19,
+   "numbers_moved": 57,
+   "verdict_flips": 1,
+   "rowset_issues": 0
+  }
+ },
+ "B4b": {
+  "old": "rescue_dose_response",
+  "new": "rescue_dose_response_canonical",
+  "files": {
+   "reproduction_gates.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_B4b_reproduction_gates_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_B4b_reproduction_gates_csv",
+    "rows_m4": 99,
+    "rows_canon": 99,
+    "cells_moved": 9,
+    "numbers_moved": 27,
+    "availability_changes": 0,
+    "max_abs_move": 1.0,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "dose_response.csv": {
+    "status": "canonical missing",
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_dose_response_canonical/dose_response.csv"
+   },
+   "dose_fits_full.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_B4b_dose_fits_full_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_B4b_dose_fits_full_csv",
+    "rows_m4": 36,
+    "rows_canon": 36,
+    "cells_moved": 33,
+    "numbers_moved": 120,
+    "availability_changes": 0,
+    "max_abs_move": 0.5138397646173927,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "dose_bins_full.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_B4b_dose_bins_full_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_B4b_dose_bins_full_csv",
+    "rows_m4": 180,
+    "rows_canon": 180,
+    "cells_moved": 64,
+    "numbers_moved": 192,
+    "availability_changes": 0,
+    "max_abs_move": 0.135850506214797,
+    "verdict_flips": 5,
+    "rowset_issues": 0
+   },
+   "dose_fits_exploration.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_B4b_dose_fits_exploration_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_B4b_dose_fits_exploration_csv",
+    "rows_m4": 36,
+    "rows_canon": 36,
+    "cells_moved": 33,
+    "numbers_moved": 120,
+    "availability_changes": 0,
+    "max_abs_move": 0.8468544714704475,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "arm_summary.csv": {
+    "status": "canonical missing",
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_dose_response_canonical/arm_summary.csv"
+   }
+  },
+  "totals": {
+   "cells_moved": 139,
+   "numbers_moved": 459,
+   "verdict_flips": 5,
+   "rowset_issues": 0
+  }
+ },
+ "C4": {
+  "old": "irreducibility",
+  "new": "irreducibility_canonical",
+  "files": {
+   "oracle_ceiling.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_C4_oracle_ceiling_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_C4_oracle_ceiling_csv",
+    "rows_m4": 378,
+    "rows_canon": 378,
+    "cells_moved": 109,
+    "numbers_moved": 109,
+    "availability_changes": 0,
+    "max_abs_move": 0.4056224899598394,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "oracle_summary.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_C4_oracle_summary_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_C4_oracle_summary_csv",
+    "rows_m4": 10,
+    "rows_canon": 10,
+    "cells_moved": 6,
+    "numbers_moved": 24,
+    "availability_changes": 0,
+    "max_abs_move": 0.10040160642570284,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "oracle_ceiling_delta.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_C4_oracle_ceiling_delta_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_C4_oracle_ceiling_delta_csv",
+    "rows_m4": 21,
+    "rows_canon": 21,
+    "cells_moved": 3,
+    "numbers_moved": 12,
+    "availability_changes": 0,
+    "max_abs_move": 0.20431893687707647,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "ablation_channels.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_C4_ablation_channels_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_C4_ablation_channels_csv",
+    "rows_m4": 350,
+    "rows_canon": 350,
+    "cells_moved": 29,
+    "numbers_moved": 67,
+    "availability_changes": 0,
+    "max_abs_move": 0.1526104417670682,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "channel_fullscan.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_C4_channel_fullscan_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_C4_channel_fullscan_csv",
+    "rows_m4": 180,
+    "rows_canon": 180,
+    "cells_moved": 22,
+    "numbers_moved": 78,
+    "availability_changes": 0,
+    "max_abs_move": 0.31569069069069067,
+    "verdict_flips": 3,
+    "rowset_issues": 0
+   },
+   "channel_cost_gap.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_C4_channel_cost_gap_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_C4_channel_cost_gap_csv",
+    "rows_m4": 11,
+    "rows_canon": 11,
+    "cells_moved": 6,
+    "numbers_moved": 12,
+    "availability_changes": 0,
+    "max_abs_move": 0.002671061604910263,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "k_dip.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_C4_k_dip_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_C4_k_dip_csv",
+    "rows_m4": 168,
+    "rows_canon": 168,
+    "cells_moved": 18,
+    "numbers_moved": 36,
+    "availability_changes": 0,
+    "max_abs_move": 0.5,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   }
+  },
+  "totals": {
+   "cells_moved": 193,
+   "numbers_moved": 338,
+   "verdict_flips": 3,
+   "rowset_issues": 0
+  }
+ },
+ "D4": {
+  "old": "zs_rescue_struct",
+  "new": "zs_rescue_struct_canonical",
+  "files": {
+   "paired_delta.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_D4_paired_delta_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_D4_paired_delta_csv",
+    "rows_m4": 520,
+    "rows_canon": 780,
+    "cells_moved": 0,
+    "numbers_moved": 0,
+    "availability_changes": 0,
+    "max_abs_move": 0.0,
+    "verdict_flips": 0,
+    "rowset_issues": 260
+   },
+   "profile_cells.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_D4_profile_cells_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_D4_profile_cells_csv",
+    "rows_m4": 14,
+    "rows_canon": 14,
+    "cells_moved": 6,
+    "numbers_moved": 7,
+    "availability_changes": 24,
+    "max_abs_move": 1.0,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "profile_strata.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_D4_profile_strata_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_D4_profile_strata_csv",
+    "rows_m4": 35,
+    "rows_canon": 35,
+    "cells_moved": 15,
+    "numbers_moved": 43,
+    "availability_changes": 0,
+    "max_abs_move": 2.0,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   }
+  },
+  "totals": {
+   "cells_moved": 21,
+   "numbers_moved": 50,
+   "verdict_flips": 0,
+   "rowset_issues": 260
+  }
+ },
+ "ERA": {
+  "old": "era_matched",
+  "new": "era_matched_canonical",
+  "files": {
+   "paired_delta_era_matched.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_ERA_paired_delta_era_matched_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_ERA_paired_delta_era_matched_csv",
+    "rows_m4": 132,
+    "rows_canon": 132,
+    "cells_moved": 7,
+    "numbers_moved": 28,
+    "availability_changes": 0,
+    "max_abs_move": 0.05844155844155849,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "era_matching_quality.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_ERA_era_matching_quality_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_ERA_era_matching_quality_csv",
+    "rows_m4": 4,
+    "rows_canon": 4,
+    "cells_moved": 0,
+    "numbers_moved": 0,
+    "availability_changes": 0,
+    "max_abs_move": 0.0,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   }
+  },
+  "totals": {
+   "cells_moved": 7,
+   "numbers_moved": 28,
+   "verdict_flips": 0,
+   "rowset_issues": 0
+  }
+ },
+ "MF": {
+  "old": "multi_family_holdout",
+  "new": "multi_family_holdout_canonical",
+  "files": {
+   "paired_delta_multi_family.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_MF_paired_delta_multi_family_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_MF_paired_delta_multi_family_csv",
+    "rows_m4": 132,
+    "rows_canon": 132,
+    "cells_moved": 5,
+    "numbers_moved": 20,
+    "availability_changes": 0,
+    "max_abs_move": 0.008143146102164198,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "cross_family_replication.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_MF_cross_family_replication_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_MF_cross_family_replication_csv",
+    "rows_m4": 198,
+    "rows_canon": 198,
+    "cells_moved": 6,
+    "numbers_moved": 24,
+    "availability_changes": 0,
+    "max_abs_move": 0.008143146102164198,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "era_matching_quality.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_MF_era_matching_quality_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_MF_era_matching_quality_csv",
+    "rows_m4": 4,
+    "rows_canon": 4,
+    "cells_moved": 0,
+    "numbers_moved": 0,
+    "availability_changes": 0,
+    "max_abs_move": 0.0,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   }
+  },
+  "totals": {
+   "cells_moved": 11,
+   "numbers_moved": 44,
+   "verdict_flips": 0,
+   "rowset_issues": 0
+  }
+ },
+ "HS": {
+  "old": "head_start",
+  "new": "head_start_canonical",
+  "files": {
+   "curves.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_HS_curves_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_HS_curves_csv",
+    "rows_m4": 2112,
+    "rows_canon": 2112,
+    "cells_moved": 53,
+    "numbers_moved": 53,
+    "availability_changes": 0,
+    "max_abs_move": 0.22833333333333328,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "summary.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_HS_summary_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_HS_summary_csv",
+    "rows_m4": 48,
+    "rows_canon": 48,
+    "cells_moved": 22,
+    "numbers_moved": 68,
+    "availability_changes": 0,
+    "max_abs_move": 0.017644528256843095,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "paired_delta_vs_embed0.csv": {
+    "status": "compared",
+    "diff_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/diff_HS_paired_delta_vs_embed0_csv",
+    "verdict_flips_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/verdict_flips_HS_paired_delta_vs_embed0_csv",
+    "rows_m4": 168,
+    "rows_canon": 168,
+    "cells_moved": 33,
+    "numbers_moved": 52,
+    "availability_changes": 0,
+    "max_abs_move": 0.034805890227577074,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   }
+  },
+  "totals": {
+   "cells_moved": 108,
+   "numbers_moved": 173,
+   "verdict_flips": 0,
+   "rowset_issues": 0
+  }
+ },
+ "A4:m4_local": {
+  "all_models": {
+   "rescue_cells": 10,
+   "rescue_kept": 5,
+   "rescue_rate": "5/10",
+   "rescue_kept_ci_convention": 8,
+   "rescue_rate_ci_convention": "8/10",
+   "family_route_regressions": 1,
+   "random17_regressions": 0,
+   "time_regressions": 0,
+   "criterion_1_pass": true,
+   "criterion_2_pass": true
+  },
+  "logreg_xgb_only": {
+   "rescue_cells": 6,
+   "rescue_kept": 4,
+   "rescue_rate": "4/6",
+   "rescue_kept_ci_convention": 5,
+   "rescue_rate_ci_convention": "5/6",
+   "family_route_regressions": 1,
+   "random17_regressions": 0,
+   "time_regressions": 0,
+   "criterion_1_pass": true,
+   "criterion_2_pass": true
+  }
+ },
+ "A4:canonical": {
+  "all_models": {
+   "rescue_cells": 10,
+   "rescue_kept": 6,
+   "rescue_rate": "6/10",
+   "rescue_kept_ci_convention": 9,
+   "rescue_rate_ci_convention": "9/10",
+   "family_route_regressions": 2,
+   "random17_regressions": 0,
+   "time_regressions": 0,
+   "criterion_1_pass": true,
+   "criterion_2_pass": true
+  },
+  "logreg_xgb_only": {
+   "rescue_cells": 6,
+   "rescue_kept": 4,
+   "rescue_rate": "4/6",
+   "rescue_kept_ci_convention": 5,
+   "rescue_rate_ci_convention": "5/6",
+   "family_route_regressions": 1,
+   "random17_regressions": 0,
+   "time_regressions": 0,
+   "criterion_1_pass": true,
+   "criterion_2_pass": true
+  }
+ },
+ "A4.1:m4_local": {
+  "all_models": {
+   "rescue_cells": 10,
+   "rescue_kept": 7,
+   "rescue_rate": "7/10",
+   "rescue_kept_ci_convention": 10,
+   "rescue_rate_ci_convention": "10/10",
+   "family_route_regressions": 1,
+   "random17_regressions": 0,
+   "time_regressions": 0,
+   "criterion_1_pass": true,
+   "criterion_2_pass": true
+  },
+  "logreg_xgb_only": {
+   "rescue_cells": 6,
+   "rescue_kept": 5,
+   "rescue_rate": "5/6",
+   "rescue_kept_ci_convention": 6,
+   "rescue_rate_ci_convention": "6/6",
+   "family_route_regressions": 1,
+   "random17_regressions": 0,
+   "time_regressions": 0,
+   "criterion_1_pass": true,
+   "criterion_2_pass": true
+  }
+ },
+ "A4.1:canonical": {
+  "all_models": {
+   "rescue_cells": 10,
+   "rescue_kept": 7,
+   "rescue_rate": "7/10",
+   "rescue_kept_ci_convention": 10,
+   "rescue_rate_ci_convention": "10/10",
+   "family_route_regressions": 1,
+   "random17_regressions": 0,
+   "time_regressions": 0,
+   "criterion_1_pass": true,
+   "criterion_2_pass": true
+  },
+  "logreg_xgb_only": {
+   "rescue_cells": 6,
+   "rescue_kept": 5,
+   "rescue_rate": "5/6",
+   "rescue_kept_ci_convention": 6,
+   "rescue_rate_ci_convention": "6/6",
+   "family_route_regressions": 1,
+   "random17_regressions": 0,
+   "time_regressions": 0,
+   "criterion_1_pass": true,
+   "criterion_2_pass": true
+  }
+ }
+}

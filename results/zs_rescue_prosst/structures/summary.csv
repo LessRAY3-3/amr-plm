@@ -1,0 +1,10 @@
+variant,seq_len,status,plddt_mean,ptm,ipdtm,fold_s,num_loops,num_sampling_steps,num_diffusion_samples,seed,device,precision,threads,pdb_path,pdb_sha256,reason
+CTX-M,291,ok,0.977178,0.947724,,247.2,3,15,1,0,cpu,fp32,4,/tmp/prosst_structs_3x15/CTX-M.pdb,b25df35f85d164cc78827e028dda9336003f5dd03ef4fdd8da2c1fd62083d0be,
+CTX-M-1,291,ok,0.977628,0.947745,,227.5,3,15,1,0,cpu,fp32,4,/tmp/prosst_structs_3x15/CTX-M-1.pdb,6a30a45f61b304041f3dd4482b9362fc2a9eb1c6431254d570b062ef49bafecf,
+CTX-M-15,291,ok,0.977178,0.947724,,225.4,3,15,1,0,cpu,fp32,4,/tmp/prosst_structs_3x15/CTX-M-15.pdb,b25df35f85d164cc78827e028dda9336003f5dd03ef4fdd8da2c1fd62083d0be,
+CTX-M-200,291,ok,0.97351,0.946695,,221.8,3,15,1,0,cpu,fp32,4,/tmp/prosst_structs_3x15/CTX-M-200.pdb,fae7a456c0f8de18bdce40bcf696673e304a95b3a4f088a1a970bde9afa3e6a5,
+CTX-M-32,291,ok,0.977794,0.947498,,220.3,3,15,1,0,cpu,fp32,4,/tmp/prosst_structs_3x15/CTX-M-32.pdb,25d8b6f3b35d04e803b7b8189c0e08b4a3a5f9f2fdfa43f6636ba3a925752dfa,
+CTX-M-40,290,ok,0.975334,0.951789,,229.3,3,15,1,0,cpu,fp32,4,/tmp/prosst_structs_3x15/CTX-M-40.pdb,4fab02e2d5a569f166d29301aa174b30b742736bb00148e4a30e3eb66ecdb192,
+CTX-M-9,291,ok,0.975041,0.936125,,222.3,3,15,1,0,cpu,fp32,4,/tmp/prosst_structs_3x15/CTX-M-9.pdb,9eddfac82381e4c37db26fed2d3673a989336f99f9431fccefc56b5c92e22447,
+SHV-1,286,ok,0.978111,0.963814,,220.1,3,15,1,0,cpu,fp32,4,/tmp/prosst_structs_3x15/SHV-1.pdb,ff4ebcd8233316d8560cd4f4660502a6ba4929144bd825fbf6ff85cf10d72e22,
+TEM-1,286,ok,0.975453,0.948114,,223.6,3,15,1,0,cpu,fp32,4,/tmp/prosst_structs_3x15/TEM-1.pdb,e0a79e1025bcbd3e10ae705cd76f4acad05288f2926b32e4a86aaf254b78a7ac,

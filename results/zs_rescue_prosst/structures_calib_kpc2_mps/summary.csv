@@ -1,0 +1,2 @@
+variant,seq_len,status,plddt_mean,ptm,ipdtm,fold_s,num_loops,num_sampling_steps,num_diffusion_samples,seed,device,precision,threads,pdb_path,pdb_sha256,reason
+KPC-2,293,ok,0.97019,0.948841,,50.6,10,50,1,0,mps,fp32,4,/Users/leisirui/amr-plm/results/zs_rescue_prosst/structures_calib_kpc2_mps/KPC-2.pdb,576eed0ad4b35fee6ae600af149d880d2ead482702cd9945f7c57e05e295078f,

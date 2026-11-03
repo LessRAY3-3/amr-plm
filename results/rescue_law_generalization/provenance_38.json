@@ -1,0 +1,279 @@
+{
+  "generated_by": "scripts/38_nonbla_space.py",
+  "inputs": {
+    "calls": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/work/nonbla_calls.tsv.gz",
+      "sha256": "84c5e8462d7bfe46652c6630f730891a94c3e3061ce5690fde794c8e9b7b4f98"
+    },
+    "ast": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/bvbrc_ast_raw.csv",
+      "sha256": "e2dc82f8af95276383ef010fad72de4cf71d8f30f511d13a32ad0fa77eb15835"
+    },
+    "audit_inventory": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+    }
+  },
+  "rules": {
+    "space_keywords": {
+      "SULFONAMIDE": "sul",
+      "TRIMETHOPRIM": "dfr",
+      "AMINOGLYCOSIDE": "amg",
+      "QUINOLONE": "fq",
+      "PHENICOL": "cml",
+      "TETRACYCLINE": "tet",
+      "FOSFOMYCIN": "fos",
+      "FOSMIDOMYCIN": "fos",
+      "MACROLIDE": "mac",
+      "NITROFURAN": "nit",
+      "RIFAMYCIN": "rif",
+      "COLISTIN": "col",
+      "BLEOMYCIN": "ble",
+      "MULTIDRUG": "mdr"
+    },
+    "space_drugs": {
+      "sul_dfr": [
+        "trimethoprim/sulfamethoxazole",
+        "trimethoprim",
+        "sulfamethoxazole"
+      ],
+      "amg": [
+        "gentamicin",
+        "amikacin",
+        "tobramycin"
+      ],
+      "fq": [
+        "ciprofloxacin",
+        "levofloxacin",
+        "nalidixic acid"
+      ]
+    },
+    "drug_aliases": {
+      "sulfamethoxazole/trimethoprim": "trimethoprim/sulfamethoxazole"
+    },
+    "sir_policy": "reported SIR only; I and conflicts dropped; confirmed_laboratory only (14\u53f7)",
+    "family_key": "AMRFinder Element symbol (= bla space's family analog)",
+    "pure_carrier": "in-space symbol set == {held symbol} (32\u53f7 criterion)"
+  },
+  "cross_check": {
+    "ok": true,
+    "checks": {
+      "audit_row_counts": {
+        "chromosomal_point": 58688,
+        "bla_protein": 43256,
+        "bla_promoter_point": 681
+      },
+      "reparse_row_counts": {
+        "chromosomal_point": 58688,
+        "bla_protein": 43256,
+        "bla_promoter_point": 681
+      },
+      "rows_chromosomal_point": {
+        "audit": 58688,
+        "reparse": 58688,
+        "ok": true
+      },
+      "rows_bla_protein": {
+        "audit": 43256,
+        "reparse": 43256,
+        "ok": true
+      },
+      "rows_bla_promoter_point": {
+        "audit": 681,
+        "reparse": 681,
+        "ok": true
+      },
+      "sequence_ids_bla_protein": {
+        "n_audit": 43256,
+        "n_reparse": 43256,
+        "audit_only": 0,
+        "reparse_only": 0,
+        "ok": true
+      },
+      "sequence_ids_chromosomal_point": {
+        "n_audit": 58688,
+        "n_reparse": 58688,
+        "audit_only": 0,
+        "reparse_only": 0,
+        "ok": true
+      },
+      "sequence_ids_bla_promoter_point": {
+        "n_audit": 681,
+        "n_reparse": 681,
+        "audit_only": 0,
+        "reparse_only": 0,
+        "ok": true
+      },
+      "feature_eligible": {
+        "n_matched_rows": 102625,
+        "n_mismatch": 0,
+        "ok": true
+      }
+    }
+  },
+  "label_stats": {
+    "sul_dfr": {
+      "space": "sul_dfr",
+      "drugs": [
+        "sulfamethoxazole",
+        "trimethoprim",
+        "trimethoprim/sulfamethoxazole"
+      ],
+      "ast_rows_in_drugs": 19397,
+      "confirmed_rows": 17973,
+      "label_rows": 9756,
+      "label_genomes": 8976,
+      "group_outcomes": {
+        "accepted": 9756,
+        "unresolved": 4323,
+        "intermediate": 81,
+        "conflict": 4
+      },
+      "genomes_with_inspace_symbols": 14042,
+      "pure_carrier_genomes_by_symbol": {
+        "sul2": 1041,
+        "sul1": 813,
+        "dfrA14": 549,
+        "dfrA50": 220,
+        "dfrA1": 211,
+        "dfrA17": 83,
+        "sul3": 76,
+        "dfrA5": 41,
+        "dfrA12": 22,
+        "dfrA30": 22,
+        "dfrA22": 9,
+        "dfrA19": 8,
+        "dfrA8": 7,
+        "dfrA7": 7,
+        "dfrA21": 3,
+        "dfrA36": 2,
+        "dfrA4": 1,
+        "dfrA27": 1,
+        "dfrA": 1
+      },
+      "n_space_symbols": 37,
+      "n_space_genomes": 14042,
+      "labels_csv_sha256": "7491d63f26a28a6a5187c41f1cf5e74e14351e7be6f5347427ae91260f99833d"
+    },
+    "amg": {
+      "space": "amg",
+      "drugs": [
+        "amikacin",
+        "gentamicin",
+        "tobramycin"
+      ],
+      "ast_rows_in_drugs": 43337,
+      "confirmed_rows": 38622,
+      "label_rows": 21270,
+      "label_genomes": 11916,
+      "group_outcomes": {
+        "accepted": 21270,
+        "unresolved": 12795,
+        "intermediate": 1377,
+        "conflict": 6
+      },
+      "genomes_with_inspace_symbols": 14309,
+      "pure_carrier_genomes_by_symbol": {
+        "aadA1": 647,
+        "aadA5": 343,
+        "aadA2": 317,
+        "aac(3)-IId": 292,
+        "aph(3'')-Ib": 260,
+        "aac(3)-IIe": 252,
+        "aac(6')-Ib-cr5": 185,
+        "aac(6')-Ib": 112,
+        "aph(6)-Id": 105,
+        "aph(3')-Ia": 68,
+        "ant(2'')-Ia": 46,
+        "armA": 37,
+        "rmtB1": 34,
+        "aac(6')-Ib4": 16,
+        "aac(6')-IIc": 15,
+        "aadA22": 15,
+        "aac(6')-Ib3": 10,
+        "aac(6')-Ib'": 9,
+        "aac(2')-IIa": 8,
+        "aph(3')-VI": 8,
+        "aadA4": 4,
+        "aph(3')-IIa": 3,
+        "aac(3)-VIa": 3,
+        "aadA8": 3,
+        "aac(6')": 2,
+        "aadA12": 2,
+        "aacA16": 2,
+        "aadA13": 1,
+        "aadA37": 1,
+        "aadA16": 1,
+        "aac(6')-Ib-cr": 1,
+        "rmtF1": 1,
+        "ant(9)-Ia": 1,
+        "aph(3')-VIa": 1,
+        "aac(6')-Il": 1,
+        "aadA31": 1
+      },
+      "n_space_symbols": 76,
+      "n_space_genomes": 14309,
+      "labels_csv_sha256": "bd69c1292a695e6a81d0255354b0b6f2d6e1f8970544cca9c6cf87aef7e8cca4"
+    },
+    "fq": {
+      "space": "fq",
+      "drugs": [
+        "ciprofloxacin",
+        "levofloxacin",
+        "nalidixic acid"
+      ],
+      "ast_rows_in_drugs": 34798,
+      "confirmed_rows": 31205,
+      "label_rows": 15106,
+      "label_genomes": 11372,
+      "group_outcomes": {
+        "accepted": 15106,
+        "unresolved": 9843,
+        "intermediate": 338,
+        "conflict": 28
+      },
+      "genomes_with_inspace_symbols": 11230,
+      "pure_carrier_genomes_by_symbol": {
+        "aac(6')-Ib-cr5": 871,
+        "qnrS1": 399,
+        "qnrB4": 133,
+        "oqxA": 64,
+        "qnrB19": 43,
+        "qnrA1": 28,
+        "oqxB": 18,
+        "qnrB2": 12,
+        "qnrS2": 9,
+        "qepA1": 9,
+        "qepA4": 8,
+        "qnrB1": 8,
+        "oqxB19": 7,
+        "qepA8": 4,
+        "aac(6')-Ib-cr": 4,
+        "qnrB6": 4,
+        "qnrB7": 4,
+        "oqxB5": 4,
+        "qnrB": 3,
+        "qepA": 2,
+        "qnrS13": 2,
+        "oqxB20": 2,
+        "oqxA3": 2,
+        "qnrS": 1,
+        "qnrB65": 1,
+        "qnrVC4": 1,
+        "qepA9": 1,
+        "qnrS4": 1,
+        "qnrB38": 1,
+        "qnrB10": 1,
+        "qnrB17": 1,
+        "qnrA6": 1,
+        "qnrB91": 1,
+        "oqxA10": 1,
+        "oqxB32": 1
+      },
+      "n_space_symbols": 61,
+      "n_space_genomes": 11230,
+      "labels_csv_sha256": "272db613c1db8510e85a122874b6d1384ddbaec24ffcc9f746060e2bb0db0eaf"
+    }
+  },
+  "feasibility_rows": 174
+}

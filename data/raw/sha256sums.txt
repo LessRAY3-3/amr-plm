@@ -137,4 +137,4 @@ a4a0289a52207375ba3e5d5a626412e2ae62fe728c13e0f71b1cd0e64d82d199  -  data/raw/kp
 51333314ec5c0670308e9cc5987481b355533d73a24e70635188677f81d3b645  -  data/raw/kpc2/41559_2025_2804_MOESM4_ESM.xlsx
 7aabbf0229126dbf2255d067176514ddd0c2453dc7e24e57180b98adf1df46fe  159  data/raw/kpc2/KF724506_blaKPC-2_cds.fasta
 eee40e899bb9fad7f38927fb7f8d5a3ac83fb54bd64df1bef39903d160cfee3a  2064  data/raw/clinical/kpc_alleles_proteins.fasta
-# raw 手工输入 37 行有益金标 data/raw/kpc2/kpc2_directed_evolution.csv + kpc2_site_annotations.csv + kpc2_wt.fasta 仅存 win4070, 本机 (m4air) 无法重算; 上方 stage5 2026-10-15 行保留为权威行, 若 win4070 上文件已更新需在该机重算后同样以新增行追加。
+# raw 手工输入 37 行有益金标 data/raw/kpc2/kpc2_directed_evolution.csv + kpc2_site_annotations.csv + kpc2_wt.fasta m4/m3 在仓; win4070 于 2026-11-04 按 HANDOFF_20261103 §3 的 rsync 命令回补完成, 三件 sha256 与上方登记行逐字节一致, 本机可重算; 上方 stage5 2026-10-15 行保留为权威行, 若任一机文件已更新需在该机重算后同样以新增行追加。

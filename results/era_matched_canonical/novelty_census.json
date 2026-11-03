@@ -1,0 +1,81 @@
+{
+  "family_era_matched": {
+    "n_train_genomes": 6540,
+    "n_test_genomes": 1685,
+    "train_vocab_keys": 239,
+    "train_families": 26,
+    "test_frac_any_oov": 1.0,
+    "test_frac_novel_family_oov": 1.0,
+    "novel_family_oov_keys": {
+      "bla_protein:blaCTX-M-15": 743,
+      "bla_protein:blaCTX-M-27": 420,
+      "bla_protein:blaCTX-M-14": 227,
+      "bla_protein:blaCTX-M-1": 116,
+      "bla_protein:blaCTX-M-55": 99,
+      "bla_protein:blaCTX-M": 57,
+      "bla_protein:blaCTX-M-8": 6,
+      "bla_protein:blaCTX-M-19": 5,
+      "bla_protein:blaCTX-M-32": 5,
+      "bla_protein:blaCTX-M-191": 4,
+      "bla_protein:blaCTX-M-65": 4,
+      "bla_protein:blaCTX-M-2": 3,
+      "chromosomal_point:rpoB_V146F": 3,
+      "bla_protein:blaCTX-M-189": 1
+    },
+    "oov_family_carry_counts": {
+      "CTX-M": 1690,
+      "CHR:nfsB": 58,
+      "CHR:cirA": 52,
+      "CHR:acrR": 45,
+      "CHR:nfsA": 44,
+      "CHR:parC": 18,
+      "CHR:marR": 6,
+      "CHR:ompF": 6,
+      "CHR:parE": 6,
+      "CHR:pmrB": 5,
+      "CHR:rpoB": 3
+    }
+  },
+  "family_era_double_new": {
+    "n_train_genomes": 14748,
+    "n_test_genomes": 812,
+    "train_vocab_keys": 439,
+    "train_families": 31,
+    "test_frac_any_oov": 1.0,
+    "test_frac_novel_family_oov": 1.0,
+    "novel_family_oov_keys": {
+      "bla_protein:blaCTX-M-15": 759,
+      "bla_protein:blaOXA-1": 573,
+      "bla_protein:blaNDM-5": 130,
+      "bla_protein:blaNDM-1": 100,
+      "bla_protein:blaCTX-M": 31,
+      "bla_protein:blaOXA-9": 29,
+      "bla_protein:blaOXA-232": 28,
+      "bla_protein:blaOXA-181": 20,
+      "bla_protein:blaSFO-1": 20,
+      "bla_protein:blaNDM-4": 16,
+      "bla_protein:blaCTX-M-55": 14,
+      "bla_protein:blaLAP-2": 14,
+      "bla_protein:blaCMY-145": 12,
+      "bla_protein:blaCMY-42": 12,
+      "bla_protein:blaDHA-1": 10
+    },
+    "oov_family_carry_counts": {
+      "CTX-M": 817,
+      "OXA": 654,
+      "CHR:ompK35": 258,
+      "NDM": 246,
+      "CHR:ftsI": 68,
+      "CHR:nfsB": 55,
+      "CHR:acrR": 45,
+      "SHV": 40,
+      "CMY": 32,
+      "SFO": 20,
+      "CHR:oqxR": 19,
+      "CHR:ramR": 18,
+      "LAP": 14,
+      "DHA": 10,
+      "CHR:mgrB": 9
+    }
+  }
+}

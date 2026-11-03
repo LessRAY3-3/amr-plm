@@ -1,0 +1,19 @@
+tier,arm,species,drug,n_test,dict_size,max_abs_margin_minus_recon,median_abs_residual,median_abs_margin,recon_r2_vs_mean_margin,recon_r2_centered,std_margin,std_relu_residual,median_cos_x_vs_sae_recon,algebra_identity_err
+sae_last_dict4096,family,Escherichia coli,ampicillin,253,4096,0.0642435,0.0433816,3.82429,-4.87062,0.779644,0.0214255,0.0100576,0.983619,6.66e-08
+sae_last_dict4096,family,Escherichia coli,ertapenem,75,4096,0.00771591,0.00504175,5.39892,-1.47165,0.895239,0.00391224,0.00126627,0.984259,1.32e-08
+sae_last_dict4096,family,Escherichia coli,piperacillin/tazobactam,302,4096,0.027705,0.0199634,2.75042,-148.331,-2.13235,0.00149867,0.00265241,0.984259,2.8e-08
+sae_last_dict4096,family_era_matched,Escherichia coli,ertapenem,75,4096,0.00725514,0.00474778,4.97579,-1.46657,0.896126,0.00368395,0.00118732,0.984259,1.11e-08
+sae_last_dict4096,family_era_matched,Escherichia coli,piperacillin/tazobactam,302,4096,0.0282866,0.0205504,2.53886,-9.08322,0.942489,0.00681493,0.00163431,0.984259,4.69e-08
+sae_last_dict4096,family_era_matched_shv,Escherichia coli,cefotaxime,100,4096,0.564442,0.474593,1.19633,-769.39,0.162264,0.0171655,0.0157112,0.997946,1.07e-06
+sae_last_dict4096,family_era_matched_shv,Escherichia coli,ceftazidime,100,4096,0.275348,0.275348,2.32599,-245.494,-0.0127913,0.0170443,0.0171529,0.997946,8.46e-07
+sae_last_dict4096,family_era_matched_tem,Escherichia coli,aztreonam,377,4096,0.0542913,0.0402213,0.456291,-447.764,0.0663904,0.00191956,0.00185474,0.992462,1.01e-07
+sae_last_dict4096,family_era_matched_tem,Escherichia coli,piperacillin/tazobactam,1980,4096,0.0747583,0.0457465,3.71567,-420.504,0.158946,0.00224999,0.00206345,0.992462,4.2e-08
+sae_last_dict32768,family,Escherichia coli,ampicillin,253,32768,0.0607296,0.0419046,3.82429,-4.40307,0.820382,0.0214255,0.0090804,,2.74e-07
+sae_last_dict32768,family,Escherichia coli,ertapenem,75,32768,0.00487926,0.00206401,5.39892,0.239557,0.882126,0.00391224,0.00134318,,5.08e-08
+sae_last_dict32768,family,Escherichia coli,piperacillin/tazobactam,302,32768,0.0280047,0.0171465,2.75042,-103.371,-3.08684,0.00149867,0.0030297,,1.09e-07
+sae_last_dict32768,family_era_matched,Escherichia coli,ertapenem,75,32768,0.00453157,0.00192709,4.97579,0.258456,0.886028,0.00368395,0.00124369,,4.93e-08
+sae_last_dict32768,family_era_matched,Escherichia coli,piperacillin/tazobactam,302,32768,0.0250889,0.0147957,2.53886,-4.90123,0.898365,0.00681493,0.00217262,,1.75e-07
+sae_last_dict32768,family_era_matched_shv,Escherichia coli,cefotaxime,100,32768,0.448451,0.365763,1.19633,-456.457,0.268837,0.0171655,0.0146779,,2.56e-06
+sae_last_dict32768,family_era_matched_shv,Escherichia coli,ceftazidime,100,32768,0.224542,0.224542,2.32599,-160.983,-0.0142358,0.0170443,0.0171652,,1.49e-06
+sae_last_dict32768,family_era_matched_tem,Escherichia coli,aztreonam,377,32768,0.042505,0.0301067,0.456291,-251.53,0.368151,0.00191956,0.00152584,,1.85e-07
+sae_last_dict32768,family_era_matched_tem,Escherichia coli,piperacillin/tazobactam,1980,32768,0.0528022,0.0393409,3.71567,-310.021,0.538919,0.00224999,0.00152781,,8.01e-08

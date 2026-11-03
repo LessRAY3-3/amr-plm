@@ -292,6 +292,13 @@
 10. **KPC 轨迹表编号制**：`mutation` = 论文 Ambler（如 D179Y）、
    `position_precursor` = sequential（如 178）；raw 金标/site/wt 三件仅存
    win4070，manifest 旧行保留为权威（不在本机重算 raw 金标 hash）。
+11. **LoRA-6B stretch 档已终止（2026-11-04 用户砍范围决策）**：G4 五档门判
+    已于 2026-10-31 验收（tier5=multitask 口径，**不含 LoRA-6B**），无门判/
+    结论依赖此档；实测 ~2.5 天/job × 15 job 需数周 m3 机时，性价比不成立。
+    完成度 1/15 done（Kp×meropenem s42，early stop@9 best valid 0.9489@4）
+    + s43 partial（epoch 7，best 0.9437@4）；**留档不作任何统计推断**
+    （单 seed 不构成 3-seed 契约）。产物不删，marker 契约幂等可补跑——见
+    `results/ft_lora6b/TERMINATED.md`（m3 与 m4air 各一份）。
 
 ## 遗留小事（可不动）
 

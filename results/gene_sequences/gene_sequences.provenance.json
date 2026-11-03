@@ -1,0 +1,62 @@
+{
+  "artifact": "data/processed/gene_sequences.fa",
+  "produced_utc": "2026-11-02T12:50:24Z",
+  "machine": {
+    "host": "lessray-JiguangX-Series-GM6AQ7C",
+    "system": "Linux",
+    "release": "7.0.0-38-generic",
+    "machine": "x86_64",
+    "python": "3.12.15"
+  },
+  "script": {
+    "name": "35_extract_gene_sequences.py",
+    "path": "/home/lessray/amr-plm/scripts/35_extract_gene_sequences.py",
+    "sha256": "240ce9d4041a693bfed7249f02ef147a26ea6276b474313cb4d826eb1c7f3698"
+  },
+  "inputs": {
+    "inventory": {
+      "path": "data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+      "rows": 102625
+    },
+    "labels": {
+      "path": "data/processed/audit_v3/labels_genome_drug.csv",
+      "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+      "genomes": 13502
+    },
+    "raw_dir": "/home/lessray/bvbrc_assemblies",
+    "assemblies": 13502,
+    "reports": 22866
+  },
+  "rule": {
+    "selection": "call_kind == bla_protein AND feature_eligible == true AND genome_id in labels",
+    "join": "raw report row with identical (Contig id, Start, Stop, Element symbol)",
+    "coordinates": "1-based inclusive on the assembly contig; minus strand reverse-complemented",
+    "translation": "NCBI table 11 (bacterial); no internal stop tolerated; terminal stop dropped",
+    "cross_check": "translated length == report 'Target length' (hard gate)",
+    "keys": "sequence_id = genome_id|contig|start|stop|gene_symbol (16\u53f7 pooled_kmer contract)",
+    "substitution": "none \u2014 failed loci are listed in gene_sequences_excluded.csv"
+  },
+  "counts": {
+    "loci_selected": 19701,
+    "genomes_selected": 9486,
+    "loci_ok": 19698,
+    "loci_excluded": 3,
+    "excluded_by_status": {
+      "translate_failed": 3
+    },
+    "proteins_written": 19698,
+    "unique_protein_sequences": 405,
+    "unique_protein_sha256": 405,
+    "aa_length_min": 246,
+    "aa_length_max": 390,
+    "genomes_with_any_extraction": 9485
+  },
+  "hashes": {
+    "fasta_sha256": "cae21a648e8f898c4970c50363c37935dea3e9b7e0bb3d0e3a729d8f923d032f",
+    "nt_fasta_sha256": "b10140e76ca69ed4ca2d06183a136bc6ae1334a2971b06959797fb81c5027a12",
+    "manifest_sha256": "095fd1999f982084ee61d98ef7548bad2f54585ced60213f163e67e94dd02454",
+    "excluded_sha256": "23e76b2b87d078fab36e6dd79eb36634b6accc37e564727a351b6c76a52d1e13",
+    "completion_sha256": "53afff0009f3b30f90959ab4501d9ed0f7782f11a05c36a1c03d46ec3191cbe9"
+  }
+}

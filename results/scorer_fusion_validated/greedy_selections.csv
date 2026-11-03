@@ -1,0 +1,11 @@
+outer_fold,n_train_sites,selected,selected_cols,inner_oof_criterion
+0,263,esmc-6b+prosst-2048,"[""esmc-6b"", ""prosst-2048""]",0.762325
+1,263,esmc-6b+prosst-2048,"[""esmc-6b"", ""prosst-2048""]",0.763066
+2,263,esmc-6b+prosst-2048,"[""esmc-6b"", ""prosst-2048""]",0.762601
+3,264,esmc-6b+prosst-2048,"[""esmc-6b"", ""prosst-2048""]",0.760916
+4,264,esmc-6b+prosst-2048,"[""esmc-6b"", ""prosst-2048""]",0.762885
+5,264,esmc-6b,"[""esmc-6b""]",0.817949
+6,264,esmc-6b+prosst-2048,"[""esmc-6b"", ""prosst-2048""]",0.754516
+7,264,esmc-6b+prosst-2048,"[""esmc-6b"", ""prosst-2048""]",0.749125
+8,264,esmc-6b+prosst-2048,"[""esmc-6b"", ""prosst-2048""]",0.758081
+9,264,esmc-6b+prosst-2048,"[""esmc-6b"", ""prosst-2048""]",0.756802
