@@ -1,0 +1,525 @@
+{
+  "seed": 42,
+  "n_boot": 10000,
+  "model": "logreg",
+  "arm_level": {
+    "div_supply_all__n_credible_flips": {
+      "n": 20,
+      "rho": 0.5462,
+      "p": 0.0127,
+      "boot_p": 0.011,
+      "ci_lo": 0.1242,
+      "ci_hi": 0.7895,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.444,
+      "n_boot": 10000,
+      "n_degenerate_draws": 126,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "div_supply_all__n_flips": {
+      "n": 20,
+      "rho": 0.4922,
+      "p": 0.0275,
+      "boot_p": 0.0253,
+      "ci_lo": 0.0624,
+      "ci_hi": 0.8034,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.444,
+      "n_boot": 10000,
+      "n_degenerate_draws": 1,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "div_supply_all__max_delta_ci_lo": {
+      "n": 20,
+      "rho": 0.1567,
+      "p": 0.5093,
+      "boot_p": 0.5084,
+      "ci_lo": -0.2996,
+      "ci_hi": 0.605,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.444,
+      "n_boot": 10000,
+      "n_degenerate_draws": 0,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "div_supply_all__median_delta_auroc": {
+      "n": 20,
+      "rho": -0.1774,
+      "p": 0.4542,
+      "boot_p": 0.454,
+      "ci_lo": -0.5575,
+      "ci_hi": 0.2549,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.444,
+      "n_boot": 10000,
+      "n_degenerate_draws": 0,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "div_supply_test__n_credible_flips": {
+      "n": 20,
+      "rho": 0.652,
+      "p": 0.0018,
+      "boot_p": 0.0011,
+      "ci_lo": 0.3083,
+      "ci_hi": 0.8456,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.444,
+      "n_boot": 10000,
+      "n_degenerate_draws": 99,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "div_supply_test__n_flips": {
+      "n": 20,
+      "rho": 0.6286,
+      "p": 0.003,
+      "boot_p": 0.0048,
+      "ci_lo": 0.2552,
+      "ci_hi": 0.8545,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.444,
+      "n_boot": 10000,
+      "n_degenerate_draws": 0,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "div_supply_test__max_delta_ci_lo": {
+      "n": 20,
+      "rho": 0.2893,
+      "p": 0.216,
+      "boot_p": 0.2252,
+      "ci_lo": -0.1498,
+      "ci_hi": 0.6517,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.444,
+      "n_boot": 10000,
+      "n_degenerate_draws": 0,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "div_supply_test__median_delta_auroc": {
+      "n": 20,
+      "rho": -0.1065,
+      "p": 0.655,
+      "boot_p": 0.6493,
+      "ci_lo": -0.5113,
+      "ci_hi": 0.3183,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.444,
+      "n_boot": 10000,
+      "n_degenerate_draws": 0,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "n_vec_arm__n_credible_flips": {
+      "n": 20,
+      "rho": 0.6408,
+      "p": 0.0023,
+      "boot_p": 0.0011,
+      "ci_lo": 0.2509,
+      "ci_hi": 0.8402,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.444,
+      "n_boot": 10000,
+      "n_degenerate_draws": 113,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "n_vec_arm__n_flips": {
+      "n": 20,
+      "rho": 0.617,
+      "p": 0.0038,
+      "boot_p": 0.0051,
+      "ci_lo": 0.2348,
+      "ci_hi": 0.8508,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.444,
+      "n_boot": 10000,
+      "n_degenerate_draws": 1,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "n_vec_arm__max_delta_ci_lo": {
+      "n": 20,
+      "rho": 0.2949,
+      "p": 0.2069,
+      "boot_p": 0.2052,
+      "ci_lo": -0.1352,
+      "ci_hi": 0.6556,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.444,
+      "n_boot": 10000,
+      "n_degenerate_draws": 0,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "n_vec_arm__median_delta_auroc": {
+      "n": 20,
+      "rho": -0.1155,
+      "p": 0.6279,
+      "boot_p": 0.6288,
+      "ci_lo": -0.5153,
+      "ci_hi": 0.3061,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.444,
+      "n_boot": 10000,
+      "n_degenerate_draws": 0,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    }
+  },
+  "cell_level": {
+    "n_vec_cell__delta_auroc": {
+      "n": 69,
+      "rho": -0.0883,
+      "p": 0.4707,
+      "boot_p": 0.4706,
+      "ci_lo": -0.3166,
+      "ci_hi": 0.1407,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.237,
+      "n_boot": 10000,
+      "n_degenerate_draws": 0,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "n_vec_cell__delta_ci_lo": {
+      "n": 69,
+      "rho": 0.0312,
+      "p": 0.7994,
+      "boot_p": 0.798,
+      "ci_lo": -0.1783,
+      "ci_hi": 0.2466,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.237,
+      "n_boot": 10000,
+      "n_degenerate_draws": 0,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    }
+  },
+  "power": {
+    "n_arms_total": 22,
+    "n_arms_evaluable": 20,
+    "n_arms_not_evaluable": [
+      "fq_era_matched_oqxa",
+      "fq_era_matched_qnra1"
+    ],
+    "n_cells_ok": 69,
+    "n_cells_ok_above_gate": 49,
+    "minimum_detectable_abs_rho": {
+      "arms": 0.444,
+      "cells": 0.237
+    },
+    "statement": "arm-level rank tests run on n=20 evaluable arms (arms with no OK cell are NOT_EVALUABLE and excluded from correlation rows, never zero-filled); descriptive, not pre-registered, no multiplicity correction; at this n only a very large |rho| would clear alpha=0.05, so the absence of a monotone signal is not evidence of no mechanism"
+  },
+  "mechanical_gate": {
+    "equivalence_verified": "every OK cell satisfies n_vec_cell == 1 iff auroc_embedding == 0.5",
+    "n_degenerate_cells": 20,
+    "n_degenerate_credible_flips": 0,
+    "n_degenerate_nominal_flips": 3,
+    "n_nondegenerate_cells": 49,
+    "n_nondegenerate_credible_flips": 6,
+    "n_arms_degenerate_at_arm_level": 7,
+    "exact_one_sided_p_vs_uniform": 0.116651,
+    "exact_p_interpretation": "descriptive association test only: with 20 of 69 OK cells degenerate and just 6 credible flips overall, the probability that all of them miss the degenerate stratum by chance is not small, so this p does NOT carry the necessity claim. The necessity is deterministic: at n_vec_cell == 1 the embedding channel is a constant vector, AUROC_embedding is exactly 0.5 in every one of these cells (verified, zero exceptions), and a credible flip needs delta_ci_lo > 0, which then requires the presence baseline to be significantly BELOW 0.5 -- i.e. a worse-than-random baseline, not a rescue",
+    "credible_rate_above_gate": {
+      "k": 6,
+      "n": 49,
+      "rate": 0.1224,
+      "ci_lo": 0.0573,
+      "ci_hi": 0.2424
+    },
+    "n_vec_eq_2_cells": 11,
+    "n_vec_eq_2_credible_flips": 1,
+    "credible_flip_n_vec_cells": [
+      2,
+      11,
+      3,
+      3,
+      10,
+      21
+    ],
+    "min_n_vec_cell_with_credible_flip": 2,
+    "max_n_vec_cell_with_credible_flip": 21,
+    "max_n_vec_cell_without_credible_flip": 48
+  },
+  "threshold_interval": {
+    "condition": "credible_flip requires n_vec_cell >= 2",
+    "lower_bound_excluded": 1,
+    "lowest_diversity_observed_with_rescue": 2,
+    "highest_diversity_observed_without_rescue": 48,
+    "shape": "step, not slope: 0/20 degenerate cells and 1/11 cells at exactly n_vec_cell=2 rescue; above the gate the rescue rate is a low plateau (see credible_rate_above_gate) that does not rise with diversity",
+    "non_monotone_above_gate": true,
+    "witness": {
+      "highest_above_gate_n_vec_cell": 48,
+      "credible_flips_at_that_level": 0
+    }
+  },
+  "arm_level_within_domain": {
+    "bla": {
+      "div_supply_all__n_credible_flips": {
+        "n": 3,
+        "rho": null,
+        "p": null,
+        "boot_p": null,
+        "ci_lo": null,
+        "ci_hi": null,
+        "method": "not computed",
+        "note": "fewer than 4 paired points or a constant axis"
+      },
+      "div_supply_test__n_credible_flips": {
+        "n": 3,
+        "rho": null,
+        "p": null,
+        "boot_p": null,
+        "ci_lo": null,
+        "ci_hi": null,
+        "method": "not computed",
+        "note": "fewer than 4 paired points or a constant axis"
+      },
+      "n_vec_arm__n_credible_flips": {
+        "n": 3,
+        "rho": null,
+        "p": null,
+        "boot_p": null,
+        "ci_lo": null,
+        "ci_hi": null,
+        "method": "not computed",
+        "note": "fewer than 4 paired points or a constant axis"
+      }
+    },
+    "nonbla": {
+      "div_supply_all__n_credible_flips": {
+        "n": 17,
+        "rho": 0.1284,
+        "p": 0.6232,
+        "boot_p": 0.6477,
+        "ci_lo": 0.0,
+        "ci_hi": 0.3471,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.482,
+        "n_boot": 10000,
+        "n_degenerate_draws": 3672,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "div_supply_test__n_credible_flips": {
+        "n": 17,
+        "rho": 0.2632,
+        "p": 0.3074,
+        "boot_p": 0.5861,
+        "ci_lo": 0.0,
+        "ci_hi": 0.5479,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.482,
+        "n_boot": 10000,
+        "n_degenerate_draws": 3574,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "n_vec_arm__n_credible_flips": {
+        "n": 17,
+        "rho": 0.2361,
+        "p": 0.3616,
+        "boot_p": 0.6414,
+        "ci_lo": 0.0,
+        "ci_hi": 0.5214,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.482,
+        "n_boot": 10000,
+        "n_degenerate_draws": 3587,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      }
+    }
+  },
+  "domain_confound": {
+    "pooled": {
+      "n": 20,
+      "rho": 0.6408,
+      "ci": [
+        0.2509,
+        0.8402
+      ],
+      "p": 0.0023
+    },
+    "within_nonbla": {
+      "n": 17,
+      "rho": 0.2361,
+      "ci": [
+        0.0,
+        0.5214
+      ],
+      "p": 0.3616
+    },
+    "bla_arms_included": [
+      "family_era_matched",
+      "family_era_matched_shv",
+      "family_era_matched_tem"
+    ],
+    "statement": "the pooled arm-level dose-response (rho=0.6408, 95% CI [0.2509, 0.8402], p=0.0023) is carried by the contrast between the 3 bla anchors (n_vec_arm 14-51, 5 credible flips) and the non-bla arms (n_vec_arm 1-10, 1 credible flips). Within the 17 evaluable non-bla arms the same statistic is rho=0.2361 (95% CI [0.0, 0.5214], p=0.3616), i.e. not separable from zero. Diversity therefore behaves as a hard gate plus a between-domain step, not as a continuous dose inside one drug space"
+  },
+  "plateau": {
+    "arms_above_gate": 14,
+    "rho_div_supply_all_vs_credible_flips_above_gate": {
+      "n": 14,
+      "rho": 0.5266,
+      "p": 0.053,
+      "boot_p": 0.059,
+      "ci_lo": -0.0037,
+      "ci_hi": 0.827,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.532,
+      "n_boot": 10000,
+      "n_degenerate_draws": 83,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "rho_div_supply_test_vs_credible_flips_above_gate": {
+      "n": 14,
+      "rho": 0.7071,
+      "p": 0.0047,
+      "boot_p": 0.009,
+      "ci_lo": 0.2372,
+      "ci_hi": 0.9142,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.532,
+      "n_boot": 10000,
+      "n_degenerate_draws": 92,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "rho_n_vec_arm_vs_credible_flips_above_gate": {
+      "n": 14,
+      "rho": 0.6864,
+      "p": 0.0067,
+      "boot_p": 0.0074,
+      "ci_lo": 0.1951,
+      "ci_hi": 0.9034,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.532,
+      "n_boot": 10000,
+      "n_degenerate_draws": 90,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "rho_n_vec_cell_vs_delta_auroc_above_gate": {
+      "n": 49,
+      "rho": 0.0235,
+      "p": 0.8728,
+      "boot_p": 0.8682,
+      "ci_lo": -0.2587,
+      "ci_hi": 0.2994,
+      "boot_reproducible": true,
+      "detectable_abs_rho_at_alpha05": 0.282,
+      "n_boot": 10000,
+      "n_degenerate_draws": 0,
+      "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+      "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+      "note": "no multiplicity correction"
+    },
+    "counterexamples": {
+      "highest_supply_no_rescue": [
+        {
+          "arm": "sul_dfr_era_matched_sul1",
+          "domain": "nonbla",
+          "div_supply_all": 52,
+          "n_vec_arm": 9,
+          "n_credible_flips": 0
+        },
+        {
+          "arm": "amg_era_matched_aada1",
+          "domain": "nonbla",
+          "div_supply_all": 35,
+          "n_vec_arm": 10,
+          "n_credible_flips": 0
+        }
+      ],
+      "with_rescue_sorted_by_supply": [
+        {
+          "arm": "amg_era_matched_aac-3-iie",
+          "domain": "nonbla",
+          "div_supply_all": 12,
+          "n_vec_arm": 4,
+          "n_credible_flips": 1
+        },
+        {
+          "arm": "family_era_matched_tem",
+          "domain": "bla",
+          "div_supply_all": 40,
+          "n_vec_arm": 22,
+          "n_credible_flips": 2
+        },
+        {
+          "arm": "family_era_matched",
+          "domain": "bla",
+          "div_supply_all": 47,
+          "n_vec_arm": 14,
+          "n_credible_flips": 1
+        },
+        {
+          "arm": "family_era_matched_shv",
+          "domain": "bla",
+          "div_supply_all": 80,
+          "n_vec_arm": 51,
+          "n_credible_flips": 2
+        }
+      ]
+    }
+  },
+  "domain_split": {
+    "bla": {
+      "n_arms": 3,
+      "n_cells": 25,
+      "n_cells_degenerate": 2,
+      "n_credible_flips": 5,
+      "n_vec_arm_range": [
+        14,
+        51
+      ],
+      "div_supply_all_range": [
+        40,
+        80
+      ]
+    },
+    "nonbla": {
+      "n_arms": 17,
+      "n_cells": 44,
+      "n_cells_degenerate": 18,
+      "n_credible_flips": 1,
+      "n_vec_arm_range": [
+        1,
+        10
+      ],
+      "div_supply_all_range": [
+        1,
+        52
+      ]
+    }
+  }
+}

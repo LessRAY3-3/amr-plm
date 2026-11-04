@@ -1,0 +1,15 @@
+split,space,holdout_family,n_train_rows,n_test_rows,year_tvd,train_year_min,train_year_max,test_year_min,test_year_max,frac_test_mass_in_train_support,frac_train_mass_in_test_support,n_train_missing_year,n_test_missing_year
+sul_dfr_era_matched_dfra1,sul_dfr,dfrA1,363,81,0.0,2003,2017,2003,2017,1.0,1.0,0,0
+sul_dfr_era_matched_dfra17,sul_dfr,dfrA17,137,27,0.0,2004,2019,2004,2019,1.0,1.0,0,0
+sul_dfr_era_matched_dfra5,sul_dfr,dfrA5,66,13,0.0,2003,2017,2003,2017,1.0,1.0,0,0
+sul_dfr_era_matched_sul3,sul_dfr,sul3,205,46,0.00956556396970903,2006,2021,2006,2021,1.0,1.0,0,0
+amg_era_matched_aac-3-iid,amg,aac(3)-IId,762,157,0.0,1999,2017,1999,2017,1.0,1.0,0,0
+amg_era_matched_aac-6-ib,amg,aac(6')-Ib,499,124,0.0,2007,2017,2007,2017,1.0,1.0,0,0
+amg_era_matched_aac-6-ib-cr5,amg,aac(6')-Ib-cr5,514,147,0.0,2003,2018,2003,2018,1.0,1.0,0,0
+amg_era_matched_aada1,amg,aadA1,3047,580,0.04925887224737799,1999,2021,1999,2021,1.0,1.0,0,0
+amg_era_matched_aada2,amg,aadA2,1238,343,0.0025542152791510177,1998,2021,1998,2021,1.0,1.0,0,0
+amg_era_matched_aada5,amg,aadA5,1210,256,0.0,1999,2017,1999,2017,1.0,1.0,0,0
+amg_era_matched_ant-2-ia,amg,ant(2'')-Ia,237,46,0.0,2012,2017,2012,2017,1.0,1.0,0,0
+fq_era_matched_aac-6-ib-cr5,fq,aac(6')-Ib-cr5,2057,570,0.21609460432354602,2001,2020,2001,2020,1.0,1.0,0,0
+fq_era_matched_oqxa,fq,oqxA,234,61,0.0,2005,2020,2005,2020,1.0,1.0,0,0
+fq_era_matched_qnra1,fq,qnrA1,120,14,0.0605296343001261,2002,2014,2002,2014,1.0,1.0,0,0

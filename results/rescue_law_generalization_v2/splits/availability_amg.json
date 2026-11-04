@@ -1,0 +1,212 @@
+{
+  "generated_by": "scripts/41_nonbla_holdout_splits_v2.py",
+  "space": "amg",
+  "labels_file": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/labels_amg_extractable_genome_drug.csv",
+  "labels_sha256": "88a3b57dafc96fe3ec684ee63220907380f26ad8ce26de2947f6c3ef3a409e42",
+  "year_cap_ratio": 5.0,
+  "splits": {
+    "aac(3)-IId": {
+      "split": "amg_era_matched_aac-3-iid",
+      "holdout_symbol": "aac(3)-IId",
+      "space": "amg",
+      "status": "READY",
+      "n_train_rows": 762,
+      "n_test_rows": 157,
+      "n_excluded_rows": 12392,
+      "n_train_families": 75,
+      "npz_sha256": "98c3898200f5f6326c77cd4cacdf4d3a6ae53217fb919aaf07ecb33567a31994",
+      "json_sha256": "8efc27c7264816774990b2a3c386125edf13474c965ef207acd0f0e7d32f1f7e",
+      "n_train_candidate": 6145,
+      "n_test_candidate": 95,
+      "n_train_final": 450,
+      "n_test_final": 90,
+      "era_window": [
+        1999,
+        2017
+      ],
+      "year_tvd_final": 0.0,
+      "year_support_dropped_train_genomes": 365,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 95,
+      "n_feasible_cells_v1": 2,
+      "feasible_cells_v1": [
+        "Klebsiella pneumoniae x gentamicin",
+        "Klebsiella pneumoniae x tobramycin"
+      ]
+    },
+    "aac(6')-Ib": {
+      "split": "amg_era_matched_aac-6-ib",
+      "holdout_symbol": "aac(6')-Ib",
+      "space": "amg",
+      "status": "READY",
+      "n_train_rows": 499,
+      "n_test_rows": 124,
+      "n_excluded_rows": 12688,
+      "n_train_families": 75,
+      "npz_sha256": "ec79957062a24a680d97f3731d3b0c4600ceb31c5c249d81effc02d580ab8796",
+      "json_sha256": "e238a3859e429a305e77b7a417dfb22339ff5eb12475783729843633f49a0360",
+      "n_train_candidate": 6180,
+      "n_test_candidate": 52,
+      "n_train_final": 260,
+      "n_test_final": 52,
+      "era_window": [
+        2007,
+        2017
+      ],
+      "year_tvd_final": 0.0,
+      "year_support_dropped_train_genomes": 778,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 52,
+      "n_feasible_cells_v1": 3,
+      "feasible_cells_v1": [
+        "Klebsiella pneumoniae x amikacin",
+        "Klebsiella pneumoniae x gentamicin",
+        "Klebsiella pneumoniae x tobramycin"
+      ]
+    },
+    "aac(6')-Ib-cr5": {
+      "split": "amg_era_matched_aac-6-ib-cr5",
+      "holdout_symbol": "aac(6')-Ib-cr5",
+      "space": "amg",
+      "status": "READY",
+      "n_train_rows": 514,
+      "n_test_rows": 147,
+      "n_excluded_rows": 12650,
+      "n_train_families": 75,
+      "npz_sha256": "1b8623df8665b9316d18459a51dcde266518524ff5e0c6246982e3fe1e70035e",
+      "json_sha256": "9e8d5c2ffa266e23bbf99611eb6b75921583824d4d3ee5b4c325f097234ec62e",
+      "n_train_candidate": 5112,
+      "n_test_candidate": 78,
+      "n_train_final": 360,
+      "n_test_final": 72,
+      "era_window": [
+        2003,
+        2018
+      ],
+      "year_tvd_final": 0.0,
+      "year_support_dropped_train_genomes": 242,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 78,
+      "n_feasible_cells_v1": 2,
+      "feasible_cells_v1": [
+        "Klebsiella pneumoniae x amikacin",
+        "Klebsiella pneumoniae x gentamicin"
+      ]
+    },
+    "aadA1": {
+      "split": "amg_era_matched_aada1",
+      "holdout_symbol": "aadA1",
+      "space": "amg",
+      "status": "READY",
+      "n_train_rows": 3047,
+      "n_test_rows": 580,
+      "n_excluded_rows": 9684,
+      "n_train_families": 75,
+      "npz_sha256": "a8719eb9f2f5cabe033a762047466ef97e5b8c25da4c14d319f358d5625cb6aa",
+      "json_sha256": "44e23d5f743949d513661283c32abed0fdecddd38b8dcfe654ccfde5941cf4c3",
+      "n_train_candidate": 5542,
+      "n_test_candidate": 416,
+      "n_train_final": 1914,
+      "n_test_final": 405,
+      "era_window": [
+        1999,
+        2021
+      ],
+      "year_tvd_final": 0.04925887224737799,
+      "year_support_dropped_train_genomes": 16,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 416,
+      "n_feasible_cells_v1": 2,
+      "feasible_cells_v1": [
+        "Escherichia coli x gentamicin",
+        "Escherichia coli x tobramycin"
+      ]
+    },
+    "aadA2": {
+      "split": "amg_era_matched_aada2",
+      "holdout_symbol": "aadA2",
+      "space": "amg",
+      "status": "READY",
+      "n_train_rows": 1238,
+      "n_test_rows": 343,
+      "n_excluded_rows": 11730,
+      "n_train_families": 75,
+      "npz_sha256": "69e988b72b6dcf67f6738aa105f0fe344baccd4bfb6aa5608533deb3600d9980",
+      "json_sha256": "23c7d7327cab9193121e1ad4c5456d48f11d086c8738c46c26f64ae37b2c21cd",
+      "n_train_candidate": 5502,
+      "n_test_candidate": 162,
+      "n_train_final": 778,
+      "n_test_final": 156,
+      "era_window": [
+        1998,
+        2021
+      ],
+      "year_tvd_final": 0.0025542152791510177,
+      "year_support_dropped_train_genomes": 297,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 162,
+      "n_feasible_cells_v1": 3,
+      "feasible_cells_v1": [
+        "Klebsiella pneumoniae x amikacin",
+        "Klebsiella pneumoniae x gentamicin",
+        "Klebsiella pneumoniae x tobramycin"
+      ]
+    },
+    "aadA5": {
+      "split": "amg_era_matched_aada5",
+      "holdout_symbol": "aadA5",
+      "space": "amg",
+      "status": "READY",
+      "n_train_rows": 1210,
+      "n_test_rows": 256,
+      "n_excluded_rows": 11845,
+      "n_train_families": 75,
+      "npz_sha256": "d4ea7af8c39906a91253383402b0b37bf882475c38b4342c93f7747302e5877e",
+      "json_sha256": "1c35d64bfcea2053676504ae34373b4ee46aee778b0a3c64891f84d2ed47689c",
+      "n_train_candidate": 5751,
+      "n_test_candidate": 160,
+      "n_train_final": 785,
+      "n_test_final": 157,
+      "era_window": [
+        1999,
+        2017
+      ],
+      "year_tvd_final": 0.0,
+      "year_support_dropped_train_genomes": 37,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 160,
+      "n_feasible_cells_v1": 1,
+      "feasible_cells_v1": [
+        "Escherichia coli x tobramycin"
+      ]
+    },
+    "ant(2'')-Ia": {
+      "split": "amg_era_matched_ant-2-ia",
+      "holdout_symbol": "ant(2'')-Ia",
+      "space": "amg",
+      "status": "READY",
+      "n_train_rows": 237,
+      "n_test_rows": 46,
+      "n_excluded_rows": 13028,
+      "n_train_families": 75,
+      "npz_sha256": "cf9cb06da923112615ffc936c1fe9415e3bf516c25bb2f8d4a563f1113249f6f",
+      "json_sha256": "dcb430cc9b6f6d97783f0ed87c58b1208b60fc0bf1e0518838b9ebff7659ddfd",
+      "n_train_candidate": 6739,
+      "n_test_candidate": 36,
+      "n_train_final": 130,
+      "n_test_final": 26,
+      "era_window": [
+        2012,
+        2017
+      ],
+      "year_tvd_final": 0.0,
+      "year_support_dropped_train_genomes": 1209,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 36,
+      "n_feasible_cells_v1": 1,
+      "feasible_cells_v1": [
+        "Klebsiella pneumoniae x gentamicin"
+      ]
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "generated_by": "scripts/41_nonbla_holdout_splits_v2.py",
+  "space": "sul_dfr",
+  "labels_file": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/labels_sul_dfr_extractable_genome_drug.csv",
+  "labels_sha256": "31de8815ea99a946e6a2db69a40be5e492bad59f881084e93b44790622cb5b50",
+  "year_cap_ratio": 5.0,
+  "splits": {
+    "dfrA1": {
+      "split": "sul_dfr_era_matched_dfra1",
+      "holdout_symbol": "dfrA1",
+      "space": "sul_dfr",
+      "status": "READY",
+      "n_train_rows": 363,
+      "n_test_rows": 81,
+      "n_excluded_rows": 5079,
+      "n_train_families": 36,
+      "npz_sha256": "4a78d0f5f64f7872dd4f148981a214ee0e7b9ffe4440ebf3df82ba1023272fa3",
+      "json_sha256": "7e1d89f8c61ff9a045ab0d31e8f747dfaba832d649d29977ff183847759f4d5b",
+      "n_train_candidate": 4670,
+      "n_test_candidate": 76,
+      "n_train_final": 360,
+      "n_test_final": 72,
+      "era_window": [
+        2003,
+        2017
+      ],
+      "year_tvd_final": 0.0,
+      "year_support_dropped_train_genomes": 32,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 76,
+      "n_feasible_cells_v1": 1,
+      "feasible_cells_v1": [
+        "Escherichia coli x trimethoprim/sulfamethoxazole"
+      ]
+    },
+    "dfrA17": {
+      "split": "sul_dfr_era_matched_dfra17",
+      "holdout_symbol": "dfrA17",
+      "space": "sul_dfr",
+      "status": "READY",
+      "n_train_rows": 137,
+      "n_test_rows": 27,
+      "n_excluded_rows": 5359,
+      "n_train_families": 36,
+      "npz_sha256": "7e12d39cb34af94ea6f599c795c4a18c01eb22883bc126e197b09fde08915a2f",
+      "json_sha256": "3ba1aedaa9ddf184650418be4a9e98cf4b840041b1345cb4a37c07e235b985f7",
+      "n_train_candidate": 4357,
+      "n_test_candidate": 27,
+      "n_train_final": 135,
+      "n_test_final": 27,
+      "era_window": [
+        2004,
+        2019
+      ],
+      "year_tvd_final": 0.0,
+      "year_support_dropped_train_genomes": 1786,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 27,
+      "n_feasible_cells_v1": 1,
+      "feasible_cells_v1": [
+        "Escherichia coli x trimethoprim/sulfamethoxazole"
+      ]
+    },
+    "dfrA5": {
+      "split": "sul_dfr_era_matched_dfra5",
+      "holdout_symbol": "dfrA5",
+      "space": "sul_dfr",
+      "status": "READY",
+      "n_train_rows": 66,
+      "n_test_rows": 13,
+      "n_excluded_rows": 5444,
+      "n_train_families": 36,
+      "npz_sha256": "6c1fb3b0614412952e3113c4a67aafe4910170d6b3b2de9f238039d8cc51fc19",
+      "json_sha256": "f6146e222b83fcb909f719e8472d5207c4313bd4e747b5ff6bd9ae30f09d8d8a",
+      "n_train_candidate": 4887,
+      "n_test_candidate": 13,
+      "n_train_final": 65,
+      "n_test_final": 13,
+      "era_window": [
+        2003,
+        2017
+      ],
+      "year_tvd_final": 0.0,
+      "year_support_dropped_train_genomes": 843,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 13,
+      "n_feasible_cells_v1": 1,
+      "feasible_cells_v1": [
+        "Escherichia coli x trimethoprim/sulfamethoxazole"
+      ]
+    },
+    "sul3": {
+      "split": "sul_dfr_era_matched_sul3",
+      "holdout_symbol": "sul3",
+      "space": "sul_dfr",
+      "status": "READY",
+      "n_train_rows": 205,
+      "n_test_rows": 46,
+      "n_excluded_rows": 5272,
+      "n_train_families": 36,
+      "npz_sha256": "0516bee9fc5850a55a311cb19a3bef3018cb3d27c44be8d1b3672f019c4400ab",
+      "json_sha256": "9a13c99825943e24edc52e822defcaeff1014d70eca54e105a7f934323ae752f",
+      "n_train_candidate": 4911,
+      "n_test_candidate": 40,
+      "n_train_final": 193,
+      "n_test_final": 39,
+      "era_window": [
+        2006,
+        2021
+      ],
+      "year_tvd_final": 0.00956556396970903,
+      "year_support_dropped_train_genomes": 719,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 40,
+      "n_feasible_cells_v1": 1,
+      "feasible_cells_v1": [
+        "Klebsiella pneumoniae x trimethoprim/sulfamethoxazole"
+      ]
+    }
+  }
+}

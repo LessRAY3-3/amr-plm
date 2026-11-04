@@ -1,0 +1,9 @@
+split,species,drug,model,field,m4,canonical,delta,note
+sul_dfr_era_matched_dfra14,Escherichia coli,trimethoprim/sulfamethoxazole,rf,delta_ci_hi,0.6785714285714285,0.1516969696969703,-0.5268744588744582,
+sul_dfr_era_matched_dfra14,Escherichia coli,trimethoprim/sulfamethoxazole,rf,auroc_embedding,0.6666666666666666,0.3333333333333333,-0.3333333333333333,
+sul_dfr_era_matched_dfra14,Escherichia coli,trimethoprim/sulfamethoxazole,rf,delta_auroc,0.2976190476190475,-0.0357142857142857,-0.3333333333333332,
+sul_dfr_era_matched_dfra14,Escherichia coli,trimethoprim/sulfamethoxazole,rf,delta_ci_lo,-0.15625,-0.2450980392156862,-0.08884803921568621,
+sul_dfr_era_matched_sul2,Escherichia coli,trimethoprim/sulfamethoxazole,rf,delta_ci_hi,0.2901158789120303,0.2895528761073394,-0.0005630028046909041,
+sul_dfr_era_matched_sul2,Escherichia coli,trimethoprim/sulfamethoxazole,rf,auroc_presence,0.4168961201501877,0.4173967459324155,0.0005006257822278148,
+sul_dfr_era_matched_sul2,Escherichia coli,trimethoprim/sulfamethoxazole,rf,delta_auroc,0.0963704630788485,0.0958698372966207,-0.000500625782227801,
+sul_dfr_era_matched_sul2,Escherichia coli,trimethoprim/sulfamethoxazole,rf,delta_ci_lo,-0.1088613638361462,-0.1091510655680711,-0.000289701731924899,

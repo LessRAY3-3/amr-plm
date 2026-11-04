@@ -171,5 +171,8 @@
     "method_of_record": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/fusion_08_zs_veto_routing.py",
     "method_of_record_sha256": "4224da6d25e2a7b72212ca45bfb31053e1775ba887c9af102f81f50fe1274ba9"
   },
-  "elapsed_s": 135.1
+  "elapsed_s": 135.1,
+  "rf_canonical_status": "m4_local_stand_in; win4070 canonical rerun did not produce this dir (2026-11-04; see results/rf_canonical_v20261104/status/ and logs/rf_canonical_20261104/)",
+  "canonical_dir": "results/router_deployment_canonical",
+  "reconciliation": "results/rf_canonical_v20261104/RECONCILE_H2H3.md"
 }

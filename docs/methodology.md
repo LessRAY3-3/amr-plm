@@ -377,6 +377,94 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
 （面板口径）；SAE 四档固定配方（dict 4,096/32,768/1,024-L1×5/×15）。原"阶段
 4/5/6/8 填写"占位以此收口，不再保留待填标记。
 
+## Rescue line（A4/B4/C4/D4/H1–H4）：协议与产物
+
+> 本节登记救援链（二波/三波/H 线）的**方法学口径**，供 `docs/report_draft.md`
+> 4.7 与附录 C 的数字溯源；逐格产物在 `results/`。**本节为增量登记，不改上文任何
+> 门判**——H 线不属于 G0'–G5 决策门。
+
+### 切分
+
+- **`splits_early_warning/`（B4a/B4a.2 与 H3 回放）**：时间外推设计——train
+  `collection_year` ≤2009（1223 基因组，纯 TEM/SHV）、test 2010–2017（392 基因组，
+  纯 CTX-M），12,936 预警行（有 AST 4,773 / 无 AST 8,163）。**与主 time 折
+  （≤2017|2018–2023）不是同一折**：主折 presence 饱和（中位 0.975）、本折 presence
+  塌方——"没有 presence 塌方就没有救援空间"，两折方向不矛盾。
+- **era-matched 家族/SHV/TEM 臂（B4-2）**：按测试期配平训练期的家族/年代/谱系
+  组成，用于把"家族新颖"与"年代漂移"分离；另加 n_mut 轴作对照。
+- **非 bla 前瞻（H2）**：v1 五臂 + v2 十四臂 = **22 臂**（可评价 20 臂）；
+  每臂 = 靶家族基因 × 药物格 × 非 bla 域；**重采样以 genome 为单位
+  （`genome_id`，B=10,000）**——与主表 ANI99 簇级重采样不是同一口径，引用不得混用。
+- **谱系目录（B4b.2a/2b）**：按 BLDB 家族树 + 突变数 / 份额 / 均值贡献做**描述性
+  解剖**，不产推断统计，不单独用于判据。
+
+### 估计量
+
+- **Δ / flip / credible_flip**：定义与报告 4.7 一致；`credible_flip = flip ∧
+  reportable(ΔCI_lo>0) ∧ not train_fragile`，由同一实现产出（`verdict` 列随
+  配对表落盘），**写作侧不得重算**。
+- **bootstrap**：grouped paired bootstrap、**B=10,000**、测试单元按 `group_ids`
+  重采样、索引对齐断言、**不重训**；3-seed mean±std 为主读数，单 seed 只作诊断。
+- **reportable / train_fragile**：`reportable` = ΔCI_lo>0；`train_fragile` = 格内
+  train 侧阳性数低于最小计数门（判不可信、不进 credible 计数）；两字段与 verdict
+  同时落盘，禁止事后补判。
+
+### 双条件（H2 v2）
+
+- **`n_vec_cell`** = 该格测试侧**去重后的不同嵌入向量数**；机制闸
+  `n_vec_cell == 1 ⟹ AUROC ≡ 0.500` 实现为 **fail-closed 自检**（不满足即标
+  DEGENERATE、不参与可信计数），实测 69/69 零反例。
+- **剂量-响应**：格内去均值 OLS（Δ ~ log2(n_vec_cell)，格内去均值吸收格级基线），
+  **层内/臂内 bootstrap**给 ρ 的 CI；**cell 级 ρ 与 arm 级合并 ρ 分开报**，
+  非 bla 域单列——臂级剂量-响应不得外推为"越新颖越好"。
+- **阈值 (1, 2]** 为 as-executed 区间；反例（sul1 / SHV Kp-ceftazidime / oqxA）
+  随表留档，不得回避。
+
+### 路由 gate（A4.1，of record）
+
+- **融合**：`fusion_08`（presence / embedding / dllr 三族按 OOF 权重融合）+
+  **zs OOF 否决**：OOF 侧领先低于 margin（0.02）即否决融合、退回 presence 单臂。
+- **`DEFAULT_NO_OOF`**：OOF 缺失或单类时 fail-closed 退回 presence——该分支正是
+  两口径差（3 个结构性单类回退格）的根因，须显式披露。
+- **阈值存储**：fan/novelty 阈值存 `routing_params.jsonl`（repr 全精度），读取用
+  `float_precision="round_trip"` 并入 bundle 完整性校验；**禁止从 CSV 读回阈值**
+  （`t=1/7` 曾低 1 ULP 且严格不等式，导致 17 个基因组静默切错臂）。
+- **判据两口径**：**fail-closed**（终值口径；缺 OOF/单类即算回退）与
+  **CI 过零**（CI 不含 0 才算回退）**必须并列披露**，不得单报其一。
+- **排名预算**：每格每臂容量 `ceil(10%×n)`，附 `*_tie_frac_at_cut` 披露压线并列；
+  该口径仅用于**同格同容量两臂对照**，不得跨格比较。
+
+### 预注册协议（B4-2 / TEM 新轴）
+
+- **先冻结**：计划文件与评测代码 sha256（`*.sha256` sidecar）先写入再点火；跑后
+  出**偏差清单**，零偏差也须明文写"零实质偏差"。
+- **half1 面**：一半数据定臂/定方向，另一半做确认（同 cell 面、不同轴）；
+  **cell-level 非独立**据此如实标注，只用基因组级重采样给 CI。
+- **fail-closed 自检**：判据不满足即 FAIL / NOT_EVALUABLE，**不得改判据补跑**；
+  TEM 新轴 fail-closed 15/15 全 PASS、偏差零。
+
+### 部署回放（H3）
+
+- **工件 parity**：`deploy_report` 与 canonical route 逐格 AUROC 比对（**tol
+  1e-9**），另跑**六档漂移探针 72 项**；实测 15 项 max|Δ| = 0.00e+00、非跨机项
+  worst 5.55e-17。
+- **路由档**：NOVEL_DETECTED / STRUCTURAL_GAP / IN_DISTRIBUTION；结构缺口格
+  **照出分但不给可信分**（进清单、不进命中率聚合、不作决策依据）。
+- **canonical 缺口（blocked）**：H3 canonical 三次尝试未产出（drift 闸全过，
+  两次卡 artifact 同机复现闸，第三次主机失联），按红线不第四次点火；现有终值为
+  **m4 本地代跑**，rf 对 canonical B4a 含 **5.97e-3** 已知跨机漂移。
+- **bug 留档**：阈值读回精度 bug 与"固定 0.5 切割不报警"两个真 bug 的修复口径见
+  报告 4.7.7；两处修复均入 bundle 完整性校验。
+
+### SAE 承载归因（H4）
+
+- 9 个救援格 × 8 档词典（dict 4096/32768 + LAST 空间）；**T1** = 家族/谱系列在
+  词典轴上的显著性与 `q_within_arm`；**T2** = 探针跨档方向一致性；**T3** =
+  权重×字典中心化 R² 与 top-10 latent 正贡献质量占比。
+- 四档 gate 沿用原 SAE 判据——**全 NOT MET**；退化档恒 0.500 作为管道正确性信号；
+  同配方不 transfer 到 LAST 空间（cos 0.621/0.258 死字典；要扫 last-space 须按
+  MSE 重标 l1）。
+
 ## Statistics
 
 - **主结果一律 3-seed mean ± std**；**Δ 效应量 + paired bootstrap（B=10,000）
@@ -400,6 +488,13 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
 - **决策门（G0'–G5）结论必落 `experiments/LOG.md`**（newest first；每条含日期、
   问题、方法、headline 数字——没有就写 N/A、commit 短 hash、产出机器署名；跨机
   并行分别署名）。
+- **救援线引用纪律（2026-11-04）**：终值一律带 **canonical 出处 + fail-closed**，
+  **CI 过零口径并列披露**（A4.1 canonical 7/10 vs 10/10、A4 对照 6/10 vs 9/10）；
+  H3 部署回放**无 canonical**，引用须写明 **m4 本地代跑 + rf 5.97e-3 跨机漂移**；
+  H2 的 14 个新臂只扩检 logreg（rf/xgb 待补），**唯一非 bla 救援是 logreg 特有**；
+  **不得**引用 in-sample 融合 0.7628 为泛化增益（G3b 以 6B 单打 0.7578 为准）；
+  **不得**称"新颖即救援"（双条件是必要条件、非充分条件）；**不得**把 H 线写进
+  任何决策门终判。
 - **阴性结果如实报告，不改口径、不挑 seed**（项目人设）。
 
 ### 决策门状态（终判，2026-10-26 对齐；历史判读过程见 `experiments/LOG.md`）
@@ -428,6 +523,22 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
   runbook §6 与 LOG 2026-10-27）；旧跨家族 min-q 口径仅留历史。**四档原
   gate 全未过的科学结论不变**，显著关联计数不得写成 gate 通过或临床解释。
 - 本文件不预填任何未跑数字；历史"阶段 X 填写"占位已按上述现状收口。
+- **救援线产物与残留（2026-11-04）**：
+  - 已收口：二波/三波 family 折与跨家族复现（`results/multi_family_holdout/`、
+    `results/early_warning/`、`results/rescue_lineage/`）、H2 v1/v2
+    （`results/rescue_law_generalization/`、`results/rescue_law_generalization_v2/`）、
+    不可约三臂（`results/irreducibility/`）、TEM 新轴与 B4-2 盲测
+    （`results/prereg_confirm/`）、路由 of record **A4.1**（`results/router_deployment/`、
+    `results/rf_canonical_v20261102/RECONCILE_REPORT.md`，fail-closed 7/10）、H4
+    SAE 归因（阴性）。
+  - **blocked**：H3 部署回放的 canonical 未产出（三次尝试、红线不第四次点火），
+    现有终值 m4 本地代跑 + rf 5.97e-3 跨机漂移注记。
+  - **待补**：H2 v2 的 14 臂 rf/xgb 臂级判定；B4a.2 ≤2015 窗 Ec/ceftazidime/rf
+    一格敏感性（canonical 下 0.879→0.675、sig+→ns 的唯一跨机翻转）；LAST 空间
+    SAE 需按 MSE 重标 l1 才可扫。
+  - **已关闭**：E 线（E3/E2 LoRA-MLM 自适应）、融合三方案（朴素/A2/A3）、
+    **LoRA-6B（2026-11-04 终止，1/15 留档、不作推断）**；D 线封顶
+    （joint ProSST-tied 3/14，未破 indep 4/14）。
 
 ## License notes
 

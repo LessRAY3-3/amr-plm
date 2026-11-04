@@ -11,7 +11,7 @@
 
 **分析代码（占位，后补时更新）**：
 - 路径（计划预定）：`experiments/rescue_tem_newaxis_eval.py`
-- **代码 sha256（占位）**：`PENDING_CODE_SHA256`
+- **代码 sha256（实值，回填于确认前）**：`8d3382381f9a1a5d4ad3dd53553d0c72cd1d231d2b982c72face2c1fcd91935e`
 - 纯逻辑 helper 由 `tests/test_rescue_tem_newaxis.py` 以 subprocess
   `--self-check` 覆盖（不动 `test_ci_hygiene.py` 白名单）。
 
@@ -19,6 +19,17 @@
 - 初版（2026-11-02）：计划建立；代码未写，哈希占位 `PENDING_CODE_SHA256`。
   修订仅允许：① 填入真实 script sha256；② 脚本路径若变更则同步路径字段。
   **除此以外本计划不再修改。**
+- 修订1（2026-11-04，确认跑之前）：占位符 `PENDING_CODE_SHA256` 替换为脚本
+  实值 `8d3382381f9a1a5d4ad3dd53553d0c72cd1d231d2b982c72face2c1fcd91935e`；
+  脚本路径按计划预定不变。脚本定稿：`--self-check`（subprocess 双
+  hash-seed）通过；ruff（E4,E7,E9,F / line-length 100）在 .venv 与
+  .venv-ci 均通过；`tests/test_rescue_tem_newaxis.py` 在 .venv 与 .venv-ci
+  各 1 passed；CI 层 `.venv-ci/bin/pytest -q -m "not slow"` 693 passed /
+  7 skipped；`--mode preflight` 结构门 15/15 PASS（含 TEM 臂 9 个 OK 格
+  headline 复现 max|diff|=5.551e-17、rescue_contrib 重算一致性
+  1.110e-16）；run_confirm 写路径在仓内合成面 dry-run 端到端通过。
+  假设/判据/排除/数据面/bootstrap 推断设计零改动；确认半（half=1）的
+  结局-轴关联此前未被分析过。此后计划与脚本均不再修改。
 
 ---
 

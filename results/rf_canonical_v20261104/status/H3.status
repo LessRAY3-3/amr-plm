@@ -1,0 +1,7 @@
+S_ID="H3"
+S_STATE="RUNNING"
+S_RC="-"
+S_STARTED="2026-11-03T22:43:13Z"
+S_FINISHED="-"
+S_LOG="logs/rf_canonical_20261104/H3.log"
+S_DESC="H3 router_deployment_replay（同机锚点链树，bundle 本机重拟合）-> <chain>/results/router_deployment_canonical"

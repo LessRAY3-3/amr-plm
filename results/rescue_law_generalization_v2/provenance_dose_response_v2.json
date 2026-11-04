@@ -1,0 +1,762 @@
+{
+  "generated_by": "experiments/rescue_law_generalization_v2_dose_response.py",
+  "generated_at": "2026-11-04T01:14:08.170015+00:00",
+  "purpose": "H2 extension step 3: family-internal observed diversity vs rescue amplitude, over the 5 frozen v1 non-bla arms, the 14 new v2 non-bla arms and the 3 cited bla anchors",
+  "protocol": "inherits the 21\u53f7 protocol readouts (logreg primary, 3-seed mean, grouped paired bootstrap B=10000) from the v1/v2 eval products; adds no model fitting. Rank statistics: seed=42, bootstrap/permutation B=10000",
+  "model_scope": "logreg only for the 14 new v2 arms; rf/xgb still pending there. The five v1 arms plus the bla anchors DO have win4070 canonical three-model readouts (results/rescue_law_generalization_canonical/, reconciled in results/rf_canonical_v20261104/RECONCILE_H2H3.md: 90 cells, only 2 moved and all in rf, logreg/xgb zero drift, zero criterion flips), and those show the single non-bla rescue arm aac(3)-IIe as not_replicated under BOTH rf and xgb, so the one credible non-bla flip counted here is logreg-specific",
+  "diversity_measures": {
+    "div_supply_all": "distinct observed protein sequences of the held symbol in the whole corpus (non-bla: 37-call manifest protein_sha256 with status ok; bla: audit_v3 distinct allele_name, feature eligible -- DIFFERENT UNIT, not directly comparable)",
+    "div_supply_test": "the same count restricted to the arm's held-out genomes",
+    "n_vec_arm": "distinct genome-level embedding vectors among the arm's labelled held-out genomes",
+    "n_vec_cell": "the same count within one species x drug cell"
+  },
+  "rescue_measures": [
+    "n_credible_flips (cells with delta_ci_lo > 0)",
+    "n_flips",
+    "max_delta_ci_lo",
+    "median_delta_auroc",
+    "cell-level delta_auroc and delta_ci_lo"
+  ],
+  "write_scope": "reads the products above; writes only results/rescue_law_generalization_v2/dose_response_* and fig_dose_response_scatter.png",
+  "read_only_inputs": [
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/cross_domain_replication.csv",
+      "sha256": "a16de8808607725c981ff4ae9d632cb8874873034a6ca42873e0ff474ef7cf59"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/cross_domain_replication_v2.csv",
+      "sha256": "2391092e3e64a007daaa64b9f35e9fb57eab63de727078262e6d8372ef9f7366"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/work/nonbla_proteins_manifest.tsv",
+      "sha256": "cfdfcbe02bd927722719b7b9df13be0bdcc9cf29487d5bf3bc1797e8833d38bf"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+      "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+      "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+      "sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/era_matching_quality_nonbla.csv",
+      "sha256": "a82f4f526662fa50c303b78f702f30500cb78c1a6ed62926f1b0d9a1bcdee192"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/era_matching_quality_nonbla_v2.csv",
+      "sha256": "a2b08fb0f0579a3c12f066ce83ec300998a320c8a5278c581c8f07fbc202a5d6"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_era_matched/family_era_matched.csv",
+      "sha256": "66ff81b3f21ac2ada97226638f72bf8812762d67364ca4fb4fcfcabdd7da294a"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/multi_family_holdout/splits/family_era_matched_shv.csv",
+      "sha256": "4120f1220d29cbad2050731569f9942a4da201d711ad4c1d6a65d90c4b9f8612"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/multi_family_holdout/splits/family_era_matched_tem.csv",
+      "sha256": "ecf942a2af696c94be4772948a39eeda39e1f49f15dfc5dcc025e94745a4b5a7"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_sul_dfr_esmc600m.npz",
+      "sha256": "e25f4654bc1705330421b8094e5ad9a42a53c53119e6297081b17b01f4597b28"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_amg_esmc600m.npz",
+      "sha256": "b3976a5b53f533c119e7592726e4c2a9968b93ad8e909b2e6a83805602af3b19"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_fq_esmc600m.npz",
+      "sha256": "43ccd8624fd30266af70b0f778bc138f5b8db3fb9850706a13b22212b5eab403"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_sul_dfr_extractable_genome_drug.csv",
+      "sha256": "31de8815ea99a946e6a2db69a40be5e492bad59f881084e93b44790622cb5b50"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_amg_extractable_genome_drug.csv",
+      "sha256": "88a3b57dafc96fe3ec684ee63220907380f26ad8ce26de2947f6c3ef3a409e42"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/labels_fq_extractable_genome_drug.csv",
+      "sha256": "dec37b60dc64e04284385143c6118e72fcc6a4c215dd3ddc39abe6c95b402f63"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/labels_sul_dfr_extractable_genome_drug.csv",
+      "sha256": "31de8815ea99a946e6a2db69a40be5e492bad59f881084e93b44790622cb5b50"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/labels_amg_extractable_genome_drug.csv",
+      "sha256": "88a3b57dafc96fe3ec684ee63220907380f26ad8ce26de2947f6c3ef3a409e42"
+    },
+    {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/labels_fq_extractable_genome_drug.csv",
+      "sha256": "dec37b60dc64e04284385143c6118e72fcc6a4c215dd3ddc39abe6c95b402f63"
+    }
+  ],
+  "split_tables": [
+    {
+      "arm": "family_era_matched",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_era_matched/family_era_matched.csv",
+      "sha256": "66ff81b3f21ac2ada97226638f72bf8812762d67364ca4fb4fcfcabdd7da294a"
+    },
+    {
+      "arm": "family_era_matched_shv",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/multi_family_holdout/splits/family_era_matched_shv.csv",
+      "sha256": "4120f1220d29cbad2050731569f9942a4da201d711ad4c1d6a65d90c4b9f8612"
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/multi_family_holdout/splits/family_era_matched_tem.csv",
+      "sha256": "ecf942a2af696c94be4772948a39eeda39e1f49f15dfc5dcc025e94745a4b5a7"
+    },
+    {
+      "arm": "amg_era_matched_aac-3-iie",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/splits/amg_era_matched_aac-3-iie.csv",
+      "sha256": "8beae9b442a88664ad7bbda6de36d019a47cc47e0e6d22977888972c809a1f81"
+    },
+    {
+      "arm": "fq_era_matched_qnrs1",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/splits/fq_era_matched_qnrs1.csv",
+      "sha256": "b4315f361d79d6c0795d5877c0813019e93a16e21a7942db5abe01fd6a9c593d"
+    },
+    {
+      "arm": "sul_dfr_era_matched_dfra14",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/splits/sul_dfr_era_matched_dfra14.csv",
+      "sha256": "7e38a1f46f617fa75a41498eb1c4a308fb594218f577aef747963d811ac27f0a"
+    },
+    {
+      "arm": "sul_dfr_era_matched_sul1",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/splits/sul_dfr_era_matched_sul1.csv",
+      "sha256": "a8407a6b9f423b61f0b91a81bed8f51316cfd5f81de7af900ad7fcf932ec9cd4"
+    },
+    {
+      "arm": "sul_dfr_era_matched_sul2",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/splits/sul_dfr_era_matched_sul2.csv",
+      "sha256": "d4a80ade84d98f9c2777c2820c7a333ec214996791c07d619ea2ac455a57e86e"
+    },
+    {
+      "arm": "amg_era_matched_aac-3-iid",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/amg_era_matched_aac-3-iid.csv",
+      "sha256": "e399c30c9348185c4bbe18e509ae5c3a19a71ddb935203b58b060b97d4d48afa"
+    },
+    {
+      "arm": "amg_era_matched_aac-6-ib-cr5",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/amg_era_matched_aac-6-ib-cr5.csv",
+      "sha256": "9a34bcbb9ce923e8142a7f2b6943e1da311a91d74a6ceb773b5f7c8d52f6803e"
+    },
+    {
+      "arm": "amg_era_matched_aac-6-ib",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/amg_era_matched_aac-6-ib.csv",
+      "sha256": "8ce3f44e4d71f6af5063fecbb98f23a9e7ffa27511ea78d05c81e95457b8b5ae"
+    },
+    {
+      "arm": "amg_era_matched_aada1",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/amg_era_matched_aada1.csv",
+      "sha256": "55fd042c23169cc9486d308431f4836732322a888b8fb7e9b78f23738a63f6c7"
+    },
+    {
+      "arm": "amg_era_matched_aada2",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/amg_era_matched_aada2.csv",
+      "sha256": "d485b6d09ae6f4cf4ab5988a02fd07e95c852abf34af1353d90ec51207b76254"
+    },
+    {
+      "arm": "amg_era_matched_aada5",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/amg_era_matched_aada5.csv",
+      "sha256": "4b98bdbf9d2cf9065767473e39a636b5488327772293b07b5a0f4a7ace6e9b44"
+    },
+    {
+      "arm": "amg_era_matched_ant-2-ia",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/amg_era_matched_ant-2-ia.csv",
+      "sha256": "7f27eced02ebd36d1f69637368b370b69c41f8f7cf63d6446aaf66f93cdf5581"
+    },
+    {
+      "arm": "fq_era_matched_aac-6-ib-cr5",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/fq_era_matched_aac-6-ib-cr5.csv",
+      "sha256": "a302e8dd7f718bac6c83dee9564004cf4c84e935a725636072067204bedc6df0"
+    },
+    {
+      "arm": "fq_era_matched_oqxa",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/fq_era_matched_oqxa.csv",
+      "sha256": "48fd394e1cfc73f08bf8a36a94877dd618aa25878a75c69e922449d51d476c8a"
+    },
+    {
+      "arm": "fq_era_matched_qnra1",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/fq_era_matched_qnra1.csv",
+      "sha256": "371f53a0f3888119accb02a3baf2dcba893a27f9c41b5b3f3106117c223577af"
+    },
+    {
+      "arm": "sul_dfr_era_matched_dfra1",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/sul_dfr_era_matched_dfra1.csv",
+      "sha256": "30824c2e991204daff1bd85a9ce008e93906a847919e51458cef70c1be38bbc0"
+    },
+    {
+      "arm": "sul_dfr_era_matched_dfra17",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/sul_dfr_era_matched_dfra17.csv",
+      "sha256": "a5ed88b6646d0a4510e2d3aa0334de45b56a4ef8a1049b84728e0ddf8910f27e"
+    },
+    {
+      "arm": "sul_dfr_era_matched_dfra5",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/sul_dfr_era_matched_dfra5.csv",
+      "sha256": "6fd470bbe9f420635970a7727883573f40ee1021c2c679ad6e162092d81c73ce"
+    },
+    {
+      "arm": "sul_dfr_era_matched_sul3",
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/splits/sul_dfr_era_matched_sul3.csv",
+      "sha256": "6ff050cff4e7cc26960c71fef1601295d13fef4b5b97dd7610e9da84fbbf83ee"
+    }
+  ],
+  "diagnostics": {
+    "n_arms": 22,
+    "n_cells": 69,
+    "n_arms_not_evaluable": 2,
+    "degeneracy_equivalence_exceptions": 0
+  },
+  "statistics": {
+    "seed": 42,
+    "n_boot": 10000,
+    "model": "logreg",
+    "arm_level": {
+      "div_supply_all__n_credible_flips": {
+        "n": 20,
+        "rho": 0.5462,
+        "p": 0.0127,
+        "boot_p": 0.011,
+        "ci_lo": 0.1242,
+        "ci_hi": 0.7895,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.444,
+        "n_boot": 10000,
+        "n_degenerate_draws": 126,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "div_supply_all__n_flips": {
+        "n": 20,
+        "rho": 0.4922,
+        "p": 0.0275,
+        "boot_p": 0.0253,
+        "ci_lo": 0.0624,
+        "ci_hi": 0.8034,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.444,
+        "n_boot": 10000,
+        "n_degenerate_draws": 1,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "div_supply_all__max_delta_ci_lo": {
+        "n": 20,
+        "rho": 0.1567,
+        "p": 0.5093,
+        "boot_p": 0.5084,
+        "ci_lo": -0.2996,
+        "ci_hi": 0.605,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.444,
+        "n_boot": 10000,
+        "n_degenerate_draws": 0,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "div_supply_all__median_delta_auroc": {
+        "n": 20,
+        "rho": -0.1774,
+        "p": 0.4542,
+        "boot_p": 0.454,
+        "ci_lo": -0.5575,
+        "ci_hi": 0.2549,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.444,
+        "n_boot": 10000,
+        "n_degenerate_draws": 0,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "div_supply_test__n_credible_flips": {
+        "n": 20,
+        "rho": 0.652,
+        "p": 0.0018,
+        "boot_p": 0.0011,
+        "ci_lo": 0.3083,
+        "ci_hi": 0.8456,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.444,
+        "n_boot": 10000,
+        "n_degenerate_draws": 99,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "div_supply_test__n_flips": {
+        "n": 20,
+        "rho": 0.6286,
+        "p": 0.003,
+        "boot_p": 0.0048,
+        "ci_lo": 0.2552,
+        "ci_hi": 0.8545,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.444,
+        "n_boot": 10000,
+        "n_degenerate_draws": 0,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "div_supply_test__max_delta_ci_lo": {
+        "n": 20,
+        "rho": 0.2893,
+        "p": 0.216,
+        "boot_p": 0.2252,
+        "ci_lo": -0.1498,
+        "ci_hi": 0.6517,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.444,
+        "n_boot": 10000,
+        "n_degenerate_draws": 0,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "div_supply_test__median_delta_auroc": {
+        "n": 20,
+        "rho": -0.1065,
+        "p": 0.655,
+        "boot_p": 0.6493,
+        "ci_lo": -0.5113,
+        "ci_hi": 0.3183,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.444,
+        "n_boot": 10000,
+        "n_degenerate_draws": 0,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "n_vec_arm__n_credible_flips": {
+        "n": 20,
+        "rho": 0.6408,
+        "p": 0.0023,
+        "boot_p": 0.0011,
+        "ci_lo": 0.2509,
+        "ci_hi": 0.8402,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.444,
+        "n_boot": 10000,
+        "n_degenerate_draws": 113,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "n_vec_arm__n_flips": {
+        "n": 20,
+        "rho": 0.617,
+        "p": 0.0038,
+        "boot_p": 0.0051,
+        "ci_lo": 0.2348,
+        "ci_hi": 0.8508,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.444,
+        "n_boot": 10000,
+        "n_degenerate_draws": 1,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "n_vec_arm__max_delta_ci_lo": {
+        "n": 20,
+        "rho": 0.2949,
+        "p": 0.2069,
+        "boot_p": 0.2052,
+        "ci_lo": -0.1352,
+        "ci_hi": 0.6556,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.444,
+        "n_boot": 10000,
+        "n_degenerate_draws": 0,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "n_vec_arm__median_delta_auroc": {
+        "n": 20,
+        "rho": -0.1155,
+        "p": 0.6279,
+        "boot_p": 0.6288,
+        "ci_lo": -0.5153,
+        "ci_hi": 0.3061,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.444,
+        "n_boot": 10000,
+        "n_degenerate_draws": 0,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      }
+    },
+    "cell_level": {
+      "n_vec_cell__delta_auroc": {
+        "n": 69,
+        "rho": -0.0883,
+        "p": 0.4707,
+        "boot_p": 0.4706,
+        "ci_lo": -0.3166,
+        "ci_hi": 0.1407,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.237,
+        "n_boot": 10000,
+        "n_degenerate_draws": 0,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "n_vec_cell__delta_ci_lo": {
+        "n": 69,
+        "rho": 0.0312,
+        "p": 0.7994,
+        "boot_p": 0.798,
+        "ci_lo": -0.1783,
+        "ci_hi": 0.2466,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.237,
+        "n_boot": 10000,
+        "n_degenerate_draws": 0,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      }
+    },
+    "power": {
+      "n_arms_total": 22,
+      "n_arms_evaluable": 20,
+      "n_arms_not_evaluable": [
+        "fq_era_matched_oqxa",
+        "fq_era_matched_qnra1"
+      ],
+      "n_cells_ok": 69,
+      "n_cells_ok_above_gate": 49,
+      "minimum_detectable_abs_rho": {
+        "arms": 0.444,
+        "cells": 0.237
+      },
+      "statement": "arm-level rank tests run on n=20 evaluable arms (arms with no OK cell are NOT_EVALUABLE and excluded from correlation rows, never zero-filled); descriptive, not pre-registered, no multiplicity correction; at this n only a very large |rho| would clear alpha=0.05, so the absence of a monotone signal is not evidence of no mechanism"
+    },
+    "mechanical_gate": {
+      "equivalence_verified": "every OK cell satisfies n_vec_cell == 1 iff auroc_embedding == 0.5",
+      "n_degenerate_cells": 20,
+      "n_degenerate_credible_flips": 0,
+      "n_degenerate_nominal_flips": 3,
+      "n_nondegenerate_cells": 49,
+      "n_nondegenerate_credible_flips": 6,
+      "n_arms_degenerate_at_arm_level": 7,
+      "exact_one_sided_p_vs_uniform": 0.116651,
+      "exact_p_interpretation": "descriptive association test only: with 20 of 69 OK cells degenerate and just 6 credible flips overall, the probability that all of them miss the degenerate stratum by chance is not small, so this p does NOT carry the necessity claim. The necessity is deterministic: at n_vec_cell == 1 the embedding channel is a constant vector, AUROC_embedding is exactly 0.5 in every one of these cells (verified, zero exceptions), and a credible flip needs delta_ci_lo > 0, which then requires the presence baseline to be significantly BELOW 0.5 -- i.e. a worse-than-random baseline, not a rescue",
+      "credible_rate_above_gate": {
+        "k": 6,
+        "n": 49,
+        "rate": 0.1224,
+        "ci_lo": 0.0573,
+        "ci_hi": 0.2424
+      },
+      "n_vec_eq_2_cells": 11,
+      "n_vec_eq_2_credible_flips": 1,
+      "credible_flip_n_vec_cells": [
+        2,
+        11,
+        3,
+        3,
+        10,
+        21
+      ],
+      "min_n_vec_cell_with_credible_flip": 2,
+      "max_n_vec_cell_with_credible_flip": 21,
+      "max_n_vec_cell_without_credible_flip": 48
+    },
+    "threshold_interval": {
+      "condition": "credible_flip requires n_vec_cell >= 2",
+      "lower_bound_excluded": 1,
+      "lowest_diversity_observed_with_rescue": 2,
+      "highest_diversity_observed_without_rescue": 48,
+      "shape": "step, not slope: 0/20 degenerate cells and 1/11 cells at exactly n_vec_cell=2 rescue; above the gate the rescue rate is a low plateau (see credible_rate_above_gate) that does not rise with diversity",
+      "non_monotone_above_gate": true,
+      "witness": {
+        "highest_above_gate_n_vec_cell": 48,
+        "credible_flips_at_that_level": 0
+      }
+    },
+    "arm_level_within_domain": {
+      "bla": {
+        "div_supply_all__n_credible_flips": {
+          "n": 3,
+          "rho": null,
+          "p": null,
+          "boot_p": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "method": "not computed",
+          "note": "fewer than 4 paired points or a constant axis"
+        },
+        "div_supply_test__n_credible_flips": {
+          "n": 3,
+          "rho": null,
+          "p": null,
+          "boot_p": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "method": "not computed",
+          "note": "fewer than 4 paired points or a constant axis"
+        },
+        "n_vec_arm__n_credible_flips": {
+          "n": 3,
+          "rho": null,
+          "p": null,
+          "boot_p": null,
+          "ci_lo": null,
+          "ci_hi": null,
+          "method": "not computed",
+          "note": "fewer than 4 paired points or a constant axis"
+        }
+      },
+      "nonbla": {
+        "div_supply_all__n_credible_flips": {
+          "n": 17,
+          "rho": 0.1284,
+          "p": 0.6232,
+          "boot_p": 0.6477,
+          "ci_lo": 0.0,
+          "ci_hi": 0.3471,
+          "boot_reproducible": true,
+          "detectable_abs_rho_at_alpha05": 0.482,
+          "n_boot": 10000,
+          "n_degenerate_draws": 3672,
+          "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+          "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+          "note": "no multiplicity correction"
+        },
+        "div_supply_test__n_credible_flips": {
+          "n": 17,
+          "rho": 0.2632,
+          "p": 0.3074,
+          "boot_p": 0.5861,
+          "ci_lo": 0.0,
+          "ci_hi": 0.5479,
+          "boot_reproducible": true,
+          "detectable_abs_rho_at_alpha05": 0.482,
+          "n_boot": 10000,
+          "n_degenerate_draws": 3574,
+          "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+          "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+          "note": "no multiplicity correction"
+        },
+        "n_vec_arm__n_credible_flips": {
+          "n": 17,
+          "rho": 0.2361,
+          "p": 0.3616,
+          "boot_p": 0.6414,
+          "ci_lo": 0.0,
+          "ci_hi": 0.5214,
+          "boot_reproducible": true,
+          "detectable_abs_rho_at_alpha05": 0.482,
+          "n_boot": 10000,
+          "n_degenerate_draws": 3587,
+          "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+          "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+          "note": "no multiplicity correction"
+        }
+      }
+    },
+    "domain_confound": {
+      "pooled": {
+        "n": 20,
+        "rho": 0.6408,
+        "ci": [
+          0.2509,
+          0.8402
+        ],
+        "p": 0.0023
+      },
+      "within_nonbla": {
+        "n": 17,
+        "rho": 0.2361,
+        "ci": [
+          0.0,
+          0.5214
+        ],
+        "p": 0.3616
+      },
+      "bla_arms_included": [
+        "family_era_matched",
+        "family_era_matched_shv",
+        "family_era_matched_tem"
+      ],
+      "statement": "the pooled arm-level dose-response (rho=0.6408, 95% CI [0.2509, 0.8402], p=0.0023) is carried by the contrast between the 3 bla anchors (n_vec_arm 14-51, 5 credible flips) and the non-bla arms (n_vec_arm 1-10, 1 credible flips). Within the 17 evaluable non-bla arms the same statistic is rho=0.2361 (95% CI [0.0, 0.5214], p=0.3616), i.e. not separable from zero. Diversity therefore behaves as a hard gate plus a between-domain step, not as a continuous dose inside one drug space"
+    },
+    "plateau": {
+      "arms_above_gate": 14,
+      "rho_div_supply_all_vs_credible_flips_above_gate": {
+        "n": 14,
+        "rho": 0.5266,
+        "p": 0.053,
+        "boot_p": 0.059,
+        "ci_lo": -0.0037,
+        "ci_hi": 0.827,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.532,
+        "n_boot": 10000,
+        "n_degenerate_draws": 83,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "rho_div_supply_test_vs_credible_flips_above_gate": {
+        "n": 14,
+        "rho": 0.7071,
+        "p": 0.0047,
+        "boot_p": 0.009,
+        "ci_lo": 0.2372,
+        "ci_hi": 0.9142,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.532,
+        "n_boot": 10000,
+        "n_degenerate_draws": 92,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "rho_n_vec_arm_vs_credible_flips_above_gate": {
+        "n": 14,
+        "rho": 0.6864,
+        "p": 0.0067,
+        "boot_p": 0.0074,
+        "ci_lo": 0.1951,
+        "ci_hi": 0.9034,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.532,
+        "n_boot": 10000,
+        "n_degenerate_draws": 90,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "rho_n_vec_cell_vs_delta_auroc_above_gate": {
+        "n": 49,
+        "rho": 0.0235,
+        "p": 0.8728,
+        "boot_p": 0.8682,
+        "ci_lo": -0.2587,
+        "ci_hi": 0.2994,
+        "boot_reproducible": true,
+        "detectable_abs_rho_at_alpha05": 0.282,
+        "n_boot": 10000,
+        "n_degenerate_draws": 0,
+        "degenerate_draw_convention": "resamples with a constant axis scored rho=0",
+        "method": "Spearman rho (exact ranks); bootstrap 95% CI and permutation p over resampled rank pairs",
+        "note": "no multiplicity correction"
+      },
+      "counterexamples": {
+        "highest_supply_no_rescue": [
+          {
+            "arm": "sul_dfr_era_matched_sul1",
+            "domain": "nonbla",
+            "div_supply_all": 52,
+            "n_vec_arm": 9,
+            "n_credible_flips": 0
+          },
+          {
+            "arm": "amg_era_matched_aada1",
+            "domain": "nonbla",
+            "div_supply_all": 35,
+            "n_vec_arm": 10,
+            "n_credible_flips": 0
+          }
+        ],
+        "with_rescue_sorted_by_supply": [
+          {
+            "arm": "amg_era_matched_aac-3-iie",
+            "domain": "nonbla",
+            "div_supply_all": 12,
+            "n_vec_arm": 4,
+            "n_credible_flips": 1
+          },
+          {
+            "arm": "family_era_matched_tem",
+            "domain": "bla",
+            "div_supply_all": 40,
+            "n_vec_arm": 22,
+            "n_credible_flips": 2
+          },
+          {
+            "arm": "family_era_matched",
+            "domain": "bla",
+            "div_supply_all": 47,
+            "n_vec_arm": 14,
+            "n_credible_flips": 1
+          },
+          {
+            "arm": "family_era_matched_shv",
+            "domain": "bla",
+            "div_supply_all": 80,
+            "n_vec_arm": 51,
+            "n_credible_flips": 2
+          }
+        ]
+      }
+    },
+    "domain_split": {
+      "bla": {
+        "n_arms": 3,
+        "n_cells": 25,
+        "n_cells_degenerate": 2,
+        "n_credible_flips": 5,
+        "n_vec_arm_range": [
+          14,
+          51
+        ],
+        "div_supply_all_range": [
+          40,
+          80
+        ]
+      },
+      "nonbla": {
+        "n_arms": 17,
+        "n_cells": 44,
+        "n_cells_degenerate": 18,
+        "n_credible_flips": 1,
+        "n_vec_arm_range": [
+          1,
+          10
+        ],
+        "div_supply_all_range": [
+          1,
+          52
+        ]
+      }
+    }
+  },
+  "caveats": [
+    "descriptive/exploratory: the 13 new symbols (14 space x symbol arms, aac(6')-Ib-cr5 is scored in both the amg and the fq space) were not pre-registered for a dose-response test and no multiplicity correction applies",
+    "the presence-vocabulary failure mode is a stronger and more conservative claim than the symbol-level supply counts used on the x-axis here",
+    "fq_era_matched_aac-6-ib-cr5 carries year_tvd=0.216: its era match is materially worse than the other arms' and its row should not be pooled without that note",
+    "the bla anchors differ from the non-bla arms in more than diversity (allele embedding universe, number of evaluable cells), so domain is not interchangeable with dose",
+    "arm-level rank tests at n=22 arms have very low power; the cell-level layer is a higher-power supplement, not an independent replication",
+    "test-side diversity is bounded by the labelled test genomes, so a symbol whose second distinct protein falls outside the labelled subset counts as degenerate here (amg_era_matched_aada5: div_supply_test=2 but n_vec_arm=1)"
+  ],
+  "outputs": [
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/dose_response_diversity.csv",
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/dose_response_cells.csv",
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/dose_response_stratified.csv",
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/dose_response_stats.json",
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/fig_dose_response_scatter.png",
+    "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/provenance_dose_response_v2.json"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "generated_by": "scripts/41_nonbla_holdout_splits_v2.py",
+  "space": "fq",
+  "labels_file": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/labels_fq_extractable_genome_drug.csv",
+  "labels_sha256": "dec37b60dc64e04284385143c6118e72fcc6a4c215dd3ddc39abe6c95b402f63",
+  "year_cap_ratio": 5.0,
+  "splits": {
+    "aac(6')-Ib-cr5": {
+      "split": "fq_era_matched_aac-6-ib-cr5",
+      "holdout_symbol": "aac(6')-Ib-cr5",
+      "space": "fq",
+      "status": "READY",
+      "n_train_rows": 2057,
+      "n_test_rows": 570,
+      "n_excluded_rows": 4307,
+      "n_train_families": 60,
+      "npz_sha256": "9649f75d22aad0d206839891d66f0046e077580a2b6cb85eb9b2f549d258ae48",
+      "json_sha256": "1448b52a3183fde29f6493e17397c94681d9f66af02a3e236099c1b23b35c862",
+      "n_train_candidate": 3114,
+      "n_test_candidate": 466,
+      "n_train_final": 1389,
+      "n_test_final": 444,
+      "era_window": [
+        2001,
+        2020
+      ],
+      "year_tvd_final": 0.21609460432354602,
+      "year_support_dropped_train_genomes": 173,
+      "year_support_dropped_test_genomes": 2,
+      "holdout_pure_genomes": 466,
+      "n_feasible_cells_v1": 2,
+      "feasible_cells_v1": [
+        "Escherichia coli x ciprofloxacin",
+        "Escherichia coli x levofloxacin"
+      ]
+    },
+    "oqxA": {
+      "split": "fq_era_matched_oqxa",
+      "holdout_symbol": "oqxA",
+      "space": "fq",
+      "status": "READY",
+      "n_train_rows": 234,
+      "n_test_rows": 61,
+      "n_excluded_rows": 6639,
+      "n_train_families": 60,
+      "npz_sha256": "5085fba1148bd5b0f0c922304359fb91a9f11082b02e2faf706197d0ddb62a2b",
+      "json_sha256": "59580a943b4eff595623711951c31303edbd77c8aa41900affaa42fb80d4b0ff",
+      "n_train_candidate": 957,
+      "n_test_candidate": 32,
+      "n_train_final": 155,
+      "n_test_final": 31,
+      "era_window": [
+        2005,
+        2020
+      ],
+      "year_tvd_final": 0.0,
+      "year_support_dropped_train_genomes": 247,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 32,
+      "n_feasible_cells_v1": 2,
+      "feasible_cells_v1": [
+        "Klebsiella pneumoniae x ciprofloxacin",
+        "Klebsiella pneumoniae x levofloxacin"
+      ]
+    },
+    "qnrA1": {
+      "split": "fq_era_matched_qnra1",
+      "holdout_symbol": "qnrA1",
+      "space": "fq",
+      "status": "READY",
+      "n_train_rows": 120,
+      "n_test_rows": 14,
+      "n_excluded_rows": 6800,
+      "n_train_families": 60,
+      "npz_sha256": "0c4fc0ac547b1bc7fa0b577a38f6a35c17b58638f9442b76cd38b946df265252",
+      "json_sha256": "0136b475ad9920dfa4b522734908f0d3ab70b487f9e11d499dcf956d7c20a4ad",
+      "n_train_candidate": 4587,
+      "n_test_candidate": 13,
+      "n_train_final": 61,
+      "n_test_final": 13,
+      "era_window": [
+        2002,
+        2014
+      ],
+      "year_tvd_final": 0.0605296343001261,
+      "year_support_dropped_train_genomes": 1171,
+      "year_support_dropped_test_genomes": 0,
+      "holdout_pure_genomes": 13,
+      "n_feasible_cells_v1": 1,
+      "feasible_cells_v1": [
+        "Escherichia coli x ciprofloxacin"
+      ]
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+ "H2": {
+  "old": "rescue_law_generalization",
+  "new": "rescue_law_generalization_canonical",
+  "files": {
+   "paired_delta_nonbla.csv": {
+    "status": "compared",
+    "diff_csv": "diff_H2_paired_delta_nonbla_csv",
+    "verdict_flips_csv": "verdict_flips_H2_paired_delta_nonbla_csv",
+    "rows_m4": 90,
+    "rows_canon": 90,
+    "cells_moved": 2,
+    "numbers_moved": 8,
+    "availability_changes": 0,
+    "max_abs_move": 0.5268744588744582,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "cross_domain_replication.csv": {
+    "status": "compared",
+    "diff_csv": "diff_H2_cross_domain_replication_csv",
+    "verdict_flips_csv": "verdict_flips_H2_cross_domain_replication_csv",
+    "rows_m4": 288,
+    "rows_canon": 288,
+    "cells_moved": 2,
+    "numbers_moved": 8,
+    "availability_changes": 0,
+    "max_abs_move": 0.5268744588744582,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   },
+   "era_matching_quality_nonbla.csv": {
+    "status": "compared",
+    "diff_csv": "diff_H2_era_matching_quality_nonbla_csv",
+    "verdict_flips_csv": "verdict_flips_H2_era_matching_quality_nonbla_csv",
+    "rows_m4": 5,
+    "rows_canon": 5,
+    "cells_moved": 0,
+    "numbers_moved": 0,
+    "availability_changes": 0,
+    "max_abs_move": 0.0,
+    "verdict_flips": 0,
+    "rowset_issues": 0
+   }
+  },
+  "by_model_csv": "H2_diff_by_model.csv",
+  "totals": {
+   "verdict_flips": 0,
+   "rowset_issues": 0
+  }
+ },
+ "H3": {
+  "old": "router_deployment",
+  "new": "router_deployment_canonical",
+  "files": {
+   "router_replay_metrics.csv": {
+    "status": "canonical missing",
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment_canonical/router_replay_metrics.csv"
+   },
+   "paired_delta_replay.csv": {
+    "status": "canonical missing",
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment_canonical/paired_delta_replay.csv"
+   },
+   "routing_params_replay.csv": {
+    "status": "canonical missing",
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment_canonical/routing_params_replay.csv"
+   },
+   "hit_rates.csv": {
+    "status": "canonical missing",
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment_canonical/hit_rates.csv"
+   },
+   "hit_rates_by_year.csv": {
+    "status": "canonical missing",
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment_canonical/hit_rates_by_year.csv"
+   },
+   "hit_rates_aggregate.csv": {
+    "status": "canonical missing",
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment_canonical/hit_rates_aggregate.csv"
+   },
+   "headline_checks.csv": {
+    "status": "canonical missing",
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment_canonical/headline_checks.csv"
+   },
+   "a41_canonical_criteria.csv": {
+    "status": "canonical missing",
+    "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment_canonical/a41_canonical_criteria.csv"
+   }
+  },
+  "by_model_csv": null,
+  "totals": {
+   "verdict_flips": 0,
+   "rowset_issues": 0
+  },
+  "alert_score_drift": "missing"
+ },
+ "H2_criteria": {
+  "verdicts_equal": true
+ }
+}

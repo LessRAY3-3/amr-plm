@@ -1,0 +1,7 @@
+S_ID="H3"
+S_STATE="FAILED"
+S_RC="1"
+S_STARTED="2026-11-03T22:54:45Z"
+S_FINISHED="2026-11-03T22:59:55Z"
+S_LOG="logs/rf_canonical_20261104/H3.log"
+S_DESC="H3 retry (plain_retry)"

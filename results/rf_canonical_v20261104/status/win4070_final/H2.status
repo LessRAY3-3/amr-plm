@@ -1,0 +1,7 @@
+S_ID="H2"
+S_STATE="DONE"
+S_RC="0"
+S_STARTED="2026-11-03T22:41:44Z"
+S_FINISHED="2026-11-03T22:43:13Z"
+S_LOG="logs/rf_canonical_20261104/H2.log"
+S_DESC="H2 rescue_law_generalization_eval --models logreg,rf,xgb -> results/rescue_law_generalization_canonical"

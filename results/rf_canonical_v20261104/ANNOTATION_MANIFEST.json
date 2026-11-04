@@ -1,0 +1,87 @@
+{
+ "written_at_utc": "2026-11-04T15:09:30Z",
+ "tracks": {
+  "rescue_law_generalization_canonical": {
+   "role": "canonical",
+   "partner": "rescue_law_generalization",
+   "md": {},
+   "provenance": {
+    "results/rescue_law_generalization_canonical/provenance_generalization.json": {
+     "added_keys": [
+      "rf_canonical_status",
+      "reconciliation",
+      "supersedes_m4_local_dir"
+     ],
+     "rewritten_label_keys": [],
+     "existing_status_keys_left_unchanged": [],
+     "git_tracked": false
+    }
+   }
+  },
+  "rescue_law_generalization": {
+   "role": "local",
+   "partner": "rescue_law_generalization_canonical",
+   "md": {
+    "results/rescue_law_generalization/rescue_law_generalization_report.md": {
+     "note": "refreshed",
+     "replacements_fired": [
+      "rf / xgb 的本地数字标 `pending_canonical_win4070`，聚合判断",
+      "- rf 与 xgb 的数字为本地跑通值，标注 pending_canonical_win407",
+      "- rf / xgb 的 canonical 复跑（win4070）待补，本地值已标 pendi"
+     ],
+     "residual_labels": [],
+     "sidecar": "written",
+     "git_tracked": true
+    }
+   },
+   "provenance": {
+    "results/rescue_law_generalization/provenance_generalization.json": {
+     "added_keys": [],
+     "rewritten_label_keys": [],
+     "existing_status_keys_left_unchanged": [],
+     "git_tracked": true
+    }
+   }
+  },
+  "router_deployment_canonical": {
+   "status": "dir absent"
+  },
+  "router_deployment": {
+   "role": "local",
+   "partner": "router_deployment_canonical",
+   "md": {
+    "results/router_deployment/USAGE.md": {
+     "note": "refreshed",
+     "replacements_fired": [],
+     "residual_labels": [],
+     "sidecar": "present",
+     "git_tracked": true
+    },
+    "results/router_deployment/deploy_report.md": {
+     "note": "refreshed",
+     "replacements_fired": [],
+     "residual_labels": [
+      "pending_canonical_win4070"
+     ],
+     "sidecar": "present",
+     "git_tracked": true
+    }
+   },
+   "provenance": {
+    "results/router_deployment/provenance.json": {
+     "added_keys": [],
+     "rewritten_label_keys": [],
+     "existing_status_keys_left_unchanged": [],
+     "git_tracked": true
+    }
+   }
+  }
+ },
+ "git_tracked_paths": [
+  "results/rescue_law_generalization/provenance_generalization.json",
+  "results/rescue_law_generalization/rescue_law_generalization_report.md",
+  "results/router_deployment/USAGE.md",
+  "results/router_deployment/deploy_report.md",
+  "results/router_deployment/provenance.json"
+ ]
+}

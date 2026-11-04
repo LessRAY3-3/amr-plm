@@ -1,0 +1,877 @@
+{
+  "generated_at": "2026-11-04T00:49:43.497134+00:00",
+  "script": "experiments/rescue_tem_newaxis_eval.py",
+  "script_sha256": "8d3382381f9a1a5d4ad3dd53553d0c72cd1d231d2b982c72face2c1fcd91935e",
+  "prereg_plan": "results/prereg_confirm/prereg_tem_newaxis.md",
+  "prereg_plan_sha256": "3a8223b52a0157d96193fafdd9b5ad67a90512dc1f66a6bf528c03a27c28be73",
+  "python": "3.12.14",
+  "platform": "darwin",
+  "protocol": "B4-1/B4-2 per-genome face (reused primitives), TEM arm only",
+  "outcome": "B4b: per-genome dose-response of rescue vs novelty + blind prereg confirmation.",
+  "delta_definition": "per-genome pairwise AUROC flip contribution (B4-1); mean over cell genomes == cell delta_auroc",
+  "primary_model": "logreg",
+  "rf_xgb_canonical_status": "pending_canonical_win4070",
+  "bootstrap": {
+    "B": 10000,
+    "seed": 42,
+    "scheme": "cell-stratified resampling within species|drug"
+  },
+  "demeaning": "covariates and outcome cell-demeaned (cell = species|drug)",
+  "half_split": "sha256(genome_id) last byte % 2; half1 = confirmation",
+  "axes": {
+    "H1_presence_margin": "|score_presence - 0.5| (in-run presence score, fusion_07_three_way_routing definition), two-sided SIGNAL/FAIL_NULL",
+    "H2_tem_lineage_one_hot": "TEM functional-class one-hot, baseline broad_spectrum, priority IRT > ESBL > other > broad_spectrum, none = no labeled TEM allele",
+    "H3_mean_n_mut": "B4-2 original axis, descriptive only"
+  },
+  "min_class_genomes": 10,
+  "non_independence": "cell-level non-independent with B/B2/B3/B4-2 (same OK cells); genome-level resample on the same half1 face as B4-2, different axes",
+  "inputs": {},
+  "mode": "confirm",
+  "headline_and_anchor_checks": [
+    {
+      "check": "family_ok_rows",
+      "expected": 24,
+      "actual": 24,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "family_flips",
+      "expected": 10,
+      "actual": 10,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "era_ok_rows",
+      "expected": 7,
+      "actual": 7,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "era_flips",
+      "expected": 2,
+      "actual": 2,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "shv_ok_rows",
+      "expected": 9,
+      "actual": 9,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "tem_ok_rows",
+      "expected": 9,
+      "actual": 9,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "pip_tazo_presence",
+      "expected": 0.145,
+      "actual": 0.145,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "pip_tazo_embedding",
+      "expected": 0.959,
+      "actual": 0.959,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "tem_ok_cells_logreg",
+      "expected": 9,
+      "actual": 9,
+      "pass": true,
+      "note": "stored delta CSV"
+    },
+    {
+      "check": "tem_repro_cells",
+      "expected": "9 cells tol 1e-06",
+      "actual": "9/9 pass; max|diff|=5.551e-17",
+      "pass": true,
+      "note": "mean(rescue_contrib) == stored delta_auroc per OK cell"
+    },
+    {
+      "check": "tem_contrib_recompute",
+      "expected": "max|diff| <= 1e-09",
+      "actual": "1.110e-16",
+      "pass": true,
+      "note": "pairwise_delta_contributions from stored scores == stored rescue_contrib"
+    },
+    {
+      "check": "half_column_consistency",
+      "expected": "all rows",
+      "actual": "exact",
+      "pass": true,
+      "note": "sha256(genome_id) last byte % 2 (B4-1 formula)"
+    },
+    {
+      "check": "lineage_encoding_nonempty",
+      "expected": ">0 labeled-TEM genomes",
+      "actual": "9480 labeled; 21 half1 genomes unmapped (-> none)",
+      "pass": true,
+      "note": "unmapped genomes are class 'none', rows are never dropped (plan 4.3)"
+    },
+    {
+      "check": "half1_rows",
+      "expected": ">0",
+      "actual": 5198,
+      "pass": true,
+      "note": "confirmation surface (plan 3 / 4.2)"
+    },
+    {
+      "check": "score_presence_nan",
+      "expected": 0,
+      "actual": 0,
+      "pass": true,
+      "note": "axis A needs the in-run presence score"
+    }
+  ],
+  "n_anchor_checks": 15,
+  "n_anchor_checks_pass": 15,
+  "confirmation_half": 1,
+  "n_half1_rows": 5198,
+  "n_half1_genomes": 1321,
+  "n_half1_cells": 9,
+  "lineage_encoding": {
+    "n_tem_labeled_inventory_rows": 9695,
+    "n_alleles": 39,
+    "n_allele_name_conflicts": 0,
+    "allele_name_conflicts": {},
+    "allele_classes": {
+      "TEM-1": "broad_spectrum",
+      "TEM-110": "broad_spectrum",
+      "TEM-12": "ESBL",
+      "TEM-135": "broad_spectrum",
+      "TEM-148": "other",
+      "TEM-15": "ESBL",
+      "TEM-166": "other",
+      "TEM-169": "ESBL",
+      "TEM-17": "ESBL",
+      "TEM-171": "other",
+      "TEM-176": "other",
+      "TEM-19": "ESBL",
+      "TEM-190": "other",
+      "TEM-2": "broad_spectrum",
+      "TEM-20": "ESBL",
+      "TEM-206": "broad_spectrum",
+      "TEM-207": "ESBL",
+      "TEM-208": "other",
+      "TEM-215": "other",
+      "TEM-236": "ESBL",
+      "TEM-256": "other",
+      "TEM-257": "other",
+      "TEM-3": "ESBL",
+      "TEM-30": "IRT",
+      "TEM-31": "IRT",
+      "TEM-32": "IRT",
+      "TEM-33": "IRT",
+      "TEM-34": "IRT",
+      "TEM-35": "IRT",
+      "TEM-37": "IRT",
+      "TEM-39": "IRT",
+      "TEM-40": "IRT",
+      "TEM-52": "ESBL",
+      "TEM-57": "broad_spectrum",
+      "TEM-63": "ESBL",
+      "TEM-70": "other",
+      "TEM-79": "IRT",
+      "TEM-84": "IRT",
+      "TEM-9": "ESBL"
+    },
+    "n_genomes_with_labeled_tem": 9480,
+    "n_unmapped_half1_genomes": 21,
+    "baseline_n_genomes": 1241,
+    "baseline_n_rows": 4882,
+    "baseline_mean_rescue": -0.09725086118199153,
+    "half1_genome_classes": {
+      "ESBL": 10,
+      "IRT": 46,
+      "broad_spectrum": 1241,
+      "none": 21,
+      "other": 3
+    }
+  },
+  "class_sample_table": [
+    {
+      "arm": "family_era_matched_tem",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": true,
+      "class": "IRT",
+      "baseline": "broad_spectrum",
+      "n_genomes": 46,
+      "n_rows": 171,
+      "coef": 0.3366610068326421,
+      "ci_lo": 0.26181477717066076,
+      "ci_hi": 0.4087769454438505,
+      "class_mean_rescue": 0.2303566228304795,
+      "class_share_positive_rescue": 0.6491228070175439,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": true,
+      "class": "ESBL",
+      "baseline": "broad_spectrum",
+      "n_genomes": 10,
+      "n_rows": 46,
+      "coef": 0.2230500182778404,
+      "ci_lo": 0.03496763721097716,
+      "ci_hi": 0.4054974669981544,
+      "class_mean_rescue": 0.1177959897588191,
+      "class_share_positive_rescue": 0.5434782608695652,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": true,
+      "class": "other",
+      "baseline": "broad_spectrum",
+      "n_genomes": 3,
+      "n_rows": 21,
+      "coef": 0.056911695842484074,
+      "ci_lo": -0.09784772960598562,
+      "ci_hi": 0.20528638137882418,
+      "class_mean_rescue": 0.00658338604258906,
+      "class_share_positive_rescue": 0.5714285714285714,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": true
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": true,
+      "class": "none",
+      "baseline": "broad_spectrum",
+      "n_genomes": 21,
+      "n_rows": 78,
+      "coef": 0.10352773181865726,
+      "ci_lo": -0.019164478598504592,
+      "ci_hi": 0.22782409584735222,
+      "class_mean_rescue": 0.015469545880602266,
+      "class_share_positive_rescue": 0.3974358974358974,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "rf",
+      "half": "half1",
+      "in_verdict": false,
+      "class": "IRT",
+      "baseline": "broad_spectrum",
+      "n_genomes": 46,
+      "n_rows": 171,
+      "coef": 0.1909950739198017,
+      "ci_lo": 0.10984728680636051,
+      "ci_hi": 0.27247736862088,
+      "class_mean_rescue": 0.1819030676831586,
+      "class_share_positive_rescue": 0.5730994152046783,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "rf",
+      "half": "half1",
+      "in_verdict": false,
+      "class": "ESBL",
+      "baseline": "broad_spectrum",
+      "n_genomes": 10,
+      "n_rows": 46,
+      "coef": -0.10355705345413442,
+      "ci_lo": -0.22896031005320058,
+      "ci_hi": 0.02207177827114123,
+      "class_mean_rescue": -0.11819308429021937,
+      "class_share_positive_rescue": 0.34782608695652173,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "rf",
+      "half": "half1",
+      "in_verdict": false,
+      "class": "other",
+      "baseline": "broad_spectrum",
+      "n_genomes": 3,
+      "n_rows": 21,
+      "coef": 0.22146679085815535,
+      "ci_lo": 0.045353457094991195,
+      "ci_hi": 0.3805663194462463,
+      "class_mean_rescue": 0.22779359055450135,
+      "class_share_positive_rescue": 0.7142857142857143,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": true
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "rf",
+      "half": "half1",
+      "in_verdict": false,
+      "class": "none",
+      "baseline": "broad_spectrum",
+      "n_genomes": 21,
+      "n_rows": 78,
+      "coef": 0.16487206873985405,
+      "ci_lo": 0.0819942850464894,
+      "ci_hi": 0.24446336072903363,
+      "class_mean_rescue": 0.1577945061625951,
+      "class_share_positive_rescue": 0.5512820512820513,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "xgb",
+      "half": "half1",
+      "in_verdict": false,
+      "class": "IRT",
+      "baseline": "broad_spectrum",
+      "n_genomes": 46,
+      "n_rows": 171,
+      "coef": 0.016379323791950284,
+      "ci_lo": -0.031458698431941746,
+      "ci_hi": 0.06230032122591327,
+      "class_mean_rescue": 0.00546809941086644,
+      "class_share_positive_rescue": 0.2982456140350877,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "xgb",
+      "half": "half1",
+      "in_verdict": false,
+      "class": "ESBL",
+      "baseline": "broad_spectrum",
+      "n_genomes": 10,
+      "n_rows": 46,
+      "coef": 0.0690769909789329,
+      "ci_lo": -0.05917409295027481,
+      "ci_hi": 0.19511595272294535,
+      "class_mean_rescue": 0.06536643492273121,
+      "class_share_positive_rescue": 0.32608695652173914,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "xgb",
+      "half": "half1",
+      "in_verdict": false,
+      "class": "other",
+      "baseline": "broad_spectrum",
+      "n_genomes": 3,
+      "n_rows": 21,
+      "coef": -0.06423348855268247,
+      "ci_lo": -0.13366665643038037,
+      "ci_hi": 0.002041287219222743,
+      "class_mean_rescue": -0.0597760609620192,
+      "class_share_positive_rescue": 0.14285714285714285,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": true
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "xgb",
+      "half": "half1",
+      "in_verdict": false,
+      "class": "none",
+      "baseline": "broad_spectrum",
+      "n_genomes": 21,
+      "n_rows": 78,
+      "coef": 0.14507869614788924,
+      "ci_lo": 0.08534905724627187,
+      "ci_hi": 0.20839514180374613,
+      "class_mean_rescue": 0.15108229671797035,
+      "class_share_positive_rescue": 0.38461538461538464,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "logreg",
+      "half": "half0",
+      "in_verdict": false,
+      "class": "IRT",
+      "baseline": "broad_spectrum",
+      "n_genomes": 33,
+      "n_rows": 101,
+      "coef": 0.39096385918166354,
+      "ci_lo": 0.3018201810602428,
+      "ci_hi": 0.4793026461455335,
+      "class_mean_rescue": 0.2743742068192784,
+      "class_share_positive_rescue": 0.6435643564356436,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "logreg",
+      "half": "half0",
+      "in_verdict": false,
+      "class": "ESBL",
+      "baseline": "broad_spectrum",
+      "n_genomes": 3,
+      "n_rows": 12,
+      "coef": -0.021908662180637174,
+      "ci_lo": -0.2713140002699051,
+      "ci_hi": 0.22588532524425042,
+      "class_mean_rescue": -0.13495758496008367,
+      "class_share_positive_rescue": 0.3333333333333333,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": true
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "logreg",
+      "half": "half0",
+      "in_verdict": false,
+      "class": "other",
+      "baseline": "broad_spectrum",
+      "n_genomes": 4,
+      "n_rows": 21,
+      "coef": 0.09487652558260122,
+      "ci_lo": -0.11654297203784036,
+      "ci_hi": 0.29015673678819337,
+      "class_mean_rescue": 0.03513490908042859,
+      "class_share_positive_rescue": 0.5714285714285714,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": true
+    },
+    {
+      "arm": "family_era_matched_tem",
+      "model": "logreg",
+      "half": "half0",
+      "in_verdict": false,
+      "class": "none",
+      "baseline": "broad_spectrum",
+      "n_genomes": 24,
+      "n_rows": 101,
+      "coef": 0.17589701685556974,
+      "ci_lo": 0.06507386303568609,
+      "ci_hi": 0.284695401491812,
+      "class_mean_rescue": 0.0901920292624516,
+      "class_share_positive_rescue": 0.48514851485148514,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    }
+  ],
+  "per_cell_class_table": [
+    {
+      "cell": "Escherichia coli|ampicillin",
+      "lin_class": "ESBL",
+      "n_rows": 8,
+      "n_genomes": 6,
+      "mean_rescue": 0.36797469558599694,
+      "share_positive": 0.75
+    },
+    {
+      "cell": "Escherichia coli|ampicillin",
+      "lin_class": "IRT",
+      "n_rows": 19,
+      "n_genomes": 11,
+      "mean_rescue": 0.383625730994152,
+      "share_positive": 0.9473684210526315
+    },
+    {
+      "cell": "Escherichia coli|ampicillin",
+      "lin_class": "broad_spectrum",
+      "n_rows": 854,
+      "n_genomes": 34,
+      "mean_rescue": -0.11148111314291417,
+      "share_positive": 0.4332552693208431
+    },
+    {
+      "cell": "Escherichia coli|ampicillin",
+      "lin_class": "none",
+      "n_rows": 16,
+      "n_genomes": 10,
+      "mean_rescue": 0.1836080194063927,
+      "share_positive": 0.5625
+    },
+    {
+      "cell": "Escherichia coli|ampicillin",
+      "lin_class": "other",
+      "n_rows": 3,
+      "n_genomes": 1,
+      "mean_rescue": 0.1777777777777777,
+      "share_positive": 1.0
+    },
+    {
+      "cell": "Escherichia coli|aztreonam",
+      "lin_class": "ESBL",
+      "n_rows": 1,
+      "n_genomes": 1,
+      "mean_rescue": 1.0,
+      "share_positive": 1.0
+    },
+    {
+      "cell": "Escherichia coli|aztreonam",
+      "lin_class": "IRT",
+      "n_rows": 6,
+      "n_genomes": 3,
+      "mean_rescue": 0.5555555555555555,
+      "share_positive": 0.8333333333333334
+    },
+    {
+      "cell": "Escherichia coli|aztreonam",
+      "lin_class": "broad_spectrum",
+      "n_rows": 174,
+      "n_genomes": 6,
+      "mean_rescue": 0.2314678222386133,
+      "share_positive": 0.7068965517241379
+    },
+    {
+      "cell": "Escherichia coli|aztreonam",
+      "lin_class": "none",
+      "n_rows": 3,
+      "n_genomes": 2,
+      "mean_rescue": 0.5555555555555555,
+      "share_positive": 1.0
+    },
+    {
+      "cell": "Escherichia coli|aztreonam",
+      "lin_class": "other",
+      "n_rows": 3,
+      "n_genomes": 1,
+      "mean_rescue": 0.3333333333333333,
+      "share_positive": 1.0
+    },
+    {
+      "cell": "Escherichia coli|cefotaxime",
+      "lin_class": "ESBL",
+      "n_rows": 9,
+      "n_genomes": 7,
+      "mean_rescue": -0.2355787512358354,
+      "share_positive": 0.3333333333333333
+    },
+    {
+      "cell": "Escherichia coli|cefotaxime",
+      "lin_class": "IRT",
+      "n_rows": 41,
+      "n_genomes": 13,
+      "mean_rescue": 0.2739186324101434,
+      "share_positive": 0.8536585365853658
+    },
+    {
+      "cell": "Escherichia coli|cefotaxime",
+      "lin_class": "broad_spectrum",
+      "n_rows": 949,
+      "n_genomes": 19,
+      "mean_rescue": -0.3002266275943528,
+      "share_positive": 0.13909378292939936
+    },
+    {
+      "cell": "Escherichia coli|cefotaxime",
+      "lin_class": "none",
+      "n_rows": 12,
+      "n_genomes": 6,
+      "mean_rescue": 0.20833333333333334,
+      "share_positive": 0.75
+    },
+    {
+      "cell": "Escherichia coli|cefotaxime",
+      "lin_class": "other",
+      "n_rows": 3,
+      "n_genomes": 1,
+      "mean_rescue": 0.1111111111111111,
+      "share_positive": 1.0
+    },
+    {
+      "cell": "Escherichia coli|ceftazidime",
+      "lin_class": "ESBL",
+      "n_rows": 10,
+      "n_genomes": 8,
+      "mean_rescue": 0.05477519756183079,
+      "share_positive": 0.7
+    },
+    {
+      "cell": "Escherichia coli|ceftazidime",
+      "lin_class": "IRT",
+      "n_rows": 38,
+      "n_genomes": 14,
+      "mean_rescue": 0.14938080495356035,
+      "share_positive": 0.7894736842105263
+    },
+    {
+      "cell": "Escherichia coli|ceftazidime",
+      "lin_class": "broad_spectrum",
+      "n_rows": 1061,
+      "n_genomes": 21,
+      "mean_rescue": -0.12642068444717425,
+      "share_positive": 0.25164938737040526
+    },
+    {
+      "cell": "Escherichia coli|ceftazidime",
+      "lin_class": "none",
+      "n_rows": 17,
+      "n_genomes": 7,
+      "mean_rescue": -0.3391003460207612,
+      "share_positive": 0.11764705882352941
+    },
+    {
+      "cell": "Escherichia coli|ceftazidime",
+      "lin_class": "other",
+      "n_rows": 3,
+      "n_genomes": 1,
+      "mean_rescue": -0.5882352941176471,
+      "share_positive": 0.0
+    },
+    {
+      "cell": "Escherichia coli|ceftriaxone",
+      "lin_class": "ESBL",
+      "n_rows": 2,
+      "n_genomes": 1,
+      "mean_rescue": -0.5,
+      "share_positive": 0.0
+    },
+    {
+      "cell": "Escherichia coli|ceftriaxone",
+      "lin_class": "broad_spectrum",
+      "n_rows": 86,
+      "n_genomes": 9,
+      "mean_rescue": -0.04318936877076412,
+      "share_positive": 0.22093023255813954
+    },
+    {
+      "cell": "Escherichia coli|ceftriaxone",
+      "lin_class": "none",
+      "n_rows": 3,
+      "n_genomes": 2,
+      "mean_rescue": 0.4583333333333333,
+      "share_positive": 1.0
+    },
+    {
+      "cell": "Escherichia coli|ceftriaxone",
+      "lin_class": "other",
+      "n_rows": 3,
+      "n_genomes": 1,
+      "mean_rescue": 0.375,
+      "share_positive": 1.0
+    },
+    {
+      "cell": "Escherichia coli|meropenem",
+      "lin_class": "ESBL",
+      "n_rows": 8,
+      "n_genomes": 3,
+      "mean_rescue": 0.6875,
+      "share_positive": 0.75
+    },
+    {
+      "cell": "Escherichia coli|meropenem",
+      "lin_class": "IRT",
+      "n_rows": 32,
+      "n_genomes": 2,
+      "mean_rescue": 0.46875,
+      "share_positive": 0.46875
+    },
+    {
+      "cell": "Escherichia coli|meropenem",
+      "lin_class": "broad_spectrum",
+      "n_rows": 795,
+      "n_genomes": 4,
+      "mean_rescue": -0.15236579935682643,
+      "share_positive": 0.32955974842767294
+    },
+    {
+      "cell": "Escherichia coli|meropenem",
+      "lin_class": "none",
+      "n_rows": 12,
+      "n_genomes": 2,
+      "mean_rescue": 0.4166666666666667,
+      "share_positive": 0.4166666666666667
+    },
+    {
+      "cell": "Escherichia coli|meropenem",
+      "lin_class": "other",
+      "n_rows": 3,
+      "n_genomes": 1,
+      "mean_rescue": 0.0,
+      "share_positive": 0.0
+    },
+    {
+      "cell": "Escherichia coli|piperacillin/tazobactam",
+      "lin_class": "ESBL",
+      "n_rows": 8,
+      "n_genomes": 8,
+      "mean_rescue": -0.18159065628476084,
+      "share_positive": 0.25
+    },
+    {
+      "cell": "Escherichia coli|piperacillin/tazobactam",
+      "lin_class": "IRT",
+      "n_rows": 35,
+      "n_genomes": 16,
+      "mean_rescue": -0.08966783529318287,
+      "share_positive": 0.22857142857142856
+    },
+    {
+      "cell": "Escherichia coli|piperacillin/tazobactam",
+      "lin_class": "broad_spectrum",
+      "n_rows": 959,
+      "n_genomes": 55,
+      "mean_rescue": 0.12934648305787566,
+      "share_positive": 0.6850886339937435
+    },
+    {
+      "cell": "Escherichia coli|piperacillin/tazobactam",
+      "lin_class": "none",
+      "n_rows": 15,
+      "n_genomes": 8,
+      "mean_rescue": -0.43387096774193545,
+      "share_positive": 0.0
+    },
+    {
+      "cell": "Escherichia coli|piperacillin/tazobactam",
+      "lin_class": "other",
+      "n_rows": 3,
+      "n_genomes": 1,
+      "mean_rescue": -0.3629032258064517,
+      "share_positive": 0.0
+    },
+    {
+      "cell": "Klebsiella pneumoniae|aztreonam",
+      "lin_class": "broad_spectrum",
+      "n_rows": 2,
+      "n_genomes": 1,
+      "mean_rescue": 0.0,
+      "share_positive": 0.0
+    },
+    {
+      "cell": "Klebsiella pneumoniae|ceftazidime",
+      "lin_class": "broad_spectrum",
+      "n_rows": 2,
+      "n_genomes": 1,
+      "mean_rescue": 0.0,
+      "share_positive": 0.0
+    }
+  ],
+  "H1": {
+    "verdict": "SIGNAL",
+    "direction": "negative",
+    "beta": -0.7963841122568786,
+    "ci_lo": -0.9708396466483381,
+    "ci_hi": -0.6236280817172779,
+    "n": 5198,
+    "shape": "inconclusive",
+    "axis_degeneracy": {
+      "n": 5198,
+      "iqr": 0.20314456580442808,
+      "nonzero_share": 1.0,
+      "degenerate": false
+    }
+  },
+  "H2": {
+    "verdict": "SIGNAL",
+    "direction": "positive",
+    "driving_classes": [
+      "IRT",
+      "ESBL"
+    ],
+    "n_eligible_classes": 3,
+    "degenerate_classes": [
+      "other"
+    ]
+  },
+  "H3_descriptive": {
+    "slope": 0.16025623333057,
+    "ci_lo": 0.11770388042193924,
+    "ci_hi": 0.20925623103895552,
+    "verdict_b42": "PASS",
+    "median": 0.0,
+    "share_zero": 0.9529296875,
+    "n": 5120,
+    "degeneracy": {
+      "n": 5120,
+      "iqr": 0.0,
+      "nonzero_share": 0.0470703125,
+      "degenerate": true
+    }
+  },
+  "secondary_axes": {
+    "mean_seqdist": {
+      "slope": 45.83328273254345,
+      "ci_lo": 33.6633098006749,
+      "ci_hi": 59.847282077142154,
+      "n": 5120,
+      "rho": 0.09807806665636729,
+      "p": 2.019320823699126e-12
+    },
+    "mean_oov_frac": {
+      "slope": -0.42273120970887,
+      "ci_lo": -0.44578224037389025,
+      "ci_hi": -0.3994707509485763,
+      "n": 5183,
+      "rho": -0.3712033255627484,
+      "p": 4.7610996736925126e-169
+    }
+  },
+  "arm_verdict": {
+    "arm_verdict": "SIGNAL",
+    "signal_axes": "A_presence_margin+B_tem_lineage_onehot",
+    "degenerate_axes": "none"
+  },
+  "descriptive_slices": {
+    "rf_half1": {
+      "model": "rf",
+      "half": 1,
+      "canonical_status": "pending_canonical_win4070",
+      "H1": "SIGNAL",
+      "H2": "SIGNAL"
+    },
+    "xgb_half1": {
+      "model": "xgb",
+      "half": 1,
+      "canonical_status": "pending_canonical_win4070",
+      "H1": "SIGNAL",
+      "H2": "SIGNAL"
+    },
+    "logreg_half0": {
+      "model": "logreg",
+      "half": 0,
+      "canonical_status": "canonical",
+      "H1": "SIGNAL",
+      "H2": "SIGNAL"
+    }
+  },
+  "inputs_sha256": {
+    "per_genome_scores": "6a92a215194b191e3b6dfddbeb89cfc5f4c4e37b458ce23b31d8b545d1e1688e",
+    "gene_inventory": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+    "bla_variant_labels": "a3de01d340172eb3dde530d07c9bc3c38dab00e324c1e12a0466bce216fa1b7d",
+    "prereg_tem_newaxis_plan": "3a8223b52a0157d96193fafdd9b5ad67a90512dc1f66a6bf528c03a27c28be73",
+    "dose_response_eval": "abf3aee9f3554b044e0dbcbfe9e92efcfa168e94b12843aaf923828b35cd6fe7",
+    "rescue_lineage_catalog": "c1daf160c60c4b2770b32ae0a6f6f7b3cb085fc0c9fb39fa603d558383bacf41",
+    "delta_family": "8b6c30ddaf9420a9e9a8059e04a476dee58a96d5f019c58ab533107355b8bb19",
+    "delta_family_era_matched": "51a8742a5747b73cfb32c73a8d218f7bdbd59f3de593bb4ca51b7781a30f9532",
+    "delta_family_era_matched_shv": "99f60ac9c55423d274f235d58d64264baca20d417c9e4dc715c1fe27ffffc232",
+    "delta_family_era_matched_tem": "99f60ac9c55423d274f235d58d64264baca20d417c9e4dc715c1fe27ffffc232"
+  },
+  "products": {
+    "fits": "results/prereg_confirm/tem_newaxis_confirmation_fits.csv",
+    "class_effects": "results/prereg_confirm/tem_newaxis_class_effects.csv",
+    "arm_verdict": "results/prereg_confirm/tem_newaxis_arm_verdict.csv",
+    "per_genome": "results/prereg_confirm/tem_newaxis_per_genome.csv",
+    "report": "results/prereg_confirm/tem_newaxis_report.md",
+    "deviations": "results/prereg_confirm/tem_newaxis_deviations.md",
+    "provenance": "results/prereg_confirm/tem_newaxis_provenance.json"
+  },
+  "git_commit_actions": "none (red line: no commit/push)",
+  "log_md_written": false
+}

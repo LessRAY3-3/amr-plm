@@ -1210,5 +1210,8 @@
     "replication_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/cross_domain_replication.csv",
     "era_quality_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/era_matching_quality_nonbla.csv",
     "census_json": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization/novelty_census_nonbla.json"
-  }
+  },
+  "rf_canonical_status": "m4_local_stand_in_superseded_by_canonical_win4070 (2026-11-04)",
+  "canonical_dir": "results/rescue_law_generalization_canonical",
+  "reconciliation": "results/rf_canonical_v20261104/RECONCILE_H2H3.md"
 }

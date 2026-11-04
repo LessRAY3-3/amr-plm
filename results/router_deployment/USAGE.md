@@ -1,5 +1,7 @@
 # 新耐药基因预警器（A4.1 路由工件）使用指南
 
+> **canonical 对账（2026-11-04）**：本目录数字为 **m4 本地代跑原值**；win4070 canonical 复跑**未产出 `results/router_deployment_canonical/`**（步骤状态与原因见 `results/rf_canonical_v20261104/status/` 与 `logs/rf_canonical_20261104/`）。
+
 方法 of record：A4.1「zs 否决路由」（`scripts/fusion_08_zs_veto_routing.py`；
 canonical 判据读数见 `results/rf_canonical_v20261102/RECONCILE_REPORT.md` §5：
 fail-closed family 救援保持 7/10、CI 口径 10/10、random/time 显著回退 0）。

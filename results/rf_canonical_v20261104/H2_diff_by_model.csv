@@ -1,0 +1,3 @@
+file,model,cells_moved,numbers_moved,max_abs,mean_abs,gt_1e6,gt_1e3,gt_1e2
+paired_delta_nonbla.csv,rf,2,8,0.5268744588744582,0.1605303901072353,8,4,4
+cross_domain_replication.csv,rf,2,8,0.5268744588744582,0.1605303901072353,8,4,4

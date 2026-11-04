@@ -1,0 +1,360 @@
+{
+ "m4_local": {
+  "verdicts_primary": {
+   "family_era_matched": [
+    7,
+    2,
+    1,
+    "replicated"
+   ],
+   "family_era_matched_shv": [
+    9,
+    2,
+    2,
+    "replicated"
+   ],
+   "family_era_matched_tem": [
+    9,
+    2,
+    2,
+    "replicated"
+   ],
+   "sul_dfr_era_matched_sul2": [
+    5,
+    1,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_sul1": [
+    2,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_dfra14": [
+    3,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "amg_era_matched_aac-3-iie": [
+    3,
+    2,
+    1,
+    "replicated"
+   ],
+   "fq_era_matched_qnrs1": [
+    4,
+    1,
+    0,
+    "not_replicated"
+   ]
+  },
+  "verdicts_all": {
+   "sul_dfr_era_matched_sul2|logreg": [
+    5,
+    1,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_sul1|logreg": [
+    2,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_dfra14|logreg": [
+    3,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "amg_era_matched_aac-3-iie|logreg": [
+    3,
+    2,
+    1,
+    "replicated"
+   ],
+   "fq_era_matched_qnrs1|logreg": [
+    4,
+    1,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_sul2|rf": [
+    5,
+    1,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_sul1|rf": [
+    2,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_dfra14|rf": [
+    3,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "amg_era_matched_aac-3-iie|rf": [
+    3,
+    1,
+    0,
+    "not_replicated"
+   ],
+   "fq_era_matched_qnrs1|rf": [
+    4,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_sul2|xgb": [
+    5,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_sul1|xgb": [
+    2,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_dfra14|xgb": [
+    3,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "amg_era_matched_aac-3-iie|xgb": [
+    3,
+    1,
+    0,
+    "not_replicated"
+   ],
+   "fq_era_matched_qnrs1|xgb": [
+    4,
+    0,
+    0,
+    "not_replicated"
+   ]
+  },
+  "headline_cell_amg_Kp_tobramycin": [
+   {
+    "model": "logreg",
+    "auroc_presence": 0.3726062966569295,
+    "auroc_embedding": 0.5063291139240507,
+    "delta_auroc": 0.1337228172671211,
+    "delta_ci_lo": 0.0200880673860559,
+    "delta_ci_hi": 0.2422108782537405,
+    "status": "OK"
+   },
+   {
+    "model": "rf",
+    "auroc_presence": 0.5933138591366439,
+    "auroc_embedding": 0.5063291139240507,
+    "delta_auroc": -0.0869847452125932,
+    "delta_ci_lo": -0.194653884718223,
+    "delta_ci_hi": 0.0248426368253086,
+    "status": "OK"
+   },
+   {
+    "model": "xgb",
+    "auroc_presence": 0.4295683219733853,
+    "auroc_embedding": 0.4936708860759494,
+    "delta_auroc": 0.0641025641025641,
+    "delta_ci_lo": -0.0486901589416579,
+    "delta_ci_hi": 0.1781427357782779,
+    "status": "OK"
+   }
+  ],
+  "logreg_negative_ci_cells": 6,
+  "logreg_negative_ci_by_arm": {
+   "fq_era_matched_qnrs1": 3,
+   "sul_dfr_era_matched_dfra14": 2,
+   "sul_dfr_era_matched_sul1": 1
+  }
+ },
+ "canonical": {
+  "verdicts_primary": {
+   "family_era_matched": [
+    7,
+    2,
+    1,
+    "replicated"
+   ],
+   "family_era_matched_shv": [
+    9,
+    2,
+    2,
+    "replicated"
+   ],
+   "family_era_matched_tem": [
+    9,
+    2,
+    2,
+    "replicated"
+   ],
+   "sul_dfr_era_matched_sul2": [
+    5,
+    1,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_sul1": [
+    2,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_dfra14": [
+    3,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "amg_era_matched_aac-3-iie": [
+    3,
+    2,
+    1,
+    "replicated"
+   ],
+   "fq_era_matched_qnrs1": [
+    4,
+    1,
+    0,
+    "not_replicated"
+   ]
+  },
+  "verdicts_all": {
+   "sul_dfr_era_matched_sul2|logreg": [
+    5,
+    1,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_sul1|logreg": [
+    2,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_dfra14|logreg": [
+    3,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "amg_era_matched_aac-3-iie|logreg": [
+    3,
+    2,
+    1,
+    "replicated"
+   ],
+   "fq_era_matched_qnrs1|logreg": [
+    4,
+    1,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_sul2|rf": [
+    5,
+    1,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_sul1|rf": [
+    2,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_dfra14|rf": [
+    3,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "amg_era_matched_aac-3-iie|rf": [
+    3,
+    1,
+    0,
+    "not_replicated"
+   ],
+   "fq_era_matched_qnrs1|rf": [
+    4,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_sul2|xgb": [
+    5,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_sul1|xgb": [
+    2,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "sul_dfr_era_matched_dfra14|xgb": [
+    3,
+    0,
+    0,
+    "not_replicated"
+   ],
+   "amg_era_matched_aac-3-iie|xgb": [
+    3,
+    1,
+    0,
+    "not_replicated"
+   ],
+   "fq_era_matched_qnrs1|xgb": [
+    4,
+    0,
+    0,
+    "not_replicated"
+   ]
+  },
+  "headline_cell_amg_Kp_tobramycin": [
+   {
+    "model": "logreg",
+    "auroc_presence": 0.3726062966569295,
+    "auroc_embedding": 0.5063291139240507,
+    "delta_auroc": 0.1337228172671211,
+    "delta_ci_lo": 0.0200880673860559,
+    "delta_ci_hi": 0.2422108782537405,
+    "status": "OK"
+   },
+   {
+    "model": "rf",
+    "auroc_presence": 0.5933138591366439,
+    "auroc_embedding": 0.5063291139240507,
+    "delta_auroc": -0.0869847452125932,
+    "delta_ci_lo": -0.194653884718223,
+    "delta_ci_hi": 0.0248426368253086,
+    "status": "OK"
+   },
+   {
+    "model": "xgb",
+    "auroc_presence": 0.4295683219733853,
+    "auroc_embedding": 0.4936708860759494,
+    "delta_auroc": 0.0641025641025641,
+    "delta_ci_lo": -0.0486901589416579,
+    "delta_ci_hi": 0.1781427357782779,
+    "status": "OK"
+   }
+  ],
+  "logreg_negative_ci_cells": 6,
+  "logreg_negative_ci_by_arm": {
+   "fq_era_matched_qnrs1": 3,
+   "sul_dfr_era_matched_dfra14": 2,
+   "sul_dfr_era_matched_sul1": 1
+  }
+ }
+}

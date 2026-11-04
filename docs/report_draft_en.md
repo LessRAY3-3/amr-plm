@@ -1,6 +1,6 @@
 # Zero-Shot Early Warning of Novel β-Lactamase Resistance Variants: the Usable Form and the Boundary of Protein Language Models
 
-**AMR-pLM: an honest-benchmark study (working draft 2026-10-24; G4 acceptance caliber aligned 2026-10-31)**
+**AMR-pLM: an honest-benchmark study (working draft 2026-10-24; G4 acceptance caliber aligned 2026-10-31; second/third-wave and H-line closure 2026-11-04)**
 All numbers traceable to `experiments/LOG.md`, `experiments/g4_tiers_summary.md`,
 and sha256-manifested `results/`.
 
@@ -64,6 +64,29 @@ The honest decision chain for KPC variants is: presence rules for
 known alleles, zero-shot functional ranking for novel alleles (6B for AMR
 enzymes, ESM2-650M for human targets), allele-combination annotation, and
 structure evidence as interpretive support — not supervised fine-tuning.
+
+**(5) The rescue law — real under extrapolation, conditional, irreducible, and
+deployable only after per-cell re-validation (second/third-wave + H-line
+closure):** the family-fold rescue replicates **3/3 across held-out families**
+(CTX-M one credible flip, SHV two, TEM two — five cells, no cell-level overlap,
+pip-tazo the only cross-arm cell). Control: the effect needs **arm novelty w.r.t.
+the target family AND at least two distinct test-set embedding vectors (V)**;
+`V == 1 ⟺ AUROC ≡ 0.500` holds **69/69 with no counterexample**, but the
+condition is **not sufficient** — credible flips above the gate are **6/49 =
+12.2%**, and within the non-bla domain the dose-response (ρ = 0.236) is
+indistinguishable from zero. Irreducibility: a head start of 845 known labels
+cannot buy the lead back (presence still 0.348/0.452/0.100 against an embedding
+line at 0.529/0.753/0.631 for the same three cells), and a protocol-class leading oracle reaches **0.609 <
+0.638** for full embeddings. Harvesting: conditional routing A4.1 is the method
+of record — canonical win4070 gives **fail-closed 7/10** (**10/10** under the
+CI-crosses-zero caliber), with **zero regressions on the 17 random cells and 39
+time-fold model cells**. Deployment boundary: a 2009-vantage replay matches
+**canonical route AUROC on all 15 items, max|Δ| = 0.00e+00**, and detects
+genome-level novelty **100% (392/392)** — yet logreg **regresses on 4 of 6
+evaluable cells** (median Δ −0.2736; flagship Ec/cefotaxime 0.868 → 0.217).
+**Novelty is necessary, not sufficient:** every cell needs its own
+embedding-vs-presence comparison (a B4a-type baseline) before production. The
+rescue is a harvestable but conditional increment, not a general advantage.
 
 ## 1. Background
 
@@ -248,6 +271,12 @@ of presence being anti-random (0.05); embedding absolute AUROC is only
 0.13–0.50 there and is not counted as positive evidence. Limitations: n=8,
 three winning cells, post-hoc analysis.
 
+**Pointer to the rescue line:** in-distribution splits show no embedding
+increment, yet under extrapolation (family holdout, held-out families, temporal
+early warning) the embedding rescue is real, controllable, harvestable and
+replay-deployable — the full evidence chain and its deployment boundary are in
+**4.7**.
+
 ### 4.2 Study B zero-shot — real but protein-dependent
 | Evidence | Number |
 |---|---|
@@ -255,8 +284,27 @@ three winning cells, post-hoc analysis.
 | KPC-2 full-scan AUROC (37 beneficial) | 6B **0.758** > 600M 0.734 > ProSST **0.709 [0.646, 0.770]** (tied) > ESM2 0.706 — erratum `prosst_untied_head_2026-11-02`: legacy ProSST 0.461 [0.369, 0.551] came from a randomly initialized LM head and is retired; ProSST moves from "weakest / near-random" to **mid-upper** |
 | Cross-protein subset (12 assays, incl. 6B) | AMR enzymes: 6B dominant; human: reversal (HRAS 0.500→0.364→0.276) — "bigger=universal" falsified |
 | Full-library scan (189 assays, 600M vs ESM2) | **Near-tie, slightly positive**: median Δ +0.006 (TOST equivalence not established, 90% CI [−0.001,+0.011] marginally crosses the bound), win rate 53–58%, range −0.49~+0.45; the human_viral group CI leans positive — the subset's "human reversal" is a heavy-tail artifact, not the library-wide pattern |
-| Pipeline external validation | 189/189 assays matched to the official ProteinGym v1.3 leaderboard: Spearman 0.88 (ESM2) / 0.81 (600M), median bias ≈0.0005, 65% of assays within |Δρ|≤0.01; the library-wide tie holds on official numbers (Δ correlation 0.84, sign agreement 90.5%); official library mean for ESMC is 0.405 — identical to our pipeline |
+| Pipeline external validation | 189/189 assays matched to the official ProteinGym v1.3 leaderboard: Spearman 0.88 (ESM2) / 0.81 (600M), median bias ≈0.0005, 65% of assays within \|Δρ\|≤0.01; the library-wide tie holds on official numbers (Δ correlation 0.84, sign agreement 90.5%); official library mean for ESMC is 0.405 — identical to our pipeline |
 | Verdict | capability = model prior × protein family; "bigger = universal" **falsified**; on VIM-2 (the only non-TEM β-lactamase) 6B merely ties ESM2 |
+
+**D-line cap (2026-11-02/04):** adding structural or mechanistic channels on top
+of the embedding family no longer buys anything — the best of 14 edge cells is
+**4/14** (`indep_esmc-600m`, canonical same-denominator); `joint_esmc-6b` is
+**3/14**, **joint ProSST-tied is 3/14** (the same three cells as
+`indep_prosst2048`, **short of 4/14**), and `indep_prosst2048` is **3/14**. The
+structural/mechanistic arms `indep_ambloop` (2/14) and
+`indep_ctxm14dms`/`indep_ambdist` (1/14) add **no new cells** — every cell they
+rescue already sits inside the 600M four — and xgb rescues **0**. The reading is
+that **structural information is already absorbed by the indep
+channel.** Scorer fusion (`results/scorer_fusion_validated/`) is negative in the
+same direction: z-mean4 0.746117 (Δ −0.011644 [−0.032166, +0.007051]),
+rank-mean4 0.746305, logreg-stack4 0.737540, greedy full procedure 0.739722
+(greedy selects 6B+ProSST in 9/10 inner folds and still loses in the outer
+folds); the in-sample fixed 6B+ProSST 0.762881 carries only Δ +0.005119
+[−0.031677, +0.042469], and the combination itself was chosen in-sample, so it
+is **not evidence of a generalization gain**. **The multi-scorer dimension of
+G3b stays at the 6B-only 0.7578** (WT-LR reference 0.737176); the in-sample
+0.7628 must not be cited as a generalization result.
 
 ### 4.3 Fine-tuning economics — five tiers, 0/39 flips (G4 final)
 | Tier | Flips | Note |
@@ -272,6 +320,22 @@ TOST equivalence testing (bounds ΔAUROC=±0.01, conservative 95% CI decision):
 **0/39 cells achieve a credible gain ≥+0.01, 17 are significantly inferior, 1
 equivalent, 21 undetermined** (all undetermined point estimates ≤+0.002) —
 "0/39 flips" upgrades to a formal equivalence/inferiority statement.
+
+**Adjacent lines closed (2026-11-01/04):** all three side routes that tried to
+found a separate main line instead of presence are now closed; **only
+conditional routing survives.** (i) **LoRA-6B adaptive line**: terminated by
+decision on 2026-11-04; its **1/15 artifact is retained for the record only, no
+inference is drawn**, and the G4 verdict does not depend on it. (ii) **E-line
+(LoRA-MLM self-supervised adaptation)**: E3 ran LoRA-MLM on 78 train-side
+sequences (loss 1.20 → 0.02) and the family fold returned **4 positive / 6
+negative cells, mean Δ −0.110**, with pip-tazo 0.959 → **0.366** — the E3/E2
+adaptive routes are **closed**. (iii) **Fusion**: naive concatenation 3/16, A2
+late fusion 3/10 (both criteria fail), A3 hard routing 7/10 (with 2 marginal xgb
+regressions on random); only **A4.1 (`fusion_08` + zs-veto routing)** is
+installed as the method of record at fail-closed 7/10 (see 4.7.6). Known
+boundary: under A4.1, pip-tazo/logreg stays at 0.724 — the OOF lead of +0.0089
+never triggers the veto while the test-side zs hurts, an OOF-to-test shift that
+was **not** patched post hoc.
 
 RQ5: the multitask head predicts the CAZ-AVI-R ∧ meropenem-S pattern in 18.16%±2.42pp
 of exclusion-allele-carrying genomes (3-seed mean±std, s42-filtered/s43/s44,
@@ -369,6 +433,244 @@ KPC beneficial discrimination yields one marginal hit (q=0.018, not
 replicated). Functional signal lives in the zero-shot conditional likelihood,
 not in post-hoc representation probes.
 
+**H4: SAE load-bearing attribution on the rescue cells (negative, 2026-11-04):**
+across the nine rescue cells, T1's primary test finds **0 significant columns for
+CTX-M/TEM at all eight dictionary sizes** (min q = 1.0); SHV is broadly
+significant (810/3229/155/145 and LAST 536/3060/11/0), but **within E. coli the
+last eight sizes are all 0** (min q = 1.0), and genome de-duplication leaves only
+52/6/4/2 and 0/1/0/0 — a **species-composition artifact**. The family fold yields
+two columns at dict4096 only, with q_within_arm = 1.0 and an effect size of
+0.0774, and the hit latents point toward MBL/OKP directions. T2 probes **flip
+direction across dictionary sizes** (SHV cefotaxime 0.0238 vs 0.9762; family
+ampicillin 0.871 vs stored 0.129) and cannot support a load-bearing claim;
+degenerate sizes sit at exactly 0.500 (a pipeline-correctness signal). T3's
+weight × dictionary-centered R² reaches 0.78–0.94 on 4/9 cells, but the
+**headline anchor cell, family pip-tazo, is negative** (−2.13/−3.09), and the
+top-10 latents carry only 2.5%–18.7% of the positive-contribution mass
+(dict4096 0.105–0.187 / dict32768 0.025–0.088) — **highly diffuse**. Lineage
+echoes appear only at the roster level (CTX-M-27/14 light up, CTX-M-15 does not;
+TEM-12/39 light up, TEM-1/30/33 do not; SHV t3 empty), and after de-duplication
+the "near-WT enrichment" does not hold (n_mut ≤ 3 share 0.587 < 0.676
+library-wide; median 3 vs 2). **All four SAE gates remain NOT MET; nothing is
+overturned**, and the recipe does not transfer to the LAST space (cos 0.621 /
+0.258, dead dictionaries; scanning last-space would require re-scaling l1 by
+MSE). Mechanism attribution stays with the conditional likelihood and the allele
+lineage (4.7.2), not with the representation layer.
+
+### 4.7 The rescue law — from existence to deployment boundary (H-line closure)
+
+**Definitions** (used throughout this section): Δ = AUROC(embedding arm) −
+AUROC(presence arm) within a cell and model class; **flip** = positive point
+estimate; **credible flip** = flip ∧ reportable (ΔCI_lo > 0) ∧ non-fragile on
+the train side (too few training positives marks the cell fragile, and it then
+does not count as credible). The routing **method of record is A4.1**
+(`fusion_08` fusion + zs-veto routing); canonical readouts are the **win4070
+canonical** values, with the fail-closed and CI-crosses-zero calibers reported
+side by side. The embedding arm is ESMC-600M and the primary readout is
+**logreg** unless noted.
+
+#### 4.7.1 Existence (second wave: family fold and cross-family replication)
+
+- The family fold flips **10 of 24 cells** (logreg), spanning three species and
+  several drug cells; the two strongest are pip-tazo (presence 0.145 →
+  embedding **0.959**, Δ **+0.814** [0.636, 0.973]) and ertapenem (0.271 →
+  **0.753**). Presence sits at a median of only **0.42** on the same fold (Ec
+  ampicillin 0.048) — **room appears exactly where the rule is weak**.
+- Cross-family replication is **3/3** (`results/multi_family_holdout/`): CTX-M
+  one credible flip (pip-tazo +0.544 [0.169, 0.903]), SHV two (Ec cefotaxime
+  +0.279 [0.096, 0.442], ceftazidime +0.327 [0.218, 0.428]), TEM two (Ec
+  aztreonam +0.258 [0.122, 0.348], pip-tazo +0.109 [0.048, 0.170]). **The cell
+  sets do not overlap; pip-tazo is the only cross-arm cell**; the new arms' year
+  TVD is 0.299/0.313 vs CTX-M's 0.089 (a disclosed split-quality gap).
+- The temporal chain degrades the same effect (`results/early_warning/`):
+  **+0.814 (family) → +0.544 (era-matched) → +0.259 [0.190, 0.328] (early
+  warning)**, with reportable **0/3** and both flip cells **degenerate** in the
+  warning fold (pip-tazo 1R/294S, ampicillin 228R/1S); ertapenem has 0 training
+  positives in the warning fold and is **UNAVAILABLE**. The discount is driven
+  not by weaker embeddings (absolute level 0.673 ≈ 0.631) but by **presence no
+  longer collapsing** (0.415 vs 0.087). **Caliber note:** this is an
+  era-matched family-swap design (train ≤2009 pure TEM/SHV → test 2010–2017 pure
+  CTX-M) and is *not* the ≤2017|2018–2023 time fold of 4.1 — there presence is
+  saturated (median 0.975) and the median Δ is +0.0003. The two do not
+  contradict: **no presence collapse, no rescue room.**
+- Dose-response in time-to-value (B4a.2): pip-tazo Δ over the five windows
+  ≤2009/11/13/15/17 is **+0.259/+0.403/+0.575/+0.782/+0.793**, and the era
+  anchor of +0.544 is reached between the ≤2011 and ≤2013 windows (interpolated
+  ≈ 2012.6) — **the effect is released monotonically with distance from the test
+  era**.
+
+#### 4.7.2 Control (novelty opens the space, allele lineage sets the location)
+
+- Lineage anatomy (`results/rescue_lineage/`): CTX-M-27 n_mut=2/share 0.43,
+  CTX-M-15 n_mut=60/share 0.29 but a negative mean contribution; SHV-12
+  n_mut=3; TEM-30/33/40 (IRT) n_mut=1 with a positive-contribution subset mean of
+  ≈ **+0.59** against TEM-1's ≈ +0.31.
+- **Mass ≠ strength:** family novelty opens the space; what decides where the
+  gain is paid out is the **allele lineage** (near-WT but functionally changed).
+  The law is therefore restated as: **family novelty opens the space, the allele
+  lineage (near-WT yet functionally altered) determines where it is realized.**
+- **H2 v1 prospective test** (`results/rescue_law_generalization/`): only **1 of
+  5 arms replicates** — aac(3)-IIe (Kp × tobramycin, Δ +0.134 [0.020, 0.242]);
+  qnrS1 has a single sequence and becomes a constant vector, **AUROC ≡ 0.500**;
+  all three bla control arms replicate (7/2/1, 9/2/2, 9/2/2). Of 174 cells, 35
+  are feasible and 18 carry a sign.
+- **H2 v2 extension:** all **14/14 new arms are not_replicated** (2
+  NOT_EVALUABLE), for 22 arms in total, 20 evaluable arms, and **69 OK cells**.
+
+#### 4.7.3 The double condition (novelty ∧ V ≥ 2: necessary, not sufficient)
+
+- **Mechanism gate (necessary):** `n_vec_cell == 1 ⟺ AUROC_embedding == 0.500`,
+  **69/69 with no counterexample** — with one distinct embedding vector in the
+  test set, the embedding arm cannot structurally beat chance.
+- **Not sufficient:** above the gate (V ≥ 2), credible flips are **6/49 = 12.2%**
+  (Wilson CI 5.7–24.2%); the degenerate layer yields **0/20** credible flips
+  (the three nominal flips there have max ΔCI_lo of exactly 0.500, the constant
+  vector signature).
+- **Dose-response holds only at arm level:** above the gate (n = 49) the cell
+  level gives **ρ = 0.024 [−0.259, 0.299]** (p = 0.87); on the n_vec_arm axis,
+  pooling 20 arms gives **ρ = 0.641 [0.251, 0.840]** (p = 0.0023, below the
+  Bonferroni threshold of 0.0042), but **within the non-bla domain the same axis
+  over 17 arms gives ρ = 0.236 [0.000, 0.521]** (p = 0.362, indistinguishable
+  from zero) — the arm-level dose-response is carried by the **between-domain
+  step** from the 3 bla anchors to the non-bla arms (a step, not a slope), and
+  **must not be extrapolated to "more novelty is better"**.
+- Threshold interval **(1, 2]**; three counterexamples: sul1 (supply 52, n_vec
+  9→0), SHV Kp/ceftazidime (n_vec_cell 48 → Δ −0.29), oqxA (supply 107 → 0
+  evaluable cells). The sole non-bla rescue, aac(3)-IIe, has n_vec_cell = 2 (the
+  lowest rung above the gate), and after canonical three-model reconciliation it
+  replicates **under logreg only** (rf −0.087, xgb +0.064, neither replicated) —
+  **the only non-bla rescue is logreg-specific**.
+- Feature collapse is the other face of the same mechanism (H4 §2): the nine
+  rescue cells hold only **3–21 distinct embedding vectors** in their test sets
+  (SHV cells 100 rows → 3; family/CTX-M pip-tazo 302 rows → 11 with 2 on the
+  positive side; TEM aztreonam 377 rows → 10 with 1; TEM pip-tazo 1980 rows →
+  21) — **the rescue's "opportunity" and its identifiability come from the same
+  place: a narrow allele space**.
+
+#### 4.7.4 Pre-registered confirmation (B4-2 blind test + TEM new axis)
+
+- **B4-2 blind confirmation: 1/4 PASS.** The family, era and SHV arms are
+  **FAIL_OPPOSITE** (−0.0063 / −0.0057 / −0.0566, CI entirely negative); TEM
+  **PASSes at +0.1603**; the n_mut axis is 94–95.3% zeros (degenerate). Plan and
+  code hashes were frozen first, with **zero substantive deviation** — an honest
+  partial failure, not a procedural defect.
+- **TEM new axis** (`results/prereg_confirm/tem_newaxis_report.md`; n = 5198 /
+  1321 genomes / 9 cells; fail-closed 15/15 PASS, zero deviation): H1
+  presence_margin **β = −0.7964 [−0.9708, −0.6236]** (SIGNAL, negative,
+  **non-monotone**); H2 lineage one-hot against the broad_spectrum baseline gives
+  **IRT +0.3367 [+0.2618, +0.4088]** and **ESBL +0.2231 [+0.0350, +0.4055]**
+  (other, n=3, downweighted); H3 n_mut PASSes at +0.1603 [+0.1177, +0.2093] but
+  is 95.3% zeros and serves as a control only. Arm-level verdict: SIGNAL (A+B).
+- Caliber limits: **cell-level dependence** with genome-level resampling (same
+  surface as half1, a different axis).
+- The H2 canonical reconciliation
+  (`results/rf_canonical_v20261104/RECONCILE_H2H3.md`) moves only 2 of 90 cells
+  (both rf, max 0.5269, both ns→ns); logreg/xgb show **zero drift**, 0 flips, and
+  all 8 arm-level primaries plus 15 verdicts are identical; the headline cell is
+  byte-identical across the three models.
+
+#### 4.7.5 Irreducibility (neither labels nor protocol can buy it back)
+
+- **Labels cannot buy it back** (`results/irreducibility/head_start`): feeding
+  the target-family labels of the three leading cells in increasing k leaves
+  presence at only **0.348 / 0.452 / 0.100** at k = 845, against **0.529 / 0.753
+  / 0.631** for the embed0 lines of the same three cells — **no catch-up point
+  exists** (logreg primary readout; leading-set AUC 0.889 on the log-normalized
+  axis; macro leading embed0 line 0.638; macro presence 0.454 at k = 0).
+- **Protocol cannot buy it back (C4):** the protocol-class leading oracle reaches
+  **0.609 < 0.638** (embed0); the logreg layer gets 0.394; the full six-model
+  class reaches 0.726 (point estimate past the line, but **every per-cell ΔCI
+  includes 0** — single-sample rank noise); the fullscan maximum of 0.851 is the
+  same story (`coarse_pooled_fampost`; the disclosure owed is that
+  `coarse_only`/`pooled_kmer`/`coarse_fampost` do have winning cells with ΔCI
+  excluding 0).
+- **Channels cannot buy it back (C4.3):** family ID is constant within a cell
+  (structural inertia); the best arm in the annotation cost class, `coarse_only`,
+  reaches leading@k0 = **0.631 (−0.007)**, and adding allele-sequence context
+  (`coarse_pooled`) only reaches **0.634 (−0.004)** — neither crosses 0.638;
+  with the full oracle budget only `pooled_kmer` crosses at 0.737 (single-cell
+  driven); the official `gene_sequences` channel gives macro 0.439 < 0.638
+  (direction unchanged).
+- Conclusion: **the information carried by embeddings cannot be reproduced by
+  more labels, a stronger protocol, or more feature channels** — which is both
+  why it is worth deploying and why it is only realized in a narrow allele
+  space.
+
+#### 4.7.6 Harvesting (method of record A4.1; three dead ends)
+
+- **Method of record = A4.1** (`fusion_08` fusion + zs-veto routing;
+  `results/rf_canonical_v20261102/RECONCILE_REPORT.md`). Canonical win4070
+  values: **fail-closed 7/10, CI-crosses-zero 10/10, 5/6 with rf removed**;
+  **one significant family regression, zero regressions on the 17 random cells,
+  zero on the 39 time-fold model cells**; median Δ(route − presence)
+  **+0.000**. The A4 comparison is **6/10 (CI 9/10)**, 4/6 without rf, with two
+  family regressions — **the caliber gap is the 3 DEFAULT_NO_OOF structural
+  single-class cells** (E. coli ertapenem logreg/rf, meropenem rf).
+- Coverage gaps are disclosed, not smoothed: 3 time cells, 6 family cells, 12
+  cells of the full table are not covered.
+- **Citation discipline:** every final value carries its canonical source and the
+  **fail-closed** caliber, with the CI-crosses-zero caliber reported alongside;
+  **never report 10/10 alone**.
+- The three rejected fusion/routing designs: naive concatenation **3/16**; A2
+  late fusion **3/10** (both criteria fail); A3 hard routing **7/10** but with 2
+  marginal xgb regressions on random — none is the method of record. Known
+  boundary: under A4.1, pip-tazo/logreg stays at 0.724 (see 4.3, adjacent lines).
+
+#### 4.7.7 Deployment boundary (H3 replay: content novelty is necessary, not sufficient)
+
+- **Replay setup:** a late-2009 vantage — train ≤2009 = 1223 genomes (pure
+  TEM/SHV), test 2010–2017 = 392 genomes (pure CTX-M); 12,936 warning rows
+  (4,773 with AST, 8,163 without); embedding coverage 1223/1223 and 392/392.
+- **Artifact fidelity:** **artifact vs canonical route AUROC on all 15 items,
+  max|Δ| = 0.00e+00** (tol 1e-9); of 72 six-tier drift probes, the worst
+  non-cross-machine deviation is 5.55e-17.
+- **Detection is perfect:** routing tiers NOVEL_DETECTED 5,422 / STRUCTURAL_GAP
+  7,056 / IN_DISTRIBUTION 458; **genome-level novelty detection 100%
+  (392/392)**.
+- **Detected ≠ trustworthy:** logreg **regresses on 4 of 6 evaluable cells and
+  improves on 2 (median Δ −0.2736)** — the flagship regression is Ec/cefotaxime,
+  presence 0.868 → route **0.217** (Δ −0.651 [−0.727, −0.560]); rf regresses
+  2/improves 3 (median +0.0920), xgb 2/2 (−0.0222). For xgb's
+  reportable_trusted set the rank-budget operating point gives recall 0.124 /
+  precision 0.948 / FPR 0.023 (presence 0.106 / 0.086).
+- **Deployment precondition:** before production, run a **per-cell
+  embedding-vs-presence comparison** (a B4a-type baseline) and choose the arm per
+  cell; **time-type drift is not detectable**; structural-gap cells **get no
+  trusted score** (scores are still emitted and listed, but excluded from
+  hit-rate aggregation and from decisions).
+- **Two real bugs (fixed, retained in the record):** (i) CSV parsing of `t=1/7`
+  lost 1 ULP and the strict inequality `novelty > t` then **silently routed 17
+  genomes to the wrong arm** (a 7.5e-2 single-cell AUROC gap) — thresholds now
+  live in `routing_params.jsonl` (repr) with `float_precision="round_trip"` and
+  are covered by bundle integrity checks; (ii) heavy score ties made a fixed 0.5
+  cut silently non-alarming — hence the **rank budget** (per-cell capacity
+  `ceil(10%×n)` per arm) plus `*_tie_frac_at_cut` disclosure (route arm median
+  0.35 across 18 cells, 3 fully tied cells); this caliber is only for comparing
+  two arms of the same cell and capacity.
+- **Canonical not produced (blocked):** three attempts cleared the drift gate (rf
+  5.97e-3, which is zero on the same machine); the first two were blocked by the
+  same-machine artifact reproduction gate (logreg lbfgs double basin,
+  bit-identical), the third lost its host unconfirmed. Per the red line there is
+  **no fourth attempt**; citations must say "m4-local run, rf carries a known
+  5.97e-3 cross-machine drift against canonical B4a".
+
+**The seven stages in one sentence:** the rescue **exists** (10/24 under family
+extrapolation, 3/3 across families) → is **controllable** (novelty opens the
+space, lineage sets the location) → obeys a **double condition** (novelty ∧ V ≥
+2, necessary but not sufficient) → received **partial pre-registered
+confirmation** (B4-2 1/4, TEM new axis arm-level SIGNAL) → is **irreducible**
+(845 labels and a protocol oracle cannot buy it back) → is **harvestable**
+(A4.1 canonical fail-closed 7/10; zero random/time regressions) → and is
+**deployable only per cell** (100% novelty detection but logreg 4/6
+regressions).
+
+**Citation discipline for this section:** every number carries its caliber —
+fail-closed vs CI-crosses-zero, canonical source, logreg as primary readout
+(rf/xgb do not reach the same verdict), m4-local for H3 (no canonical), and
+cell-level dependence for H2 (genome-level resampling). **This section must not
+be read as "pLM wins everywhere" or as "the baseline is stronger on every
+split."**
+
 ## 5. Discussion
 
 The boundary of pLM increment is now data-defined: supervised forms add nothing
@@ -384,6 +686,26 @@ The earlier subset-derived guidance (6B for enzymes, ESM2 for human targets)
 is therefore retracted: model choice must be made per assay, and no
 scale-based prescription survives the full library.
 
+**What the rescue law changes at project level:** the question moves from "does
+the pLM help" to "in which cell does it help, and is that cell deployable".
+Three consequences follow. (i) **The unit of evaluation is the cell, not the
+model** — the same model lifts pip-tazo from 0.145 to 0.959 under family
+extrapolation and returns **+0.259** in the early-warning fold, where **0/3
+reportable cells** flip because both flips land on degenerate cells; any "pLM
+wins or loses" ledger is a caliber error under every split. (ii) **The
+deployment threshold is a per-cell comparison, not a global metric** — the H3
+replay detects novelty on 100% of genomes and still regresses on 4/6 logreg
+cells, so production requires a per-cell presence-arm baseline (B4a-type)
+first. (iii) **"Novelty" is a measurable precondition, not a promise** — the
+V ≥ 2 gate is good for *screening out* unsalvageable arms (saving compute,
+avoiding a misread 0.500) and useless for *promising* a gain (a 12.2% credible
+hit rate above the gate). The defensible chain is therefore: presence rules for
+known alleles → per-cell-validated conditional routing under extrapolation →
+zero-shot functional ranking for novel alleles → combination and structure
+annotation. Positive evidence in this project is confined to conditional
+subsets of the extrapolation regime; "pLM wins everywhere" and "the baseline is
+stronger on every split" remain prohibited statements.
+
 ## 6. Limitations
 
 No prospective window exists (BV-BRC 2024+ empty); time split is a retrospective
@@ -395,6 +717,16 @@ untied-head value 0.461 [0.369, 0.551] as irreproducible); presence logreg is we
 heads are OOD for covalent/hydrolysable ligands. SAE result is a hard negative
 at 342 training sequences. Novel-allele triage is a workflow demonstration, not
 prospective validation. S181T is a computational candidate without wet-lab data.
+On the rescue side: the H3 deployment replay has **no canonical run** (blocked;
+m4-local values, with a known 5.97e-3 rf cross-machine drift against canonical
+B4a); the 14 H2 v2 arms were extended **under logreg only** (rf/xgb arm-level
+verdicts pending, and the sole non-bla rescue is logreg-specific); rescue cells
+carry only **3–21 distinct test embeddings**, so single-cell Δ estimates are
+noise-sensitive; the TEM new axis is **cell-level dependent** (genome-level
+resampling) and supports an arm-level signal only; the early-warning evidence
+covers a **single family and a single direction** with reportable 0/3; and the
+LoRA-6B 1/15 artifact is retained **for the record only**, with the E-line and
+fusion lines closed.
 
 ## 7. Conclusion
 
@@ -407,6 +739,17 @@ zero-shot conditional likelihood, protein-dependently. A clinical workflow —
 rules for known alleles, zero-shot ranking for novel ones, combination-aware
 annotation, structure-supported interpretation — is demonstrated end to end,
 and generative design (S181T) points from explanation to design.
+
+The second layer (second/third wave + H line): **embeddings carry a harvestable
+but conditional rescue in the extrapolation regime** — family novelty opens the
+space, allele lineage sets the location, the double condition (novelty ∧ V ≥ 2)
+acts as a screen rather than a promise, and neither more labels nor a stronger
+protocol reproduces the signal. Conditional routing A4.1 is the method of record
+at canonical fail-closed 7/10, but **deployment requires per-cell validation**
+(the replay detects novelty on 100% of genomes and still regresses logreg on 4/6
+cells). The conclusion is therefore not that the pLM wins, but that **on
+explicitly delimited splits and cells it supplies information presence rules
+cannot buy, together with a safe way to use it.**
 
 ## Appendix: decision gates
 G0' weights/license PASS (biohub MIT; ESM3-open license snapshotted) · G1 data
@@ -430,6 +773,33 @@ random all-negative / family two positive cells / time 0 superior / 6 equivalent
 G5 generative design **dual verdict: GO for exploratory hypothesis generation;
 NO-GO for validated/adopted design** (S181T candidate, not validated;
 multi-model scoring does not replace experiments) · SAE negative (reported as such) · case report complete.
+
+**Footnote: the H line (second/third wave, H1–H4) is not a decision gate** — it is
+the independent evidence chain of 4.7 and of the rescue-law appendix below, and
+changes none of the verdicts above.
+**G3b's multi-scorer dimension stays at the 6B-only 0.7578** (the in-sample
+0.7628 is not a generalization result); the **D line is capped** (joint
+ProSST-tied 3/14, short of indep 4/14); the **E line and LoRA-6B are closed /
+terminated** (the latter's 1/15 artifact is retained without inference).
+
+## Appendix: the rescue-law evidence chain (seven stages)
+
+| Stage | Primary artifacts | Key numbers | Caliber and limits |
+|---|---|---|---|
+| ① Existence | `results/multi_family_holdout/`, `results/early_warning/` | the family fold flips 10 of 24 cells (pip-tazo 0.145→0.959, Δ +0.814 [0.636, 0.973]); cross-family 3/3 (5 cells, no cell-level overlap); early-warning fold Δ +0.259 [0.190, 0.328], reportable 0/3 | embedding arm ESMC-600M, logreg main read; two flip cells degenerate in the warning fold, ertapenem UNAVAILABLE |
+| ② Control | `results/rescue_lineage/`, `results/rescue_law_generalization/` | CTX-M-27 n_mut=2 / share 0.43, CTX-M-15 n_mut=60 but a negative mean; IRT n_mut=1 with positive-contribution mean ≈ +0.59; H2 v1 five arms 1/5 replicated (aac(3)-IIe +0.134 [0.020, 0.242]) | quality ≠ strength; family novelty opens the space, allele lineage sets the location |
+| ③ Double condition | `results/rescue_law_generalization_v2/` | `n_vec_cell == 1 ⟺ AUROC == 0.500` 69/69; credible flips above the gate 6/49 = 12.2% (Wilson 5.7–24.2%); cell-level ρ = 0.024 [−0.259, 0.299] (n = 49); arm-level ρ = 0.641 [0.251, 0.840] (p = 0.0023); non-bla, same axis, 17 arms ρ = 0.236 [0.000, 0.521] | necessary, not sufficient; gate V ≥ 2 (threshold interval (1, 2]); 14/14 new arms not replicated; the only non-bla rescue is logreg-specific |
+| ④ Pre-registered confirmation | `results/prereg_confirm/tem_newaxis_report.md`, `RECONCILE_H2H3.md` | B4-2 1/4 PASS (family / era-matched / SHV FAIL_OPPOSITE: −0.0063 / −0.0057 / −0.0566; TEM +0.1603); TEM new axis H1 β = −0.7964, H2 IRT +0.3367 / ESBL +0.2231, H3 +0.1603 (95.3% zeros); of the canonical 90 cells only 2 move, 0 flips | plan and code sha256 frozen first, zero deviation; cell-level non-independence (genome-level resampling) |
+| ⑤ Irreducibility | `results/irreducibility/` | with a head start of k = 845 presence still reaches 0.348 / 0.452 / 0.100 (embed0 lines 0.529 / 0.753 / 0.631), no catching-up point; C4 protocol oracle 0.609 < 0.638; C4.3 `coarse_only` 0.631, `coarse_pooled` 0.634, `gene_sequences` 0.439 | full / fullscan point estimates cross the line but every per-cell ΔCI includes 0 (single-sample rank noise); winning cells whose ΔCI excludes 0 must be disclosed |
+| ⑥ Harvesting | `results/rf_canonical_v20261102/RECONCILE_REPORT.md`, `results/router_deployment/` | A4.1 canonical **fail-closed 7/10** (CI-crosses-zero 10/10, without rf 5/6); 0 regressions on the 17 random cells and the 39 time-fold model cells; median Δ +0.000; A4 comparison 6/10 (CI 9/10) | the two conventions differ by 3 DEFAULT_NO_OOF single-class regression cells; coverage gaps time 3 / family 6 / table 12; naive concat 3/16, A2 3/10, A3 7/10 |
+| ⑦ Deployment boundary | `results/router_deployment/deploy_report.md` | artifact vs canonical route AUROC over 15 items: max\|Δ\| = **0.00e+00**; novelty hit 100% (392/392); logreg 4 regressions / 2 improvements, median −0.2736 (flagship 0.868→0.217); xgb recall 0.124 / precision 0.948 | **H3 canonical is blocked** (m4-local run, rf carries a 5.97e-3 cross-machine drift); time-type drift is not detectable; structural-gap cells get no trusted score |
+
+**Reading discipline for this appendix.** Any number leaving this table must
+carry its source (canonical / m4-local), its convention (fail-closed or
+CI-crosses-zero), its model (logreg is the main read) and its limits
+(cell-level non-independence; H3 has no canonical run). **This table must not
+be used to support "pLM wins everywhere" or "the baseline is stronger on every
+split".**
 
 ---
 

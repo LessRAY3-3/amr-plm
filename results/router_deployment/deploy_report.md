@@ -1,5 +1,7 @@
 # 新耐药基因预警器 · 部署回放报告（early_warning；方法 of record A4.1）
 
+> **canonical 对账（2026-11-04）**：本目录数字为 **m4 本地代跑原值**；win4070 canonical 复跑**未产出 `results/router_deployment_canonical/`**（步骤状态与原因见 `results/rf_canonical_v20261104/status/` 与 `logs/rf_canonical_20261104/`）。
+
 - 运行：2026-11-03T18:13:17.404658+00:00，host `localhost`，耗时 135.1s；回放脚本 sha256 `37cd08636c5442de…`，工件脚本 `377b5ccc5e5b6fff…`
 - 视角：站在 2009 年末。train ≤2009（1223 基因组，纯 TEM/SHV）→ test 2010–2017（392 基因组，纯 CTX-M）。工件只在 train 侧拟合，随后把这批 test 基因组当作「刚送来」的新基因组路由，事后才去核对真实 S/R。
 - 嵌入覆盖：train 1223/1223、test 392/392（零填充缺口 0）。

@@ -1,5 +1,7 @@
 # 救援规律的泛化验证：把 era-matched 家族留出推出 β-内酰胺酶空间
 
+> **canonical 对账（2026-11-04）**：本目录数字为 **m4 本地代跑原值**（rf 含跨机漂移），逐字未改写；win4070 canonical 复跑读数见 `results/rescue_law_generalization_canonical/`，逐格差异见 `results/rf_canonical_v20261104/`（`RECONCILE_H2H3.md`、`diff_*.csv`、`reconcile_summary.json`）。
+
 生成时间：2026-11-03 17:44:01（UTC）  
 产物目录：`results/rescue_law_generalization/`  
 管线：`scripts/37_nonbla_amr_calls.py` → `scripts/38_nonbla_space.py` → `scripts/39_nonbla_embeddings.py` → `scripts/40_nonbla_holdout_splits.py` → `experiments/rescue_law_generalization_eval.py`  
@@ -19,7 +21,7 @@
   测试侧嵌入退化为同一个向量，AUROC 恒为 0.500；
   而 presence 在同类格上是 0.906–0.980。
 - **主口径：** 3 seed × 分层 logistic 回归 + paired grouped bootstrap（genome 为单位，B=10,000）。
-  rf / xgb 的本地数字标 `pending_canonical_win4070`，聚合判断以 logreg 为准。
+  rf / xgb 的本地数字为 m4 本地值，**2026-11-04 已由 win4070 canonical 复跑取代**（`results/rescue_law_generalization_canonical/`，逐格对账见 `results/rf_canonical_v20261104/`），聚合判断仍以 logreg 为准。
 
 ## 1. 阶段 A：可行性盘点（先确认非 bla 空间能不能做这种留出）
 
@@ -237,7 +239,8 @@ flip / reportable / train_fragile / credible_flip 与臂级复现判定
 - 写入范围：所有产物都落在 results/rescue_law_generalization/ 下；
   既有 splits 与 results 目录未被改动；data/processed/audit_v3 全程只读；
   未执行 git commit / push；未写 experiments/LOG.md。
-- rf 与 xgb 的数字为本地跑通值，标注 pending_canonical_win4070（待复跑）；
+- rf 与 xgb 的数字为 m4 本地跑通值，**已由 win4070 canonical 复跑取代**（2026-11-04，见
+  `results/rescue_law_generalization_canonical/`）；
   聚合与判读以 logreg 为主口径。
 
 ## 8. 产物清单与复现
@@ -300,6 +303,6 @@ flip / reportable / train_fragile / credible_flip 与臂级复现判定
 - presence_class（按 Subclass 粒度的词表）对照未做，用于检查结论是否对词表粒度敏感。
 - “家族内多样性”的直接实验未做：可构造强制留出≥N 种观测序列的符号子集，
   把第 5 节的解释变成可检验的设计变量。
-- rf / xgb 的 canonical 复跑（win4070）待补，本地值已标 pending_canonical_win4070。
+- rf / xgb 的 canonical 复跑（win4070）已于 2026-11-04 完成并交付（`results/rescue_law_generalization_canonical/`）；本目录保留 m4 本地原值。
 - 39 号 pool npz 的键名已对齐 20 号契约（ids/embedding + genome_ids/features），
   旧版 pool 的替换记录在 availability_*.json 的 pool_npz_refreshed 字段。
