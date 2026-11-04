@@ -1,0 +1,14 @@
+token,site,species,n_rows,n_genomes,r_rate,n_genomes_half0,n_genomes_half1,in_v1_token_set,in_v2_token_set
+gyrA_D87A,87,Klebsiella pneumoniae,267,267,0.9925093632958801,115,152,True,True
+gyrA_D87G,87,Escherichia coli,1,1,0.0,1,0,True,True
+gyrA_D87G,87,Klebsiella pneumoniae,44,44,0.9545454545454546,19,25,True,True
+gyrA_D87N,87,Escherichia coli,513,513,0.9902534113060428,259,254,True,True
+gyrA_D87N,87,Klebsiella pneumoniae,879,879,0.9954493742889647,457,422,True,True
+gyrA_D87Y,87,Escherichia coli,5,5,1.0,5,0,True,True
+gyrA_D87Y,87,Klebsiella pneumoniae,29,29,1.0,13,16,True,True
+gyrA_S83F,83,Klebsiella pneumoniae,414,414,0.9879227053140096,191,223,True,True
+gyrA_S83I,83,Klebsiella pneumoniae,1763,1763,0.9960294951786727,892,871,True,True
+gyrA_S83L,83,Escherichia coli,549,549,0.9872495446265938,279,270,True,True
+gyrA_S83L,83,Klebsiella pneumoniae,2,2,1.0,1,1,True,True
+gyrA_S83V,83,Escherichia coli,3,3,1.0,3,0,True,False
+gyrA_S83Y,83,Klebsiella pneumoniae,113,113,0.9646017699115044,44,69,True,True

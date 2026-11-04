@@ -1,0 +1,28 @@
+[2026-11-04T16:12:29Z] START PHASE1 :: v2 rf,xgb 14 arms -> canonical tree (primary deliverable)
+[2026-11-04T16:14:49Z] END PHASE1 rc=0
+[2026-11-04T16:14:49Z] START PHASE2 :: v2 rf,xgb 14 arms, second same-box phase -> canonical/phase2
+[2026-11-04T16:17:05Z] END PHASE2 rc=0
+[2026-11-04T16:17:05Z] START GATES :: two gates: drift vs m4 (1e-6) + artifact_match same box (1e-9)
+[2026-11-04T16:17:05Z] END GATES rc=1
+[2026-11-04T16:17:05Z] GATES FAILED rc=1 — SHA not written
+[2026-11-04T16:18:45Z] START GATES :: two gates: drift vs m4 (1e-6) + artifact_match same box (1e-9)
+[2026-11-04T16:18:46Z] END GATES rc=0
+[2026-11-04T16:18:46Z] START SHA :: SHA256SUMS over the canonical tree (excludes itself)
+[2026-11-04T16:18:46Z] END SHA rc=0
+[2026-11-04T16:18:46Z] FINISHED (steps=gates,sha)
+[2026-11-04T16:19:22Z] START GATES :: two gates: drift vs m4 (1e-6) + artifact_match same box (1e-9)
+[2026-11-04T16:19:22Z] END GATES rc=0
+[2026-11-04T16:19:22Z] START SHA :: SHA256SUMS over the canonical tree (excludes itself)
+[2026-11-04T16:19:22Z] END SHA rc=0
+[2026-11-04T16:19:22Z] FINISHED (steps=gates,sha)
+[2026-11-04T16:21:31Z] START GATES :: two gates: drift vs m4 (1e-6) + artifact_match same box (1e-9)
+[2026-11-04T16:21:31Z] END GATES rc=0
+[2026-11-04T16:21:31Z] START SHA :: SHA256SUMS over the canonical tree (excludes itself)
+[2026-11-04T16:21:31Z] END SHA rc=0
+[2026-11-04T16:21:31Z] FINISHED (steps=gates,sha)
+[2026-11-04T16:22:10Z] START SHA :: SHA256SUMS (final control-plane writes already done)
+[2026-11-04T16:22:10Z] END SHA rc=0
+[2026-11-04T16:22:10Z] FINISHED (steps=sha)
+[2026-11-04T16:22:26Z] START SHA :: SHA256SUMS (final control-plane writes already done)
+[2026-11-04T16:22:26Z] END SHA rc=0
+[2026-11-04T16:22:26Z] FINISHED (steps=sha)

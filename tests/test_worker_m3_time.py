@@ -234,6 +234,18 @@ def repo(tmp_path):
     return root
 
 
+# 2026-11-04 事故根因同 test_queue_reliability.py：pre-push 钩子注入 GIT_DIR，
+# os.environ.copy() 继承后子进程 git 会命中仓库外真实仓库——全部 GIT 定位变量必须清掉。
+GIT_ENV_VARS = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_PREFIX",
+    "GIT_INTERNAL_SUPERPARAMS",
+)
+
+
 def queue_env(root: Path, **extra) -> dict:
     env = os.environ.copy()
     env.update(
@@ -245,6 +257,9 @@ def queue_env(root: Path, **extra) -> dict:
         }
     )
     env.update(extra)
+    # 清洗放在最后（连 extra 也覆盖）：夹具子进程永远看不到外部仓库的 GIT 定位。
+    for name in GIT_ENV_VARS:
+        env.pop(name, None)
     return env
 
 

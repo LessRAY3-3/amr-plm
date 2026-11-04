@@ -1,0 +1,8 @@
+S_ID="PHASE1"
+S_STATE="DONE"
+S_RC="0"
+S_STARTED="2026-11-04T16:12:29Z"
+S_FINISHED="2026-11-04T16:14:49Z"
+S_LOG="results/rescue_law_generalization_v2_canonical/logs/PHASE1.log"
+S_HOST="lessray-JiguangX-Series-GM6AQ7C"
+S_DESC="v2 rf,xgb 14 arms -> canonical tree (primary deliverable)"

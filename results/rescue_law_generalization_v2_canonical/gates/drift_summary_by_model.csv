@@ -1,0 +1,3 @@
+model,cells_m4,cells_canon,rows_moved,max_abs_auroc_presence,max_abs_auroc_embedding,max_abs_delta_auroc,max_abs_delta_ci_lo,max_abs_delta_ci_hi,max_abs_any,fields_gt_1e6
+rf,84,84,5,0.00666666666666671,0.16666666666666669,0.16666666666666669,0.20032051282051283,0.16666666666666657,0.20032051282051283,18
+xgb,84,84,0,0.0,0.0,0.0,0.0,0.0,0.0,0

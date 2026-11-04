@@ -1,0 +1,113 @@
+{
+  "generated_by": "experiments/rescue_law_generalization_v2_eval.py",
+  "generated_at": "2026-11-04T16:17:05.322726+00:00",
+  "delegated_protocol": "/home/lessray/amr-plm/experiments/rescue_law_generalization_eval.py",
+  "delegated_protocol_sha256": "e844cabe18e1cabf4c4eac7dd8f161dd12d2d0f4a10f6d6c84527273fdc98324",
+  "arm_registry": {
+    "sul_dfr": [
+      "sul_dfr_era_matched_dfra1",
+      "sul_dfr_era_matched_dfra17",
+      "sul_dfr_era_matched_dfra5",
+      "sul_dfr_era_matched_sul3"
+    ],
+    "amg": [
+      "amg_era_matched_aac-3-iid",
+      "amg_era_matched_aac-6-ib",
+      "amg_era_matched_aac-6-ib-cr5",
+      "amg_era_matched_aada1",
+      "amg_era_matched_aada2",
+      "amg_era_matched_aada5",
+      "amg_era_matched_ant-2-ia"
+    ],
+    "fq": [
+      "fq_era_matched_aac-6-ib-cr5",
+      "fq_era_matched_oqxa",
+      "fq_era_matched_qnra1"
+    ]
+  },
+  "arms_evaluated": [
+    "sul_dfr_era_matched_dfra1",
+    "sul_dfr_era_matched_dfra17",
+    "sul_dfr_era_matched_dfra5",
+    "sul_dfr_era_matched_sul3",
+    "amg_era_matched_aac-3-iid",
+    "amg_era_matched_aac-6-ib",
+    "amg_era_matched_aac-6-ib-cr5",
+    "amg_era_matched_aada1",
+    "amg_era_matched_aada2",
+    "amg_era_matched_aada5",
+    "amg_era_matched_ant-2-ia",
+    "fq_era_matched_aac-6-ib-cr5",
+    "fq_era_matched_oqxa",
+    "fq_era_matched_qnra1"
+  ],
+  "canonical_v1_splits_excluded": [
+    "amg_era_matched_aac-3-iie",
+    "fq_era_matched_qnrs1",
+    "sul_dfr_era_matched_dfra14",
+    "sul_dfr_era_matched_sul1",
+    "sul_dfr_era_matched_sul2"
+  ],
+  "rebound": {
+    "SPACES": {
+      "sul_dfr": {
+        "labels": "/home/lessray/amr-plm/results/rescue_law_generalization_v2/labels_sul_dfr_extractable_genome_drug.csv",
+        "features": "/home/lessray/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_sul_dfr_esmc600m.npz",
+        "splits": [
+          "sul_dfr_era_matched_dfra1",
+          "sul_dfr_era_matched_dfra17",
+          "sul_dfr_era_matched_dfra5",
+          "sul_dfr_era_matched_sul3"
+        ]
+      },
+      "amg": {
+        "labels": "/home/lessray/amr-plm/results/rescue_law_generalization_v2/labels_amg_extractable_genome_drug.csv",
+        "features": "/home/lessray/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_amg_esmc600m.npz",
+        "splits": [
+          "amg_era_matched_aac-3-iid",
+          "amg_era_matched_aac-6-ib",
+          "amg_era_matched_aac-6-ib-cr5",
+          "amg_era_matched_aada1",
+          "amg_era_matched_aada2",
+          "amg_era_matched_aada5",
+          "amg_era_matched_ant-2-ia"
+        ]
+      },
+      "fq": {
+        "labels": "/home/lessray/amr-plm/results/rescue_law_generalization_v2/labels_fq_extractable_genome_drug.csv",
+        "features": "/home/lessray/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_fq_esmc600m.npz",
+        "splits": [
+          "fq_era_matched_aac-6-ib-cr5",
+          "fq_era_matched_oqxa",
+          "fq_era_matched_qnra1"
+        ]
+      }
+    },
+    "output_names": {
+      "OUT_DELTA": "paired_delta_nonbla_v2.csv",
+      "OUT_DELTA_JSON": "paired_delta_nonbla_v2.json",
+      "OUT_REPLICATION": "cross_domain_replication_v2.csv",
+      "OUT_ERA_Q": "era_matching_quality_nonbla_v2.csv",
+      "OUT_CENSUS": "novelty_census_nonbla_v2.json",
+      "OUT_PROV": "provenance_generalization_v2.json"
+    }
+  },
+  "read_only_v1_inputs": {
+    "gene_inventory": "/home/lessray/amr-plm/results/rescue_law_generalization/gene_inventory_nonbla.csv",
+    "cross_check": "/home/lessray/amr-plm/results/rescue_law_generalization/cross_check.json",
+    "feasibility_matrix": "/home/lessray/amr-plm/results/rescue_law_generalization/feasibility_matrix.csv",
+    "multi_family_replication": "/home/lessray/amr-plm/results/multi_family_holdout/cross_family_replication.csv",
+    "cited_delta": "/home/lessray/amr-plm/results/era_matched/paired_delta_era_matched.csv",
+    "feature_caches": [
+      "/home/lessray/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_sul_dfr_esmc600m.npz",
+      "/home/lessray/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_amg_esmc600m.npz",
+      "/home/lessray/amr-plm/results/rescue_law_generalization/embeddings/genome_features_nonbla_fq_esmc600m.npz"
+    ]
+  },
+  "write_scope": "/home/lessray/amr-plm/results/rescue_law_generalization_v2_canonical/phase2",
+  "red_lines": {
+    "git_commit_push": "not performed",
+    "experiments_log_md": "not written",
+    "v1_artifacts": "read-only; every output name carries *_v2"
+  }
+}

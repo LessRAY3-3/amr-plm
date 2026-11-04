@@ -128,7 +128,7 @@
     ],
     "models": "logreg",
     "primary_model": "logreg",
-    "secondary_model_status": "none",
+    "secondary_model_status": "canonical_win4070",
     "bootstrap_unit": "group_ids from frozen split (paired, BOOT_SEED 42)",
     "presence": "per-cell DictVectorizer on 16.feature_records of gene_inventory_nonbla.csv (every AMRFinder call except bla)",
     "embedding": "scripts/39 genome-level mean of ESMC-600M embeddings of each genome's distinct observed in-space proteins; zero-fill only for genomes outside the cache (none in the extractable universe)",
@@ -1852,5 +1852,325 @@
     "replication_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/cross_domain_replication_v2.csv",
     "era_quality_csv": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/era_matching_quality_nonbla_v2.csv",
     "census_json": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_law_generalization_v2/novelty_census_nonbla_v2.json"
-  }
+  },
+  "secondary_canonical": {
+    "status": "canonical_win4070",
+    "computed_on": "win4070 (Ubuntu 24.04, conda env amr, python 3.12.15)",
+    "computed_at": "2026-11-04T16:14:49.517305+00:00",
+    "dir": "results/rescue_law_generalization_v2_canonical",
+    "models": [
+      "rf",
+      "xgb"
+    ],
+    "protocol": "same driver (experiments/rescue_law_generalization_v2_eval.py), same seeds 42/43/44, same B=10,000, same frozen splits; logreg was NOT rerun (this file's logreg rows are the primary-model reference)",
+    "canonical_provenance_sha256": "45b5467a112784aa01de42f5e83a01a1a92183aeeabb3d36988847dd02139709",
+    "gate_report_sha256": "7e78fe0931d2f1fbe9602902e7c7be1f16900205b7bf5d04c0041ac374565be4",
+    "gates": {
+      "drift_vs_m4": {
+        "tolerance": 1e-06,
+        "verdict": "PASS",
+        "note": "tolerance 1e-6 is applied to the deterministic share (D1-D4). D5 rf/xgb model values are cross-machine and are gated by significance-class + arm-verdict flips == 0, with the numeric drift disclosed; v1 canonical precedent results/rf_canonical_v20261104/RECONCILE_H2H3.md §2.2 moved rf by 0.527 on one tiny cell and was accepted."
+      },
+      "artifact_match_same_box": {
+        "tolerance": 1e-09,
+        "verdict": "PASS",
+        "delta_moved_fields": 0,
+        "replication_moved_fields": 0,
+        "significance_flips": 0
+      },
+      "row_completeness": {
+        "arms": 14,
+        "rows": 168,
+        "duplicate_keys": 0,
+        "models": [
+          "rf",
+          "xgb"
+        ],
+        "unexpected_models": [],
+        "per_arm_model_cells": {
+          "amg_era_matched_aac-3-iid|rf": 6,
+          "amg_era_matched_aac-3-iid|xgb": 6,
+          "amg_era_matched_aac-6-ib|rf": 6,
+          "amg_era_matched_aac-6-ib|xgb": 6,
+          "amg_era_matched_aac-6-ib-cr5|rf": 6,
+          "amg_era_matched_aac-6-ib-cr5|xgb": 6,
+          "amg_era_matched_aada1|rf": 6,
+          "amg_era_matched_aada1|xgb": 6,
+          "amg_era_matched_aada2|rf": 6,
+          "amg_era_matched_aada2|xgb": 6,
+          "amg_era_matched_aada5|rf": 6,
+          "amg_era_matched_aada5|xgb": 6,
+          "amg_era_matched_ant-2-ia|rf": 6,
+          "amg_era_matched_ant-2-ia|xgb": 6,
+          "fq_era_matched_aac-6-ib-cr5|rf": 6,
+          "fq_era_matched_aac-6-ib-cr5|xgb": 6,
+          "fq_era_matched_oqxa|rf": 6,
+          "fq_era_matched_oqxa|xgb": 6,
+          "fq_era_matched_qnra1|rf": 6,
+          "fq_era_matched_qnra1|xgb": 6,
+          "sul_dfr_era_matched_dfra1|rf": 6,
+          "sul_dfr_era_matched_dfra1|xgb": 6,
+          "sul_dfr_era_matched_dfra17|rf": 6,
+          "sul_dfr_era_matched_dfra17|xgb": 6,
+          "sul_dfr_era_matched_dfra5|rf": 6,
+          "sul_dfr_era_matched_dfra5|xgb": 6,
+          "sul_dfr_era_matched_sul3|rf": 6,
+          "sul_dfr_era_matched_sul3|xgb": 6
+        },
+        "incomplete": {},
+        "pass": true
+      }
+    },
+    "arm_verdicts": {
+      "sul_dfr_era_matched_dfra1": {
+        "rf": {
+          "n_ok": 3,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 3,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "sul_dfr_era_matched_dfra17": {
+        "rf": {
+          "n_ok": 1,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 1,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "sul_dfr_era_matched_dfra5": {
+        "rf": {
+          "n_ok": 1,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 1,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "sul_dfr_era_matched_sul3": {
+        "rf": {
+          "n_ok": 2,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 2,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "amg_era_matched_aac-3-iid": {
+        "rf": {
+          "n_ok": 3,
+          "n_flips": 2,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 3,
+          "n_flips": 2,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "amg_era_matched_aac-6-ib": {
+        "rf": {
+          "n_ok": 2,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 2,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "amg_era_matched_aac-6-ib-cr5": {
+        "rf": {
+          "n_ok": 3,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 3,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "amg_era_matched_aada1": {
+        "rf": {
+          "n_ok": 3,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 3,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "amg_era_matched_aada2": {
+        "rf": {
+          "n_ok": 4,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 4,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "amg_era_matched_aada5": {
+        "rf": {
+          "n_ok": 2,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 2,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "amg_era_matched_ant-2-ia": {
+        "rf": {
+          "n_ok": 1,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 1,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "fq_era_matched_aac-6-ib-cr5": {
+        "rf": {
+          "n_ok": 2,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 2,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "fq_era_matched_oqxa": {
+        "rf": {
+          "n_ok": 0,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 0,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      },
+      "fq_era_matched_qnra1": {
+        "rf": {
+          "n_ok": 0,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        },
+        "xgb": {
+          "n_ok": 0,
+          "n_flips": 0,
+          "n_credible_flips": 0,
+          "verdict": "not_replicated",
+          "credible_flip_cells": []
+        }
+      }
+    },
+    "counts": {
+      "per_model": {
+        "rf": {
+          "arms": 14,
+          "replicated": 0,
+          "not_replicated": 14
+        },
+        "xgb": {
+          "arms": 14,
+          "replicated": 0,
+          "not_replicated": 14
+        }
+      },
+      "n_ok_cells": {
+        "rf": 27,
+        "xgb": 27
+      },
+      "credible_flips_total": 0,
+      "not_evaluable_arms": [
+        "fq_era_matched_oqxa",
+        "fq_era_matched_qnra1"
+      ]
+    },
+    "annotation": "labels only: verdicts_primary_model above remains the logreg (primary) block and is unchanged; the rf/xgb arm verdicts are this block, copied verbatim from the canonical provenance's verdicts_all_models"
+  },
+  "reconciliation_v2_canonical": "results/rescue_law_generalization_v2_canonical/gates/GATES.md"
 }

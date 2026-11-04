@@ -1,0 +1,113 @@
+ref_def,label_scope,metric,scope,n_rows,n_carriers,spearman_rho,p_value,status
+V1,hold,n_novel_site,pooled,2289,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_site,Escherichia coli|ciprofloxacin,176,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_site,Escherichia coli|levofloxacin,65,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_site,Escherichia coli|nalidixic acid,3,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_site,Klebsiella pneumoniae|ciprofloxacin,1116,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_site,Klebsiella pneumoniae|levofloxacin,929,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_site,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_site,pooled,4599,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_site,Escherichia coli|ciprofloxacin,323,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_site,Escherichia coli|levofloxacin,118,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_site,Escherichia coli|nalidixic acid,4,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_site,Klebsiella pneumoniae|ciprofloxacin,2253,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_site,Klebsiella pneumoniae|levofloxacin,1901,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_site,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_subst_seen_site,pooled,2289,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_subst_seen_site,Escherichia coli|ciprofloxacin,176,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_subst_seen_site,Escherichia coli|levofloxacin,65,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_subst_seen_site,Escherichia coli|nalidixic acid,3,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_subst_seen_site,Klebsiella pneumoniae|ciprofloxacin,1116,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_subst_seen_site,Klebsiella pneumoniae|levofloxacin,929,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_novel_subst_seen_site,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_subst_seen_site,pooled,4599,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_subst_seen_site,Escherichia coli|ciprofloxacin,323,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_subst_seen_site,Escherichia coli|levofloxacin,118,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_subst_seen_site,Escherichia coli|nalidixic acid,4,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_subst_seen_site,Klebsiella pneumoniae|ciprofloxacin,2253,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_subst_seen_site,Klebsiella pneumoniae|levofloxacin,1901,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_novel_subst_seen_site,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_gyrA_mut,pooled,2289,1010,0.45597682206463314,6.430192279157658e-118,OK
+V1,hold,n_gyrA_mut,Escherichia coli|ciprofloxacin,176,146,0.7087729536504466,3.6292826026843073e-28,OK
+V1,hold,n_gyrA_mut,Escherichia coli|levofloxacin,65,53,0.7280851213638734,6.3177940093238015e-12,OK
+V1,hold,n_gyrA_mut,Escherichia coli|nalidixic acid,3,2,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_gyrA_mut,Klebsiella pneumoniae|ciprofloxacin,1116,862,0.3420046850345885,5.630853981298959e-32,OK
+V1,hold,n_gyrA_mut,Klebsiella pneumoniae|levofloxacin,929,719,0.46754213711978887,1.2438031227163262e-51,OK
+V1,hold,n_gyrA_mut,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_gyrA_mut,pooled,4599,2026,0.4467558089094026,1.5243583417371288e-224,OK
+V1,all,n_gyrA_mut,Escherichia coli|ciprofloxacin,323,269,0.6924084824286029,2.0021953512323955e-47,OK
+V1,all,n_gyrA_mut,Escherichia coli|levofloxacin,118,99,0.6938129818314427,3.0554970766993415e-18,OK
+V1,all,n_gyrA_mut,Escherichia coli|nalidixic acid,4,3,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_gyrA_mut,Klebsiella pneumoniae|ciprofloxacin,2253,1755,0.3358140817785037,1.630273932011675e-60,OK
+V1,all,n_gyrA_mut,Klebsiella pneumoniae|levofloxacin,1901,1484,0.47004603935706707,4.310406707992456e-105,OK
+V1,all,n_gyrA_mut,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_seen_subst,pooled,2289,1010,0.45597682206463314,6.430192279157658e-118,OK
+V1,hold,n_seen_subst,Escherichia coli|ciprofloxacin,176,146,0.7087729536504466,3.6292826026843073e-28,OK
+V1,hold,n_seen_subst,Escherichia coli|levofloxacin,65,53,0.7280851213638734,6.3177940093238015e-12,OK
+V1,hold,n_seen_subst,Escherichia coli|nalidixic acid,3,2,,,NOT_ESTIMABLE_SPARSE
+V1,hold,n_seen_subst,Klebsiella pneumoniae|ciprofloxacin,1116,862,0.3420046850345885,5.630853981298959e-32,OK
+V1,hold,n_seen_subst,Klebsiella pneumoniae|levofloxacin,929,719,0.46754213711978887,1.2438031227163262e-51,OK
+V1,hold,n_seen_subst,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_seen_subst,pooled,4599,2026,0.4467558089094026,1.5243583417371288e-224,OK
+V1,all,n_seen_subst,Escherichia coli|ciprofloxacin,323,269,0.6924084824286029,2.0021953512323955e-47,OK
+V1,all,n_seen_subst,Escherichia coli|levofloxacin,118,99,0.6938129818314427,3.0554970766993415e-18,OK
+V1,all,n_seen_subst,Escherichia coli|nalidixic acid,4,3,,,NOT_ESTIMABLE_SPARSE
+V1,all,n_seen_subst,Klebsiella pneumoniae|ciprofloxacin,2253,1755,0.3358140817785037,1.630273932011675e-60,OK
+V1,all,n_seen_subst,Klebsiella pneumoniae|levofloxacin,1901,1484,0.47004603935706707,4.310406707992456e-105,OK
+V1,all,n_seen_subst,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_site,pooled,2289,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_site,Escherichia coli|ciprofloxacin,176,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_site,Escherichia coli|levofloxacin,65,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_site,Escherichia coli|nalidixic acid,3,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_site,Klebsiella pneumoniae|ciprofloxacin,1116,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_site,Klebsiella pneumoniae|levofloxacin,929,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_site,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_site,pooled,4599,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_site,Escherichia coli|ciprofloxacin,323,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_site,Escherichia coli|levofloxacin,118,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_site,Escherichia coli|nalidixic acid,4,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_site,Klebsiella pneumoniae|ciprofloxacin,2253,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_site,Klebsiella pneumoniae|levofloxacin,1901,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_site,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_subst_seen_site,pooled,2289,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_subst_seen_site,Escherichia coli|ciprofloxacin,176,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_subst_seen_site,Escherichia coli|levofloxacin,65,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_subst_seen_site,Escherichia coli|nalidixic acid,3,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_subst_seen_site,Klebsiella pneumoniae|ciprofloxacin,1116,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_subst_seen_site,Klebsiella pneumoniae|levofloxacin,929,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_novel_subst_seen_site,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_subst_seen_site,pooled,4599,1,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_subst_seen_site,Escherichia coli|ciprofloxacin,323,1,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_subst_seen_site,Escherichia coli|levofloxacin,118,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_subst_seen_site,Escherichia coli|nalidixic acid,4,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_subst_seen_site,Klebsiella pneumoniae|ciprofloxacin,2253,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_subst_seen_site,Klebsiella pneumoniae|levofloxacin,1901,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_novel_subst_seen_site,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_gyrA_mut,pooled,2289,1010,0.45597682206463314,6.430192279157658e-118,OK
+V2,hold,n_gyrA_mut,Escherichia coli|ciprofloxacin,176,146,0.7087729536504466,3.6292826026843073e-28,OK
+V2,hold,n_gyrA_mut,Escherichia coli|levofloxacin,65,53,0.7280851213638734,6.3177940093238015e-12,OK
+V2,hold,n_gyrA_mut,Escherichia coli|nalidixic acid,3,2,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_gyrA_mut,Klebsiella pneumoniae|ciprofloxacin,1116,862,0.3420046850345885,5.630853981298959e-32,OK
+V2,hold,n_gyrA_mut,Klebsiella pneumoniae|levofloxacin,929,719,0.46754213711978887,1.2438031227163262e-51,OK
+V2,hold,n_gyrA_mut,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_gyrA_mut,pooled,4599,2026,0.4467558089094026,1.5243583417371288e-224,OK
+V2,all,n_gyrA_mut,Escherichia coli|ciprofloxacin,323,269,0.6924084824286029,2.0021953512323955e-47,OK
+V2,all,n_gyrA_mut,Escherichia coli|levofloxacin,118,99,0.6938129818314427,3.0554970766993415e-18,OK
+V2,all,n_gyrA_mut,Escherichia coli|nalidixic acid,4,3,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_gyrA_mut,Klebsiella pneumoniae|ciprofloxacin,2253,1755,0.3358140817785037,1.630273932011675e-60,OK
+V2,all,n_gyrA_mut,Klebsiella pneumoniae|levofloxacin,1901,1484,0.47004603935706707,4.310406707992456e-105,OK
+V2,all,n_gyrA_mut,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_seen_subst,pooled,2289,1010,0.45597682206463314,6.430192279157658e-118,OK
+V2,hold,n_seen_subst,Escherichia coli|ciprofloxacin,176,146,0.7087729536504466,3.6292826026843073e-28,OK
+V2,hold,n_seen_subst,Escherichia coli|levofloxacin,65,53,0.7280851213638734,6.3177940093238015e-12,OK
+V2,hold,n_seen_subst,Escherichia coli|nalidixic acid,3,2,,,NOT_ESTIMABLE_SPARSE
+V2,hold,n_seen_subst,Klebsiella pneumoniae|ciprofloxacin,1116,862,0.3420046850345885,5.630853981298959e-32,OK
+V2,hold,n_seen_subst,Klebsiella pneumoniae|levofloxacin,929,719,0.46754213711978887,1.2438031227163262e-51,OK
+V2,hold,n_seen_subst,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_seen_subst,pooled,4599,2026,0.4462584502886361,5.461767884162854e-224,OK
+V2,all,n_seen_subst,Escherichia coli|ciprofloxacin,323,269,0.6828788313087305,1.0980248600331576e-45,OK
+V2,all,n_seen_subst,Escherichia coli|levofloxacin,118,99,0.6938129818314427,3.0554970766993415e-18,OK
+V2,all,n_seen_subst,Escherichia coli|nalidixic acid,4,3,,,NOT_ESTIMABLE_SPARSE
+V2,all,n_seen_subst,Klebsiella pneumoniae|ciprofloxacin,2253,1755,0.3358140817785037,1.630273932011675e-60,OK
+V2,all,n_seen_subst,Klebsiella pneumoniae|levofloxacin,1901,1484,0.47004603935706707,4.310406707992456e-105,OK
+V2,all,n_seen_subst,Klebsiella pneumoniae|nalidixic acid,0,0,,,NOT_ESTIMABLE_SPARSE

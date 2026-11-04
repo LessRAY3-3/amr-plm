@@ -1,0 +1,713 @@
+{
+  "interpretation": "descriptive; no gate, no new inferential test",
+  "seed": 42,
+  "gate": {
+    "definition": "cell status OK and n_vec_cell >= 2",
+    "n_ok_cells": 69,
+    "n_gate_cells": 49,
+    "n_degenerate_excluded": 20,
+    "n_credible_flips": 6,
+    "credible_rate": 0.1224,
+    "credible_wilson_95": [
+      0.0573,
+      0.2424
+    ]
+  },
+  "profile_by_outcome": {
+    "credible_flip": {
+      "auroc_presence": {
+        "n": 6,
+        "median": 0.4052,
+        "q1": 0.2984,
+        "q3": 0.5251,
+        "min": 0.0867,
+        "max": 0.5952,
+        "mean": 0.3867
+      },
+      "auroc_embedding": {
+        "n": 6,
+        "median": 0.5887,
+        "q1": 0.5357,
+        "q3": 0.7827,
+        "min": 0.5063,
+        "max": 0.9219,
+        "mean": 0.6619
+      },
+      "delta_auroc": {
+        "n": 6,
+        "median": 0.2688,
+        "q1": 0.1649,
+        "q3": 0.3148,
+        "min": 0.1088,
+        "max": 0.5442,
+        "mean": 0.2752
+      },
+      "delta_ci_lo": {
+        "n": 6,
+        "median": 0.1086,
+        "q1": 0.0603,
+        "q3": 0.1574,
+        "min": 0.0201,
+        "max": 0.2177,
+        "mean": 0.1121
+      },
+      "delta_ci_hi": {
+        "n": 6,
+        "median": 0.3878,
+        "q1": 0.2686,
+        "q3": 0.4382,
+        "min": 0.1702,
+        "max": 0.9033,
+        "mean": 0.4222
+      },
+      "n_vec_cell": {
+        "n": 6,
+        "median": 6.5,
+        "q1": 3.0,
+        "q3": 10.75,
+        "min": 2.0,
+        "max": 21.0,
+        "mean": 8.3333
+      },
+      "n_cell_test_genomes": {
+        "n": 6,
+        "median": 210.0,
+        "q1": 104.5,
+        "q3": 358.25,
+        "min": 100.0,
+        "max": 1980.0,
+        "mean": 496.1667
+      },
+      "n_test": {
+        "n": 6,
+        "median": 210.0,
+        "q1": 104.5,
+        "q3": 358.25,
+        "min": 100.0,
+        "max": 1980.0,
+        "mean": 496.1667
+      },
+      "n_test_R": {
+        "n": 6,
+        "median": 21.0,
+        "q1": 7.5,
+        "q3": 34.5,
+        "min": 2.0,
+        "max": 124.0,
+        "mean": 35.0
+      },
+      "n_test_S": {
+        "n": 6,
+        "median": 189.5,
+        "q1": 79.0,
+        "q3": 355.5,
+        "min": 79.0,
+        "max": 1856.0,
+        "mean": 461.1667
+      },
+      "frac_S": {
+        "n": 6,
+        "median": 0.8637,
+        "q1": 0.79,
+        "q3": 0.9784,
+        "min": 0.6695,
+        "max": 0.9934,
+        "mean": 0.862
+      },
+      "n_alleles_cell": {
+        "n": 5,
+        "median": 10.0,
+        "q1": 4.0,
+        "q3": 10.0,
+        "min": 4.0,
+        "max": 21.0,
+        "mean": 9.8
+      }
+    },
+    "no_credible_flip": {
+      "auroc_presence": {
+        "n": 43,
+        "median": 0.594,
+        "q1": 0.4564,
+        "q3": 0.7651,
+        "min": 0.1098,
+        "max": 1.0,
+        "mean": 0.6043
+      },
+      "auroc_embedding": {
+        "n": 43,
+        "median": 0.4917,
+        "q1": 0.3683,
+        "q3": 0.5569,
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.4657
+      },
+      "delta_auroc": {
+        "n": 43,
+        "median": -0.1539,
+        "q1": -0.2761,
+        "q3": 0.054,
+        "min": -0.9643,
+        "max": 0.4333,
+        "mean": -0.1385
+      },
+      "delta_ci_lo": {
+        "n": 43,
+        "median": -0.3404,
+        "q1": -0.4476,
+        "q3": -0.1595,
+        "min": -1.0,
+        "max": 0.1986,
+        "mean": -0.3361
+      },
+      "delta_ci_hi": {
+        "n": 43,
+        "median": 0.0357,
+        "q1": -0.1082,
+        "q3": 0.2608,
+        "min": -0.8846,
+        "max": 1.0,
+        "mean": 0.0751
+      },
+      "n_vec_cell": {
+        "n": 43,
+        "median": 4.0,
+        "q1": 3.0,
+        "q3": 10.0,
+        "min": 2.0,
+        "max": 48.0,
+        "mean": 8.6279
+      },
+      "n_cell_test_genomes": {
+        "n": 43,
+        "median": 83.0,
+        "q1": 47.5,
+        "q3": 262.0,
+        "min": 9.0,
+        "max": 2198.0,
+        "mean": 303.7442
+      },
+      "n_test": {
+        "n": 43,
+        "median": 83.0,
+        "q1": 47.5,
+        "q3": 262.0,
+        "min": 9.0,
+        "max": 2198.0,
+        "mean": 303.7442
+      },
+      "n_test_R": {
+        "n": 43,
+        "median": 14.0,
+        "q1": 2.0,
+        "q3": 69.0,
+        "min": 1.0,
+        "max": 1752.0,
+        "mean": 86.7442
+      },
+      "n_test_S": {
+        "n": 43,
+        "median": 59.0,
+        "q1": 12.0,
+        "q3": 137.0,
+        "min": 1.0,
+        "max": 2181.0,
+        "mean": 217.0
+      },
+      "frac_S": {
+        "n": 43,
+        "median": 0.8824,
+        "q1": 0.3167,
+        "q3": 0.9703,
+        "min": 0.004,
+        "max": 0.9994,
+        "mean": 0.6443
+      },
+      "n_alleles_cell": {
+        "n": 18,
+        "median": 11.5,
+        "q1": 6.25,
+        "q3": 21.0,
+        "min": 4.0,
+        "max": 47.0,
+        "mean": 15.8333
+      }
+    }
+  },
+  "separation": {
+    "max_presence_among_flips": 0.5952,
+    "min_presence_among_nonflips": 0.1098,
+    "nonflips_below_flip_max_presence": 22,
+    "n_nonflips": 43,
+    "min_embedding_among_flips": 0.5063,
+    "max_embedding_among_nonflips": 1.0,
+    "n_flips_with_embedding_below_presence": 0,
+    "note": "threshold-free view of the two channels: no flip exceeds the flip-side presence maximum, and a high embedding alone is neither present in every flip nor absent from non-flips"
+  },
+  "outcome_ladder": {
+    "counts": {
+      "credible_flip": 6,
+      "nominal_only": 3,
+      "positive_direction": 11,
+      "no_positive_gap": 29
+    },
+    "nominal_only_excluded_by": [
+      {
+        "cell_id": "family_era_matched|Escherichia_coli|ertapenem",
+        "reportable": true,
+        "train_fragile": true,
+        "reason": "train_fragile"
+      },
+      {
+        "cell_id": "amg_era_matched_aac-3-iie|Klebsiella_pneumoniae|gentamicin",
+        "reportable": false,
+        "train_fragile": false,
+        "reason": "not_reportable"
+      },
+      {
+        "cell_id": "amg_era_matched_aada1|Escherichia_coli|amikacin",
+        "reportable": false,
+        "train_fragile": false,
+        "reason": "not_reportable"
+      }
+    ],
+    "statement": "delta > 0 in 20/49 cells, the CI clears zero in 9/49, and the frozen reportability rules leave 6/49"
+  },
+  "two_by_two": {
+    "presence_cut": 0.6,
+    "embedding_cut": 0.6,
+    "cells": {
+      "presence<0.6 & embedding>=0.6": {
+        "n_cells": 7,
+        "n_credible_flips": 3,
+        "flip_rate": 0.4286
+      },
+      "presence<0.6 & embedding<0.6": {
+        "n_cells": 21,
+        "n_credible_flips": 3,
+        "flip_rate": 0.1429
+      },
+      "presence>=0.6 & embedding>=0.6": {
+        "n_cells": 2,
+        "n_credible_flips": 0,
+        "flip_rate": 0.0
+      },
+      "presence>=0.6 & embedding<0.6": {
+        "n_cells": 19,
+        "n_credible_flips": 0,
+        "flip_rate": 0.0
+      }
+    },
+    "note": "post-hoc round cuts chosen for display; not a criterion and not pre-registered"
+  },
+  "rank_correlations": [
+    {
+      "x": "auroc_presence",
+      "y": "delta_auroc",
+      "n": 49,
+      "rho": -0.7332,
+      "ci_lo": -0.8721,
+      "ci_hi": -0.5177,
+      "n_boot": 2000,
+      "n_degenerate_draws": 0,
+      "degenerate_convention": "constant-axis draw scored rho=0",
+      "method": "Spearman rho; percentile bootstrap over resampled rows; descriptive, no p-value used as a criterion"
+    },
+    {
+      "x": "auroc_presence",
+      "y": "auroc_embedding",
+      "n": 49,
+      "rho": -0.038,
+      "ci_lo": -0.3457,
+      "ci_hi": 0.2701,
+      "n_boot": 2000,
+      "n_degenerate_draws": 0,
+      "degenerate_convention": "constant-axis draw scored rho=0",
+      "method": "Spearman rho; percentile bootstrap over resampled rows; descriptive, no p-value used as a criterion"
+    },
+    {
+      "x": "auroc_embedding",
+      "y": "delta_auroc",
+      "n": 49,
+      "rho": 0.6142,
+      "ci_lo": 0.3818,
+      "ci_hi": 0.7893,
+      "n_boot": 2000,
+      "n_degenerate_draws": 0,
+      "degenerate_convention": "constant-axis draw scored rho=0",
+      "method": "Spearman rho; percentile bootstrap over resampled rows; descriptive, no p-value used as a criterion"
+    },
+    {
+      "x": "n_vec_cell",
+      "y": "delta_auroc",
+      "n": 49,
+      "rho": 0.0235,
+      "ci_lo": -0.2692,
+      "ci_hi": 0.3115,
+      "n_boot": 2000,
+      "n_degenerate_draws": 0,
+      "degenerate_convention": "constant-axis draw scored rho=0",
+      "method": "Spearman rho; percentile bootstrap over resampled rows; descriptive, no p-value used as a criterion"
+    },
+    {
+      "x": "n_vec_cell",
+      "y": "delta_ci_lo",
+      "n": 49,
+      "rho": 0.164,
+      "ci_lo": -0.1151,
+      "ci_hi": 0.4111,
+      "n_boot": 2000,
+      "n_degenerate_draws": 0,
+      "degenerate_convention": "constant-axis draw scored rho=0",
+      "method": "Spearman rho; percentile bootstrap over resampled rows; descriptive, no p-value used as a criterion"
+    },
+    {
+      "x": "n_test",
+      "y": "delta_auroc",
+      "n": 49,
+      "rho": 0.1266,
+      "ci_lo": -0.1781,
+      "ci_hi": 0.4088,
+      "n_boot": 2000,
+      "n_degenerate_draws": 0,
+      "degenerate_convention": "constant-axis draw scored rho=0",
+      "method": "Spearman rho; percentile bootstrap over resampled rows; descriptive, no p-value used as a criterion"
+    },
+    {
+      "x": "n_test",
+      "y": "delta_ci_lo",
+      "n": 49,
+      "rho": 0.3448,
+      "ci_lo": 0.0552,
+      "ci_hi": 0.5843,
+      "n_boot": 2000,
+      "n_degenerate_draws": 0,
+      "degenerate_convention": "constant-axis draw scored rho=0",
+      "method": "Spearman rho; percentile bootstrap over resampled rows; descriptive, no p-value used as a criterion"
+    },
+    {
+      "x": "n_test_S",
+      "y": "delta_auroc",
+      "n": 49,
+      "rho": 0.2037,
+      "ci_lo": -0.0656,
+      "ci_hi": 0.4439,
+      "n_boot": 2000,
+      "n_degenerate_draws": 0,
+      "degenerate_convention": "constant-axis draw scored rho=0",
+      "method": "Spearman rho; percentile bootstrap over resampled rows; descriptive, no p-value used as a criterion"
+    },
+    {
+      "n": 49,
+      "rho": 0.0379,
+      "ci_lo": -0.2366,
+      "ci_hi": 0.3159,
+      "n_boot": 2000,
+      "n_degenerate_draws": 3,
+      "degenerate_convention": "constant-axis draw scored rho=0",
+      "method": "point-biserial Spearman rho (flip coded 0/1); descriptive, no p-value used as a criterion",
+      "x": "n_vec_cell",
+      "y": "credible_flip"
+    }
+  ],
+  "flip_decomposition": {
+    "per_flip": [
+      {
+        "cell_id": "family_era_matched|Escherichia_coli|piperacillin_tazobactam",
+        "domain": "bla",
+        "holdout_family": "CTX-M",
+        "species": "Escherichia coli",
+        "drug": "piperacillin/tazobactam",
+        "drug_class": "penicillin+inhibitor",
+        "lineage_class": "ESBL",
+        "n_vec_cell": 11,
+        "n_test": 302,
+        "auroc_presence": 0.0867,
+        "auroc_embedding": 0.6308,
+        "delta_auroc": 0.5442,
+        "delta_ci_lo": 0.1694,
+        "presence_shortfall": 0.4133,
+        "embedding_excess": 0.1308,
+        "driver": "presence_led",
+        "n_models_available": 3,
+        "n_models_flip": 3,
+        "all_models_flip": true,
+        "era_window": [
+          2003,
+          2017
+        ]
+      },
+      {
+        "cell_id": "family_era_matched_shv|Escherichia_coli|cefotaxime",
+        "domain": "bla",
+        "holdout_family": "SHV",
+        "species": "Escherichia coli",
+        "drug": "cefotaxime",
+        "drug_class": "cephalosporin_3g",
+        "lineage_class": "broad_spectrum",
+        "n_vec_cell": 3,
+        "n_test": 100,
+        "auroc_presence": 0.5542,
+        "auroc_embedding": 0.8333,
+        "delta_auroc": 0.2791,
+        "delta_ci_lo": 0.0956,
+        "presence_shortfall": -0.0542,
+        "embedding_excess": 0.3333,
+        "driver": "embedding_led",
+        "n_models_available": 3,
+        "n_models_flip": 2,
+        "all_models_flip": false,
+        "era_window": [
+          2000,
+          2019
+        ]
+      },
+      {
+        "cell_id": "family_era_matched_shv|Escherichia_coli|ceftazidime",
+        "domain": "bla",
+        "holdout_family": "SHV",
+        "species": "Escherichia coli",
+        "drug": "ceftazidime",
+        "drug_class": "cephalosporin_3g",
+        "lineage_class": "broad_spectrum",
+        "n_vec_cell": 3,
+        "n_test": 100,
+        "auroc_presence": 0.5952,
+        "auroc_embedding": 0.9219,
+        "delta_auroc": 0.3267,
+        "delta_ci_lo": 0.2177,
+        "presence_shortfall": -0.0952,
+        "embedding_excess": 0.4219,
+        "driver": "embedding_led",
+        "n_models_available": 3,
+        "n_models_flip": 3,
+        "all_models_flip": true,
+        "era_window": [
+          2000,
+          2019
+        ]
+      },
+      {
+        "cell_id": "family_era_matched_tem|Escherichia_coli|aztreonam",
+        "domain": "bla",
+        "holdout_family": "TEM",
+        "species": "Escherichia coli",
+        "drug": "aztreonam",
+        "drug_class": "monobactam",
+        "lineage_class": "broad_spectrum",
+        "n_vec_cell": 10,
+        "n_test": 377,
+        "auroc_presence": 0.2736,
+        "auroc_embedding": 0.5321,
+        "delta_auroc": 0.2585,
+        "delta_ci_lo": 0.1216,
+        "presence_shortfall": 0.2264,
+        "embedding_excess": 0.0321,
+        "driver": "presence_led",
+        "n_models_available": 3,
+        "n_models_flip": 2,
+        "all_models_flip": false,
+        "era_window": [
+          2000,
+          2020
+        ]
+      },
+      {
+        "cell_id": "family_era_matched_tem|Escherichia_coli|piperacillin_tazobactam",
+        "domain": "bla",
+        "holdout_family": "TEM",
+        "species": "Escherichia coli",
+        "drug": "piperacillin/tazobactam",
+        "drug_class": "penicillin+inhibitor",
+        "lineage_class": "broad_spectrum",
+        "n_vec_cell": 21,
+        "n_test": 1980,
+        "auroc_presence": 0.4378,
+        "auroc_embedding": 0.5466,
+        "delta_auroc": 0.1088,
+        "delta_ci_lo": 0.0485,
+        "presence_shortfall": 0.0622,
+        "embedding_excess": 0.0466,
+        "driver": "presence_led",
+        "n_models_available": 3,
+        "n_models_flip": 2,
+        "all_models_flip": false,
+        "era_window": [
+          2000,
+          2020
+        ]
+      },
+      {
+        "cell_id": "amg_era_matched_aac-3-iie|Klebsiella_pneumoniae|tobramycin",
+        "domain": "nonbla",
+        "holdout_family": "aac(3)-IIe",
+        "species": "Klebsiella pneumoniae",
+        "drug": "tobramycin",
+        "drug_class": "aminoglycoside",
+        "lineage_class": "n_a_nonbla",
+        "n_vec_cell": 2,
+        "n_test": 118,
+        "auroc_presence": 0.3726,
+        "auroc_embedding": 0.5063,
+        "delta_auroc": 0.1337,
+        "delta_ci_lo": 0.0201,
+        "presence_shortfall": 0.1274,
+        "embedding_excess": 0.0063,
+        "driver": "presence_led",
+        "n_models_available": 3,
+        "n_models_flip": 1,
+        "all_models_flip": false,
+        "era_window": [
+          2006,
+          2018
+        ]
+      }
+    ],
+    "aggregate": {
+      "mean_presence_shortfall": 0.1133,
+      "mean_embedding_excess": 0.1618,
+      "median_presence_shortfall": 0.0948,
+      "median_embedding_excess": 0.0887,
+      "drivers": {
+        "presence_led": 4,
+        "embedding_led": 2,
+        "balanced": 0
+      }
+    },
+    "statement": "delta = (embedding - 0.5) + (0.5 - presence) exactly; the driver label names the larger term per cell, so the counts and the means can disagree (a single large presence collapse dominates the mean)"
+  },
+  "model_robustness": {
+    "n_cells_three_models": 49,
+    "n_cells_logreg_only": 0,
+    "flips_by_model": {
+      "logreg": 6,
+      "rf": 5,
+      "xgb": 3
+    },
+    "all_three_model_flips": [
+      "family_era_matched|Escherichia_coli|piperacillin_tazobactam",
+      "family_era_matched_shv|Escherichia_coli|ceftazidime"
+    ],
+    "logreg_only_flips": [
+      "amg_era_matched_aac-3-iie|Klebsiella_pneumoniae|tobramycin"
+    ],
+    "secondary_only_flips": [
+      {
+        "cell_id": "family_era_matched|Escherichia_coli|ceftazidime",
+        "model": "xgb"
+      }
+    ],
+    "note": "all gate cells carry logreg+rf+xgb: v1 arms from the v1 canonical win4070 table, v2 extension arms from the 2026-11-05 canonical v2 replay; no cell in this portrait was re-fitted"
+  },
+  "era": {
+    "flip_windows": [
+      {
+        "cell_id": "family_era_matched|Escherichia_coli|piperacillin_tazobactam",
+        "window": [
+          2003,
+          2017
+        ]
+      },
+      {
+        "cell_id": "family_era_matched_shv|Escherichia_coli|cefotaxime",
+        "window": [
+          2000,
+          2019
+        ]
+      },
+      {
+        "cell_id": "family_era_matched_shv|Escherichia_coli|ceftazidime",
+        "window": [
+          2000,
+          2019
+        ]
+      },
+      {
+        "cell_id": "family_era_matched_tem|Escherichia_coli|aztreonam",
+        "window": [
+          2000,
+          2020
+        ]
+      },
+      {
+        "cell_id": "family_era_matched_tem|Escherichia_coli|piperacillin_tazobactam",
+        "window": [
+          2000,
+          2020
+        ]
+      },
+      {
+        "cell_id": "amg_era_matched_aac-3-iie|Klebsiella_pneumoniae|tobramycin",
+        "window": [
+          2006,
+          2018
+        ]
+      }
+    ],
+    "all_flip_windows_overlap_nonflip_span": true,
+    "year_tvd_range_flips": [
+      0.0,
+      0.3125
+    ],
+    "year_tvd_range_nonflips": [
+      0.0,
+      0.3125
+    ]
+  },
+  "counts": {
+    "by_domain": {
+      "nonbla": 26,
+      "bla": 23
+    },
+    "by_space": {
+      "bla": 23,
+      "amg": 16,
+      "sul_dfr": 10
+    },
+    "by_species": {
+      "Escherichia coli": 36,
+      "Klebsiella pneumoniae": 13
+    },
+    "by_version": {
+      "v1-cited": 23,
+      "v2": 16,
+      "v1": 10
+    },
+    "by_lineage": {
+      "n_a_nonbla": 26,
+      "broad_spectrum": 16,
+      "ESBL": 7
+    },
+    "by_driver": {
+      "presence_led": 30,
+      "embedding_led": 19
+    }
+  },
+  "caveats": [
+    "descriptive only: 6 flips in 49 cells, so every flip-side proportion has a wide Wilson interval (6/49 = 12.2%, 95% CI 5.7-24.2%)",
+    "the 0.60 presence/embedding cuts and the bucket edges are post-hoc display choices, not pre-registered thresholds and not criteria",
+    "no multiplicity correction and no new inferential test; rank correlations are reported with bootstrap intervals only",
+    "all 49 gate cells carry three models (v1 arms: v1 canonical win4070; v2 arms: canonical v2 replay of 2026-11-05, whose two secondary models yield 0 credible flips on the 14 extension arms); no cell was re-fitted",
+    "the cell universe is the frozen v2 dose-response table; cells whose status is not OK or whose n_vec_cell is 1 are outside this portrait by construction",
+    "lineage composition is parsed from AMRFinder allele_name for bla cells only and is a call-count share, not a genome-weighted or fitness-weighted share"
+  ],
+  "meta": {
+    "generated_at": "2026-11-04T16:31:12+00:00",
+    "generated_by": "experiments/rescue_cell_portrait.py",
+    "produced_on": "m4air (local)",
+    "figure_written": true,
+    "inputs": {
+      "results/rescue_law_generalization_v2/dose_response_cells.csv": "60be470cb8aec8ba3d01e326a47150296bdcef0ee33b3b74ebd26750c93bb9b3",
+      "results/rescue_law_generalization_canonical/cross_domain_replication.csv": "836d4011dc3bffd2aea1e4e73d0ac3042dba3518877a66f34f2b6c543dc01ea7",
+      "results/rescue_law_generalization_v2/cross_domain_replication_v2.csv": "2391092e3e64a007daaa64b9f35e9fb57eab63de727078262e6d8372ef9f7366",
+      "results/rescue_law_generalization_v2_canonical/cross_domain_replication_v2.csv": "76054e8991e413a9bdaf4923b8729e7fa96c0ead7ed9eaa60b96e3fb612db7f3",
+      "results/rescue_law_generalization/era_matching_quality_nonbla.csv": "a82f4f526662fa50c303b78f702f30500cb78c1a6ed62926f1b0d9a1bcdee192",
+      "results/rescue_law_generalization_v2/era_matching_quality_nonbla_v2.csv": "a2b08fb0f0579a3c12f066ce83ec300998a320c8a5278c581c8f07fbc202a5d6",
+      "results/multi_family_holdout/era_matching_quality.csv": "4487ac66794bb08e703330606d53be4e43d698945f553dd6729376bb0c192642",
+      "data/processed/audit_v3/labels_genome_drug.csv": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+      "data/processed/audit_v3/gene_inventory.csv": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+      "experiments/rescue_lineage_catalog.py": "c1daf160c60c4b2770b32ae0a6f6f7b3cb085fc0c9fb39fa603d558383bacf41"
+    }
+  }
+}

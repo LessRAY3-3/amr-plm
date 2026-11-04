@@ -1,0 +1,199 @@
+{
+  "generated_by": "verify_v2_gates.py",
+  "tolerances": {
+    "drift_vs_m4": 1e-06,
+    "artifact_match_same_box": 1e-09
+  },
+  "paths": {
+    "canonical": "/home/lessray/amr-plm/results/rescue_law_generalization_v2_canonical",
+    "phase2": "/home/lessray/amr-plm/results/rescue_law_generalization_v2_canonical/phase2",
+    "m4_reference": "/home/lessray/amr-plm/results/rescue_law_generalization_v2_ref",
+    "m4_standin": "/home/lessray/amr-plm/results/rescue_law_generalization_v2_m4standin"
+  },
+  "m4_standin_present": true,
+  "row_completeness": {
+    "arms": 14,
+    "rows": 168,
+    "duplicate_keys": 0,
+    "models": [
+      "rf",
+      "xgb"
+    ],
+    "unexpected_models": [],
+    "per_arm_model_cells": {
+      "amg_era_matched_aac-3-iid|rf": 6,
+      "amg_era_matched_aac-3-iid|xgb": 6,
+      "amg_era_matched_aac-6-ib|rf": 6,
+      "amg_era_matched_aac-6-ib|xgb": 6,
+      "amg_era_matched_aac-6-ib-cr5|rf": 6,
+      "amg_era_matched_aac-6-ib-cr5|xgb": 6,
+      "amg_era_matched_aada1|rf": 6,
+      "amg_era_matched_aada1|xgb": 6,
+      "amg_era_matched_aada2|rf": 6,
+      "amg_era_matched_aada2|xgb": 6,
+      "amg_era_matched_aada5|rf": 6,
+      "amg_era_matched_aada5|xgb": 6,
+      "amg_era_matched_ant-2-ia|rf": 6,
+      "amg_era_matched_ant-2-ia|xgb": 6,
+      "fq_era_matched_aac-6-ib-cr5|rf": 6,
+      "fq_era_matched_aac-6-ib-cr5|xgb": 6,
+      "fq_era_matched_oqxa|rf": 6,
+      "fq_era_matched_oqxa|xgb": 6,
+      "fq_era_matched_qnra1|rf": 6,
+      "fq_era_matched_qnra1|xgb": 6,
+      "sul_dfr_era_matched_dfra1|rf": 6,
+      "sul_dfr_era_matched_dfra1|xgb": 6,
+      "sul_dfr_era_matched_dfra17|rf": 6,
+      "sul_dfr_era_matched_dfra17|xgb": 6,
+      "sul_dfr_era_matched_dfra5|rf": 6,
+      "sul_dfr_era_matched_dfra5|xgb": 6,
+      "sul_dfr_era_matched_sul3|rf": 6,
+      "sul_dfr_era_matched_sul3|xgb": 6
+    },
+    "incomplete": {},
+    "pass": true
+  },
+  "gate_drift": {
+    "tolerance": 1e-06,
+    "d1_model_independent_artifacts": {
+      "era_matching_quality_nonbla_v2.csv": {
+        "canonical_sha256": "a2b08fb0f0579a3c12f066ce83ec300998a320c8a5278c581c8f07fbc202a5d6",
+        "m4_sha256": "a2b08fb0f0579a3c12f066ce83ec300998a320c8a5278c581c8f07fbc202a5d6",
+        "equal": true
+      },
+      "novelty_census_nonbla_v2.json": {
+        "canonical_sha256": "50d589e2581cdd9c8babec2fbdce5be1031e8ea970cadba573408d5a97bf2bc3",
+        "m4_sha256": "50d589e2581cdd9c8babec2fbdce5be1031e8ea970cadba573408d5a97bf2bc3",
+        "equal": true
+      }
+    },
+    "d2_cell_metadata": {
+      "mismatches": 0,
+      "cells_compared": 84,
+      "pass": true
+    },
+    "d3_provenance_shared_fields": {
+      "split_summary_diffs": 0,
+      "headline_check_diffs": 0,
+      "pass": true
+    },
+    "d4_cited_bla_rows": {
+      "rows_m4": 198,
+      "rows_canonical": 198,
+      "moved_fields": 0,
+      "pass": true
+    },
+    "d5_rfxgb_vs_m4_standin": {
+      "standin_dir": "/home/lessray/amr-plm/results/rescue_law_generalization_v2_m4standin",
+      "by_model": [
+        {
+          "model": "rf",
+          "cells_m4": 84,
+          "cells_canon": 84,
+          "rows_moved": 5,
+          "max_abs_auroc_presence": 0.00666666666666671,
+          "max_abs_auroc_embedding": 0.16666666666666669,
+          "max_abs_delta_auroc": 0.16666666666666669,
+          "max_abs_delta_ci_lo": 0.20032051282051283,
+          "max_abs_delta_ci_hi": 0.16666666666666657,
+          "max_abs_any": 0.20032051282051283,
+          "fields_gt_1e6": 18
+        },
+        {
+          "model": "xgb",
+          "cells_m4": 84,
+          "cells_canon": 84,
+          "rows_moved": 0,
+          "max_abs_auroc_presence": 0.0,
+          "max_abs_auroc_embedding": 0.0,
+          "max_abs_delta_auroc": 0.0,
+          "max_abs_delta_ci_lo": 0.0,
+          "max_abs_delta_ci_hi": 0.0,
+          "max_abs_any": 0.0,
+          "fields_gt_1e6": 0
+        }
+      ],
+      "moved_detail_csv": "drift_vs_m4_reference.csv",
+      "moved_cells": [
+        "amg_era_matched_aada1|Escherichia coli|amikacin|rf",
+        "amg_era_matched_aada1|Escherichia coli|gentamicin|rf",
+        "amg_era_matched_aada5|Escherichia coli|amikacin|rf",
+        "fq_era_matched_aac-6-ib-cr5|Escherichia coli|levofloxacin|rf",
+        "sul_dfr_era_matched_dfra17|Escherichia coli|trimethoprim/sulfamethoxazole|rf"
+      ],
+      "significance_flips": 0,
+      "significance_flip_rows": [],
+      "arm_verdict_flips": {},
+      "n_verdicts_compared": 28,
+      "pass": true
+    },
+    "note": "tolerance 1e-6 is applied to the deterministic share (D1-D4). D5 rf/xgb model values are cross-machine and are gated by significance-class + arm-verdict flips == 0, with the numeric drift disclosed; v1 canonical precedent results/rf_canonical_v20261104/RECONCILE_H2H3.md §2.2 moved rf by 0.527 on one tiny cell and was accepted.",
+    "verdict": "PASS"
+  },
+  "gate_artifact_match": {
+    "tolerance": 1e-09,
+    "delta_moved_fields": 0,
+    "replication_moved_fields": 0,
+    "delta_max_abs": 0.0,
+    "replication_max_abs": 0.0,
+    "significance_flips": 0,
+    "verdict_blocks_equal": true,
+    "n_verdicts_compared": 28,
+    "split_summaries_equal": true,
+    "headline_checks_equal": true,
+    "protocol_equal": true,
+    "artifact_sha_equality": {
+      "paired_delta_nonbla_v2.csv": {
+        "phase1": "4c06cc35b1659e1a18f4dfef31d24fbc0b45636615ebce758965443f55a946c9",
+        "phase2": "4c06cc35b1659e1a18f4dfef31d24fbc0b45636615ebce758965443f55a946c9",
+        "equal": true
+      },
+      "cross_domain_replication_v2.csv": {
+        "phase1": "76054e8991e413a9bdaf4923b8729e7fa96c0ead7ed9eaa60b96e3fb612db7f3",
+        "phase2": "76054e8991e413a9bdaf4923b8729e7fa96c0ead7ed9eaa60b96e3fb612db7f3",
+        "equal": true
+      },
+      "era_matching_quality_nonbla_v2.csv": {
+        "phase1": "a2b08fb0f0579a3c12f066ce83ec300998a320c8a5278c581c8f07fbc202a5d6",
+        "phase2": "a2b08fb0f0579a3c12f066ce83ec300998a320c8a5278c581c8f07fbc202a5d6",
+        "equal": true
+      },
+      "novelty_census_nonbla_v2.json": {
+        "phase1": "50d589e2581cdd9c8babec2fbdce5be1031e8ea970cadba573408d5a97bf2bc3",
+        "phase2": "50d589e2581cdd9c8babec2fbdce5be1031e8ea970cadba573408d5a97bf2bc3",
+        "equal": true
+      }
+    },
+    "pass": true
+  },
+  "verdict_recompute": {
+    "entries": 28,
+    "mismatches": {},
+    "pass": true
+  },
+  "arm_verdict_counts": {
+    "by_model": {
+      "rf": {
+        "not_replicated": 14
+      },
+      "xgb": {
+        "not_replicated": 14
+      }
+    },
+    "credible_flips": 0,
+    "not_evaluable_arms": [
+      "fq_era_matched_oqxa",
+      "fq_era_matched_qnra1"
+    ]
+  },
+  "overall": {
+    "pass": true,
+    "criteria": [
+      "row_completeness",
+      "gate_drift",
+      "gate_artifact_match",
+      "verdict_recompute"
+    ]
+  },
+  "note_verdict_lines": "PHASE1.log 'arm ... 0 OK' lines are the driver's logreg-filtered verdict block; logreg was not rerun, so they are empty-by-construction and must not be read as rf/xgb verdicts"
+}

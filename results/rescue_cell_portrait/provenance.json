@@ -1,0 +1,62 @@
+{
+  "generated_by": "experiments/rescue_cell_portrait.py",
+  "generated_at": "2026-11-04T16:31:12+00:00",
+  "script_sha256": "9dd4d821322c370234e2fa6ebaf37dcccee906479c3a06e514ae4d16bbf930dc",
+  "interpretation": "descriptive; no gate, no new inferential test",
+  "anchors": {
+    "ok_cells": 69,
+    "gate_cells": 49,
+    "credible_flips": 6,
+    "checked": true,
+    "n_gate_cells_written": 49,
+    "n_credible_flips_written": 6
+  },
+  "inputs": {
+    "results/rescue_law_generalization_v2/dose_response_cells.csv": "60be470cb8aec8ba3d01e326a47150296bdcef0ee33b3b74ebd26750c93bb9b3",
+    "results/rescue_law_generalization_canonical/cross_domain_replication.csv": "836d4011dc3bffd2aea1e4e73d0ac3042dba3518877a66f34f2b6c543dc01ea7",
+    "results/rescue_law_generalization_v2/cross_domain_replication_v2.csv": "2391092e3e64a007daaa64b9f35e9fb57eab63de727078262e6d8372ef9f7366",
+    "results/rescue_law_generalization_v2_canonical/cross_domain_replication_v2.csv": "76054e8991e413a9bdaf4923b8729e7fa96c0ead7ed9eaa60b96e3fb612db7f3",
+    "results/rescue_law_generalization/era_matching_quality_nonbla.csv": "a82f4f526662fa50c303b78f702f30500cb78c1a6ed62926f1b0d9a1bcdee192",
+    "results/rescue_law_generalization_v2/era_matching_quality_nonbla_v2.csv": "a2b08fb0f0579a3c12f066ce83ec300998a320c8a5278c581c8f07fbc202a5d6",
+    "results/multi_family_holdout/era_matching_quality.csv": "4487ac66794bb08e703330606d53be4e43d698945f553dd6729376bb0c192642",
+    "data/processed/audit_v3/labels_genome_drug.csv": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+    "data/processed/audit_v3/gene_inventory.csv": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+    "experiments/rescue_lineage_catalog.py": "c1daf160c60c4b2770b32ae0a6f6f7b3cb085fc0c9fb39fa603d558383bacf41"
+  },
+  "outputs": {
+    "cells_annotated.csv": "7731a243ba6fa0ea6a357d89f25b62cfce3561bb0df72c72326590b1ba680b00",
+    "bucket_stats.csv": "4e8106b8cdbbefe8441fb1fbe81eedbe63d27bac9a66fd0d7c65033e1bf21bb4",
+    "portrait_stats.json": "f301a12b533be69611f003917f4a21ce7b1bb63aea6e3e15a941ff9b41bca408",
+    "report.md": "8fef9b18d432b7cd4b859d4d5e0ceddce6108412a8dcd82c8a5bf3df83a58f00",
+    "fig_rescue_cell_portrait.png": "8599d7f339909283431ef3de10b3c33700bdcb7c0a16cc1b255a764075f018ec"
+  },
+  "partitions": {
+    "domain": 49,
+    "space": 49,
+    "holdout_family": 49,
+    "lineage_class": 49,
+    "drug_class": 49,
+    "drug": 49,
+    "presence_bucket": 49,
+    "n_vec_bucket": 49,
+    "n_test_bucket": 49,
+    "version": 49,
+    "models_tested": 49,
+    "outcome_ladder": 49,
+    "presence_x_embedding": 49
+  },
+  "caveats": [
+    "descriptive only: 6 flips in 49 cells, so every flip-side proportion has a wide Wilson interval (6/49 = 12.2%, 95% CI 5.7-24.2%)",
+    "the 0.60 presence/embedding cuts and the bucket edges are post-hoc display choices, not pre-registered thresholds and not criteria",
+    "no multiplicity correction and no new inferential test; rank correlations are reported with bootstrap intervals only",
+    "all 49 gate cells carry three models (v1 arms: v1 canonical win4070; v2 arms: canonical v2 replay of 2026-11-05, whose two secondary models yield 0 credible flips on the 14 extension arms); no cell was re-fitted",
+    "the cell universe is the frozen v2 dose-response table; cells whose status is not OK or whose n_vec_cell is 1 are outside this portrait by construction",
+    "lineage composition is parsed from AMRFinder allele_name for bla cells only and is a call-count share, not a genome-weighted or fitness-weighted share"
+  ],
+  "red_lines": {
+    "existing_products": "read-only",
+    "writes": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_cell_portrait",
+    "git_commit_push": "not performed",
+    "experiments_log_md": "one inserted entry, descriptive"
+  }
+}

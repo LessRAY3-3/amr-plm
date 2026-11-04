@@ -1,0 +1,1465 @@
+{
+  "generated_at": "2026-11-04T16:24:10.223490+00:00",
+  "script": "experiments/rescue_shv_ctxm_newaxis_eval.py",
+  "script_sha256": "d7a49bdfb49175c49883bd3e2264a378a57df9b3d92acee3cbec32a00885bfdf",
+  "prereg_plan": "results/prereg_confirm/prereg_shv_ctxm_newaxis.md",
+  "prereg_plan_sha256": "5317a4e851d8b5307bc3883725b6591ccc1df293531dac305e280c4339576e94",
+  "python": "3.12.14",
+  "platform": "darwin",
+  "protocol": "B4-1/B4-2 per-genome face (reused primitives); SHV + CTX-M arms",
+  "outcome": "B4b: per-genome dose-response of rescue vs novelty + blind prereg confirmation.",
+  "delta_definition": "per-genome pairwise AUROC flip contribution (B4-1); mean over cell genomes == cell delta_auroc",
+  "primary_model": "logreg",
+  "rf_xgb": "not run (plan 3: canonical logreg only)",
+  "bootstrap": {
+    "B": 10000,
+    "seed": 42,
+    "scheme": "cell-stratified resampling within species|drug"
+  },
+  "demeaning": "covariates and outcome cell-demeaned (cell = species|drug)",
+  "half_split": "sha256(genome_id) last byte % 2; half1 = confirmation",
+  "axes": {
+    "A_presence_margin": "|score_presence - 0.5|, two-sided SIGNAL/FAIL_NULL; SHV primary_gate, CTX-M supporting_gate",
+    "B_shv_lineage_one_hot": "SHV functional-class one-hot, baseline broad_spectrum, priority IRT > ESBL > other > broad_spectrum",
+    "B_ctxm_group_one_hot": "CTX-M group one-hot (4 prototypes, gapless identity >= 0.5), baseline CTX-M-1, descriptive only (downgraded at preregistration)",
+    "H3_mean_n_mut": "B4-2 original axis, descriptive only"
+  },
+  "min_class_genomes": 10,
+  "non_independence": "cell-level non-independent with B/B2/B3/B4-1/B4-2 (same OK cells); genome-level resample on the half1 face, new axes",
+  "inputs": {},
+  "mode": "confirm",
+  "headline_and_anchor_checks": [
+    {
+      "check": "family_ok_rows",
+      "expected": 24,
+      "actual": 24,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "family_flips",
+      "expected": 10,
+      "actual": 10,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "era_ok_rows",
+      "expected": 7,
+      "actual": 7,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "era_flips",
+      "expected": 2,
+      "actual": 2,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "shv_ok_rows",
+      "expected": 9,
+      "actual": 9,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "tem_ok_rows",
+      "expected": 9,
+      "actual": 9,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "pip_tazo_presence",
+      "expected": 0.145,
+      "actual": 0.145,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "pip_tazo_embedding",
+      "expected": 0.959,
+      "actual": 0.959,
+      "pass": true,
+      "note": "B4-2 headline anchor"
+    },
+    {
+      "check": "shv_ok_cells_logreg",
+      "expected": 9,
+      "actual": 9,
+      "pass": true,
+      "note": "stored delta CSV"
+    },
+    {
+      "check": "shv_repro_cells",
+      "expected": "9 cells tol 1e-06",
+      "actual": "9/9 pass; max|diff|=1.110e-16",
+      "pass": true,
+      "note": "mean(rescue_contrib) == stored delta_auroc per OK cell"
+    },
+    {
+      "check": "shv_contrib_recompute",
+      "expected": "max|diff| <= 1e-09",
+      "actual": "1.110e-16",
+      "pass": true,
+      "note": "pairwise_delta_contributions from stored scores == stored rescue_contrib"
+    },
+    {
+      "check": "shv_half_column_consistency",
+      "expected": "all rows",
+      "actual": "exact",
+      "pass": true,
+      "note": "sha256(genome_id) last byte % 2 (B4-1 formula)"
+    },
+    {
+      "check": "shv_lineage_encoding_nonempty",
+      "expected": ">0 labeled genomes",
+      "actual": "9273 labeled; 33 half1 genomes unmapped (-> none)",
+      "pass": true,
+      "note": "unmapped genomes are class 'none', rows are never dropped"
+    },
+    {
+      "check": "shv_half1_rows",
+      "expected": ">0",
+      "actual": 1067,
+      "pass": true,
+      "note": "confirmation surface (plan 3 / 4.2)"
+    },
+    {
+      "check": "shv_score_presence_nan",
+      "expected": 0,
+      "actual": 0,
+      "pass": true,
+      "note": "axis A needs the in-run presence score"
+    },
+    {
+      "check": "ctxm_ok_cells_logreg",
+      "expected": 7,
+      "actual": 7,
+      "pass": true,
+      "note": "stored delta CSV"
+    },
+    {
+      "check": "ctxm_repro_cells",
+      "expected": "7 cells tol 1e-06",
+      "actual": "7/7 pass; max|diff|=5.551e-17",
+      "pass": true,
+      "note": "mean(rescue_contrib) == stored delta_auroc per OK cell"
+    },
+    {
+      "check": "ctxm_contrib_recompute",
+      "expected": "max|diff| <= 1e-09",
+      "actual": "1.110e-16",
+      "pass": true,
+      "note": "pairwise_delta_contributions from stored scores == stored rescue_contrib"
+    },
+    {
+      "check": "ctxm_half_column_consistency",
+      "expected": "all rows",
+      "actual": "exact",
+      "pass": true,
+      "note": "sha256(genome_id) last byte % 2 (B4-1 formula)"
+    },
+    {
+      "check": "ctxm_lineage_encoding_nonempty",
+      "expected": ">0 labeled genomes",
+      "actual": "8323 labeled; 7 half1 genomes unmapped (-> none)",
+      "pass": true,
+      "note": "unmapped genomes are class 'none', rows are never dropped"
+    },
+    {
+      "check": "ctxm_half1_rows",
+      "expected": ">0",
+      "actual": 644,
+      "pass": true,
+      "note": "confirmation surface (plan 3 / 4.2)"
+    },
+    {
+      "check": "ctxm_score_presence_nan",
+      "expected": 0,
+      "actual": 0,
+      "pass": true,
+      "note": "axis A needs the in-run presence score"
+    }
+  ],
+  "n_anchor_checks": 22,
+  "n_anchor_checks_pass": 22,
+  "confirmation_half": 1,
+  "arms": {
+    "shv": {
+      "slice": {
+        "arm_key": "shv",
+        "arm": "family_era_matched_shv",
+        "model": "logreg",
+        "half": 1,
+        "n_rows": 1067,
+        "n_genomes": 470,
+        "n_cells": 9,
+        "canonical_status": "canonical"
+      },
+      "H1": "FAIL_NULL",
+      "H1_direction": "na",
+      "H2": "SIGNAL",
+      "H2_gate_role": "primary_gate",
+      "arm_verdict": "SIGNAL"
+    },
+    "ctxm": {
+      "slice": {
+        "arm_key": "ctxm",
+        "arm": "family_era_matched",
+        "model": "logreg",
+        "half": 1,
+        "n_rows": 644,
+        "n_genomes": 199,
+        "n_cells": 7,
+        "canonical_status": "canonical"
+      },
+      "H1": "SIGNAL",
+      "H1_direction": "positive",
+      "H2": "SIGNAL",
+      "H2_gate_role": "descriptive_downgraded_at_prereg",
+      "arm_verdict": "SIGNAL"
+    }
+  },
+  "lineage_encoding": {
+    "shv": {
+      "n_labeled_alleles": 79,
+      "n_inventory_rows": 9476,
+      "n_alleles_present": 79,
+      "n_allele_name_conflicts": 0,
+      "allele_classes": {
+        "SHV-1": "broad_spectrum",
+        "SHV-100": "broad_spectrum",
+        "SHV-103": "broad_spectrum",
+        "SHV-108": "broad_spectrum",
+        "SHV-11": "broad_spectrum",
+        "SHV-110": "other",
+        "SHV-111": "broad_spectrum",
+        "SHV-116": "other",
+        "SHV-119": "other",
+        "SHV-12": "ESBL",
+        "SHV-120": "ESBL",
+        "SHV-121": "other",
+        "SHV-133": "broad_spectrum",
+        "SHV-14": "broad_spectrum",
+        "SHV-142": "broad_spectrum",
+        "SHV-144": "other",
+        "SHV-146": "other",
+        "SHV-157": "other",
+        "SHV-159": "other",
+        "SHV-161": "broad_spectrum",
+        "SHV-164": "broad_spectrum",
+        "SHV-168": "other",
+        "SHV-171": "broad_spectrum",
+        "SHV-180": "other",
+        "SHV-187": "broad_spectrum",
+        "SHV-196": "other",
+        "SHV-198": "other",
+        "SHV-2": "ESBL",
+        "SHV-200": "ESBL",
+        "SHV-201": "other",
+        "SHV-202": "other",
+        "SHV-204": "other",
+        "SHV-205": "other",
+        "SHV-207": "other",
+        "SHV-211": "other",
+        "SHV-215": "other",
+        "SHV-217": "other",
+        "SHV-220": "other",
+        "SHV-223": "other",
+        "SHV-224": "other",
+        "SHV-226": "other",
+        "SHV-229": "broad_spectrum",
+        "SHV-24": "ESBL",
+        "SHV-240": "IRT",
+        "SHV-25": "broad_spectrum",
+        "SHV-253": "other",
+        "SHV-254": "other",
+        "SHV-26": "broad_spectrum",
+        "SHV-27": "broad_spectrum",
+        "SHV-28": "broad_spectrum",
+        "SHV-2A": "ESBL",
+        "SHV-30": "ESBL",
+        "SHV-31": "ESBL",
+        "SHV-32": "broad_spectrum",
+        "SHV-33": "broad_spectrum",
+        "SHV-36": "broad_spectrum",
+        "SHV-37": "other",
+        "SHV-38": "ESBL",
+        "SHV-40": "broad_spectrum",
+        "SHV-41": "broad_spectrum",
+        "SHV-42": "broad_spectrum",
+        "SHV-44": "broad_spectrum",
+        "SHV-49": "IRT",
+        "SHV-5": "ESBL",
+        "SHV-52": "IRT",
+        "SHV-59": "broad_spectrum",
+        "SHV-60": "broad_spectrum",
+        "SHV-61": "broad_spectrum",
+        "SHV-62": "broad_spectrum",
+        "SHV-63": "broad_spectrum",
+        "SHV-65": "broad_spectrum",
+        "SHV-69": "other",
+        "SHV-7": "ESBL",
+        "SHV-71": "broad_spectrum",
+        "SHV-75": "broad_spectrum",
+        "SHV-76": "broad_spectrum",
+        "SHV-77": "broad_spectrum",
+        "SHV-80": "broad_spectrum",
+        "SHV-89": "broad_spectrum"
+      },
+      "n_genomes_with_labeled_shv": 9273,
+      "allele_name_class_calls": {
+        "IRT": 25,
+        "ESBL": 1019,
+        "broad_spectrum": 8248,
+        "other": 184
+      }
+    },
+    "ctxm": {
+      "n_labeled_alleles": 46,
+      "n_inventory_rows": 8649,
+      "n_alleles_present": 46,
+      "n_genomes_with_labeled_ctxm": 8323,
+      "group_min_identity": 0.5,
+      "allele_groups": {
+        "CTX-M-1": "CTX-M-1",
+        "CTX-M-10": "CTX-M-1",
+        "CTX-M-101": "CTX-M-1",
+        "CTX-M-104": "CTX-M-9",
+        "CTX-M-123": "CTX-M-1",
+        "CTX-M-125": "CTX-M-9",
+        "CTX-M-127": "CTX-M-1",
+        "CTX-M-132": "CTX-M-1",
+        "CTX-M-134": "CTX-M-9",
+        "CTX-M-14": "CTX-M-9",
+        "CTX-M-15": "CTX-M-1",
+        "CTX-M-173": "CTX-M-1",
+        "CTX-M-174": "CTX-M-9",
+        "CTX-M-182": "CTX-M-1",
+        "CTX-M-189": "CTX-M-1",
+        "CTX-M-19": "CTX-M-9",
+        "CTX-M-191": "CTX-M-9",
+        "CTX-M-192": "CTX-M-9",
+        "CTX-M-2": "CTX-M-2",
+        "CTX-M-200": "CTX-M-2",
+        "CTX-M-220": "CTX-M-1",
+        "CTX-M-223": "CTX-M-9",
+        "CTX-M-24": "CTX-M-9",
+        "CTX-M-26": "CTX-M-8",
+        "CTX-M-269": "CTX-M-9",
+        "CTX-M-27": "CTX-M-9",
+        "CTX-M-3": "CTX-M-1",
+        "CTX-M-32": "CTX-M-1",
+        "CTX-M-33": "CTX-M-1",
+        "CTX-M-35": "CTX-M-2",
+        "CTX-M-36": "CTX-M-1",
+        "CTX-M-40": "unassigned",
+        "CTX-M-44": "CTX-M-2",
+        "CTX-M-52": "CTX-M-1",
+        "CTX-M-55": "CTX-M-1",
+        "CTX-M-62": "CTX-M-1",
+        "CTX-M-63": "unassigned",
+        "CTX-M-64": "CTX-M-1",
+        "CTX-M-65": "CTX-M-9",
+        "CTX-M-67": "CTX-M-9",
+        "CTX-M-70": "CTX-M-1",
+        "CTX-M-71": "CTX-M-1",
+        "CTX-M-8": "CTX-M-8",
+        "CTX-M-89": "CTX-M-8",
+        "CTX-M-9": "CTX-M-9",
+        "CTX-M-98": "CTX-M-9"
+      },
+      "allele_best_identity": {
+        "CTX-M-1": 1.0,
+        "CTX-M-10": 0.979381443298969,
+        "CTX-M-101": 0.979381443298969,
+        "CTX-M-104": 0.993127147766323,
+        "CTX-M-123": 0.9278350515463918,
+        "CTX-M-125": 0.993127147766323,
+        "CTX-M-127": 0.979381443298969,
+        "CTX-M-132": 0.9518900343642611,
+        "CTX-M-134": 0.993127147766323,
+        "CTX-M-14": 0.9965635738831615,
+        "CTX-M-15": 0.9828178694158075,
+        "CTX-M-173": 0.979381443298969,
+        "CTX-M-174": 0.9896907216494846,
+        "CTX-M-182": 0.979381443298969,
+        "CTX-M-189": 0.979381443298969,
+        "CTX-M-19": 0.993127147766323,
+        "CTX-M-191": 0.993127147766323,
+        "CTX-M-192": 0.9896907216494846,
+        "CTX-M-2": 1.0,
+        "CTX-M-200": 0.9965635738831615,
+        "CTX-M-220": 0.9828178694158075,
+        "CTX-M-223": 0.9862542955326461,
+        "CTX-M-24": 0.993127147766323,
+        "CTX-M-26": 0.9037800687285223,
+        "CTX-M-269": 0.9828178694158075,
+        "CTX-M-27": 0.993127147766323,
+        "CTX-M-3": 0.9862542955326461,
+        "CTX-M-32": 0.9965635738831615,
+        "CTX-M-33": 0.979381443298969,
+        "CTX-M-35": 0.9965635738831615,
+        "CTX-M-36": 0.9965635738831615,
+        "CTX-M-40": 0.09278350515463918,
+        "CTX-M-44": 0.9965635738831615,
+        "CTX-M-52": 0.9862542955326461,
+        "CTX-M-55": 0.9862542955326461,
+        "CTX-M-62": 0.9828178694158075,
+        "CTX-M-63": 0.09278350515463918,
+        "CTX-M-64": 0.9003436426116839,
+        "CTX-M-65": 0.9896907216494846,
+        "CTX-M-67": 0.993127147766323,
+        "CTX-M-70": 0.993127147766323,
+        "CTX-M-71": 0.979381443298969,
+        "CTX-M-8": 1.0,
+        "CTX-M-89": 0.9037800687285223,
+        "CTX-M-9": 1.0,
+        "CTX-M-98": 0.9896907216494846
+      },
+      "allele_identities": {
+        "CTX-M-1": {
+          "CTX-M-1": 1.0,
+          "CTX-M-2": 0.7972508591065293,
+          "CTX-M-8": 0.8006872852233677,
+          "CTX-M-9": 0.7869415807560137
+        },
+        "CTX-M-10": {
+          "CTX-M-1": 0.979381443298969,
+          "CTX-M-2": 0.8075601374570447,
+          "CTX-M-8": 0.8144329896907216,
+          "CTX-M-9": 0.7972508591065293
+        },
+        "CTX-M-101": {
+          "CTX-M-1": 0.979381443298969,
+          "CTX-M-2": 0.8041237113402062,
+          "CTX-M-8": 0.8075601374570447,
+          "CTX-M-9": 0.7903780068728522
+        },
+        "CTX-M-104": {
+          "CTX-M-1": 0.7869415807560137,
+          "CTX-M-2": 0.7972508591065293,
+          "CTX-M-8": 0.8487972508591065,
+          "CTX-M-9": 0.993127147766323
+        },
+        "CTX-M-123": {
+          "CTX-M-1": 0.9278350515463918,
+          "CTX-M-2": 0.8109965635738832,
+          "CTX-M-8": 0.8281786941580757,
+          "CTX-M-9": 0.8487972508591065
+        },
+        "CTX-M-125": {
+          "CTX-M-1": 0.7869415807560137,
+          "CTX-M-2": 0.7972508591065293,
+          "CTX-M-8": 0.8487972508591065,
+          "CTX-M-9": 0.993127147766323
+        },
+        "CTX-M-127": {
+          "CTX-M-1": 0.979381443298969,
+          "CTX-M-2": 0.8006872852233677,
+          "CTX-M-8": 0.8075601374570447,
+          "CTX-M-9": 0.7903780068728522
+        },
+        "CTX-M-132": {
+          "CTX-M-1": 0.9518900343642611,
+          "CTX-M-2": 0.8109965635738832,
+          "CTX-M-8": 0.8281786941580757,
+          "CTX-M-9": 0.8247422680412371
+        },
+        "CTX-M-134": {
+          "CTX-M-1": 0.7869415807560137,
+          "CTX-M-2": 0.7972508591065293,
+          "CTX-M-8": 0.8487972508591065,
+          "CTX-M-9": 0.993127147766323
+        },
+        "CTX-M-14": {
+          "CTX-M-1": 0.7903780068728522,
+          "CTX-M-2": 0.8006872852233677,
+          "CTX-M-8": 0.852233676975945,
+          "CTX-M-9": 0.9965635738831615
+        },
+        "CTX-M-15": {
+          "CTX-M-1": 0.9828178694158075,
+          "CTX-M-2": 0.8041237113402062,
+          "CTX-M-8": 0.8109965635738832,
+          "CTX-M-9": 0.7938144329896907
+        },
+        "CTX-M-173": {
+          "CTX-M-1": 0.979381443298969,
+          "CTX-M-2": 0.8006872852233677,
+          "CTX-M-8": 0.8075601374570447,
+          "CTX-M-9": 0.7903780068728522
+        },
+        "CTX-M-174": {
+          "CTX-M-1": 0.7869415807560137,
+          "CTX-M-2": 0.7972508591065293,
+          "CTX-M-8": 0.8487972508591065,
+          "CTX-M-9": 0.9896907216494846
+        },
+        "CTX-M-182": {
+          "CTX-M-1": 0.979381443298969,
+          "CTX-M-2": 0.8041237113402062,
+          "CTX-M-8": 0.8075601374570447,
+          "CTX-M-9": 0.7903780068728522
+        },
+        "CTX-M-189": {
+          "CTX-M-1": 0.979381443298969,
+          "CTX-M-2": 0.8006872852233677,
+          "CTX-M-8": 0.8075601374570447,
+          "CTX-M-9": 0.7903780068728522
+        },
+        "CTX-M-19": {
+          "CTX-M-1": 0.7869415807560137,
+          "CTX-M-2": 0.7972508591065293,
+          "CTX-M-8": 0.8487972508591065,
+          "CTX-M-9": 0.993127147766323
+        },
+        "CTX-M-191": {
+          "CTX-M-1": 0.7869415807560137,
+          "CTX-M-2": 0.7972508591065293,
+          "CTX-M-8": 0.8487972508591065,
+          "CTX-M-9": 0.993127147766323
+        },
+        "CTX-M-192": {
+          "CTX-M-1": 0.7835051546391752,
+          "CTX-M-2": 0.7938144329896907,
+          "CTX-M-8": 0.845360824742268,
+          "CTX-M-9": 0.9896907216494846
+        },
+        "CTX-M-2": {
+          "CTX-M-1": 0.7972508591065293,
+          "CTX-M-2": 1.0,
+          "CTX-M-8": 0.8384879725085911,
+          "CTX-M-9": 0.7972508591065293
+        },
+        "CTX-M-200": {
+          "CTX-M-1": 0.7938144329896907,
+          "CTX-M-2": 0.9965635738831615,
+          "CTX-M-8": 0.8350515463917526,
+          "CTX-M-9": 0.7938144329896907
+        },
+        "CTX-M-220": {
+          "CTX-M-1": 0.9828178694158075,
+          "CTX-M-2": 0.8041237113402062,
+          "CTX-M-8": 0.8109965635738832,
+          "CTX-M-9": 0.7938144329896907
+        },
+        "CTX-M-223": {
+          "CTX-M-1": 0.7800687285223368,
+          "CTX-M-2": 0.7903780068728522,
+          "CTX-M-8": 0.8419243986254296,
+          "CTX-M-9": 0.9862542955326461
+        },
+        "CTX-M-24": {
+          "CTX-M-1": 0.7869415807560137,
+          "CTX-M-2": 0.7972508591065293,
+          "CTX-M-8": 0.8487972508591065,
+          "CTX-M-9": 0.993127147766323
+        },
+        "CTX-M-26": {
+          "CTX-M-1": 0.8041237113402062,
+          "CTX-M-2": 0.8350515463917526,
+          "CTX-M-8": 0.9037800687285223,
+          "CTX-M-9": 0.8247422680412371
+        },
+        "CTX-M-269": {
+          "CTX-M-1": 0.7903780068728522,
+          "CTX-M-2": 0.7938144329896907,
+          "CTX-M-8": 0.845360824742268,
+          "CTX-M-9": 0.9828178694158075
+        },
+        "CTX-M-27": {
+          "CTX-M-1": 0.7869415807560137,
+          "CTX-M-2": 0.7972508591065293,
+          "CTX-M-8": 0.8487972508591065,
+          "CTX-M-9": 0.993127147766323
+        },
+        "CTX-M-3": {
+          "CTX-M-1": 0.9862542955326461,
+          "CTX-M-2": 0.8075601374570447,
+          "CTX-M-8": 0.8144329896907216,
+          "CTX-M-9": 0.7972508591065293
+        },
+        "CTX-M-32": {
+          "CTX-M-1": 0.9965635738831615,
+          "CTX-M-2": 0.7938144329896907,
+          "CTX-M-8": 0.7972508591065293,
+          "CTX-M-9": 0.7835051546391752
+        },
+        "CTX-M-33": {
+          "CTX-M-1": 0.979381443298969,
+          "CTX-M-2": 0.8006872852233677,
+          "CTX-M-8": 0.8075601374570447,
+          "CTX-M-9": 0.7903780068728522
+        },
+        "CTX-M-35": {
+          "CTX-M-1": 0.7938144329896907,
+          "CTX-M-2": 0.9965635738831615,
+          "CTX-M-8": 0.8350515463917526,
+          "CTX-M-9": 0.7938144329896907
+        },
+        "CTX-M-36": {
+          "CTX-M-1": 0.9965635738831615,
+          "CTX-M-2": 0.8006872852233677,
+          "CTX-M-8": 0.8041237113402062,
+          "CTX-M-9": 0.7903780068728522
+        },
+        "CTX-M-40": {
+          "CTX-M-1": 0.08247422680412371,
+          "CTX-M-2": 0.08934707903780069,
+          "CTX-M-8": 0.09278350515463918,
+          "CTX-M-9": 0.08934707903780069
+        },
+        "CTX-M-44": {
+          "CTX-M-1": 0.7938144329896907,
+          "CTX-M-2": 0.9965635738831615,
+          "CTX-M-8": 0.8350515463917526,
+          "CTX-M-9": 0.7938144329896907
+        },
+        "CTX-M-52": {
+          "CTX-M-1": 0.9862542955326461,
+          "CTX-M-2": 0.8006872852233677,
+          "CTX-M-8": 0.8075601374570447,
+          "CTX-M-9": 0.7903780068728522
+        },
+        "CTX-M-55": {
+          "CTX-M-1": 0.9862542955326461,
+          "CTX-M-2": 0.8006872852233677,
+          "CTX-M-8": 0.8075601374570447,
+          "CTX-M-9": 0.7903780068728522
+        },
+        "CTX-M-62": {
+          "CTX-M-1": 0.9828178694158075,
+          "CTX-M-2": 0.8041237113402062,
+          "CTX-M-8": 0.8109965635738832,
+          "CTX-M-9": 0.7938144329896907
+        },
+        "CTX-M-63": {
+          "CTX-M-1": 0.08247422680412371,
+          "CTX-M-2": 0.08934707903780069,
+          "CTX-M-8": 0.09278350515463918,
+          "CTX-M-9": 0.08934707903780069
+        },
+        "CTX-M-64": {
+          "CTX-M-1": 0.9003436426116839,
+          "CTX-M-2": 0.8075601374570447,
+          "CTX-M-8": 0.8384879725085911,
+          "CTX-M-9": 0.8762886597938144
+        },
+        "CTX-M-65": {
+          "CTX-M-1": 0.7903780068728522,
+          "CTX-M-2": 0.7938144329896907,
+          "CTX-M-8": 0.845360824742268,
+          "CTX-M-9": 0.9896907216494846
+        },
+        "CTX-M-67": {
+          "CTX-M-1": 0.7869415807560137,
+          "CTX-M-2": 0.7972508591065293,
+          "CTX-M-8": 0.8487972508591065,
+          "CTX-M-9": 0.993127147766323
+        },
+        "CTX-M-70": {
+          "CTX-M-1": 0.993127147766323,
+          "CTX-M-2": 0.7938144329896907,
+          "CTX-M-8": 0.8006872852233677,
+          "CTX-M-9": 0.7835051546391752
+        },
+        "CTX-M-71": {
+          "CTX-M-1": 0.979381443298969,
+          "CTX-M-2": 0.8006872852233677,
+          "CTX-M-8": 0.8075601374570447,
+          "CTX-M-9": 0.7903780068728522
+        },
+        "CTX-M-8": {
+          "CTX-M-1": 0.8006872852233677,
+          "CTX-M-2": 0.8384879725085911,
+          "CTX-M-8": 1.0,
+          "CTX-M-9": 0.8487972508591065
+        },
+        "CTX-M-89": {
+          "CTX-M-1": 0.8109965635738832,
+          "CTX-M-2": 0.8281786941580757,
+          "CTX-M-8": 0.9037800687285223,
+          "CTX-M-9": 0.8178694158075601
+        },
+        "CTX-M-9": {
+          "CTX-M-1": 0.7869415807560137,
+          "CTX-M-2": 0.7972508591065293,
+          "CTX-M-8": 0.8487972508591065,
+          "CTX-M-9": 1.0
+        },
+        "CTX-M-98": {
+          "CTX-M-1": 0.7903780068728522,
+          "CTX-M-2": 0.7938144329896907,
+          "CTX-M-8": 0.845360824742268,
+          "CTX-M-9": 0.9896907216494846
+        }
+      },
+      "unassigned_alleles": [
+        "CTX-M-40",
+        "CTX-M-63"
+      ],
+      "functional_grading": "none (all CTX-M allele_name texts are extended-spectrum; group axis is descriptive by preregistration)"
+    }
+  },
+  "class_sample_table": [
+    {
+      "arm_key": "shv",
+      "arm": "family_era_matched_shv",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": true,
+      "gate_role": "primary_gate",
+      "class": "IRT",
+      "baseline": "broad_spectrum",
+      "n_genomes": 2,
+      "n_rows": 8,
+      "coef": 0.4088399846246219,
+      "ci_lo": 0.36976963612145025,
+      "ci_hi": 0.4463802870758486,
+      "class_mean_rescue": 0.12367083175177584,
+      "class_share_positive_rescue": 1.0,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": true
+    },
+    {
+      "arm_key": "shv",
+      "arm": "family_era_matched_shv",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": true,
+      "gate_role": "primary_gate",
+      "class": "ESBL",
+      "baseline": "broad_spectrum",
+      "n_genomes": 54,
+      "n_rows": 187,
+      "coef": 0.016694065165255245,
+      "ci_lo": -0.025859738044971964,
+      "ci_hi": 0.059674937340582844,
+      "class_mean_rescue": -0.20490421425712083,
+      "class_share_positive_rescue": 0.3048128342245989,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm_key": "shv",
+      "arm": "family_era_matched_shv",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": true,
+      "gate_role": "primary_gate",
+      "class": "other",
+      "baseline": "broad_spectrum",
+      "n_genomes": 12,
+      "n_rows": 17,
+      "coef": -0.13090435488007723,
+      "ci_lo": -0.3393060664826921,
+      "ci_hi": 0.07906018785585531,
+      "class_mean_rescue": -0.4197401776332787,
+      "class_share_positive_rescue": 0.35294117647058826,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm_key": "shv",
+      "arm": "family_era_matched_shv",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": true,
+      "gate_role": "primary_gate",
+      "class": "none",
+      "baseline": "broad_spectrum",
+      "n_genomes": 33,
+      "n_rows": 79,
+      "coef": 0.1956850414478195,
+      "ci_lo": 0.14586440916067556,
+      "ci_hi": 0.24083112820114885,
+      "class_mean_rescue": -0.0419505072731915,
+      "class_share_positive_rescue": 0.3291139240506329,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm_key": "ctxm",
+      "arm": "family_era_matched",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": false,
+      "gate_role": "descriptive_downgraded_at_prereg",
+      "class": "CTX-M-2",
+      "baseline": "CTX-M-1",
+      "n_genomes": 1,
+      "n_rows": 3,
+      "coef": -0.06286731832576296,
+      "ci_lo": -0.6780377282930377,
+      "ci_hi": 0.5291333858566696,
+      "class_mean_rescue": -0.459119496855346,
+      "class_share_positive_rescue": 0.3333333333333333,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": true
+    },
+    {
+      "arm_key": "ctxm",
+      "arm": "family_era_matched",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": false,
+      "gate_role": "descriptive_downgraded_at_prereg",
+      "class": "CTX-M-8",
+      "baseline": "CTX-M-1",
+      "n_genomes": 0,
+      "n_rows": 0,
+      "coef": 2.220446049250313e-16,
+      "ci_lo": -5.551115123125783e-16,
+      "ci_hi": 5.551115123125783e-16,
+      "class_mean_rescue": NaN,
+      "class_share_positive_rescue": NaN,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": true
+    },
+    {
+      "arm_key": "ctxm",
+      "arm": "family_era_matched",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": false,
+      "gate_role": "descriptive_downgraded_at_prereg",
+      "class": "CTX-M-9",
+      "baseline": "CTX-M-1",
+      "n_genomes": 66,
+      "n_rows": 230,
+      "coef": 0.33932409138222874,
+      "ci_lo": 0.2739008023428436,
+      "ci_hi": 0.40289848559141495,
+      "class_mean_rescue": 0.2202142813887139,
+      "class_share_positive_rescue": 0.5956521739130435,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": false
+    },
+    {
+      "arm_key": "ctxm",
+      "arm": "family_era_matched",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": false,
+      "gate_role": "descriptive_downgraded_at_prereg",
+      "class": "unassigned",
+      "baseline": "CTX-M-1",
+      "n_genomes": 0,
+      "n_rows": 0,
+      "coef": 0.0,
+      "ci_lo": 0.0,
+      "ci_hi": 0.0,
+      "class_mean_rescue": NaN,
+      "class_share_positive_rescue": NaN,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": true
+    },
+    {
+      "arm_key": "ctxm",
+      "arm": "family_era_matched",
+      "model": "logreg",
+      "half": "half1",
+      "in_verdict": false,
+      "gate_role": "descriptive_downgraded_at_prereg",
+      "class": "none",
+      "baseline": "CTX-M-1",
+      "n_genomes": 7,
+      "n_rows": 26,
+      "coef": 0.18526438968802655,
+      "ci_lo": -0.08814823171045719,
+      "ci_hi": 0.45365104344246004,
+      "class_mean_rescue": -0.060205918820735185,
+      "class_share_positive_rescue": 0.38461538461538464,
+      "cell_coverage": "see per-cell table",
+      "degenerate_small_n": true
+    }
+  ],
+  "per_cell_class_table": {
+    "shv": [
+      {
+        "cell": "Escherichia coli|aztreonam",
+        "lineage_class": "ESBL",
+        "n_rows": 1,
+        "n_genomes": 1,
+        "mean_rescue": 0.0,
+        "share_positive": 0.0
+      },
+      {
+        "cell": "Escherichia coli|aztreonam",
+        "lineage_class": "broad_spectrum",
+        "n_rows": 4,
+        "n_genomes": 1,
+        "mean_rescue": 0.5,
+        "share_positive": 1.0
+      },
+      {
+        "cell": "Escherichia coli|aztreonam",
+        "lineage_class": "none",
+        "n_rows": 1,
+        "n_genomes": 1,
+        "mean_rescue": 0.0,
+        "share_positive": 0.0
+      },
+      {
+        "cell": "Escherichia coli|cefotaxime",
+        "lineage_class": "ESBL",
+        "n_rows": 8,
+        "n_genomes": 3,
+        "mean_rescue": 0.2863924050632911,
+        "share_positive": 0.875
+      },
+      {
+        "cell": "Escherichia coli|cefotaxime",
+        "lineage_class": "broad_spectrum",
+        "n_rows": 36,
+        "n_genomes": 4,
+        "mean_rescue": 0.28108465608465605,
+        "share_positive": 0.8888888888888888
+      },
+      {
+        "cell": "Escherichia coli|cefotaxime",
+        "lineage_class": "none",
+        "n_rows": 3,
+        "n_genomes": 3,
+        "mean_rescue": 0.03707052441229659,
+        "share_positive": 0.3333333333333333
+      },
+      {
+        "cell": "Escherichia coli|ceftazidime",
+        "lineage_class": "ESBL",
+        "n_rows": 8,
+        "n_genomes": 3,
+        "mean_rescue": 0.370253164556962,
+        "share_positive": 0.875
+      },
+      {
+        "cell": "Escherichia coli|ceftazidime",
+        "lineage_class": "broad_spectrum",
+        "n_rows": 34,
+        "n_genomes": 4,
+        "mean_rescue": 0.2919724851966103,
+        "share_positive": 0.8529411764705882
+      },
+      {
+        "cell": "Escherichia coli|ceftazidime",
+        "lineage_class": "none",
+        "n_rows": 3,
+        "n_genomes": 3,
+        "mean_rescue": 0.08308217801888691,
+        "share_positive": 0.3333333333333333
+      },
+      {
+        "cell": "Escherichia coli|ertapenem",
+        "lineage_class": "ESBL",
+        "n_rows": 1,
+        "n_genomes": 1,
+        "mean_rescue": -1.0,
+        "share_positive": 0.0
+      },
+      {
+        "cell": "Escherichia coli|ertapenem",
+        "lineage_class": "broad_spectrum",
+        "n_rows": 3,
+        "n_genomes": 1,
+        "mean_rescue": -1.0,
+        "share_positive": 0.0
+      },
+      {
+        "cell": "Escherichia coli|ertapenem",
+        "lineage_class": "none",
+        "n_rows": 1,
+        "n_genomes": 1,
+        "mean_rescue": -1.0,
+        "share_positive": 0.0
+      },
+      {
+        "cell": "Escherichia coli|piperacillin/tazobactam",
+        "lineage_class": "ESBL",
+        "n_rows": 8,
+        "n_genomes": 3,
+        "mean_rescue": 0.4166666666666667,
+        "share_positive": 0.875
+      },
+      {
+        "cell": "Escherichia coli|piperacillin/tazobactam",
+        "lineage_class": "broad_spectrum",
+        "n_rows": 33,
+        "n_genomes": 6,
+        "mean_rescue": 0.12228669675478185,
+        "share_positive": 0.9696969696969697
+      },
+      {
+        "cell": "Escherichia coli|piperacillin/tazobactam",
+        "lineage_class": "none",
+        "n_rows": 2,
+        "n_genomes": 2,
+        "mean_rescue": -0.1578014184397163,
+        "share_positive": 0.5
+      },
+      {
+        "cell": "Klebsiella pneumoniae|aztreonam",
+        "lineage_class": "ESBL",
+        "n_rows": 41,
+        "n_genomes": 7,
+        "mean_rescue": -0.3036417322834646,
+        "share_positive": 0.14634146341463414
+      },
+      {
+        "cell": "Klebsiella pneumoniae|aztreonam",
+        "lineage_class": "IRT",
+        "n_rows": 2,
+        "n_genomes": 1,
+        "mean_rescue": 0.0826771653543307,
+        "share_positive": 1.0
+      },
+      {
+        "cell": "Klebsiella pneumoniae|aztreonam",
+        "lineage_class": "broad_spectrum",
+        "n_rows": 89,
+        "n_genomes": 19,
+        "mean_rescue": -0.31150653218909435,
+        "share_positive": 0.1348314606741573
+      },
+      {
+        "cell": "Klebsiella pneumoniae|aztreonam",
+        "lineage_class": "none",
+        "n_rows": 10,
+        "n_genomes": 3,
+        "mean_rescue": -0.0354541619797525,
+        "share_positive": 0.1
+      },
+      {
+        "cell": "Klebsiella pneumoniae|aztreonam",
+        "lineage_class": "other",
+        "n_rows": 1,
+        "n_genomes": 1,
+        "mean_rescue": 0.0826771653543307,
+        "share_positive": 1.0
+      },
+      {
+        "cell": "Klebsiella pneumoniae|ceftazidime",
+        "lineage_class": "ESBL",
+        "n_rows": 44,
+        "n_genomes": 7,
+        "mean_rescue": -0.3428701805378939,
+        "share_positive": 0.18181818181818182
+      },
+      {
+        "cell": "Klebsiella pneumoniae|ceftazidime",
+        "lineage_class": "IRT",
+        "n_rows": 2,
+        "n_genomes": 1,
+        "mean_rescue": 0.1258064516129032,
+        "share_positive": 1.0
+      },
+      {
+        "cell": "Klebsiella pneumoniae|ceftazidime",
+        "lineage_class": "broad_spectrum",
+        "n_rows": 329,
+        "n_genomes": 24,
+        "mean_rescue": -0.29425824326001077,
+        "share_positive": 0.1884498480243161
+      },
+      {
+        "cell": "Klebsiella pneumoniae|ceftazidime",
+        "lineage_class": "none",
+        "n_rows": 30,
+        "n_genomes": 3,
+        "mean_rescue": -0.05401750880197922,
+        "share_positive": 0.03333333333333333
+      },
+      {
+        "cell": "Klebsiella pneumoniae|ceftazidime",
+        "lineage_class": "other",
+        "n_rows": 11,
+        "n_genomes": 5,
+        "mean_rescue": -0.4988269794721408,
+        "share_positive": 0.2727272727272727
+      },
+      {
+        "cell": "Klebsiella pneumoniae|ceftriaxone",
+        "lineage_class": "ESBL",
+        "n_rows": 39,
+        "n_genomes": 4,
+        "mean_rescue": -0.31688223281143635,
+        "share_positive": 0.1794871794871795
+      },
+      {
+        "cell": "Klebsiella pneumoniae|ceftriaxone",
+        "lineage_class": "IRT",
+        "n_rows": 2,
+        "n_genomes": 1,
+        "mean_rescue": 0.1008064516129032,
+        "share_positive": 1.0
+      },
+      {
+        "cell": "Klebsiella pneumoniae|ceftriaxone",
+        "lineage_class": "broad_spectrum",
+        "n_rows": 121,
+        "n_genomes": 16,
+        "mean_rescue": -0.30036149652128163,
+        "share_positive": 0.4049586776859504
+      },
+      {
+        "cell": "Klebsiella pneumoniae|ceftriaxone",
+        "lineage_class": "none",
+        "n_rows": 16,
+        "n_genomes": 3,
+        "mean_rescue": -0.03247439694547536,
+        "share_positive": 0.625
+      },
+      {
+        "cell": "Klebsiella pneumoniae|ceftriaxone",
+        "lineage_class": "other",
+        "n_rows": 2,
+        "n_genomes": 2,
+        "mean_rescue": -0.38306451612903225,
+        "share_positive": 0.5
+      },
+      {
+        "cell": "Klebsiella pneumoniae|piperacillin/tazobactam",
+        "lineage_class": "ESBL",
+        "n_rows": 37,
+        "n_genomes": 9,
+        "mean_rescue": -0.16242107863355554,
+        "share_positive": 0.40540540540540543
+      },
+      {
+        "cell": "Klebsiella pneumoniae|piperacillin/tazobactam",
+        "lineage_class": "IRT",
+        "n_rows": 2,
+        "n_genomes": 1,
+        "mean_rescue": 0.1853932584269663,
+        "share_positive": 1.0
+      },
+      {
+        "cell": "Klebsiella pneumoniae|piperacillin/tazobactam",
+        "lineage_class": "broad_spectrum",
+        "n_rows": 127,
+        "n_genomes": 18,
+        "mean_rescue": -0.2578726952691202,
+        "share_positive": 0.4094488188976378
+      },
+      {
+        "cell": "Klebsiella pneumoniae|piperacillin/tazobactam",
+        "lineage_class": "none",
+        "n_rows": 13,
+        "n_genomes": 2,
+        "mean_rescue": 0.010439376152943129,
+        "share_positive": 0.8461538461538461
+      },
+      {
+        "cell": "Klebsiella pneumoniae|piperacillin/tazobactam",
+        "lineage_class": "other",
+        "n_rows": 3,
+        "n_genomes": 3,
+        "mean_rescue": -0.3216781262228185,
+        "share_positive": 0.3333333333333333
+      }
+    ],
+    "ctxm": [
+      {
+        "cell": "Escherichia coli|ampicillin",
+        "lineage_class": "CTX-M-1",
+        "n_rows": 69,
+        "n_genomes": 2,
+        "mean_rescue": -0.4492753623188406,
+        "share_positive": 0.0
+      },
+      {
+        "cell": "Escherichia coli|ampicillin",
+        "lineage_class": "CTX-M-2",
+        "n_rows": 1,
+        "n_genomes": 1,
+        "mean_rescue": -1.0,
+        "share_positive": 0.0
+      },
+      {
+        "cell": "Escherichia coli|ampicillin",
+        "lineage_class": "CTX-M-9",
+        "n_rows": 45,
+        "n_genomes": 5,
+        "mean_rescue": 0.08264167782240071,
+        "share_positive": 0.6222222222222222
+      },
+      {
+        "cell": "Escherichia coli|ampicillin",
+        "lineage_class": "none",
+        "n_rows": 7,
+        "n_genomes": 2,
+        "mean_rescue": -0.42857142857142855,
+        "share_positive": 0.0
+      },
+      {
+        "cell": "Escherichia coli|aztreonam",
+        "lineage_class": "CTX-M-1",
+        "n_rows": 11,
+        "n_genomes": 5,
+        "mean_rescue": -0.1587603305785124,
+        "share_positive": 0.2727272727272727
+      },
+      {
+        "cell": "Escherichia coli|aztreonam",
+        "lineage_class": "CTX-M-9",
+        "n_rows": 9,
+        "n_genomes": 5,
+        "mean_rescue": -0.2458585858585859,
+        "share_positive": 0.2222222222222222
+      },
+      {
+        "cell": "Escherichia coli|aztreonam",
+        "lineage_class": "none",
+        "n_rows": 4,
+        "n_genomes": 3,
+        "mean_rescue": 0.5077272727272727,
+        "share_positive": 0.75
+      },
+      {
+        "cell": "Escherichia coli|cefotaxime",
+        "lineage_class": "CTX-M-1",
+        "n_rows": 93,
+        "n_genomes": 4,
+        "mean_rescue": -0.5412186379928315,
+        "share_positive": 0.0
+      },
+      {
+        "cell": "Escherichia coli|cefotaxime",
+        "lineage_class": "CTX-M-2",
+        "n_rows": 1,
+        "n_genomes": 1,
+        "mean_rescue": -0.5,
+        "share_positive": 0.0
+      },
+      {
+        "cell": "Escherichia coli|cefotaxime",
+        "lineage_class": "CTX-M-9",
+        "n_rows": 45,
+        "n_genomes": 9,
+        "mean_rescue": -0.012167536664180956,
+        "share_positive": 0.5777777777777777
+      },
+      {
+        "cell": "Escherichia coli|cefotaxime",
+        "lineage_class": "none",
+        "n_rows": 2,
+        "n_genomes": 1,
+        "mean_rescue": 0.0889261744966442,
+        "share_positive": 1.0
+      },
+      {
+        "cell": "Escherichia coli|ceftazidime",
+        "lineage_class": "CTX-M-1",
+        "n_rows": 81,
+        "n_genomes": 27,
+        "mean_rescue": -0.24806212972084002,
+        "share_positive": 0.2716049382716049
+      },
+      {
+        "cell": "Escherichia coli|ceftazidime",
+        "lineage_class": "CTX-M-2",
+        "n_rows": 1,
+        "n_genomes": 1,
+        "mean_rescue": 0.1226415094339622,
+        "share_positive": 1.0
+      },
+      {
+        "cell": "Escherichia coli|ceftazidime",
+        "lineage_class": "CTX-M-9",
+        "n_rows": 37,
+        "n_genomes": 14,
+        "mean_rescue": -0.2545295921063141,
+        "share_positive": 0.05405405405405406
+      },
+      {
+        "cell": "Escherichia coli|ceftazidime",
+        "lineage_class": "none",
+        "n_rows": 6,
+        "n_genomes": 3,
+        "mean_rescue": 0.42653633401530655,
+        "share_positive": 0.8333333333333334
+      },
+      {
+        "cell": "Escherichia coli|ceftriaxone",
+        "lineage_class": "CTX-M-1",
+        "n_rows": 20,
+        "n_genomes": 7,
+        "mean_rescue": -0.24145833333333333,
+        "share_positive": 0.4
+      },
+      {
+        "cell": "Escherichia coli|ceftriaxone",
+        "lineage_class": "CTX-M-9",
+        "n_rows": 20,
+        "n_genomes": 5,
+        "mean_rescue": 0.5176041666666666,
+        "share_positive": 0.9
+      },
+      {
+        "cell": "Escherichia coli|ceftriaxone",
+        "lineage_class": "none",
+        "n_rows": 5,
+        "n_genomes": 2,
+        "mean_rescue": -0.6666666666666666,
+        "share_positive": 0.0
+      },
+      {
+        "cell": "Escherichia coli|ertapenem",
+        "lineage_class": "CTX-M-1",
+        "n_rows": 24,
+        "n_genomes": 3,
+        "mean_rescue": 0.7291666666666666,
+        "share_positive": 0.7916666666666666
+      },
+      {
+        "cell": "Escherichia coli|ertapenem",
+        "lineage_class": "CTX-M-9",
+        "n_rows": 17,
+        "n_genomes": 5,
+        "mean_rescue": 0.0026188557614826727,
+        "share_positive": 0.35294117647058826
+      },
+      {
+        "cell": "Escherichia coli|piperacillin/tazobactam",
+        "lineage_class": "CTX-M-1",
+        "n_rows": 87,
+        "n_genomes": 3,
+        "mean_rescue": 0.3505747126436782,
+        "share_positive": 0.7931034482758621
+      },
+      {
+        "cell": "Escherichia coli|piperacillin/tazobactam",
+        "lineage_class": "CTX-M-9",
+        "n_rows": 57,
+        "n_genomes": 6,
+        "mean_rescue": 0.8545906432748538,
+        "share_positive": 0.9649122807017544
+      },
+      {
+        "cell": "Escherichia coli|piperacillin/tazobactam",
+        "lineage_class": "none",
+        "n_rows": 2,
+        "n_genomes": 1,
+        "mean_rescue": 0.0,
+        "share_positive": 0.0
+      }
+    ]
+  },
+  "extrapolation": {
+    "extrapolation_level": "L_PARTIAL_B",
+    "note": "仅 B（功能类谱系侧）SIGNAL",
+    "shv_A_verdict": "FAIL_NULL",
+    "shv_A_direction": "na",
+    "shv_B_verdict": "SIGNAL",
+    "shv_B_direction": "positive",
+    "shv_arm_verdict": "SIGNAL",
+    "ctxm_A_verdict": "SIGNAL",
+    "ctxm_A_direction": "positive",
+    "ctxm_A_beta": 0.8599282315083795,
+    "ctxm_A_ci_lo": 0.2137637560733804,
+    "ctxm_A_ci_hi": 1.507659810663075,
+    "ctxm_B_descriptive_verdict": "SIGNAL",
+    "ctxm_arm_verdict": "SIGNAL",
+    "sign_flip_vs_shv": true,
+    "ctxm_lineage_axis_status": "descriptive_downgraded_at_prereg",
+    "plan_sha256": "5317a4e851d8b5307bc3883725b6591ccc1df293531dac305e280c4339576e94"
+  },
+  "H3_descriptive": {
+    "shv": {
+      "slope": -0.0565556604292701,
+      "ci_lo": -0.07334977410848822,
+      "ci_hi": -0.040338184815408254,
+      "verdict_b42": "FAIL_OPPOSITE",
+      "median": 1.0,
+      "share_zero": 0.3259109311740891,
+      "n": 988,
+      "degeneracy": {
+        "n": 988,
+        "iqr": 2.0,
+        "nonzero_share": 0.6740890688259109,
+        "degenerate": false
+      }
+    },
+    "ctxm": {
+      "slope": -0.005746546322578526,
+      "ci_lo": -0.006816568933391563,
+      "ci_hi": -0.004654458685020967,
+      "verdict_b42": "FAIL_OPPOSITE",
+      "median": 60.0,
+      "share_zero": 0.0,
+      "n": 618,
+      "degeneracy": {
+        "n": 618,
+        "iqr": 58.0,
+        "nonzero_share": 1.0,
+        "degenerate": false
+      }
+    }
+  },
+  "secondary_axes": {
+    "shv": {
+      "mean_seqdist": {
+        "slope": -15.389956137069827,
+        "ci_lo": -20.34045758791482,
+        "ci_hi": -10.675958235470814,
+        "n": 958,
+        "rho": -0.26130139927679996,
+        "p": 2.0288827862468495e-16
+      },
+      "mean_oov_frac": {
+        "slope": 0.1018637651320993,
+        "ci_lo": 0.025515611505023066,
+        "ci_hi": 0.17741479049403414,
+        "n": 1052,
+        "rho": 0.06202034446082024,
+        "p": 0.04430996151166355
+      }
+    },
+    "ctxm": {
+      "mean_seqdist": {
+        "slope": -1.6722449798703503,
+        "ci_lo": -1.983621559616945,
+        "ci_hi": -1.3544474773411,
+        "n": 618,
+        "rho": -0.31368353007764893,
+        "p": 1.4090906511013743e-15
+      },
+      "mean_oov_frac": {
+        "slope": -0.619303932211851,
+        "ci_lo": -0.7865163499757791,
+        "ci_hi": -0.4578135731227331,
+        "n": 644,
+        "rho": -0.31480920542934177,
+        "p": 2.782683348095088e-16
+      }
+    }
+  },
+  "inputs_sha256": {
+    "per_genome_scores": "6a92a215194b191e3b6dfddbeb89cfc5f4c4e37b458ce23b31d8b545d1e1688e",
+    "gene_inventory": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+    "bla_variant_labels": "a3de01d340172eb3dde530d07c9bc3c38dab00e324c1e12a0466bce216fa1b7d",
+    "allele_seqs": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+    "prereg_shv_ctxm_newaxis_plan": "5317a4e851d8b5307bc3883725b6591ccc1df293531dac305e280c4339576e94",
+    "dose_response_eval": "abf3aee9f3554b044e0dbcbfe9e92efcfa168e94b12843aaf923828b35cd6fe7",
+    "rescue_lineage_catalog": "c1daf160c60c4b2770b32ae0a6f6f7b3cb085fc0c9fb39fa603d558383bacf41",
+    "delta_family": "8b6c30ddaf9420a9e9a8059e04a476dee58a96d5f019c58ab533107355b8bb19",
+    "delta_family_era_matched": "51a8742a5747b73cfb32c73a8d218f7bdbd59f3de593bb4ca51b7781a30f9532",
+    "delta_family_era_matched_shv": "99f60ac9c55423d274f235d58d64264baca20d417c9e4dc715c1fe27ffffc232",
+    "delta_family_era_matched_tem": "99f60ac9c55423d274f235d58d64264baca20d417c9e4dc715c1fe27ffffc232"
+  },
+  "products": {
+    "fits": "results/prereg_confirm/shv_ctxm_newaxis_confirmation_fits.csv",
+    "class_effects": "results/prereg_confirm/shv_ctxm_newaxis_class_effects.csv",
+    "arm_verdict": "results/prereg_confirm/shv_ctxm_newaxis_arm_verdict.csv",
+    "extrapolation": "results/prereg_confirm/shv_ctxm_newaxis_extrapolation.csv",
+    "per_genome": "results/prereg_confirm/shv_ctxm_newaxis_per_genome.csv",
+    "report": "results/prereg_confirm/shv_ctxm_newaxis_report.md",
+    "deviations": "results/prereg_confirm/shv_ctxm_newaxis_deviations.md",
+    "provenance": "results/prereg_confirm/shv_ctxm_newaxis_provenance.json"
+  },
+  "git_commit_actions": "none (red line: no commit/push)",
+  "log_md_written": false
+}

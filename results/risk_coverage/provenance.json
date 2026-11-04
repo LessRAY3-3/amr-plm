@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "generated_by": "experiments/risk_coverage_menu.py",
+  "generated_at": "2026-11-04T16:21:28.550198+00:00",
+  "run_host": "bogon",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "dry_run": false,
+  "mode": "frozen early_warning replay",
+  "replay_dir": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment",
+  "inputs": {
+    "paired_delta_replay.csv": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment/paired_delta_replay.csv",
+      "sha256": "ab13aec5004ac9e8eb98777b6223207613d600de86235627a151a76d66dd02d1"
+    },
+    "hit_rates.csv": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment/hit_rates.csv",
+      "sha256": "28e17506a4b4ae117de00c4e2fc7298966eae1a3443f390f9c41efd80614d9b0"
+    },
+    "routing_params_replay.csv": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment/routing_params_replay.csv",
+      "sha256": "168c92cced0c6c2215b7da07ae3c2cbe65df3dabd642272fcf57790cf1beb905"
+    },
+    "alert_list.csv.gz": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment/alert_list.csv.gz",
+      "sha256": "144a800f3a8cbea9f90fd15d422482af570b9d14ff7faf4e1194de9aee0b60f2"
+    },
+    "provenance.json": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment/provenance.json",
+      "sha256": "71c25bd7e69f21246040ac0bd96c0879b0462d1f8f5c6384957758e1f4e2936f"
+    },
+    "a41_canonical_criteria.csv": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment/a41_canonical_criteria.csv",
+      "sha256": "48bd3264935b7245a21a529ae4bf81685598987caef319557105c65fb7f867c0"
+    }
+  },
+  "dataset": {
+    "split": "early_warning",
+    "n_model_cells_total": 33,
+    "n_model_cells_scored": 18,
+    "n_labelled_rows": 4146,
+    "n_routed_rows": 7056,
+    "n_test_genomes": 392,
+    "models": [
+      "logreg",
+      "rf",
+      "xgb"
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ]
+  },
+  "scores": [
+    {
+      "name": "route_delta_replay",
+      "family": "hindsight",
+      "description": "Δ(route − presence) measured on the replay itself (post-hoc selector)"
+    },
+    {
+      "name": "emb_delta_replay",
+      "family": "hindsight",
+      "description": "Δ(embedding − presence) measured on the replay itself (post-hoc selector)"
+    },
+    {
+      "name": "oof_lead_exante",
+      "family": "deployable",
+      "description": "OOF Δ(embedding − presence) on the train side; the router's own pre-deployment criterion (DEFAULT_NO_OOF cells are unselectable)"
+    }
+  ],
+  "tier_targets": [
+    {
+      "tier": "T1",
+      "label": "严格 strict",
+      "coverage_target": 0.2
+    },
+    {
+      "tier": "T2",
+      "label": "保守 conservative",
+      "coverage_target": 0.4
+    },
+    {
+      "tier": "T3",
+      "label": "中 balanced",
+      "coverage_target": 0.6
+    },
+    {
+      "tier": "T4",
+      "label": "激进 aggressive",
+      "coverage_target": 1.0
+    }
+  ],
+  "definitions": {
+    "unit": "model-cell = (species, drug, model) of the early_warning replay",
+    "coverage": "labelled (genome x drug) rows carrying AST truth, summed over ON cells",
+    "benefit": "realised Δ(route − presence) AUROC over ON cells",
+    "risk": "ON cells whose paired-bootstrap 95% CI lies entirely below 0",
+    "row_benefit": "net TP gain at the replay's matched 10% alert budget",
+    "tier_rule": "smallest rank whose labelled-row coverage reaches the target",
+    "knee_rule": "largest ON set where every cell is CI-positive and none regresses"
+  },
+  "citation_anchor": {
+    "a41_canonical_criteria.csv": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment/a41_canonical_criteria.csv",
+      "sha256": "48bd3264935b7245a21a529ae4bf81685598987caef319557105c65fb7f867c0"
+    },
+    "values": {
+      "family_rescue_total": "10",
+      "family_held_fail_closed": "7",
+      "family_held_ci_convention": "10",
+      "family_sig_regression": "1",
+      "family_default_no_oof": "6",
+      "random_rows": "51",
+      "random_sig_regression": "0",
+      "time_rows": "39",
+      "time_sig_regression": "0",
+      "delta_route_vs_presence_median_ok_rows": "0.0"
+    },
+    "reconcile_report": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rf_canonical_v20261102/RECONCILE_REPORT.md",
+      "sha256": "60c16d9eb5e1bccff65eadb9a354f552e9a9543e4c9de7ac21785b3e088187bc"
+    }
+  },
+  "column_dictionary": {
+    "curve_data.csv": {
+      "score_name": "which per-cell evidence score the threshold was swept on",
+      "score_family": "hindsight (score uses replay outcomes) | deployable (train-side OOF)",
+      "stratum": "pooled | one model (logreg/rf/xgb)",
+      "rank": "number of cells switched ON at this threshold (0 = origin, nothing ON)",
+      "threshold": "τ; ON = cells whose score is >= τ",
+      "n_cells_on": "cells in the ON set",
+      "n_cells_available": "cells in the stratum that carry this score",
+      "n_cells_in_stratum": "cells in the stratum (scored cells, any score)",
+      "coverage_frac_cells": "n_cells_on / n_cells_in_stratum",
+      "n_cells_unselectable": "cells in the stratum without this score (DEFAULT_NO_OOF)",
+      "n_labelled_rows": "sum of n_test over ON cells (rows that carry AST truth)",
+      "coverage_frac_labelled_rows": "n_labelled_rows / labelled rows of the whole stratum",
+      "n_routed_rows": "sum of processed rows over ON cells (392 per model-cell)",
+      "n_rows_on_embedding_arm": "sum over ON cells of rows the router actually sent to the embedding arm (n_novel_routed_rows)",
+      "n_genomes_routed": "union of genomes with >= 1 row on the embedding arm in ON cells",
+      "n_sig_improved": "ON cells with paired-bootstrap CI_lo > 0",
+      "n_sig_regressed": "ON cells with paired-bootstrap CI_hi < 0",
+      "n_point_positive": "ON cells with point Δ > 0",
+      "n_point_negative": "ON cells with point Δ < 0",
+      "median_delta_route_vs_presence": "median realised Δ(route − presence) over ON cells",
+      "mean_delta_route_vs_presence": "mean realised Δ(route − presence) over ON cells",
+      "net_tp_gain_q10": "sum over ON cells of (route_q_TP − presence_q_TP) at the replay's matched 10% alert budget; capacity is equal across arms per cell, so this equals minus the net FP change",
+      "n_default_no_oof": "ON cells with cell_status DEFAULT_NO_OOF",
+      "cells_on": "ON cells as 'drug|model', sorted"
+    },
+    "operating_points.csv": {
+      "tier": "T1..T4",
+      "tier_label": "strict / conservative / balanced / aggressive",
+      "coverage_target": "share of the stratum's labelled rows the tier aims to cover",
+      "selection": "hindsight (primary curve) | ex_ante (deployable curve)",
+      "role": "knee | coverage_target | ceiling",
+      "the rest": "same semantics as curve_data.csv at the row's rank"
+    }
+  },
+  "figures": [
+    "fig_risk_coverage.png",
+    "fig_operating_menu.png"
+  ],
+  "caveats": [
+    "descriptive only: no gate, no criterion change, no refit",
+    "18 scored model-cells, single transfer direction (TEM/SHV -> CTX-M)",
+    "post-hoc score is an oracle-like upper bound; the OOF score is the deployable one",
+    "all numbers are the m4 local replay stand-in; rf carries a 5.97e-3 cross-machine drift vs win4070 canonical",
+    "DEFAULT_NO_OOF coverage gaps (time 3 / family 6 / table 12) remain disclosed"
+  ]
+}

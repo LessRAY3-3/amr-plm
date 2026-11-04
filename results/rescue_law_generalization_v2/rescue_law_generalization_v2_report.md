@@ -1,8 +1,10 @@
 # H2 扩展（v2）：非 bla 符号的 era-matched 留出 + 多样性↔救援剂量-响应
 
-- 日期：2026-11-04　机器：**m4air**（本地，未上 win4070）
+- 日期：2026-11-04（主读数）/ 2026-11-05（rf/xgb canonical 补跑）　机器：**m4air**（logreg 主读数）+ **win4070**（14 臂 rf/xgb canonical）
+
+> **canonical 补注（2026-11-05）**：14 个新臂的 rf/xgb 已在 win4070 补跑（`results/rescue_law_generalization_v2_canonical/`），两道闸全过（drift 1e-6 / artifact_match 1e-9）。臂级：rf 14/14、xgb 14/14 `not_replicated`，可信翻盘合计 **0**，可评价单元格 rf 27 / xgb 27。数值与判定见 `provenance_generalization_v2.json` 的 `secondary_canonical` 块与 canonical 树 `gates/GATES.md`。
 - 范围：`amr-plm` 仓库 H2 泛化实验的 v2 扩展。四步全部完成：① 逐符号建 era-matched 留出切分；② 逐臂评测（21 号协议、3-seed、B=10,000、logreg 主读数）；③ 跨臂剂量-响应（主交付）；④ 产物落 `results/rescue_law_generalization_v2/`。
-- 红线遵守：不覆盖任何 v1 冻结产物（新臂只写 v2 目录与 `*_v2` 文件名）；不做 git commit/push；不写 `experiments/LOG.md`；本轮**只跑 logreg**（v2 的 14 个新臂 rf/xgb 仍待 canonical；v1 五臂的三模型 win4070 canonical 读数已由并行批次落盘，见 §6）；全链 fail-closed（锚点校验失败即 `SystemExit`）。
+- 红线遵守：不覆盖任何 v1 冻结产物（新臂只写 v2 目录与 `*_v2` 文件名）；不做 git commit/push；不写 `experiments/LOG.md`；本目录主读数**只跑 logreg**（v1 五臂的三模型 win4070 canonical 读数已由并行批次落盘，见 §6）；14 个新臂的 rf/xgb 于 2026-11-05 补 canonical（`results/rescue_law_generalization_v2_canonical/`，logreg 未重跑）；全链 fail-closed（锚点校验失败即 `SystemExit`）。
 
 ## 0. 一句话结论
 
@@ -173,7 +175,7 @@ bla 三臂 `n_vec_arm` = 14/22/51 且握有 6 次可信翻盘中的 5 次；17 �
 
 - 非预注册、无多重比较校正：表 4.3 共 12 个检验，其中 4 个 p < 0.05；若按 Bonferroni（阈值 0.05/12 = 0.0042）守住的是 `div_supply_test`↔可信翻盘（0.0018）、`div_supply_test`↔名义翻盘（0.0030）、`n_vec_arm`↔可信翻盘（0.0023）、`n_vec_arm`↔名义翻盘（0.0038）这 4 条，`div_supply_all` 的两条（0.0127 / 0.0275）不守。全部按"未校正"报告，不做事后挑选。
 - **模型脆弱性（新增强约束）**：本轮 v2 的 14 个新臂只有 logreg（驱动里 `secondary_model_status = "none"`）。v1 五臂 + bla 对照已有 win4070 canonical 三模型读数（`results/rescue_law_generalization_canonical/`，对账 `results/rf_canonical_v20261104/RECONCILE_H2H3.md`：90 格中仅 2 格移动且全在 rf，logreg/xgb 零漂移，判据翻转 0，m4 本地与 canonical 的 8 条 primary + 15 条 all-model 判定全等），而该读数显示**唯一非 bla 救援臂 aac(3)-IIe 在 rf 与 xgb 下都是 `not_replicated`**（3/1/0）。因此本文"非 bla 域内 17 臂只有 1 次可信翻盘"这个关键点是 **logreg 特有**的，换模型后非 bla 域的可信翻盘数可能是 0。
-- 主读数仅 logreg；14 个新臂的 rf/xgb 尚未跑（v1 五臂的 canonical 已到位，见上条）。
+- 主读数仅 logreg（primary 判定口径不变）；14 个新臂的 rf/xgb 已于 2026-11-05 补 canonical（`results/rescue_law_generalization_v2_canonical/`，两道闸全过；rf/xgb 臂级 14/14 与 14/14 `not_replicated`，可信翻盘 0），既有 logreg 数值未改。
 - presence 词表口径比符号级供给更强更保守（train 侧不排除空间外共载体）。
 - `fq_era_matched_aac-6-ib-cr5` 的 year TVD = 0.216 是真实 era 漂移，其单元格与其他臂同权汇总需在解读时打折。
 - bla 与非 bla 的供给口径不同单位（命名等位 vs 提取观测序列），4.3/4.4 的跨域比较只用于"臂级排序"，不用于"绝对量"。
@@ -182,7 +184,7 @@ bla 三臂 `n_vec_arm` = 14/22/51 且握有 6 次可信翻盘中的 5 次；17 �
 
 ## 7. 遗留 / 下一步
 
-1. **14 个新臂的 canonical rf + xgb**（与 v1 五臂已完成的 `results/rescue_law_generalization_canonical/` 同协议），然后重跑本剂量-响应层：v1 对账已显示唯一非 bla 救援在 rf/xgb 下消失，所以"阈上低平台"很可能变成"阈上近零平台"，这是当前结论最敏感的未测因素。
+1. **14 个新臂的 canonical rf + xgb**：**已完成（2026-11-05，win4070）**——`results/rescue_law_generalization_v2_canonical/`，与 v1 五臂 `results/rescue_law_generalization_canonical/` 同协议、logreg 未重跑。**下一步**是重跑本剂量-响应层：v1 对账已显示唯一非 bla 救援在 rf/xgb 下消失，所以"阈上低平台"很可能变成"阈上近零平台"，这是当前结论最敏感的未测因素。
 2. **直接检验强制留出规模**：对同一符号构造 `V = 1 / 2 / ≥5` 的配对留出（人为下采样留出基因组以满足"留出侧至少 N 个不同观测蛋白"），把第 5 节第 1 条从"观察到的必要条件"升级为"操纵出的因果阈值"。
 3. **等位级标签缺口**：非 bla 空间无等位级 MIC 标签，本轮多样性只能到"观测蛋白序列"粒度。
 4. `presence_class` 粒度对照（把 16 号 key 折叠到 class/subclass，检验救援是否只是词表 OOV 的伪影）。
@@ -201,7 +203,8 @@ bla 三臂 `n_vec_arm` = 14/22/51 且握有 6 次可信翻盘中的 5 次；17 �
 | `cross_domain_replication_v2.csv` | `2391092e3e64a007daaa64b9f35e9fb57eab63de727078262e6d8372ef9f7366` |
 | `era_matching_quality_nonbla_v2.csv` | `a2b08fb0f0579a3c12f066ce83ec300998a320c8a5278c581c8f07fbc202a5d6` |
 | `novelty_census_nonbla_v2.json` | `50d589e2581cdd9c8babec2fbdce5be1031e8ea970cadba573408d5a97bf2bc3` |
-| `provenance_generalization_v2.json` | `46c584b3b01011494fecfe6a909c8d4c56259a0d67e96c9eda54b643d454a615` |
+| `provenance_generalization_v2.json`（canonical 注后重签） | `75029415da7fa7fd5a3564716f402646baaa8fb1106e5e50c1119e708de719a2` |
+| `results/rescue_law_generalization_v2_canonical/`（rf/xgb canonical 树：50 件 / 485,808 B，`SHA256SUMS` 49 条，含 phase2 与 gates） | 见该目录 `SHA256SUMS`（逐件 sha256） |
 | `eval_attestation_v2.json` | `87ade4bdc26b7376bd0058400f0882e73fed158237019560d72323a876df8680` |
 | `dose_response_diversity.csv`（22 臂） | `cab742d36cce327912a0fc9cfdb448853999ddb3abfaa8278342a15f3e97a325` |
 | `dose_response_cells.csv`（69 OK 单元格） | `60be470cb8aec8ba3d01e326a47150296bdcef0ee33b3b74ebd26750c93bb9b3` |

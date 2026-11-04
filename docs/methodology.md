@@ -517,7 +517,10 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
   `results/zero_shot_full_pgym/`；主表 3 = `experiments/g4_tiers_summary.md` +
   `results/ft_paired_delta/`。报告见 `docs/report_draft.md` / `report_draft_en.md`。
 - ECE 已实测（presence logreg mean ECE 0.039，`results/ft_paired_delta/`）；
-  risk-coverage 曲线未做（未入主表，记为未执行项）。
+  risk-coverage 曲线已于 2026-11-05 补做 descriptive 版
+  （`results/risk_coverage/`：knee k=7/45.7% 覆盖、7/7 格 CI 全正、0 回退、
+  中位 +0.270；全开 −0.042/8 回退；OOF 选格 ρ=−0.107 无排序力，兑现需
+  目标域 pilot），仍不入主表。
 - SAE 富集检验显著计数已切换为 pooled family×latent BH 全局 FDR 口径
   （**已再生**，2026-10-27：全局显著 latent 唯一计数 993/3099/230/218，
   runbook §6 与 LOG 2026-10-27）；旧跨家族 min-q 口径仅留历史。**四档原
@@ -533,9 +536,11 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
     SAE 归因（阴性）。
   - **blocked**：H3 部署回放的 canonical 未产出（三次尝试、红线不第四次点火），
     现有终值 m4 本地代跑 + rf 5.97e-3 跨机漂移注记。
-  - **待补**：H2 v2 的 14 臂 rf/xgb 臂级判定；B4a.2 ≤2015 窗 Ec/ceftazidime/rf
+  - **待补**：B4a.2 ≤2015 窗 Ec/ceftazidime/rf
     一格敏感性（canonical 下 0.879→0.675、sig+→ns 的唯一跨机翻转）；LAST 空间
-    SAE 需按 MSE 重标 l1 才可扫。
+    SAE 需按 MSE 重标 l1 才可扫。H2 v2 十四臂 rf/xgb canonical 已于 2026-11-05
+    补齐（`results/rescue_law_generalization_v2_canonical/`：28/28 not_replicated、
+    可信翻盘 0、两道闸过；rf 跨机 1e-6 不成立已披露，判定稳定性以翻转 0 为准）。
   - **已关闭**：E 线（E3/E2 LoRA-MLM 自适应）、融合三方案（朴素/A2/A3）、
     **LoRA-6B（2026-11-04 终止，1/15 留档、不作推断）**；D 线封顶
     （joint ProSST-tied 3/14，未破 indep 4/14）。

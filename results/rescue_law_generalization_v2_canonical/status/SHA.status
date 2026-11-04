@@ -1,0 +1,8 @@
+S_ID="SHA"
+S_STATE="DONE"
+S_RC="0"
+S_STARTED="2026-11-04T16:22:26Z"
+S_FINISHED="2026-11-04T16:22:26Z"
+S_LOG="results/rescue_law_generalization_v2_canonical/logs/SHA.log"
+S_HOST="lessray-JiguangX-Series-GM6AQ7C"
+S_DESC="SHA256SUMS over the canonical tree (manifest written last)"

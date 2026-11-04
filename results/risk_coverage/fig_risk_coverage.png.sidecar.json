@@ -1,0 +1,20 @@
+{
+  "figure": "fig_risk_coverage.png",
+  "caption": "Three-panel risk-coverage: median Δ, count of significant regressions, and net TP at matched 10% budget, against labelled-row coverage; solid = post-hoc score, dashed = train-side OOF.",
+  "generated_at": "2026-11-04T16:21:28.460613+00:00",
+  "generated_by": "experiments/risk_coverage_menu.py",
+  "code_sha256": "08a3b76b772dec0fc723af7b9f65153c1361997068b7cf3cfa564bfd0670a4f8",
+  "plotted_columns": [
+    "coverage_frac_labelled_rows",
+    "median_delta_route_vs_presence",
+    "n_sig_regressed",
+    "net_tp_gain_q10"
+  ],
+  "source_tables": {
+    "curve_data.csv": "3b7c3889b8eb12f248d2695aa4f5598bb091ba6b6fca9f6d16617aaaad24eaf6",
+    "operating_points.csv": "c898355d1984c100402d57402e2fdac7a87861b2789e513e259e06d26112e462"
+  },
+  "n_curve_points": 19,
+  "n_cells": 18,
+  "note": "descriptive only; the post-hoc score is an oracle-like upper bound, the OOF curve is the deployable counterpart"
+}

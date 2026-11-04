@@ -109,6 +109,19 @@ def repo(tmp_path):
     return root
 
 
+# 2026-11-04 事故根因：pre-push 钩子注入 GIT_DIR（推送临时 worktree），os.environ.copy()
+# 继承后传给夹具临时 repo 里跑的 autopilot，其 harvest 段 git add/commit 命中外部真实仓库
+# ——必须清掉全部 GIT 定位变量，否则夹具子进程的 git 能改写仓库外的 git 状态。
+GIT_ENV_VARS = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_PREFIX",
+    "GIT_INTERNAL_SUPERPARAMS",
+)
+
+
 def queue_env(root: Path, **extra) -> dict:
     env = os.environ.copy()
     env.update(
@@ -120,6 +133,9 @@ def queue_env(root: Path, **extra) -> dict:
         }
     )
     env.update(extra)
+    # 清洗放在最后（连 extra 也覆盖）：夹具子进程永远看不到外部仓库的 GIT 定位。
+    for name in GIT_ENV_VARS:
+        env.pop(name, None)
     return env
 
 
@@ -474,3 +490,99 @@ def test_harvest_complete_writes_summary_and_log_entry_with_commit(repo):
     assert conv_idx < entry_idx < old_idx
     entry = "\n".join(lines[entry_idx:old_idx])
     assert "- **commit**：pending (base " in entry
+
+
+def test_harvest_git_env_cannot_escape_to_external_repo(repo, tmp_path, monkeypatch):
+    """2026-11-04 事故回归：GIT_* 不得让 harvest 命中外部真实仓库。
+
+    事故事实：pre-push 钩子把 GIT_DIR 指到推送用的临时 worktree，pytest 经
+    os.environ.copy() 继承；夹具临时 repo 没有 .git，harvest 的 git add/commit
+    因此写进了外部仓库（5 个夹具假数据提交，一度推上 main）。本测试同时从
+    进程环境和 queue_env(extra) 两条路径塞 GIT_*，断言清洗后外部哨兵仓库零改动。
+    """
+    pytest.importorskip("pandas")
+    clean = {k: v for k, v in os.environ.items() if k not in GIT_ENV_VARS}
+    clean.update(
+        {
+            "GIT_AUTHOR_NAME": "amr-plm test",
+            "GIT_AUTHOR_EMAIL": "test@localhost",
+            "GIT_COMMITTER_NAME": "amr-plm test",
+            "GIT_COMMITTER_EMAIL": "test@localhost",
+        }
+    )
+
+    def git(cwd: Path, *args: str):
+        return subprocess.run(
+            ["git", *args],
+            cwd=cwd,
+            env=clean,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+
+    # 外部哨兵仓库：一次初始提交 + 干净 status；任何追加都意味防线漏了。
+    # 刻意让哨兵也含 experiments/g4_tiers_summary.md + LOG.md（与真实仓库同构），
+    # 这样若清洗失效，harvest 的 git add 会真的 stage/commit 到这里（事故原样）。
+    sentinel = tmp_path / "external_sentinel"
+    sentinel.mkdir()
+    init = git(sentinel, "init", "-q", "-b", "main")
+    assert init.returncode == 0, init.stdout + init.stderr
+    (sentinel / "experiments").mkdir()
+    (sentinel / "experiments" / "g4_tiers_summary.md").write_text("哨兵：外部仓库既有总表\n")
+    (sentinel / "experiments" / "LOG.md").write_text("# 外部仓库 LOG 哨兵\n")
+    add = git(sentinel, "add", "-A")
+    assert add.returncode == 0, add.stdout + add.stderr
+    commit = git(
+        sentinel, "-c", "commit.gpgsign=false", "commit", "-q", "-m", "sentinel baseline"
+    )
+    assert commit.returncode == 0, commit.stdout + commit.stderr
+    before = git(sentinel, "status", "--porcelain")
+    assert before.returncode == 0 and before.stdout == "", before.stdout
+    baseline = git(sentinel, "rev-parse", "HEAD").stdout.strip()
+    assert baseline
+    sentinel_head_text = (sentinel / "experiments" / "LOG.md").read_text()
+
+    # 与 test_harvest_complete_writes_summary_and_log_entry_with_commit 同款夹具
+    (repo / "scripts" / "24_ft_paired_delta.py").write_text(FAKE_PAIRED_DELTA)
+    write_log_header(repo)
+    seed_delta_csvs(repo, ("ft01", "ft02", "ft03"))
+    driver_log = repo / "logs" / "ft_worker2_driver.log"
+    driver_log.write_text("[worker2] ALL DONE 2026-11-04\n")
+    # 路径一：事故现场——钩子把 GIT 定位写进 pytest 进程环境（被 copy 继承）
+    monkeypatch.setenv("GIT_DIR", str(sentinel / ".git"))
+    monkeypatch.setenv("GIT_WORK_TREE", str(sentinel))
+    monkeypatch.setenv("GIT_INDEX_FILE", str(sentinel / ".git" / "index"))
+    env = queue_env(
+        repo,
+        M3_AUTOPILOT_SUPERVISE="0",
+        M3_AUTOPILOT_MAX_LOOPS="1",
+        M3_AUTOPILOT_TICK_SLEEP="0",
+        M3_AUTOPILOT_DRIVER_POS="0",
+        FAKE_DELTA_FAMILIES="ft_tier1,ft_tier4",
+        # 路径二：调用方显式把 GIT_* 传进 env（也必须被清洗覆盖）
+        GIT_DIR=str(sentinel / ".git"),
+        GIT_WORK_TREE=str(sentinel),
+        GIT_INDEX_FILE=str(sentinel / ".git" / "index"),
+    )
+    assert not any(name in env for name in GIT_ENV_VARS), "queue_env 未清 GIT_*"
+    res = run_script(repo, "m3_autopilot.sh", env)
+    assert res.returncode == 0, res.stdout + res.stderr
+
+    # fail-closed：夹具条件确实走到了 harvest（不是空跑）
+    assert (repo / "logs" / "autopilot" / "HARVEST_ATTEMPTED").exists()
+    assert (repo / "experiments" / "g4_tiers_summary.md").exists()
+
+    after = git(sentinel, "status", "--porcelain")
+    assert after.returncode == 0, after.stdout + after.stderr
+    assert after.stdout == "", "外部哨兵仓库被改动（事故复现）：\n" + after.stdout
+    staged = git(sentinel, "diff", "--cached", "--quiet")
+    assert staged.returncode == 0, "外部哨兵仓库出现 staged 变更"
+    head = git(sentinel, "rev-parse", "HEAD").stdout.strip()
+    assert head == baseline, "外部哨兵仓库被追加提交"
+    log_sentinel = sentinel / "experiments" / "LOG.md"
+    assert log_sentinel.read_text() == sentinel_head_text, "外部哨兵仓库 LOG 被改写"
+    # 子进程看不到外部 HEAD，harvest 只能写 unknown（不泄漏外部 commit hash）
+    assert "pending (base unknown)" in (repo / "experiments" / "LOG.md").read_text()
+    # 夹具 repo 下不得凭空出现 .git
+    assert not (repo / ".git").exists()

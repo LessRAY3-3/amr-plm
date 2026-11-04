@@ -1,0 +1,803 @@
+{
+  "generated_by": "experiments/gyra_site_novelty_eval.py",
+  "generated_at": "2026-11-04T15:40:53.914673+00:00",
+  "machine": {
+    "hostname": "localhost",
+    "uname": "macOS-27.0-arm64-arm-64bit",
+    "python": "3.12.15"
+  },
+  "preregistered": true,
+  "prereg": {
+    "path": "results/gyra_site_novelty/prereg_gyra_site_novelty.md",
+    "sha256": "82da5c8bc4b31fbaa35a193a340678954beae42c6c5cdbe37e318e6588c56bfa",
+    "code_sha256_bound": true
+  },
+  "code": {
+    "path": "experiments/gyra_site_novelty_eval.py",
+    "sha256": "57927aa7ea170ab788a7fadf67bcd83cfbc89f12c6979b269f1a9716046852df"
+  },
+  "red_lines": {
+    "git_commit_push": "not performed",
+    "experiments_log_md": "not written (LOG entry written after all products, separate step)",
+    "test_ci_hygiene_whitelist": "untouched",
+    "existing_products_overwritten": "none; all outputs new files in results/gyra_site_novelty/"
+  },
+  "inputs": {
+    "labels": {
+      "path": "/Users/leisirui/amr-plm/results/rescue_law_generalization/labels_fq_extractable_genome_drug.csv",
+      "sha256": "dec37b60dc64e04284385143c6118e72fcc6a4c215dd3ddc39abe6c95b402f63"
+    },
+    "labels_sens": {
+      "path": "/Users/leisirui/amr-plm/results/rescue_law_generalization/labels_fq_genome_drug.csv",
+      "sha256": "272db613c1db8510e85a122874b6d1384ddbaec24ffcc9f746060e2bb0db0eaf"
+    },
+    "inventory": {
+      "path": "/Users/leisirui/amr-plm/results/rescue_law_generalization/gene_inventory_nonbla.csv",
+      "sha256": "b823338b48bd8b374222ddfa60216a2a2c3a8a2ac6a229a4f5bb103f489625cd"
+    },
+    "ast": {
+      "path": "/Users/leisirui/amr-plm/data/processed/bvbrc_ast_raw.csv",
+      "sha256": "e2dc82f8af95276383ef010fad72de4cf71d8f30f511d13a32ad0fa77eb15835"
+    },
+    "catalog": {
+      "path": "/Users/leisirui/amr-plm/data/processed/chromosomal_mutation_catalog.csv",
+      "sha256": "02e57038ab64db55f708f5df5a0b3c0c6344e3f392b768a98f2a43e8dbbf100f"
+    },
+    "prereg": {
+      "path": "/Users/leisirui/amr-plm/results/gyra_site_novelty/prereg_gyra_site_novelty.md",
+      "sha256": "82da5c8bc4b31fbaa35a193a340678954beae42c6c5cdbe37e318e6588c56bfa"
+    },
+    "script": {
+      "path": "/Users/leisirui/amr-plm/experiments/gyra_site_novelty_eval.py",
+      "sha256": "57927aa7ea170ab788a7fadf67bcd83cfbc89f12c6979b269f1a9716046852df"
+    }
+  },
+  "split": {
+    "formula": "sha256(genome_id)[-1] % 2",
+    "half0": "CONFIRM/FIT",
+    "half1": "HOLD",
+    "preview_formula": "sha256(genome_id)[-1] % 8 == 0",
+    "n_hold_rows": 3491,
+    "n_hold_genomes": 2336,
+    "n_fit_rows": 2632
+  },
+  "stats_design": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "n_boot": 10000,
+    "boot_seed": 42,
+    "min_carriers": 20,
+    "min_fit_nonzero": 0.05,
+    "ci": [
+      2.5,
+      97.5
+    ],
+    "models": {
+      "logreg": "canonical",
+      "rf": "secondary_descriptive",
+      "xgb": "NOT_RUN_NO_XGBOOST"
+    }
+  },
+  "vocab": {
+    "V1": {
+      "positions": [
+        83,
+        87
+      ],
+      "tokens": [
+        "gyrA_D87A",
+        "gyrA_D87G",
+        "gyrA_D87N",
+        "gyrA_D87Y",
+        "gyrA_S83F",
+        "gyrA_S83I",
+        "gyrA_S83L",
+        "gyrA_S83V",
+        "gyrA_S83Y"
+      ],
+      "n_preview_genomes": 2277
+    },
+    "V2": {
+      "positions": [
+        83,
+        87
+      ],
+      "tokens": [
+        "gyrA_D87A",
+        "gyrA_D87G",
+        "gyrA_D87N",
+        "gyrA_D87Y",
+        "gyrA_S83F",
+        "gyrA_S83I",
+        "gyrA_S83L",
+        "gyrA_S83Y"
+      ],
+      "n_preview_genomes": 535
+    }
+  },
+  "catalog_gyrA_rows": 126,
+  "checks": [
+    {
+      "name": "labels_rows",
+      "expected": 6934,
+      "actual": 6934,
+      "pass": true
+    },
+    {
+      "name": "labels_genomes",
+      "expected": 4613,
+      "actual": 4613,
+      "pass": true
+    },
+    {
+      "name": "labels_R",
+      "expected": 5233,
+      "actual": 5233,
+      "pass": true
+    },
+    {
+      "name": "labels_S",
+      "expected": 1701,
+      "actual": 1701,
+      "pass": true
+    },
+    {
+      "name": "half0_rows",
+      "expected": 3443,
+      "actual": 3443,
+      "pass": true
+    },
+    {
+      "name": "half1_rows",
+      "expected": 3491,
+      "actual": 3491,
+      "pass": true
+    },
+    {
+      "name": "half0_genomes",
+      "expected": 2277,
+      "actual": 2277,
+      "pass": true
+    },
+    {
+      "name": "half1_genomes",
+      "expected": 2336,
+      "actual": 2336,
+      "pass": true
+    },
+    {
+      "name": "gyra_labeled_rows",
+      "expected": 4582,
+      "actual": 4582,
+      "pass": true
+    },
+    {
+      "name": "gyra_labeled_genomes",
+      "expected": 2867,
+      "actual": 2867,
+      "pass": true
+    },
+    {
+      "name": "gyra_labeled_tokens",
+      "expected": 9,
+      "actual": 9,
+      "pass": true
+    },
+    {
+      "name": "gyra_labeled_positions",
+      "expected": [
+        83,
+        87
+      ],
+      "actual": [
+        83,
+        87
+      ],
+      "pass": true
+    },
+    {
+      "name": "gyrA_inventory_rows",
+      "expected": 17715,
+      "actual": 17715,
+      "pass": true
+    },
+    {
+      "name": "gyrA_parsed_rows",
+      "expected": 17714,
+      "actual": 17714,
+      "pass": true
+    },
+    {
+      "name": "gyrA_dedup_consistent",
+      "expected": 17714,
+      "actual": 17714,
+      "pass": true
+    },
+    {
+      "name": "inventory_fq_rows_positive",
+      "expected": ">0",
+      "actual": 62196,
+      "pass": true
+    },
+    {
+      "name": "presence_tokens_fq_positive",
+      "expected": ">0",
+      "actual": 16314,
+      "pass": true
+    },
+    {
+      "name": "hold_rows_positive",
+      "expected": ">0",
+      "actual": 3491,
+      "pass": true
+    },
+    {
+      "name": "fit_rows_positive",
+      "expected": ">0",
+      "actual": 2632,
+      "pass": true
+    }
+  ],
+  "census": [
+    {
+      "label_surface": "extractable(primary)",
+      "ref_def": "V1",
+      "half": 0,
+      "novelty_class": "n_novel_site",
+      "n_events": 0,
+      "n_carrier_genomes": 0,
+      "n_carrier_rows": 0
+    },
+    {
+      "label_surface": "extractable(primary)",
+      "ref_def": "V1",
+      "half": 0,
+      "novelty_class": "n_novel_subst_seen_site",
+      "n_events": 0,
+      "n_carrier_genomes": 0,
+      "n_carrier_rows": 0
+    },
+    {
+      "label_surface": "extractable(primary)",
+      "ref_def": "V1",
+      "half": 0,
+      "novelty_class": "n_seen_subst",
+      "n_events": 2279,
+      "n_carrier_genomes": 1418,
+      "n_carrier_rows": 2373
+    },
+    {
+      "label_surface": "extractable(primary)",
+      "ref_def": "V1",
+      "half": 1,
+      "novelty_class": "n_novel_site",
+      "n_events": 0,
+      "n_carrier_genomes": 0,
+      "n_carrier_rows": 0
+    },
+    {
+      "label_surface": "extractable(primary)",
+      "ref_def": "V1",
+      "half": 1,
+      "novelty_class": "n_novel_subst_seen_site",
+      "n_events": 0,
+      "n_carrier_genomes": 0,
+      "n_carrier_rows": 0
+    },
+    {
+      "label_surface": "extractable(primary)",
+      "ref_def": "V1",
+      "half": 1,
+      "novelty_class": "n_seen_subst",
+      "n_events": 2303,
+      "n_carrier_genomes": 1449,
+      "n_carrier_rows": 2372
+    },
+    {
+      "label_surface": "extractable(primary)",
+      "ref_def": "V2",
+      "half": 0,
+      "novelty_class": "n_novel_site",
+      "n_events": 0,
+      "n_carrier_genomes": 0,
+      "n_carrier_rows": 0
+    },
+    {
+      "label_surface": "extractable(primary)",
+      "ref_def": "V2",
+      "half": 0,
+      "novelty_class": "n_novel_subst_seen_site",
+      "n_events": 3,
+      "n_carrier_genomes": 3,
+      "n_carrier_rows": 3
+    },
+    {
+      "label_surface": "extractable(primary)",
+      "ref_def": "V2",
+      "half": 0,
+      "novelty_class": "n_seen_subst",
+      "n_events": 2276,
+      "n_carrier_genomes": 1418,
+      "n_carrier_rows": 2373
+    },
+    {
+      "label_surface": "extractable(primary)",
+      "ref_def": "V2",
+      "half": 1,
+      "novelty_class": "n_novel_site",
+      "n_events": 0,
+      "n_carrier_genomes": 0,
+      "n_carrier_rows": 0
+    },
+    {
+      "label_surface": "extractable(primary)",
+      "ref_def": "V2",
+      "half": 1,
+      "novelty_class": "n_novel_subst_seen_site",
+      "n_events": 0,
+      "n_carrier_genomes": 0,
+      "n_carrier_rows": 0
+    },
+    {
+      "label_surface": "extractable(primary)",
+      "ref_def": "V2",
+      "half": 1,
+      "novelty_class": "n_seen_subst",
+      "n_events": 2303,
+      "n_carrier_genomes": 1449,
+      "n_carrier_rows": 2372
+    },
+    {
+      "label_surface": "broad(sensitivity)",
+      "ref_def": "V1",
+      "half": 0,
+      "novelty_class": "n_novel_site",
+      "n_events": 1,
+      "n_carrier_genomes": 1,
+      "n_carrier_rows": 2
+    },
+    {
+      "label_surface": "broad(sensitivity)",
+      "ref_def": "V1",
+      "half": 0,
+      "novelty_class": "n_novel_subst_seen_site",
+      "n_events": 30,
+      "n_carrier_genomes": 30,
+      "n_carrier_rows": 31
+    },
+    {
+      "label_surface": "broad(sensitivity)",
+      "ref_def": "V1",
+      "half": 0,
+      "novelty_class": "n_seen_subst",
+      "n_events": 3683,
+      "n_carrier_genomes": 2225,
+      "n_carrier_rows": 3379
+    },
+    {
+      "label_surface": "broad(sensitivity)",
+      "ref_def": "V1",
+      "half": 1,
+      "novelty_class": "n_novel_site",
+      "n_events": 3,
+      "n_carrier_genomes": 3,
+      "n_carrier_rows": 3
+    },
+    {
+      "label_surface": "broad(sensitivity)",
+      "ref_def": "V1",
+      "half": 1,
+      "novelty_class": "n_novel_subst_seen_site",
+      "n_events": 20,
+      "n_carrier_genomes": 20,
+      "n_carrier_rows": 20
+    },
+    {
+      "label_surface": "broad(sensitivity)",
+      "ref_def": "V1",
+      "half": 1,
+      "novelty_class": "n_seen_subst",
+      "n_events": 3832,
+      "n_carrier_genomes": 2328,
+      "n_carrier_rows": 3478
+    },
+    {
+      "label_surface": "broad(sensitivity)",
+      "ref_def": "V2",
+      "half": 0,
+      "novelty_class": "n_novel_site",
+      "n_events": 1,
+      "n_carrier_genomes": 1,
+      "n_carrier_rows": 2
+    },
+    {
+      "label_surface": "broad(sensitivity)",
+      "ref_def": "V2",
+      "half": 0,
+      "novelty_class": "n_novel_subst_seen_site",
+      "n_events": 35,
+      "n_carrier_genomes": 35,
+      "n_carrier_rows": 36
+    },
+    {
+      "label_surface": "broad(sensitivity)",
+      "ref_def": "V2",
+      "half": 0,
+      "novelty_class": "n_seen_subst",
+      "n_events": 3678,
+      "n_carrier_genomes": 2223,
+      "n_carrier_rows": 3377
+    },
+    {
+      "label_surface": "broad(sensitivity)",
+      "ref_def": "V2",
+      "half": 1,
+      "novelty_class": "n_novel_site",
+      "n_events": 3,
+      "n_carrier_genomes": 3,
+      "n_carrier_rows": 3
+    },
+    {
+      "label_surface": "broad(sensitivity)",
+      "ref_def": "V2",
+      "half": 1,
+      "novelty_class": "n_novel_subst_seen_site",
+      "n_events": 20,
+      "n_carrier_genomes": 20,
+      "n_carrier_rows": 20
+    },
+    {
+      "label_surface": "broad(sensitivity)",
+      "ref_def": "V2",
+      "half": 1,
+      "novelty_class": "n_seen_subst",
+      "n_events": 3832,
+      "n_carrier_genomes": 2328,
+      "n_carrier_rows": 3478
+    }
+  ],
+  "novelty_support_primary_V1": {
+    "n_novel_site": {
+      "half0": 0,
+      "half1": 0
+    },
+    "n_novel_subst_seen_site": {
+      "half0": 0,
+      "half1": 0
+    },
+    "n_seen_subst": {
+      "half0": 1418,
+      "half1": 1449
+    }
+  },
+  "presence_macro_logreg_seed42": 0.9804589919207386,
+  "verdicts": [
+    {
+      "ref_def": "V1",
+      "presence_scope": "fq",
+      "contrast": "B_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "B",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 0,
+      "fit_nonzero_frac": 0.0,
+      "delta": -2.764576073621683e-06,
+      "ci_lo": -9.871278528139626e-06,
+      "ci_hi": 2.4403856233590204e-06,
+      "n_boot_valid": 9921,
+      "verdict": "FAIL_NULL_DEGENERATE",
+      "verdict_code": "fail_null_degenerate",
+      "reason": "carriers_hold=0 < 20",
+      "gate_role": "secondary"
+    },
+    {
+      "ref_def": "V1",
+      "presence_scope": "fq",
+      "contrast": "C_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "C",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 0,
+      "fit_nonzero_frac": 0.0,
+      "delta": -2.764576073621683e-06,
+      "ci_lo": -9.871278528139626e-06,
+      "ci_hi": 2.4403856233590204e-06,
+      "n_boot_valid": 9921,
+      "verdict": "FAIL_NULL_DEGENERATE",
+      "verdict_code": "fail_null_degenerate",
+      "reason": "carriers_hold=0 < 20",
+      "gate_role": "primary"
+    },
+    {
+      "ref_def": "V1",
+      "presence_scope": "fq",
+      "contrast": "D_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "D",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 1449,
+      "fit_nonzero_frac": 0.6873100303951368,
+      "delta": 0.004521563512617344,
+      "ci_lo": 0.00024044500959707893,
+      "ci_hi": 0.014074620688694695,
+      "n_boot_valid": 9921,
+      "verdict": "SIGNAL",
+      "verdict_code": "signal",
+      "reason": "CI_lo > 0",
+      "gate_role": "descriptive"
+    },
+    {
+      "ref_def": "V1",
+      "presence_scope": "fq",
+      "contrast": "E_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "E",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 1449,
+      "fit_nonzero_frac": 0.6873100303951368,
+      "delta": 0.004521563512617344,
+      "ci_lo": 0.00024044500959707893,
+      "ci_hi": 0.014074620688694695,
+      "n_boot_valid": 9921,
+      "verdict": "SIGNAL",
+      "verdict_code": "signal",
+      "reason": "CI_lo > 0",
+      "gate_role": "descriptive"
+    },
+    {
+      "ref_def": "V1",
+      "presence_scope": "global",
+      "contrast": "B_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "B",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 0,
+      "fit_nonzero_frac": 0.0,
+      "delta": -7.42273088494283e-06,
+      "ci_lo": -2.0763338602125536e-05,
+      "ci_hi": 1.038320678325988e-07,
+      "n_boot_valid": 9921,
+      "verdict": "FAIL_NULL_DEGENERATE",
+      "verdict_code": "fail_null_degenerate",
+      "reason": "carriers_hold=0 < 20",
+      "gate_role": "secondary"
+    },
+    {
+      "ref_def": "V1",
+      "presence_scope": "global",
+      "contrast": "C_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "C",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 0,
+      "fit_nonzero_frac": 0.0,
+      "delta": -7.42273088494283e-06,
+      "ci_lo": -2.0763338602125536e-05,
+      "ci_hi": 1.038320678325988e-07,
+      "n_boot_valid": 9921,
+      "verdict": "FAIL_NULL_DEGENERATE",
+      "verdict_code": "fail_null_degenerate",
+      "reason": "carriers_hold=0 < 20",
+      "gate_role": "primary"
+    },
+    {
+      "ref_def": "V1",
+      "presence_scope": "global",
+      "contrast": "D_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "D",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 1449,
+      "fit_nonzero_frac": 0.6873100303951368,
+      "delta": 0.005193136998655756,
+      "ci_lo": 0.0009026804499205898,
+      "ci_hi": 0.012979933159880441,
+      "n_boot_valid": 9921,
+      "verdict": "SIGNAL",
+      "verdict_code": "signal",
+      "reason": "CI_lo > 0",
+      "gate_role": "descriptive"
+    },
+    {
+      "ref_def": "V1",
+      "presence_scope": "global",
+      "contrast": "E_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "E",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 1449,
+      "fit_nonzero_frac": 0.6873100303951368,
+      "delta": 0.005193136998655756,
+      "ci_lo": 0.0009026804499205898,
+      "ci_hi": 0.012979933159880441,
+      "n_boot_valid": 9921,
+      "verdict": "SIGNAL",
+      "verdict_code": "signal",
+      "reason": "CI_lo > 0",
+      "gate_role": "descriptive"
+    },
+    {
+      "ref_def": "V2",
+      "presence_scope": "fq",
+      "contrast": "B_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "B",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 0,
+      "fit_nonzero_frac": 0.0011398176291793312,
+      "delta": -2.764576073621683e-06,
+      "ci_lo": -9.871278528139626e-06,
+      "ci_hi": 2.4403856233590204e-06,
+      "n_boot_valid": 9921,
+      "verdict": "FAIL_NULL_DEGENERATE",
+      "verdict_code": "fail_null_degenerate",
+      "reason": "carriers_hold=0 < 20",
+      "gate_role": "secondary"
+    },
+    {
+      "ref_def": "V2",
+      "presence_scope": "fq",
+      "contrast": "C_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "C",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 0,
+      "fit_nonzero_frac": 0.0,
+      "delta": -2.764576073621683e-06,
+      "ci_lo": -9.871278528139626e-06,
+      "ci_hi": 2.4403856233590204e-06,
+      "n_boot_valid": 9921,
+      "verdict": "FAIL_NULL_DEGENERATE",
+      "verdict_code": "fail_null_degenerate",
+      "reason": "carriers_hold=0 < 20",
+      "gate_role": "primary"
+    },
+    {
+      "ref_def": "V2",
+      "presence_scope": "fq",
+      "contrast": "D_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "D",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 1449,
+      "fit_nonzero_frac": 0.6873100303951368,
+      "delta": 0.004521563512617344,
+      "ci_lo": 0.00024044500959707893,
+      "ci_hi": 0.014074620688694695,
+      "n_boot_valid": 9921,
+      "verdict": "SIGNAL",
+      "verdict_code": "signal",
+      "reason": "CI_lo > 0",
+      "gate_role": "descriptive"
+    },
+    {
+      "ref_def": "V2",
+      "presence_scope": "fq",
+      "contrast": "E_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "E",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 1449,
+      "fit_nonzero_frac": 0.6873100303951368,
+      "delta": 0.004521563512617344,
+      "ci_lo": 0.00024044500959707893,
+      "ci_hi": 0.014074620688694695,
+      "n_boot_valid": 9921,
+      "verdict": "SIGNAL",
+      "verdict_code": "signal",
+      "reason": "CI_lo > 0",
+      "gate_role": "descriptive"
+    },
+    {
+      "ref_def": "V2",
+      "presence_scope": "global",
+      "contrast": "B_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "B",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 0,
+      "fit_nonzero_frac": 0.0011398176291793312,
+      "delta": 0.00019170112415278773,
+      "ci_lo": -9.258178740290113e-05,
+      "ci_hi": 0.0007716191535218631,
+      "n_boot_valid": 9921,
+      "verdict": "FAIL_NULL_DEGENERATE",
+      "verdict_code": "fail_null_degenerate",
+      "reason": "carriers_hold=0 < 20",
+      "gate_role": "secondary"
+    },
+    {
+      "ref_def": "V2",
+      "presence_scope": "global",
+      "contrast": "C_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "C",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 0,
+      "fit_nonzero_frac": 0.0,
+      "delta": -7.42273088494283e-06,
+      "ci_lo": -2.0763338602125536e-05,
+      "ci_hi": 1.038320678325988e-07,
+      "n_boot_valid": 9921,
+      "verdict": "FAIL_NULL_DEGENERATE",
+      "verdict_code": "fail_null_degenerate",
+      "reason": "carriers_hold=0 < 20",
+      "gate_role": "primary"
+    },
+    {
+      "ref_def": "V2",
+      "presence_scope": "global",
+      "contrast": "D_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "D",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 1449,
+      "fit_nonzero_frac": 0.6873100303951368,
+      "delta": 0.005193136998655756,
+      "ci_lo": 0.0009026804499205898,
+      "ci_hi": 0.012979933159880441,
+      "n_boot_valid": 9921,
+      "verdict": "SIGNAL",
+      "verdict_code": "signal",
+      "reason": "CI_lo > 0",
+      "gate_role": "descriptive"
+    },
+    {
+      "ref_def": "V2",
+      "presence_scope": "global",
+      "contrast": "E_minus_A",
+      "baseline_arm": "A",
+      "treatment_arm": "E",
+      "model": "logreg",
+      "seed": 42,
+      "carriers_hold": 1449,
+      "fit_nonzero_frac": 0.6873100303951368,
+      "delta": 0.004934275987106607,
+      "ci_lo": 0.0006763536584999397,
+      "ci_hi": 0.012677989452494876,
+      "n_boot_valid": 9921,
+      "verdict": "SIGNAL",
+      "verdict_code": "signal",
+      "reason": "CI_lo > 0",
+      "gate_role": "descriptive"
+    }
+  ],
+  "failures": [],
+  "artifacts": {
+    "gyra_token_census.csv": "84512ad3afeb3819d2e70ad032311edaf41f4999ae5957e839a4909bb75743e9",
+    "novelty_census.csv": "1dfd0c243bbe62d30522d294d5a26a066b19250a3cc4ee4377e216a087b9c6ee",
+    "arm_cells.csv": "0708c8a6d550cbdd50ad60227d7c519ae4a892a5904d93dd7d64b2b92e09b0d2",
+    "paired_delta_macro.csv": "e0912494c68ec41fd4c932138c5f5402ff75a1ddce5b4518b751c3c5d4d53eff",
+    "paired_delta_cells.csv": "f9d92cae92fd53ae2c507feff2e1e62f5e6221695b5f5e091e92162a8ab0e755",
+    "arm_verdicts.csv": "01ff80320d4bb3d139417dc6d6e53789e9be9f97a0d735b686fef2f89a8e2e42",
+    "dose_response.csv": "dc21014e7257b646ac34f5f62582de52de931c3a9912d332eef7485c1fc3d637",
+    "dose_response_stats.json": "7c6aea9270ed5f5742b09da7dc609969c3c8e7c92d504dacc6baf7ae012b73ae",
+    "gyra_site_novelty_report.md": "759b4f0f21cc51a403ce6d572536d75fadb2cf7686bed684c364ded232eb78c1",
+    "gyra_site_novelty_deviations.md": "d82ca49deb640ba2aad54b06eadd7b7509505f8bdcab66d9ca6c6ac119f1358c"
+  },
+  "elapsed_sec": 48.1,
+  "packages": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1"
+  }
+}

@@ -1,0 +1,97 @@
+ref_def,presence_scope,contrast,species,drug,model,seed,auroc_baseline,auroc_treatment,delta,n_eval,carriers_hold
+V1,fq,B_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9881720430107527,0.9881720430107527,0.0,332,0
+V1,fq,B_minus_A,Escherichia coli,levofloxacin,logreg,42,0.9592592592592593,0.9592592592592593,0.0,69,0
+V1,fq,B_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.978494623655914,0.978494623655914,0.0,40,0
+V1,fq,B_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9840115350400802,0.9839949475836376,-1.6587456442618276e-05,1979,0
+V1,fq,B_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.9849377026796382,0.9849377026796382,0.0,1033,0
+V1,fq,B_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,0
+V1,fq,C_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9881720430107527,0.9881720430107527,0.0,332,0
+V1,fq,C_minus_A,Escherichia coli,levofloxacin,logreg,42,0.9592592592592593,0.9592592592592593,0.0,69,0
+V1,fq,C_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.978494623655914,0.978494623655914,0.0,40,0
+V1,fq,C_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9840115350400802,0.9839949475836376,-1.6587456442618276e-05,1979,0
+V1,fq,C_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.9849377026796382,0.9849377026796382,0.0,1033,0
+V1,fq,C_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,0
+V1,fq,D_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9881720430107527,0.9896057347670251,0.0014336917562723928,332,1449
+V1,fq,D_minus_A,Escherichia coli,levofloxacin,logreg,42,0.9592592592592593,0.9617283950617284,0.0024691358024691024,69,1449
+V1,fq,D_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.978494623655914,1.0,0.021505376344086002,40,1449
+V1,fq,D_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9840115350400802,0.9839040237483229,-0.00010751129175734508,1979,1449
+V1,fq,D_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.9849377026796382,0.9867663911442713,0.0018286884646331325,1033,1449
+V1,fq,D_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,1449
+V1,fq,E_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9881720430107527,0.9896057347670251,0.0014336917562723928,332,1449
+V1,fq,E_minus_A,Escherichia coli,levofloxacin,logreg,42,0.9592592592592593,0.9617283950617284,0.0024691358024691024,69,1449
+V1,fq,E_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.978494623655914,1.0,0.021505376344086002,40,1449
+V1,fq,E_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9840115350400802,0.9839040237483229,-0.00010751129175734508,1979,1449
+V1,fq,E_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.9849377026796382,0.9867663911442713,0.0018286884646331325,1033,1449
+V1,fq,E_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,1449
+V1,global,B_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9860812425328555,0.9860812425328555,0.0,332,0
+V1,global,B_minus_A,Escherichia coli,levofloxacin,logreg,42,0.928395061728395,0.928395061728395,0.0,69,0
+V1,global,B_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.985663082437276,0.985663082437276,0.0,40,0
+V1,global,B_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9837387635341358,0.9837338487322268,-4.914801909006172e-06,1979,0
+V1,global,B_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.982484212322922,0.9824445907395216,-3.962158340042876e-05,1033,0
+V1,global,B_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,0
+V1,global,C_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9860812425328555,0.9860812425328555,0.0,332,0
+V1,global,C_minus_A,Escherichia coli,levofloxacin,logreg,42,0.928395061728395,0.928395061728395,0.0,69,0
+V1,global,C_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.985663082437276,0.985663082437276,0.0,40,0
+V1,global,C_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9837387635341358,0.9837338487322268,-4.914801909006172e-06,1979,0
+V1,global,C_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.982484212322922,0.9824445907395216,-3.962158340042876e-05,1033,0
+V1,global,C_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,0
+V1,global,D_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9860812425328555,0.9882915173237754,0.0022102747909199527,332,1449
+V1,global,D_minus_A,Escherichia coli,levofloxacin,logreg,42,0.928395061728395,0.9395061728395062,0.011111111111111183,69,1449
+V1,global,D_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.985663082437276,1.0,0.014336917562724039,40,1449
+V1,global,D_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9837387635341358,0.9844170061975652,0.0006782426634294181,1979,1449
+V1,global,D_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.982484212322922,0.9853064881866725,0.0028222758637505008,1033,1449
+V1,global,D_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,1449
+V1,global,E_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9860812425328555,0.9882915173237754,0.0022102747909199527,332,1449
+V1,global,E_minus_A,Escherichia coli,levofloxacin,logreg,42,0.928395061728395,0.9395061728395062,0.011111111111111183,69,1449
+V1,global,E_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.985663082437276,1.0,0.014336917562724039,40,1449
+V1,global,E_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9837387635341358,0.9844170061975652,0.0006782426634294181,1979,1449
+V1,global,E_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.982484212322922,0.9853064881866725,0.0028222758637505008,1033,1449
+V1,global,E_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,1449
+V2,fq,B_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9881720430107527,0.9881720430107527,0.0,332,0
+V2,fq,B_minus_A,Escherichia coli,levofloxacin,logreg,42,0.9592592592592593,0.9592592592592593,0.0,69,0
+V2,fq,B_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.978494623655914,0.978494623655914,0.0,40,0
+V2,fq,B_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9840115350400802,0.9839949475836376,-1.6587456442618276e-05,1979,0
+V2,fq,B_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.9849377026796382,0.9849377026796382,0.0,1033,0
+V2,fq,B_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,0
+V2,fq,C_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9881720430107527,0.9881720430107527,0.0,332,0
+V2,fq,C_minus_A,Escherichia coli,levofloxacin,logreg,42,0.9592592592592593,0.9592592592592593,0.0,69,0
+V2,fq,C_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.978494623655914,0.978494623655914,0.0,40,0
+V2,fq,C_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9840115350400802,0.9839949475836376,-1.6587456442618276e-05,1979,0
+V2,fq,C_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.9849377026796382,0.9849377026796382,0.0,1033,0
+V2,fq,C_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,0
+V2,fq,D_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9881720430107527,0.9896057347670251,0.0014336917562723928,332,1449
+V2,fq,D_minus_A,Escherichia coli,levofloxacin,logreg,42,0.9592592592592593,0.9617283950617284,0.0024691358024691024,69,1449
+V2,fq,D_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.978494623655914,1.0,0.021505376344086002,40,1449
+V2,fq,D_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9840115350400802,0.9839040237483229,-0.00010751129175734508,1979,1449
+V2,fq,D_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.9849377026796382,0.9867663911442713,0.0018286884646331325,1033,1449
+V2,fq,D_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,1449
+V2,fq,E_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9881720430107527,0.9896057347670251,0.0014336917562723928,332,1449
+V2,fq,E_minus_A,Escherichia coli,levofloxacin,logreg,42,0.9592592592592593,0.9617283950617284,0.0024691358024691024,69,1449
+V2,fq,E_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.978494623655914,1.0,0.021505376344086002,40,1449
+V2,fq,E_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9840115350400802,0.9839040237483229,-0.00010751129175734508,1979,1449
+V2,fq,E_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.9849377026796382,0.9867663911442713,0.0018286884646331325,1033,1449
+V2,fq,E_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,1449
+V2,global,B_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9860812425328555,0.9872759856630824,0.0011947431302269385,332,0
+V2,global,B_minus_A,Escherichia coli,levofloxacin,logreg,42,0.928395061728395,0.928395061728395,0.0,69,0
+V2,global,B_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.985663082437276,0.985663082437276,0.0,40,0
+V2,global,B_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9837387635341358,0.9837338487322268,-4.914801909006172e-06,1979,0
+V2,global,B_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.982484212322922,0.9824445907395216,-3.962158340042876e-05,1033,0
+V2,global,B_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,0
+V2,global,C_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9860812425328555,0.9860812425328555,0.0,332,0
+V2,global,C_minus_A,Escherichia coli,levofloxacin,logreg,42,0.928395061728395,0.928395061728395,0.0,69,0
+V2,global,C_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.985663082437276,0.985663082437276,0.0,40,0
+V2,global,C_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9837387635341358,0.9837338487322268,-4.914801909006172e-06,1979,0
+V2,global,C_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.982484212322922,0.9824445907395216,-3.962158340042876e-05,1033,0
+V2,global,C_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,0
+V2,global,D_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9860812425328555,0.9882915173237754,0.0022102747909199527,332,1449
+V2,global,D_minus_A,Escherichia coli,levofloxacin,logreg,42,0.928395061728395,0.9395061728395062,0.011111111111111183,69,1449
+V2,global,D_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.985663082437276,1.0,0.014336917562724039,40,1449
+V2,global,D_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9837387635341358,0.9844170061975652,0.0006782426634294181,1979,1449
+V2,global,D_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.982484212322922,0.9853064881866725,0.0028222758637505008,1033,1449
+V2,global,D_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,1449
+V2,global,E_minus_A,Escherichia coli,ciprofloxacin,logreg,42,0.9860812425328555,0.9867383512544803,0.0006571087216248328,332,1449
+V2,global,E_minus_A,Escherichia coli,levofloxacin,logreg,42,0.928395061728395,0.9395061728395062,0.011111111111111183,69,1449
+V2,global,E_minus_A,Escherichia coli,nalidixic acid,logreg,42,0.985663082437276,1.0,0.014336917562724039,40,1449
+V2,global,E_minus_A,Klebsiella pneumoniae,ciprofloxacin,logreg,42,0.9837387635341358,0.9844170061975652,0.0006782426634294181,1979,1449
+V2,global,E_minus_A,Klebsiella pneumoniae,levofloxacin,logreg,42,0.982484212322922,0.9853064881866725,0.0028222758637505008,1033,1449
+V2,global,E_minus_A,Klebsiella pneumoniae,nalidixic acid,logreg,42,0.9878787878787879,0.9878787878787879,0.0,38,1449

@@ -1,0 +1,22 @@
+{
+  "figure": "fig_operating_menu.png",
+  "caption": "Per-cell realised Δ(route−presence) with 95% paired-bootstrap CI, sorted; shaded bands mark the T1–T4 operating points.",
+  "generated_at": "2026-11-04T16:21:28.549706+00:00",
+  "generated_by": "experiments/risk_coverage_menu.py",
+  "code_sha256": "08a3b76b772dec0fc723af7b9f65153c1361997068b7cf3cfa564bfd0670a4f8",
+  "plotted_columns": [
+    "d_route",
+    "ci_lo",
+    "ci_hi",
+    "cell_status",
+    "drug",
+    "model"
+  ],
+  "source_tables": {
+    "curve_data.csv": "3b7c3889b8eb12f248d2695aa4f5598bb091ba6b6fca9f6d16617aaaad24eaf6",
+    "operating_points.csv": "c898355d1984c100402d57402e2fdac7a87861b2789e513e259e06d26112e462"
+  },
+  "n_curve_points": 19,
+  "n_cells": 18,
+  "note": "descriptive only; the post-hoc score is an oracle-like upper bound, the OOF curve is the deployable counterpart"
+}

@@ -10,6 +10,477 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-11-05 · 4070 v2 十四臂 rf/xgb canonical 补齐：28/28 臂级 not_replicated、可信翻盘 0（名义翻盘 rf 2 / xgb 2 全在同一臂）；Gate D PASS（rf 5/84 格移动 max|Δ|=0.20032、xgb 0 移动）、Gate G PASS（0 字段移动、4/4 文件 sha 相同）；84 格状态分布与 v2 logreg 逐值相同（win4070 canonical + m4air deliver/annotate）
+
+- **问题（v2 十四臂的 secondary-model 面补齐；非新 G 门）**：v2 非 bla
+  十四臂此前只有 logreg 主读数（`secondary_model_status = "none"`），
+  「唯一非 bla 救援在 rf/xgb 下消失」这一 v1 对账结论在 v2 新臂上**未验**。
+  本步把 14 臂 × {rf, xgb} 的**臂级判定**补成 canonical（win4070 执行、
+  m4air 交付），并给两道闸：跨机 drift（vs m4 参考）与同机两相
+  artifact_match。不改 v2 的 logreg primary 读数、不改任何冻结判据、
+  不重跑 logreg。
+- **方法（同协议、只换模型面）**：驱动 `experiments/rescue_law_generalization_v2_eval.py`
+  （importlib 委托 v1 `rescue_law_generalization_eval.py`，SPACES/ALL_ARMS
+  重绑 + `*_v2` 输出名），`--models rf,xgb`；seeds 42/43/44、B=10,000、
+  BOOT_SEED 42、同一批冻结 split 与同一嵌入/presence 构造；launcher
+  `run_v2_canonical.py` 只把 `availability_<space>.json` 的 `labels_file`
+  从 m4 绝对路径重映射到本地**同名文件**（盘上输入零改动，上游
+  `labels_sha256` 校验照跑）。两相同机相：**PHASE1** 写
+  `results/rescue_law_generalization_v2_canonical/`（交付树），**PHASE2**
+  写 `.../phase2/`（1e-9 同机复现门）；`verify_v2_gates.py` 出两道闸，
+  `SHA256SUMS` 封树。D5 需要 m4 侧 rf/xgb 参照，而 m4 的 v2 参考树只有
+  logreg 行，故**额外**用同驱动同 seeds 在 m4 生成
+  `results/rescue_law_generalization_v2_m4standin/`（新路径、零覆盖，
+  仅作 D5 对照，非 canonical 读数）。
+- **headline（3-seed mean±std = N/A——本条是既有协议下的臂级判定补齐，
+  不是新的 3-seed 模型指标；判定单位 = 臂 × 模型，28 条）**：
+  - **28/28 臂级判定 `not_replicated`**（rf 14/14、xgb 14/14），
+    **可信翻盘合计 0**。
+  - **名义翻盘 rf 2 / xgb 2，四格全在 `amg_era_matched_aac-3-iid`**
+    （该臂 rf 与 xgb 同为 3 OK / 2 flip / 0 credible）；其余 11 个可评臂
+    **0 名义翻盘**。
+  - **`fq_era_matched_oqxa` 与 `fq_era_matched_qnra1` 两臂、两模型
+    0 OK 格 → 不可评**（6 格全为标签类数不足/单类），与 v2 logreg
+    同臂同格一致；照此前口径单列，**不等于切分不可行**。
+  - **逐模型单元格状态分布（84 格/模型）：`OK` 27 / `SINGLE_CLASS_TEST`
+    21 / `UNAVAILABLE_CLASS_COUNTS` 36**——与 v2 logreg 在**同一批 14 臂**
+    上的分布**逐值相同**（27/21/36）；行完备性 14/14 臂、168/168 行、
+    重复 0、缺失 0。
+  - **Gate D（drift vs m4 参考）PASS**：D1 两个与模型无关的输入文件
+    **sha 与 m4 完全相同**（era csv `a2b08fb0…`、census json `50d589e2…`）；
+    D2 共享格元数据 **84 格 0 失配**；D3 provenance 共享字段 0 split /
+    0 headline 差异；**D4 引用 bla 行 198/198 行、0 字段移动**；
+    **D5 rf 84 格中 5 格移动、18 字段 >1e-6、max|Δ|=0.20032**
+    （`sul_dfr_era_matched_dfra17` × trimethoprim/sulfamethoxazole
+    的 `delta_ci_lo` −0.3333→−0.5337），**xgb 0 格移动、max|Δ|=0**；
+    **显著性类翻转 0、臂级判定翻转 0 → PASS**。
+  - **Gate G（同机两相 artifact_match，tol 1e-9）PASS**：`paired_delta`
+    与 `cross_domain` 各 0 字段移动、max|Δ|=0，显著性翻转 0、verdict
+    块相等、**4/4 文件 sha 相同**。
+- **口径披露（必须随数字携带）**：**1e-6 容差只施加于确定性份额
+  （D1–D4）**；**D5 的 rf/xgb 是跨机读数，1e-6 并不成立、不得声称满足**
+  ——判据是**显著性类 + 臂级判定翻转 == 0**，数值漂移作披露统计，先例为
+  v1 canonical（`results/rf_canonical_v20261104/` 中 rf 在 1 个小格上移动
+  0.527 仍被接受）。rf 的 5 格移动（全 E. coli，分布在 aadA1 ×{amikacin,
+  gentamicin}、aadA5 × amikacin、fq aac(6′)-Ib-cr5 × levofloxacin、dfrA17 ×
+  trimethoprim/sulfamethoxazole；其中 4 格 Δ<0，levofloxacin 一格 Δ≈+0.14
+  但 CI 跨 0）不改变任何判定，但**引用 rf 单元格级数字须以 win4070
+  canonical 为准**；
+  xgb 两机逐值一致（0 移动）。
+- **交付与运行**：PHASE1 **140 s**、PHASE2 **136 s**（`driver.log`
+  16:12:29→16:17:05Z）；首次 GATES rc=1（SHA 未写）、重跑 rc=0 后封树
+  16:22:26Z。deliver 到 m4air：**50 件 / 485,808 B（含 `SHA256SUMS`；
+  清单 49 条）**，两端 `sha256sum -c` / `shasum -a 256 -c` **49/49 OK**，
+  manifest 本身两机同 hash。
+- **annotate（只改标签，数字零动）**：`annotate_v2_canonical.py` 在
+  canonical `gate_report` overall PASS 前提下才执行——v2
+  `provenance_generalization_v2.json` 的 `protocol.secondary_model_status`
+  `none`→`canonical_win4070`，新增 `secondary_canonical` 块（28 条判定 +
+  两道闸读数 + canonical provenance/gate 两个 sha）与
+  `reconciliation_v2_canonical` 指针；v2 report 加 canonical 横幅、
+  改写三处「rf/xgb 未跑」状态句、§8 的 provenance 校验和行与 canonical
+  树指针行。随后**重签两个 sidecar** 并复核 v2 目录**全部 sidecar 0 失配**。
+  核验：新旧 provenance 结构化逐叶对比，**唯一改动的既有值是标签本身**，
+  其余全是新增键；report 的**唯一数值变动是 §8 那行 sha**
+  （`46c584b3…`→`75029415…`）。**改前备份**在
+  `logs/rf_canonical_20261104_v2/pre_annotate/`（旧 report / provenance /
+  两 sidecar / `SHA256SUMS`）。**v1 canonical 零覆盖**：v1 树没有文件
+  时间戳落在 2026-11-05。
+- **限制（照实）**：① logreg **未重跑**，logreg 腿仍取既有 v2/v1
+  canonical 读数，故「三模型一致」是**跨批次的合并事实**，不是同一次
+  三模型运行；② 「状态分布逐值相同」是 84 格派生量，**不含** rf/xgb
+  数值与 logreg 相同的任何主张；③ rf 跨机非确定（5 格、最大 0.2 级），
+  m4 stand-in 只作 D5 参照、**不得当 canonical 引用**；④ 名义翻盘
+  2+2 集中在同一个臂且 credible 全 0，不可读成「该臂部分复现」；
+  ⑤ 2 臂 0 OK 格 = 读不出结果，非切分不可行；
+  ⑥ **剂量-响应层尚未用 rf/xgb 重跑**（v2 §7 的下一步），本条只到
+  臂级判定与格级状态。
+- **意义一句**：非 bla 域的「救援不可复现」由 **logreg 单模型**升级为
+  **三模型一致的 canonical 事实**——v2 十四臂在 rf/xgb 下依然是 0 可信
+  翻盘，救援定律的**域边界（bla 内）就此闭合**。
+- **红线**：未 `git commit`、未 push；`experiments/LOG.md` 本条为**例外
+  授权下的纯插入**（既有条目零改动）；既有产物零覆盖（canonical 树、
+  m4stand-in 均为**新路径**，v1 canonical / v2 logreg 树只读）；未碰
+  **H3**（router / risk-coverage 产物未改）；大文件未入库
+  （`results/` 仍 gitignored）。
+- **测试**：`.venv-ci/bin/pytest -q -m "not slow"` **709 passed /
+  8 skipped**、`.venv/bin/pytest -q -m "not slow"` **714 passed /
+  3 skipped**——计数与同批其他条目一致，**含并行批次新增的测试**，
+  本批未新增实验测试（闸与交付工具在 `logs/rf_canonical_20261104_v2/
+  tools/`，按惯例不入库）。
+- **产出**：`results/rescue_law_generalization_v2_canonical/`
+  （交付树：`paired_delta_nonbla_v2.csv`、`cross_domain_replication_v2.csv`、
+  `era_matching_quality_nonbla_v2.csv`、`novelty_census_nonbla_v2.json`、
+  `paired_delta_nonbla_v2.json`、`eval_attestation_v2.json`、
+  `provenance_generalization_v2.json` + 各 `.sha256`；`phase2/` 同套；
+  `gates/` 含 `GATES.md`、`gate_report.json`、`arm_verdicts_rfxgb_canonical.csv`、
+  `drift_*.csv`、`artifact_match_*.csv`；`logs/` + `status/`；`SHA256SUMS`）
+  与 `results/rescue_law_generalization_v2_m4standin/`（12 件 + sidecar）。
+- **commit**：`pending (base 960d3cd)`
+- **产出机器**：**win4070**（canonical 执行：PHASE1/PHASE2/GATES/SHA，
+  host `lessray-JiguangX-Series-GM6AQ7C`）+ **m4air**（m4 stand-in、
+  deliver 复核、annotate、本地核验）。
+
+## 2026-11-05 · 救援格画像（B5，descriptive，非 G 门）：V≥2 阈上 49 格仅 6 翻；6/6 翻盘格 presence ≤0.595、presence ≥0.60 的 21 格 0 翻；Δ>0 20→CI 过零 9→credible 6；4/6 由 presence 塌方主导（m4air）
+
+- **问题（B5 / G4 后续救援规律，纯描述性、不设门）**：v2 已把机制闸
+  `V ≥ 2`（`n_vec_cell ≥ 2`）确立为必要、并给出阈上可信翻盘率 12.2% 的
+  低平台。本步只回答“阈上谁翻谁不翻”：给 49 个门内格逐格画像，找出
+  翻盘格与不翻格的**共性**与**区分特征**。不训练新模型、不新增推断检验、
+  不改任何冻结判据；结论为 descriptive，与 G0'–G5 门判无关。
+- **方法（只读、零重训）**：输入全部既有产物——v2 `dose_response_cells.csv`
+  （69 OK 格 → 49 门内格；锚 69/49/6 与“嵌入通道非恒定”fail-closed）、
+  v2/v1/canonical `cross_domain_replication*.csv`、v1/v2/multi_family era
+  质量表（era 窗与 year TVD 逐臂从冻结 split 表重算并核对，不一致即 abort）、
+  v1/v2/bla split 表、`data/processed/audit_v3` 标签与基因清单；bla 谱系用
+  AMRFinder `allele_name` 按 B4b.2a `classify_functional` 同一内核解析。
+  逐格列：outcome 阶梯、presence/embedding AUROC 与 Δ/CI、家族与谱系 share、
+  era 窗与 year TVD、n_test 与样本量、logreg+rf+xgb 三模型读数（v1 臂取 v1
+  canonical win4070，v2 新臂取 2026-11-05
+  `rescue_law_generalization_v2_canonical` 回放；两表 logreg 在共享行上
+  零漂移，锚 max|Δ|=0）。产物只写 `results/rescue_cell_portrait/`，每个
+  带 `.sha256` sidecar。
+- **headline（descriptive；3-seed mean±std = N/A，秩相关 B=2000 bootstrap
+  区间仅作展示、不作检验）**：
+  - **6/49 可信翻（12.2%，Wilson 95% CI 5.7–24.2%）**：bla **5/23**、
+    非 bla **1/26**。
+  - **presence 侧**：6/6 翻盘格 presence AUROC **≤ 0.595**（中位 0.405，
+    范围 0.087–0.595）；presence ≥0.60 的 **21 格 0 翻**；presence <0.60 的
+    28 格也只有 6 翻（21.4%）——**低 presence 必要但远不充分**。
+  - **区分靠 Δ，不靠单通道绝对水平**：翻盘格 embedding 中位 0.589（最低
+    0.506，1 格 <0.60），不翻格最高 1.000；`presence↔embedding`
+    ρ=−0.038 [−0.27,+0.27]，`embedding↔Δ` ρ=0.614 [+0.42,+0.77]。
+  - **可辨识性阶梯**：Δ>0 **20/49** → CI 过零 **9/49** → credible **6/49**；
+    3 个 CI 过零被排除（1 train_fragile = ertapenem，2 not_reportable =
+    aac(3)-IIe gentamicin、aadA1 amikacin）。翻盘格中位 n_test **210** vs
+    不翻 **83**；`n_test↔ΔCI_lo` ρ=0.345。
+  - **`n_vec_cell` 不区分**：翻盘中位 6.5（2–21） vs 不翻 4.0（2–48）；
+    `n_vec↔Δ` ρ=0.024 [−0.27,+0.31]。
+  - **两通道分解**（恒等式 Δ=(emb−0.5)+(0.5−pres)）：**4/6 presence 主导**、
+    2/6 embedding 主导（SHV×E.coli cefotaxime/ceftazidime，presence
+    0.554/0.595、embedding 0.833/0.922）；均值短板 +0.113 / 超出 +0.162。
+  - **三模型（49/49 格三模型俱全）**：logreg **6** / rf **5** / xgb **3**
+    可信翻；三模型同时翻 **2 格**（CTX-M pip-tazo、SHV E.coli ceftazidime）；
+    logreg 独有 = 唯一非 bla 的 aac(3)-IIe tobramycin；xgb 独有 = CTX-M
+    E.coli ceftazidime；v2 新臂 rf/xgb **0** 可信翻。
+  - **供讨论章的三联（全部事后描述、仅 6 个正例，不得当预注册条件）**：
+    机制闸（V≥2，已有确定证明）→ presence 侧闸（≤0.60）→ 可辨识性闸
+    （效应方向 + CI 过零 + 可报告性）。
+- **commit**：`pending (base 960d3cd)`（本步不 commit/push）。
+- **产出机器**：m4air（本机，纯 CPU 描述性统计）。
+- **产物**：`results/rescue_cell_portrait/`（`report.md`、
+  `cells_annotated.csv` 49×68、`bucket_stats.csv` 13 分区 ×69 行、
+  `portrait_stats.json`、`fig_rescue_cell_portrait.png`、`provenance.json`，
+  各带 `.sha256`）；脚本 `experiments/rescue_cell_portrait.py`；测试
+  `tests/test_rescue_cell_portrait.py`（3 条、subprocess-only：self-check
+  双 hash seed 一致、重复可复现、out-dir 越界拒绝）。
+- **门禁**：`.venv-ci/bin/ruff check scripts experiments tests` 绿；
+  `.venv-ci/bin/pytest -q -m "not slow"` **709 passed / 8 skipped /
+  1 deselected**；`.venv/bin/pytest -q -m "not slow"` **714 passed /
+  3 skipped / 1 deselected**。
+
+## 2026-11-05 · B4b.2c SHV/CTX-M 新轴盲态预注册确认收口：SHV 仅谱系侧 **SIGNAL**（presence 侧 FAIL_NULL）、CTX-M presence 侧支撑命中；外推等级 **L_PARTIAL_B**——谱系律部分普适、剂量侧仍仅 TEM（m4air）
+
+- **问题（B4b 系列 / G4 后续救援规律）**：B4b.2a 谱系目录与 B4b.2b
+  TEM 确认给出「家族新颖性开空间、等位谱系决定兑现位置」，但谱系一侧能否
+  跨家族普适、presence 剂量侧是否同样普适均未验。本条按 2026-11-05 冻结
+  计划对 **SHV（复现臂，决定 L_FAMILY 是否成立）** 与 **CTX-M（第三家族
+  支撑臂）** 做新轴盲态确认：轴 A=`presence_margin`（SHV primary_gate、
+  CTX-M supporting_gate），轴 B=SHV 功能类 one-hot、轴 B′=CTX-M 群结构
+  （预注册降级 `in_verdict=False`），H3 `mean_n_mut` 仅作对照不进门；
+  rf/xgb 未跑、判定以 canonical logreg 为准。
+- **方法（预注册，冻结在先）**：计划
+  `results/prereg_confirm/prereg_shv_ctxm_newaxis.md`（sha256
+  `5317a4e851d8b5307bc3883725b6591ccc1df293531dac305e280c4339576e94`）
+  **2026-11-05 冻结**（plan-only，冻结时未揭盲任何新确认结果）；本次唯一
+  改动 = 按计划自身允许的修订①，**确认跑之前**把 `PENDING_CODE_SHA256`
+  回填为当轮脚本实值
+  `d7a49bdfb49175c49883bd3e2264a378a57df9b3d92acee3cbec32a00885bfdf`
+  （`experiments/rescue_shv_ctxm_newaxis_eval.py`，路径按计划预定不变；
+  确认跑后计划与脚本零改动）。数据面 = `family_era_matched_shv` /
+  `family_era_matched` × `status==OK` × `model==logreg`（canonical）×
+  **确认半 `half==1`**（`sha256(genome_id)` 末字节 % 2，B4-1/B4-2 同公式）
+  = **SHV 1067 行 / 470 基因组 / 9 格**、**CTX-M 644 行 / 199 基因组 /
+  7 格**（全 E. coli）；结局 = 格内去均值 `rescue_contrib`，估计 =
+  **格内去均值 OLS**，推断 = **格内分层 bootstrap B=10,000、seed=42**、
+  95% CI、**双侧** SIGNAL/FAIL_NULL。SHV 功能类优先级
+  IRT > ESBL > other > broad_spectrum（基线 `broad_spectrum`，`none` =
+  无有标签 SHV 等位，谱系编码直接 import B4b.2a `classify_functional`；
+  IRT n_genomes<10 → `degenerate_small_n` 预注册降权）；CTX-M 群结构 =
+  四原型（CTX-M-1/2/8/9）无空位相似度 ≥0.50 取 argmax、否则 `unassigned`，
+  基线 CTX-M-1，`gate_role=descriptive_downgraded_at_prereg`、
+  `in_verdict=False`。**fail-closed 22/22 锚全 PASS** 后才揭盲：B4-2 同款
+  headline 8 锚（family 24/10、era 7/2、shv 9、tem 9、pip-tazo
+  0.145/0.959）+ SHV 9 格 `mean(rescue_contrib)`==存储 `delta_auroc`
+  （tol 1e-6，实算 max|diff|=1.110e-16）+ 重算 pairwise 贡献==
+  `rescue_contrib`（tol 1e-9，1.110e-16）+ CTX-M 7 格同款（5.551e-17 /
+  1.110e-16）+ 两臂 half 列逐行一致 + 谱系编码非空（SHV 9273 基因组、
+  CTX-M 8323；无映射→`none`，行不剔除）+ 两臂 half1 行数>0 +
+  presence 分数 NaN=0。多重比较**不做校正**（计划 §3.2.3，解读须带）。
+- **headline（canonical logreg × half1；3-seed mean±std = N/A，单模型面 +
+  bootstrap CI 主口径）**：
+  - **SHV H1 轴 A `presence_margin`：FAIL_NULL（na）**——
+    **β=−0.1414 [−0.4592,+0.1563]**（n=1067、B=10,000、seed=42），
+    Spearman **ρ=−0.052**（p=0.0927）、形态=`no_clear_dose_response`；
+    轴不退化（IQR=0.2300、非零占比=1.000）——**presence 剂量侧未复现**，
+    谱系律的剂量侧仍仅 TEM 确认。
+  - **SHV H2 轴 B 功能类 one-hot：SIGNAL，方向 positive**，驱动类
+    **['none']**（合格类 3/4）：`none` **+0.1957 [+0.1459,+0.2408]**
+    （n_genomes=33、n_rows=79、类内 mean rescue −0.0420）；
+    `IRT` +0.4088 [+0.3698,+0.4464] 但 **n_genomes=2 → `degenerate_small_n`
+    （CI 解读降权、不计入联合否证、不得作驱动类）**；ESBL
+    +0.0167 [−0.0259,+0.0597]、`other` −0.1309 [−0.3393,+0.0791] 均含 0；
+    基线 `broad_spectrum` n_genomes=369、类内 mean rescue −0.2198。
+    **照实注记：驱动类是 `none`（无有标签 SHV 等位，含裸家族调用与未映射），
+    不是 IRT/ESBL 功能改变类**——谱系侧方向成立，但功能类解释力有限。
+  - **CTX-M H1′ 轴 A（supporting_gate）：SIGNAL，方向 positive**——
+    **β=+0.8599 [+0.2138,+1.5077]**（n=644），ρ=+0.164（p=2.88e-05）、
+    形态=`inconclusive`；H2′ 轴 B′ **SIGNAL（descriptive，预注册降级，
+    不进 verdict）**：CTX-M-9 +0.3393 [+0.2739,+0.4029]（n_genomes=66）；
+    CTX-M-8 half1 n_genomes=0、CTX-M-2 n=1、`unassigned` n=0 → degenerate；
+    **CTX-M 全 ESBL、无功能分级，群结构不得读成谱系确认**。
+  - **H3 `mean_n_mut` 对照（不进门）**：SHV **FAIL_OPPOSITE**
+    β=−0.0566 [−0.0733,−0.0403]（median=1.0、零值占比 32.6%、n=988）；
+    CTX-M **FAIL_OPPOSITE** β=−0.0057 [−0.0068,−0.0047]（median=60、
+    零值占比 0.0%、n=618）。
+  - **臂级总判定**：SHV **SIGNAL**（`signal_axes=B_shv_lineage_onehot`，
+    退化轴 none）；CTX-M **SIGNAL**（`signal_axes=A_presence_margin`，仅
+    支撑门；B′ 不进判定）。
+  - **外推等级（计划 §3.4 冻结）：L_PARTIAL_B**（仅 B（功能类谱系侧）
+    SIGNAL）——**L_FAMILY 不成立**；SHV A FAIL_NULL ⇒ presence 剂量侧仍仅
+    TEM，谱系律只到「功能类谱系侧跨家族部分普适」。
+- **偏差清单：0 条（15 项逐条对照照列）**
+  （`shv_ctxm_newaxis_deviations.md`，脚本在确认跑后自动生成、判定文本
+  未人工改写）。两处**实现口径说明**如实保留、均**非判据改动**：① 哈希
+  回填属计划自身允许的修订①；② 类样本量同列 `n_genomes`（half1 去重
+  基因组数）与 `n_rows`（格×基因组行数），计划原文只写 `n_genomes`；
+  §7 动机注（非判据）的 SHV 分级计数与判定执行侧有 426 行裸家族调用/
+  未入标签差额，已在清单第 10 项说明。
+- **预注册纪律记录**：冻结时点 2026-11-05（假设/判据/排除/数据面/
+  bootstrap 推断设计落盘后未改）→ 修订1 于**确认跑之前**仅回填脚本哈希
+  → 定稿门：`--self-check` OK（subprocess 双 `PYTHONHASHSEED`）、
+  `--dry-run --n-boot 200` 端到端 8 产物 + 8 sidecar、ruff
+  （E4,E7,E9,F / line-length 100）在 `.venv` 与 `.venv-ci` 均
+  `All checks passed!`、`tests/test_rescue_shv_ctxm_newaxis.py` 两环境各
+  **2 passed**、`--mode preflight` 结构门 **22/22**、CI 层
+  `.venv-ci/bin/pytest -q -m "not slow"` **709 passed / 8 skipped /
+  1 deselected**、`.venv/bin/pytest -q -m "not slow"` **714 passed /
+  3 skipped / 1 deselected**
+  → 再跑 `--mode confirm`（**唯一一次真实揭盲，20.8s**）。**揭盲时序**：
+  half1 结局-轴关联在此前从未被分析；**揭盲后判据零改动，计划与脚本在
+  确认跑后不再修改**。产物八件全部新建并带 sha256 sidecar（前缀
+  `shv_ctxm_newaxis_`：confirmation_fits / class_effects / arm_verdict /
+  extrapolation / per_genome / report / deviations / provenance），
+  `shasum -c` 逐件 OK；**既有产物零覆盖**（B4b.2b/B4-2 与 11 个输入
+  文件 sha256 未变，见 provenance）。
+- **限制（照实）**：① **cell-level 非独立**（与 B/B2/B3/B4-1/B4-2 同 OK
+  格）、**genome-level resample 确认**（SHV 与 B4-2 同 half1 面、不同轴；
+  CTX-M 与 B2/B3 cell-level 面同格）——**不外推为跨实验独立复现**；
+  ② **SHV 臂物种结构 K. pneumoniae 主导**（CTX-M 全 E. coli），格内去均值
+  只吸收格级差异、不吸收物种级异质性，跨家族比较须带此注记；③
+  `presence_margin` 只依赖 in-run presence 分数（不含测试标签，但该分数
+  由同一冻结协议拟合）；④ SHV B 驱动类为 `none` 且 IRT 小样本降权，
+  **禁止只报显著小类**；CTX-M 无功能分级，群结构全链标 descriptive，
+  **不得写成确认轴**；⑤ rf/xgb 未跑、判定以 canonical logreg 为准；
+  ⑥ 不做多重比较校正、H2/H2′ 解读须带此声明；⑦ 不做等位功能→表型因果、
+  不外推为超家族普适。
+- **意义一句**：**谱系律由「TEM 单家族确认」升级为「功能类谱系侧跨家族
+  部分普适」，但 presence 剂量侧仍仅 TEM**——SHV 复现出 B 轴正向类效应、
+  A 轴 FAIL_NULL，CTX-M 只在支撑的 presence 侧命中且方向为正（与 TEM
+  相反），故 `L_FAMILY` 不成立、照实落 **L_PARTIAL_B**。
+- **红线**：未 `git commit`、未 push；未 ssh 远端；未动
+  `test_ci_hygiene.py` 白名单；既有产物零覆盖；CTX-M 群结构未伪装成
+  确认轴；大文件未入库。
+- **headline 数字**：见上（β + 格内分层 bootstrap 95% CI，B=10,000、
+  seed=42）；**3-seed mean ± std = N/A**（单 canonical 模型面的
+  per-genome 回归，非 3-seed 模型指标）。
+- **commit**：`pending (base 960d3cd)`
+- **产出机器署名**：m4air（本机执行：计划冻结、确认跑、两层测试与 ruff）。
+
+## 2026-11-05 · H3 部署回放补 risk-coverage 曲线 + A4.1 路由 operating point 菜单（descriptive，非 G 门）：k=7 / 45.7% 覆盖时 7/7 格 CI 全正、0 回退、中位 +0.270、净 TP +24；全开 −0.042 / 8 回退；OOF 选格 ρ=−0.107 无排序力（m4air）
+
+- **问题（H3「新颖是必要非充分」的部署面补全；非 G 门、不改判据）**：A4.1 路由现状是
+  「逐行 novelty 门 + 全格开路由」；问把路由改成**逐 (药 × 模型) 格的开关**后：
+  ① 收益-风险随覆盖怎么变（risk-coverage 曲线）？② 是否存在覆盖/回退都可接受的
+  operating point？③ A4.1 自己的训练侧 OOF 证据能否替代事后选格？全部 descriptive，
+  方法 of record 仍是 A4.1（fusion_08，zs 否决路由），本产物不产生也不改写
+  canonical 的 family 7/10、random 51 格、time 39 格读数。
+- **方法（冻结回放上的二次分析，零重训、零重打分）**：
+  - 输入 `results/router_deployment/`（run 2026-11-03，回放脚本 sha256 `37cd0863…`）。
+    单位 = **model-cell**：early_warning 回放 33 格（11 药 × 3 模型），其中
+    **18 格有路由 AUROC**（6 药 × 3 模型；15 `OK` + 3 `DEFAULT_NO_OOF`），
+    其余 15 格 `UNAVAILABLE_CLASS_COUNTS` 无分数、不进曲线。
+  - 主轴 = **有 AST 真值的行**：4,146 行（逐格 44–295）；路由处理 7,056 行，
+    被 novelty 门推上嵌入臂 6,598 行；基因组 392（train 1,223 / test 392，
+    嵌入覆盖 392/392）。
+  - 三条 score 并列：`route_delta_replay`（事后 Δ，oracle-like 上界）、
+    `emb_delta_replay`（事后）、`oof_lead_exante`（A4.1 训练侧 OOF 判据，可部署）。
+    `DEFAULT_NO_OOF` 3 格（meropenem × 3 模型）在 OOF 曲线任何 τ 都选不到
+    （`n_cells_unselectable` 列；与 canonical 侧 time 3 / family 6 / 全表 12 的覆盖缺口同源）。
+  - 逐格风险 = 回放自带 genome_id grouped paired bootstrap 95% CI 是否整段在 0 下；
+    行级收益 = **同容量 10% 预算**下 `Σ(route_q_TP − presence_q_TP)`（两臂逐格容量相等，
+    脚本 fail-closed 校验，故恒等于净少报 FP 数）。
+  - 档位 T1–T4 = 有真值行覆盖率 20/40/60/100% 的最小达标 rank；knee 规则 =
+    **最大 ON 集且每格 CI 正、零显著回退**（role 由 rank 动态判定）。事后与可部署
+    两套选格各出 4 档，共 8 个 operating point。
+- **headline（m4air 本地代跑；逐格 Δ 单位 = AUROC）**：
+  - **曲线形状**：均值口径「早陡后平」——前 7 格吃掉几乎全部正收益，之后 54.3% 的
+    覆盖只把均值从 +0.340 稀释到 −0.008；中位口径是「k=3–7 平台 +0.270~+0.473 →
+    线性衰减 → k=16–18 尾部塌陷」。尾部三格为全场最差：cefotaxime/logreg −0.651、
+    ceftazidime/logreg −0.519、aztreonam/logreg −0.274。
+  - **推荐 operating point = T2（k=7）**：覆盖 **1,896/4,146 行 = 45.7%**、7/18 格，
+    **7 格 CI 全正、0 格显著回退**，中位 **+0.270**、均值 +0.340、净 TP **+24**。
+    它是唯一「最大覆盖 ∧ 每格 CI 全正 ∧ 零显著回退」的点：k=8 起出现非全正格、
+    k=9 起出现显著回退格。T1（k=4、26.7%）中位更高（+0.445）但净 TP 只有 +2；
+    T3（k=11、64.8%）净 TP 同为 +24 但多背 2 格显著回退；T4 全开（k=18）中位
+    **−0.042**、**8 格显著回退**、净 TP +2。
+  - **选格成本（本产物最重要的一条）**：T2 的 7 格是**事后**选的。同样覆盖目标下，
+    用可部署 OOF 证据选格（ex-ante T2，k=10、46.7% 覆盖、3 格不可选）只有中位
+    **−0.067**、**5 格显著回退**、净 TP +15；OOF lead 与实测 Δ 的
+    **Spearman ρ = −0.107（n=15，p=0.70）**，事后 top-7 与 OOF top-7 只重合 **1/7**。
+    可部署证据在这 18 格上**没有排序力**。
+  - **逐模型终值（k=18）**：logreg 6 格中位 −0.274、2 正 / 4 回退、净 TP −19
+    （**复现 `deploy_report.md` 的 −0.2736 / 4 回退**）；rf 中位 +0.092、3/2、+13；
+    xgb 中位 −0.022、2/2、+8。行级净 TP 集中在 ceftazidime 两格（rf +14 / xgb +8；
+    同格 logreg −13），故「中位最高档」≠「行级收益最大档」。
+- **判定/用法（写死在报告里）**：菜单是「**上限清单 + 选格成本**」，不是可直接部署的
+  默认值。可用前提是目标域 pilot 上做**逐格单臂对比**（B4a 型：embedding vs presence，
+  paired grouped bootstrap）再选格；没有该证据就退回 A4.1 fail-closed 现状（全格开）。
+  且 T2 的「40% 覆盖目标」是档位定义，实际覆盖 45.7%，报告中按「同时满足覆盖目标与
+  knee 规则」表述。
+- **引用纪律（报告头部与 §1 已固定）**：canonical 终值按 fail-closed 口径
+  **family 救援 7/10**（CI 过零口径 10/10 并列披露）；random 51 格、time 39 格的显著
+  回退均为 **0**；`DEFAULT_NO_OOF` 缺口 time 3 / family 6 / 全表 12 只披露、不作
+  「无回退」的正面证据；全部数字是 **m4 本地代跑**，rf 对 win4070 canonical 含
+  **5.97e-3 跨机漂移**（`pending_canonical_win4070`），引用必须带这两条注记。
+- **产出**：`results/risk_coverage/`（`report.md` / `curve_data.csv` / `operating_points.csv` /
+  `provenance.json` + 2 PNG 与图 sidecar，逐文件 `.sha256`）；代码
+  `experiments/risk_coverage_menu.py`（纯 stdlib 核心，pandas/matplotlib 懒加载）；
+  测试 `tests/test_risk_coverage.py`（subprocess：self-check×2 hash seed、dry-run 4 产物
+  +sidecar 与列名、`--no-figures` 不产 PNG、有 matplotlib 时 PNG+sidecar）。
+  测试：`.venv-ci` 709 passed / 8 skipped（`-m "not slow"`，含本测试 2 passed / 1 skipped，
+  matplotlib 缺失走 skip）；`.venv` 714 passed / 3 skipped（本测试 3 passed）；ruff 全绿。
+- **红线**：未 git commit/push；未改 `tests/test_ci_hygiene.py`；未覆盖既有产物
+  （只写新目录 `results/risk_coverage/`）；不改 A4.1 判据、不重训/重打分；大文件不入库。
+- **commit**：pending（base 960d3cd）　**产出机器**：m4air
+
+## 2026-11-04 · 【事故与修复】pre-push 钩子 GIT_DIR 泄漏 → 夹具里的 autopilot 把 5 个假数据提交写进推送 worktree 并推上 main；远端已 force 恢复 960d3cd，根因在测试 env 端口封堵（m4air）
+
+- **问题（工程事故记录；非实验、非 G 门）**：23:31–23:45 期间 5 个
+  `docs: G4 five-tier FINAL table` 提交落进**推送用的临时 worktree**，内容为 pytest 夹具
+  假数据，并随同一轮 push 到达 GitHub `main`；远端随即 force 恢复。本条记录时间线、
+  根因链、修复与影响面。
+- **时间线（2026-11-04 本机时钟）**：
+  - 23:31–23:45：一次常规 `git push` 期间，5 个
+    `docs: G4 five-tier FINAL table (m3max dual-worker autopilot harvest)` 提交以约
+    3.5 分钟间隔（= autopilot 循环节奏）落进推送 worktree，并被同一轮 push 带上远端
+    `main`。
+  - 内容查证：`experiments/g4_tiers_summary.md` 是测试夹具的假五档总表、
+    `experiments/LOG.md` 是夹具 header + `2026-11-04 · G4 五档收官（test fixture）` 条目
+    ——即 `tests/test_queue_reliability.py` 的夹具文本，**不是任何真实实验产物**。
+  - 处置：远端 `main` force 恢复为 **960d3cd**（`feat: closing batch: non-bla 14 arms +
+    dose-response …`），脏提交从远端抹除；那两个文件在主仓从未被这些提交触碰。
+- **根因链（四环，缺一环都不成立）**：
+  1. `git push` 触发本地 pre-push 钩子，钩子进程环境被注入 `GIT_DIR`（指向推送用临时
+     worktree）；
+  2. 钩子里的 `pytest` 经 `queue_env()`（= `os.environ.copy()`）把这套 `GIT_*` 原样继承
+     进子进程；`tests/test_queue_reliability.py` 与 `tests/test_worker_m3_time.py` 同款
+     env 构建，暴露面相同；
+  3. 其中 autopilot 用例用 `Popen(start_new_session=True)` 起**真** `m3_autopilot.sh`
+     在 pytest 临时夹具 repo 里跑；夹具 repo **没有 `.git`**，而 env 带着 `GIT_DIR` →
+     harvest 段 `git add experiments/g4_tiers_summary.md experiments/LOG.md` + `git commit`
+     全部命中**外部真实仓库**（推送 worktree）而不是夹具 repo；
+  4. autopilot 是循环守护（约 3.5 分钟一轮），泄漏进程持续 harvest，于是 5 个提交；
+     `start_new_session=True` 让子进程脱离 pytest 的进程组，pytest 结束后仍在跑。
+- **修复（测试侧封堵 + 行为级回归）**：
+  - `tests/test_queue_reliability.py`、`tests/test_worker_m3_time.py`：新增
+    `GIT_ENV_VARS`（`GIT_DIR` / `GIT_WORK_TREE` / `GIT_INDEX_FILE` /
+    `GIT_OBJECT_DIRECTORY` / `GIT_PREFIX` / `GIT_INTERNAL_SUPERPARAMS`），`queue_env()`
+    在**最后**（`env.update(extra)` 之后）逐个 `pop`——连调用方显式传入的也覆盖，夹具
+    子进程永远看不到外部仓库的 GIT 定位。两文件所有 `subprocess.run` / `Popen` 均经该
+    函数取 env（grep `os.environ` 确认无旁路）。
+  - 新增回归 `tests/test_queue_reliability.py::test_harvest_git_env_cannot_escape_to_external_repo`：
+    造外部哨兵仓库（`git init` + 一次提交 + 干净 status，且刻意含同构的
+    `experiments/g4_tiers_summary.md`、`experiments/LOG.md`），同时从**进程环境**与
+    `queue_env(extra)` **两条路径**注入 `GIT_DIR`/`GIT_WORK_TREE`/`GIT_INDEX_FILE` 指向
+    哨兵，再按既有 harvest 用例同款夹具条件真跑一次 `m3_autopilot.sh`；断言哨兵
+    `git status --porcelain` 为空、`git diff --cached` 干净、`HEAD` 未变、哨兵 LOG
+    逐字节未改、harvest 的 `base` 只能是 `unknown`（不泄漏外部 commit hash）、夹具 repo
+    下没有凭空出现 `.git`；并先断言夹具条件确实走到了 harvest（非空跑，fail-closed）。
+    反向验证：临时去掉清洗两行后该用例立即变红（`base` 读成哨兵 HEAD 短 hash），
+    恢复后转绿。
+- **影响面**：无数据损失；无真实产物污染（`results/`、`data/`、`experiments/` 的真实产物
+  未被这些提交触碰，被写坏的只有推送 worktree 里的夹具文本）；远端 `main` 已恢复
+  960d3cd；主仓历史未被改写，脏提交从未进入主仓，故 **CI 无需重跑**。
+- **验证（三层，pytest 两层全绿）**：第 1 层 `.venv-ci/bin/pytest -q -m "not slow"`
+  **702 passed / 7 skipped / 1 deselected**；第 2 层 `.venv/bin/pytest -q -m "not slow"`
+  **706 passed / 3 skipped / 1 deselected**（本轮各 +1 = 新增回归）；
+  `ruff check tests/test_queue_reliability.py tests/test_worker_m3_time.py` 全绿。
+  备注（如实）：修复前后 `ruff check scripts experiments tests` 均为 All checks passed，
+  但本条目写入时刻仓库里另有**他人并发新增**的未跟踪脚本
+  `experiments/rescue_shv_ctxm_newaxis_eval.py`（00:05 落地，4×F541）会让该整仓命令
+  转红——与本修复无关，按红线未代改。
+- **红线**：未 `git commit`、未 push（本条 LOG 写入为任务例外授权，**纯插入、未删改任何
+  既有行**）；未改 `tests/test_ci_hygiene.py` 白名单；既有产物零覆盖；无大文件入库。
+- **headline 数字**：N/A（工程事故与防线记录，无模型指标、无 bootstrap）。
+- **commit**：pending (base 960d3cd)。
+- **产出机器署名**：m4air（M4 Air 本机：事故发现、根因定位、修复、回归测试与本文）。
+
+## 2026-11-04 · gyrA 位点级新颖性（fq 域）：预注册冻结后揭盲 → 两条新颖性臂空轴不可估（carriers=0），presence 基线 macro 0.9805 可读（m3max）
+
+- **问题（H 线「新颖性」细化到 gyrA 位点级；非 G 门）**：在 fq（氟喹诺酮）域内把 gyrA
+  突变拆成 ① novel-site（训练半未见的位置，例：训练只见 83/87，测试出现 81）与
+  ② novel-substitution-at-seen-site（位置见过、该替换没见过，例：S83V）。问两者相对
+  presence-only 是否提供**额外**可分信号：H1 = C−A（presence+novel-site 计数）主判定、
+  H2 = B−A（presence+已见位点的新替换）次判定、H3 = 新颖计数 vs log2 MIC 秩相关（描述性）。
+- **方法（预注册 + 盲态两半 + fail-closed，全部跑前冻结）**：
+  - 计划 `results/gyra_site_novelty/prereg_gyra_site_novelty.md`（plan↔code sha 绑定，
+    sha256 `82da5c8b…`）；脚本 `experiments/gyra_site_novelty_eval.py`（sha256 `57927aa7…`）。
+    冻结后共 4 条修订全部记录在案：2 条冻结前普查数字勘误（4,745/3,506 → 4,582/2,867；
+    两半 9 种 → half0 9 种、half1 8 种）+ 2 条跑前实现修订（删除未实现的 `--mode census`；
+    图为 PNG 补 sidecar），均不动假设/特征/模型/判定门。
+  - 标签面 `labels_fq_extractable_genome_drug.csv`：6,934 行 / 4,613 基因组（R 5,233 /
+    S 1,701）；gyrA 去重后 4,582 行 / 2,867 基因组、9 种替换、位置 {83, 87}。
+  - 两半 `sha256(genome_id)[-1] % 2`：half0=CONFIRM/FIT（3,443 行 / 2,277 基因组；
+    fit 面去掉 preview 后 2,632 行）、half1=HOLD 判定面（3,491 行 / 2,336 基因组）。
+  - 参考词表 V1 = CONFIRM 半（主判定）、V2 = CONFIRM ∩ `sha%8==0`（敏感性）。臂
+    A=presence-only、B=+`n_novel_subst_seen_site`、C=+`n_novel_site`、
+    D=+`n_gyrA_mut`（负荷）、E=+`n_seen_subst`。logreg 3-seed canonical、rf 描述性、
+    xgb **未跑**（执行机无 xgboost）。cell-macro AUROC + genome-level grouped paired
+    bootstrap B=10,000（seed 42，valid 9,921/10,000）。可估性门：HOLD carrier ≥20 **且**
+    fit 非零占比 ≥5%，否则 `FAIL_NULL_DEGENERATE`（空轴，与「CI 含 0 的统计 null」严格分开）。
+- **headline（m3max）**：
+  - **H1/H2 = FAIL_NULL_DEGENERATE（空轴，不是 null）**：novel-site 在 HOLD 半的 carrier
+    基因组 = **0**、novel-substitution = **0**，V1/V2 × fq/global 四组配置全部如此。
+    原因是语料 gyrA 调用 catalog 限定（AMRFinder POINTX）：可提取标签面只出现 83/87，
+    参考半必含这两个位置；唯一参考外位点 81（G81D）的基因组全不在该面（宽松面才有
+    3 个 hold 基因组）。**不称「无耐药信号」、不称「presence 淹没」、不外推。**
+  - 空轴下的 Δ（数值零，不可解释为效应）：V1 fq C−A Δ=−2.76e-06
+    CI[−9.87e-06,+2.44e-06]；V1 global −7.42e-06 CI[−2.08e-05,+1.04e-07]；
+    V2 global B−A +1.92e-04 CI[−9.26e-05,+7.72e-04]，仍判空轴。
+  - **presence 基线（HOLD 半，logreg，6 格）macro AUROC = 0.9805**（rf 0.9710），
+    与父任务转述的 fq「0.91–0.98」相符；同仓 rescue v2 的 fq 臂只有 2 个可估格
+    （E. coli cipro 0.723 / levo 0.333，era-matched 单基因救援），口径不同、并列不等同。
+  - **描述性对照 D−A（突变负荷）= +0.0045 CI[+0.00024,+0.0141]**（V1 fq）、
+    V1 global +0.0052 CI[+0.00090,+0.0130]；E−A 与 D−A 同值（本面所有替换都是已见替换，
+    n_seen_subst ≡ n_gyrA_mut）。C−D「新颖性超出负荷」在 C 列恒 0 时无定义域。
+  - **剂量-形式**：预注册 novel 计数 vs log2 MIC 共 56 行全部 `NOT_ESTIMABLE_SPARSE`
+    （carrier ≤1）；非预注册对照 `n_gyrA_mut` vs MIC（V1 hold）pooled ρ=+0.456
+    （n=2,289，carriers 1,010），格内 0.34–0.73（描述性，不入判定）。
+- **判定**：主判定不可估（空轴）；presence 面本身很强（0.98）。**位点级新颖性轴在本
+  语料无法检验**——要做得从 assembly 重新比对 gyrA CDS 自行 call 变异，不能拿 catalog
+  限定调用当序列级新颖性。
+- **产出**：`results/gyra_site_novelty/`（report / deviations / provenance + 8 CSV/JSON
+  + 2 PNG，逐文件 `.sha256`）；代码 `experiments/gyra_site_novelty_eval.py`；测试
+  `tests/test_gyra_site_novelty.py`（subprocess：self-check×2 hash seed、dry-run 11 产物
+  +sidecar、plan↔code sha 失配拒跑）；跑日志 `logs/gyra_site_novelty_m3.log`。测试
+  `.venv-ci` 701 passed / 7 skipped、`.venv` 705 passed / 3 skipped（`-m "not slow"`），
+  ruff 全绿。
+- **红线**：未 git commit/push；未改 `tests/test_ci_hygiene.py` 白名单；未覆盖既有产物；
+  B/C 空轴与统计 null 分开表述；未写「pLM 全面胜出」「所有切分都基线更强」。
+- **commit**：pending（base ee46102）　**产出机器**：m3max（本机 hostname 未设置，报告
+  署名 localhost→m3max）。
+
 ## 2026-11-04 · H2/H3 canonical 对账收口：H2 一次跑成、判据零翻转（仅 rf 2 格 8 个数值移动）；H3 三次全 fail-closed、logreg basin 互斥，v1「三次 drift 闸全过」判读被推翻（m4air + win4070）
 
 - **问题（H2 泛化 v1 / H3 部署回放 / G4 后续救援规律）**：2026-11-02/03 H 线条两轨的

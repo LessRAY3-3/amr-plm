@@ -1,0 +1,17 @@
+[v2-eval] delegating to rescue_law_generalization_eval.py for 14 arm(s): ['sul_dfr_era_matched_dfra1', 'sul_dfr_era_matched_dfra17', 'sul_dfr_era_matched_dfra5', 'sul_dfr_era_matched_sul3', 'amg_era_matched_aac-3-iid', 'amg_era_matched_aac-6-ib', 'amg_era_matched_aac-6-ib-cr5', 'amg_era_matched_aada1', 'amg_era_matched_aada2', 'amg_era_matched_aada5', 'amg_era_matched_ant-2-ia', 'fq_era_matched_aac-6-ib-cr5', 'fq_era_matched_oqxa', 'fq_era_matched_qnra1']
+wrote 168 paired-delta rows to /home/lessray/amr-plm/results/rescue_law_generalization_v2_canonical/phase2/paired_delta_nonbla_v2.csv
+arm sul_dfr_era_matched_dfra1: 0 OK / 0 flips / 0 credible -> not_replicated
+arm sul_dfr_era_matched_dfra17: 0 OK / 0 flips / 0 credible -> not_replicated
+arm sul_dfr_era_matched_dfra5: 0 OK / 0 flips / 0 credible -> not_replicated
+arm sul_dfr_era_matched_sul3: 0 OK / 0 flips / 0 credible -> not_replicated
+arm amg_era_matched_aac-3-iid: 0 OK / 0 flips / 0 credible -> not_replicated
+arm amg_era_matched_aac-6-ib: 0 OK / 0 flips / 0 credible -> not_replicated
+arm amg_era_matched_aac-6-ib-cr5: 0 OK / 0 flips / 0 credible -> not_replicated
+arm amg_era_matched_aada1: 0 OK / 0 flips / 0 credible -> not_replicated
+arm amg_era_matched_aada2: 0 OK / 0 flips / 0 credible -> not_replicated
+arm amg_era_matched_aada5: 0 OK / 0 flips / 0 credible -> not_replicated
+arm amg_era_matched_ant-2-ia: 0 OK / 0 flips / 0 credible -> not_replicated
+arm fq_era_matched_aac-6-ib-cr5: 0 OK / 0 flips / 0 credible -> not_replicated
+arm fq_era_matched_oqxa: 0 OK / 0 flips / 0 credible -> not_replicated
+arm fq_era_matched_qnra1: 0 OK / 0 flips / 0 credible -> not_replicated
+[v2-eval] attestation -> /home/lessray/amr-plm/results/rescue_law_generalization_v2_canonical/phase2/eval_attestation_v2.json
