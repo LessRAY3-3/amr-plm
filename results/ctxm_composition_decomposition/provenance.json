@@ -1,0 +1,252 @@
+{
+  "generated_by": "experiments/ctxm_composition_decomposition.py",
+  "generated_at": "2026-11-05T10:59:17+08:00",
+  "run_date": "2026-11-05",
+  "mode": "real",
+  "positioning": "descriptive supplement to results/ctxm_axis_semantics; no new model, no preregistered criterion, no stored verdict rewritten",
+  "interpretation": "descriptive; no new model, no preregistered criterion changed, no stored verdict rewritten",
+  "parameters": {
+    "family_keys": [
+      "ctxm",
+      "shv",
+      "tem"
+    ],
+    "bucket_keys": [
+      "drug",
+      "lineage_stratum"
+    ],
+    "small_n_threshold": 10,
+    "top_k": 5,
+    "anchor_beta_tol": 0.001,
+    "anchor_share_tol": 0.001,
+    "share_sum_tol": 1e-06,
+    "crosscheck_tol": 0.02,
+    "demeaning": "presence_margin 与 rescue_contrib 各自按 cell 去均值",
+    "share_definition": "bucket_numerator = Σ_i x_r·y_r；share_of_numerator_pct = 100·bucket_numerator/num_total（带符号）",
+    "between_definition": "bucket_between_part = n·x̄_r·ȳ_r；between_part_share_pct = 100·bucket_between_part/num_total",
+    "margin_end_rule": "mean_presence_margin >= 0 → high_presence，否则 low_presence"
+  },
+  "anchors": [
+    {
+      "family": "ctxm",
+      "metric": "n_rows",
+      "expected": 644,
+      "observed": 644,
+      "tol": 0.0,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "ctxm",
+      "metric": "n_genomes",
+      "expected": 199,
+      "observed": 199,
+      "tol": 0.0,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "ctxm",
+      "metric": "n_cells",
+      "expected": 7,
+      "observed": 7,
+      "tol": 0.0,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "ctxm",
+      "metric": "beta_total",
+      "expected": 0.8599282315083775,
+      "observed": 0.859924856174662,
+      "tol": 0.001,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "ctxm",
+      "metric": "between_block_share",
+      "expected": 1.5096364239728057,
+      "observed": 1.509639815427063,
+      "tol": 0.001,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "shv",
+      "metric": "n_rows",
+      "expected": 1067,
+      "observed": 1067,
+      "tol": 0.0,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "shv",
+      "metric": "n_genomes",
+      "expected": 470,
+      "observed": 470,
+      "tol": 0.0,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "shv",
+      "metric": "n_cells",
+      "expected": 9,
+      "observed": 9,
+      "tol": 0.0,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "shv",
+      "metric": "beta_total",
+      "expected": -0.1413675428490137,
+      "observed": -0.14136755400588527,
+      "tol": 0.001,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "shv",
+      "metric": "between_block_share",
+      "expected": 0.6914136304467084,
+      "observed": 0.9060222744347957,
+      "tol": 0.001,
+      "checked": false,
+      "pass": null
+    },
+    {
+      "family": "tem",
+      "metric": "n_rows",
+      "expected": 5198,
+      "observed": 5198,
+      "tol": 0.0,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "tem",
+      "metric": "n_genomes",
+      "expected": 1321,
+      "observed": 1321,
+      "tol": 0.0,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "tem",
+      "metric": "n_cells",
+      "expected": 9,
+      "observed": 9,
+      "tol": 0.0,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "tem",
+      "metric": "beta_total",
+      "expected": -0.7963841122568732,
+      "observed": -0.7963814004073838,
+      "tol": 0.001,
+      "checked": true,
+      "pass": true
+    },
+    {
+      "family": "tem",
+      "metric": "between_block_share",
+      "expected": -0.017839786078776444,
+      "observed": -0.01782613871188139,
+      "tol": 0.001,
+      "checked": true,
+      "pass": true
+    }
+  ],
+  "n_anchors": 14,
+  "n_anchors_pass": 14,
+  "family_stats": {
+    "ctxm": {
+      "n_rows": 644,
+      "n_genomes": 199,
+      "n_cells": 7,
+      "num_total": 1.09644222707341,
+      "den_total": 1.2750442311330379,
+      "beta_total": 0.859924856174662,
+      "between_total": 1.6552328413055406,
+      "within_total": -0.5587906142321306,
+      "beta_between": 1.2981768011566603,
+      "beta_within": -0.43825194498199843,
+      "between_block_share": 1.509639815427063,
+      "within_block_share": -0.509639815427063
+    },
+    "shv": {
+      "n_rows": 1067,
+      "n_genomes": 470,
+      "n_cells": 9,
+      "num_total": -0.35698578997638253,
+      "den_total": 2.5252314258865995,
+      "beta_total": -0.14136755400588527,
+      "between_total": -0.32343707737530436,
+      "within_total": -0.03354871260107817,
+      "beta_between": -0.12808215281169597,
+      "beta_within": -0.013285401194189295,
+      "between_block_share": 0.9060222744347957,
+      "within_block_share": 0.09397772556520438
+    },
+    "tem": {
+      "n_rows": 5198,
+      "n_genomes": 1321,
+      "n_cells": 9,
+      "num_total": -9.71806891337594,
+      "den_total": 12.20278237086492,
+      "beta_total": -0.7963814004073838,
+      "between_total": 0.17323564446146195,
+      "within_total": -9.891304557837403,
+      "beta_between": 0.014196405311224377,
+      "beta_within": -0.8105778057186083,
+      "between_block_share": -0.01782613871188139,
+      "within_block_share": 1.0178261387118814
+    }
+  },
+  "share_sum_pct": {
+    "ctxm": 99.99999999999994,
+    "shv": 99.99999999999996,
+    "tem": 99.99999999999999
+  },
+  "between_part_share_sum_pct": {
+    "ctxm": 150.9639815427063,
+    "shv": 90.60222744347959,
+    "tem": -1.7826138711881385
+  },
+  "crosscheck": {
+    "n_comparable_buckets": 72,
+    "max_abs_dev": 2.9605752952299724e-05,
+    "tol": 0.02,
+    "within_tol": true
+  },
+  "caveats": [
+    "份额是带符号的贡献分解：逐桶可正可负，逐桶求和恰为 100，不是概率、不满足 [0,1]。",
+    "响应变量为 per_genome_annotated.csv 的 rescue_contrib（连续量），不是 0/1 标签；表中 mean_y / resistance_rate 分别对应 rescue_contrib 均值与 y 均值。",
+    "lineage 采用 4 群冻结口径（CTX-M-1/CTX-M-2/CTX-M-9/none）；输入无 allele_name，CTX-M-15/-55/-14 已由前序 B4b.2c 折叠进 CTX-M-1/-9 群，故本表不可细分到等位基因。",
+    "small_n（n_genomes < 10）的桶被排除在 top_buckets 之外，其数值不稳定。",
+    "CTX-M 与 TEM 样本几乎全部为 E. coli，SHV 以 K. pneumoniae 为主；跨家族对照受物种构成影响。",
+    "TEM 有 4 个近退化 cell 占其 33.7% 行；tem_contrast 仅出 raw 一套，z 尺度未拆分。",
+    "SHV 的 between_block_share 无法由 per_genome_annotated.csv 复现（实测 0.9060222744 vs 存储 0.6914136304），本脚本只记录实测值，不作断言。",
+    "与 block_contributions.csv 的交叉校验只对单 cell 桶可比；该容差是提示性的，不作断言。"
+  ],
+  "inputs_sha256": {
+    "results/ctxm_axis_semantics/per_genome_annotated.csv": "1abbb407a3dd8e476bceee9bb50a037a38a0611964797acee924e74286ec0cd1",
+    "results/ctxm_axis_semantics/block_contributions.csv": "a01f3d8fb7357b8f26e5c9a43537ee53730363c400fdbb4be39d2ae26fbd5b09"
+  },
+  "outputs": {
+    "lineage_drug_weights.csv": "0a7b69a1efde72500fda804b0ed268a3bd3317afde1d8e9b4dfec317406b31d1",
+    "top_buckets.csv": "d302c376f9cbaedfb7dbfdd59cd16c8b9ae7b92f2a8acb3e4473172334aefdc8",
+    "tem_contrast.csv": "76336bf035d0e8c18502f73c6d2f080194e5b6b1fd9f34766ab84bffdfd03b16"
+  },
+  "red_lines": [
+    "不训练新模型，只从既有产物重算描述性分解。",
+    "不新增或修改预注册判据，不改动 results/ctxm_axis_semantics 下任何已存储 verdict。",
+    "不做超出数据支持的推断（因果、机制方向、等位基因层级结论）。"
+  ]
+}

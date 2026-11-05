@@ -10,6 +10,26 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-11-06 · 群内/谱系内 presence_margin 剂量律跨家族检验（纯面板 FE + bootstrap，描述性，非决策门、不设 gate）：tier2_partial / tem 独占 pooled 信号（m4air）
+
+- **问题**：群内（group FE）与谱系内（lineage strata）`presence_margin` 是否服从剂量律；post-hoc descriptive, data unblinded in A/D, not confirmatory, L_PARTIAL_B unchanged；不改既有判据、不重训、不设 gate。
+- **方法**：`experiments/within_group_dose_law.py` 只读 `results/prereg_confirm/{shv_ctxm,tem}_newaxis_per_genome.csv` 与 `results/ctxm_axis_semantics/per_genome_annotated.csv`（sha256 `1abbb407…`，6909 行）；两段去均值 `cell_then_lineage_stratum`；paired bootstrap 单 seed、B=2000、seed=42，bootstrap 单位 family=cell、pooled=family::genome_id；min_stratum_genomes=10；AGENTS.md 主口径为 3-seed mean±std + B=10,000，本条为 post-hoc 非主口径。
+- **headline**：3-seed mean±std = **N/A**；ctxm β −0.0070 [−0.5724, +0.6127]、shv β −0.1732 [−0.4782, +0.1341]、tem β −0.8050 [−0.9760, −0.6406]（`group_fe_raw`，与锚点偏离 <0.001）；z 口径 SHV 唯一跨 0 [−0.1039, +0.0041]；8 个谱系层斜率 7 负 1 正（唯一正 shv/ESBL +0.5808）、中位 −0.7718，仅 shv/broad_spectrum 与 tem/broad_spectrum CI 完全落负；pooled β −0.6459 [−0.8022, −0.4834]（n=6909），LOO 去 tem → −0.1193 [−0.3649, +0.1482]（跨 0），去 ctxm −0.6979、去 shv −0.7337；产物 `results/within_group_dose_law/` 5 件各带 sidecar；commit pending (base 90e72ca)。
+- **边界**：单 seed、B=2000、非主口径，仅描述性；谱系层样本小（tem/ESBL n=10、shv/other n=12）CI 极宽；`'none'` 谱系已排除；LOO 去 tem 后信号消失说明 pooled 信号由 TEM 承载、不能外推 CTX-M/SHV；旧单维探针 LOO/谱系数字仅作对照、本次未重跑。
+
+## 2026-11-06 · F2 CTX-M 群间构成效应的 lineage×drug 加权分解（纯 CSV 对表 + 带符号份额分解，描述性，非决策门、不设 gate）：between 1.5096 由 cefotaxime 桶承载 / TEM 对照 between −0.0178（m4air）
+
+- **问题**：CTX-M 的 between 项（群间构成）在 lineage×drug 加权分解里由哪些桶承载；同为 β-内酰胺酶的 TEM 是否同形（即"构成主导"是否 CTX-M 特有）。描述性对表，不改任何既有判据、不重训、不设 gate。
+- **方法**：`experiments/ctxm_composition_decomposition.py` 只读 `per_genome_annotated.csv`（sha256 前缀 `1abbb407…`）与 `block_contributions.csv`（`a01f3d8f…`），4 群冻结 lineage 口径 × drug 桶带符号分解，响应变量为连续 `rescue_contrib`（非 0/1）；top_k=5、small_n_threshold=10（<10 桶排除）；逐桶求和锚定 100%；paired bootstrap **B=2000、seed=42**，AGENTS.md 为正式主结果预留 B=10,000，本条为 post-hoc 描述性分析（`post_hoc: true`、`main_result: false`）。
+- **headline**：3-seed mean±std = **N/A**（纯描述性对表）→ CTX-M beta 0.8599 = between **1.5096（1.51 倍）** + within **−0.5096**（互补、带符号份额，非概率）；承载桶 `cefotaxime` **+86.48%**（93 行/93 基因组）、反向 `piperacillin/tazobactam` **−71.82%**（87 行）；TEM beta −0.7964 = between **−0.0178** + within 1.0178（同一药对对称：ceftazidime +140.26% / 1063 行、cefotaxime −139.96% / 949 行）；交叉校验 72 个可比桶、max_abs_dev **2.96e-05**（tol 0.02）；产物 `results/ctxm_composition_decomposition/` 9 件（8 既有 + 本报告）各带 sidecar；commit pending (base 90e72ca)。
+- **边界**：份额是带符号分解量、非占比；CTX-M/TEM 几乎全 *E. coli*、SHV 以 *K. pneumoniae* 为主，跨家族对照受物种构成偏置；SHV between 锚点未复现（expected 0.6914136304 vs observed 0.9060222744，且该锚点 `checked: false` 却被计入 14/14 通过），故 SHV 行不参与跨家族结论；TEM 内部分层（ESBL/IRT/none/other）落在 21–171 行小 cell 上不稳，主读数只在 broad_spectrum（4882 行）；不写 PASS/FAIL gate。
+
+## 2026-11-05 · C 线 knee 格 × B 线 V≥2 可信翻盘格 × D 线 presence 轴 三线统一表交叉核对（纯 CSV/stats 对表，描述性，非决策门、不设 gate）：overlap partial / rank inconclusive（m4air）
+
+- **问题**：C 线 knee 格（7 格）、B 线 V≥2 可信翻盘格（6 格）与 D 线 presence 轴能否落在同一张 cell 表上互相印证；纯描述性对表，不设 gate、不改任何既有判据、不重训。
+- **方法**：`experiments/unified_crosscheck.py` 只读既有 CSV 与 stats，构造 18 个 routable cell；物种内药物轴 Jaccard；Spearman 秩相关 + 权重网格 `(1,1)/(1,2)/(2,1)`；paired bootstrap **B=2000、seed=42**；AGENTS.md 为正式主结果预留 B=10,000，本条为 post-hoc 二次分析（`post_hoc: true`、`main_result: false`）。
+- **headline**：3-seed mean±std = **N/A**（纯描述性对表）→ Jaccard(drug)=0.667、18 个 routable 格、overlap 判定 `partial`、rank 判定 `inconclusive`、rho=0.204 [-0.323, 0.690]；(2,1) 权重 rho=0.241 [-0.295, 0.700]，(1,2) 与 (1,1) 同值 0.204；产物 `results/unified_crosscheck/`（5 件 + 5 sidecar，sha256 自校验通过）；commit pending (base 90e72ca)。
+
 ## 2026-11-05 · CTX-M presence 轴语义检验（m4air）
 - **问题**：CTX-M 在 presence 维度上的方向，是否与 SHV/TEM 同一条轴？三选一 A/B/C。
 - **方法**：`experiments/ctxm_axis_semantics.py` — 三家族 half1 logreg 面对照 + cell 去均值 + 群固定效应 + cell×群区块精确分解 + 逐 cell 留一 + 0.5 分侧 + 20 条 fail-closed anchors；descriptive，B=2000/seed=42，不作检验证据，不改预注册判定。

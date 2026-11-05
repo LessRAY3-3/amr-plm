@@ -1,0 +1,95 @@
+{
+  "generated_by": "experiments/unified_crosscheck.py",
+  "generated_at": "2026-11-05T02:36:49Z",
+  "post_hoc": true,
+  "post_hoc_note": "Post-hoc: the composite score was built after the B portrait results were known. A positive rank correlation is a candidate signal only and requires an independent pilot before it is treated as a routing rule. C and E verdicts are unchanged; the family axis does not exist on the C side, so an exact cell hit is reported as n/a rather than imputed.",
+  "units_note": "C cell = (species, drug, model) with the family axis collapsed on an early_warning time split; B cell = (holdout_family, species, drug) on family_era_matched / amg / sul_dfr era-matched slices. Units are not directly comparable.",
+  "bootstrap": {
+    "n": 2000,
+    "seed": 42,
+    "main_result": false,
+    "note": "secondary analysis; AGENTS.md reserves 10,000 resamples for main results"
+  },
+  "replay_status_breakdown": {
+    "UNAVAILABLE_CLASS_COUNTS": 48,
+    "OK": 15,
+    "DEFAULT_NO_OOF": 3
+  },
+  "routable_status_breakdown": {
+    "OK": 15,
+    "DEFAULT_NO_OOF": 3
+  },
+  "b_cells_total": 49,
+  "b_v_gate_note": "B portrait has 49 cells; every row satisfies n_vec_cell >= 2, so the V>=2 gate removes nothing on the B side",
+  "inputs": {
+    "operating_points": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/risk_coverage/operating_points.csv",
+      "sha256": "c898355d1984c100402d57402e2fdac7a87861b2789e513e259e06d26112e462",
+      "rows": 8
+    },
+    "paired_delta_replay": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment/paired_delta_replay.csv",
+      "sha256": "ab13aec5004ac9e8eb98777b6223207613d600de86235627a151a76d66dd02d1",
+      "rows": 66
+    },
+    "cells_annotated": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_cell_portrait/cells_annotated.csv",
+      "sha256": "7731a243ba6fa0ea6a357d89f25b62cfce3561bb0df72c72326590b1ba680b00",
+      "rows": 49
+    }
+  },
+  "columns": {
+    "unified_cell_overlap.csv": [
+      "record_type",
+      "unit_id",
+      "species",
+      "drug",
+      "model",
+      "aggregation",
+      "knee_rank",
+      "in_knee",
+      "in_flip",
+      "c_status",
+      "c_n_test",
+      "c_n_test_R",
+      "c_n_test_S",
+      "c_presence",
+      "c_embedding",
+      "c_delta_embedding",
+      "c_delta_route",
+      "b_family",
+      "b_n_vec_cell",
+      "b_n_test",
+      "b_n_test_R",
+      "b_n_test_S",
+      "b_presence",
+      "b_delta",
+      "b_flip",
+      "v_gate_pass",
+      "b_families_n",
+      "b_families_v2_n",
+      "b_flips_n",
+      "b_flips_n_v2",
+      "b_presence_med",
+      "b_delta_med",
+      "match_code",
+      "note"
+    ],
+    "rank_correlation.csv": [
+      "record_type",
+      "aggregation",
+      "w_presence",
+      "w_delta",
+      "n_cells",
+      "n_distinct_x",
+      "n_distinct_y",
+      "rho",
+      "ci_lo",
+      "ci_hi",
+      "n_boot_used",
+      "verdict",
+      "baseline_ref"
+    ]
+  },
+  "sha256": "2e74b341288ed6be8f8d7560e59cfeab6f093e3a3fa53aa50a73ec2bd2363841"
+}

@@ -1,0 +1,9 @@
+family,lineage,n_genomes,beta,ci_lo,ci_hi,degenerate
+ctxm,CTX-M-1,125,-0.321881,-0.914719,0.290803,False
+ctxm,CTX-M-9,66,-1.923836,-5.201235,0.751177,False
+shv,ESBL,54,0.580753,-0.083948,1.120253,False
+shv,broad_spectrum,369,-0.702829,-1.200018,-0.211192,False
+shv,other,12,-2.967957,-12.705001,7.055449,False
+tem,ESBL,10,-1.001500,-5.756178,2.881255,False
+tem,IRT,46,-0.049290,-0.915433,1.057705,False
+tem,broad_spectrum,1241,-0.840781,-1.005961,-0.660359,False

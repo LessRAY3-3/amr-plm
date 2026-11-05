@@ -1,0 +1,4 @@
+record_type,aggregation,w_presence,w_delta,n_cells,n_distinct_x,n_distinct_y,rho,ci_lo,ci_hi,n_boot_used,verdict,baseline_ref
+weighting,composite_score,1.0,1.0,18,6,18,0.20377777622365403,-0.3231134174394297,0.6896177914003672,2000,inconclusive,"C reference rho=-0.107 (n=15): reference only, not reproducible here"
+weighting,composite_score,1.0,2.0,18,6,18,0.20377777622365403,-0.3231134174394297,0.6896177914003672,2000,inconclusive,"C reference rho=-0.107 (n=15): reference only, not reproducible here"
+weighting,composite_score,2.0,1.0,18,6,18,0.24139828875725172,-0.29453443439463295,0.7001464861803136,2000,inconclusive,"C reference rho=-0.107 (n=15): reference only, not reproducible here"

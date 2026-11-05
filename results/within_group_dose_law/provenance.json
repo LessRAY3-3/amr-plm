@@ -1,0 +1,28 @@
+{
+  "n_boot": 2000,
+  "boot_seed": 42,
+  "min_stratum_genomes": 10,
+  "inputs": [
+    {
+      "path": "results/ctxm_axis_semantics/per_genome_annotated.csv",
+      "sha256": "1abbb407a3dd8e476bceee9bb50a037a38a0611964797acee924e74286ec0cd1",
+      "rows": 6909
+    }
+  ],
+  "modules": [
+    {
+      "path": "experiments/rescue_dose_response_eval.py",
+      "sha256": "abf3aee9f3554b044e0dbcbfe9e92efcfa168e94b12843aaf923828b35cd6fe7"
+    },
+    {
+      "path": "experiments/ctxm_axis_semantics.py",
+      "sha256": "d17aec7a07675768cb44e5c8b813782cb38661508d2dc9b905f1fb44a09d01b3"
+    },
+    {
+      "path": "scripts/amr_contract.py",
+      "sha256": "dccfd84ec49daca1e054f9d34ea9061b7dcb28ce7c8049c7854f89cae14047a0"
+    }
+  ],
+  "base_commit": "90e72ca",
+  "date": "2026-11-06"
+}

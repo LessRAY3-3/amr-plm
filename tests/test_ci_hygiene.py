@@ -159,6 +159,18 @@ RULE6_ARTIFACT_LOADS = {
                   "--write-v2 then scripts/29_zs_library_tost.py"),
         "via": "cli-defaults",
     },
+    ("test_unified_crosscheck.py", "out"): {
+        "artifacts": ["results/unified_crosscheck"],
+        "regen": "experiments/unified_crosscheck.py",
+    },
+    ("test_ctxm_composition_decomposition.py", "test_products_consistent"): {
+        "artifacts": ["results/ctxm_composition_decomposition"],
+        "regen": "experiments/ctxm_composition_decomposition.py",
+    },
+    ("test_within_group_dose_law.py", "test_artifacts"): {
+        "artifacts": ["results/within_group_dose_law"],
+        "regen": "experiments/within_group_dose_law.py",
+    },
 }
 
 # Touches a REPO-rooted gitignored path but cannot crash when the artifact is

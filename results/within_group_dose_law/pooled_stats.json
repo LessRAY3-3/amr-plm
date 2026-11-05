@@ -1,0 +1,67 @@
+{
+  "pooled": {
+    "beta": -0.645883466249259,
+    "ci_lo": -0.8022375553387167,
+    "ci_hi": -0.48342558666701885,
+    "n": 6909,
+    "n_fit": 6909,
+    "n_boot_valid": 2000
+  },
+  "loo": {
+    "ctxm": {
+      "beta": -0.6978918479983043,
+      "ci_lo": -0.865666290448303,
+      "ci_hi": -0.5388926009864232,
+      "n_genomes": 1791
+    },
+    "shv": {
+      "beta": -0.7337336454764155,
+      "ci_lo": -0.8984052527288983,
+      "ci_hi": -0.5520888460239106,
+      "n_genomes": 1520
+    },
+    "tem": {
+      "beta": -0.11926205451877885,
+      "ci_lo": -0.3649205596418113,
+      "ci_hi": 0.1482115337206756,
+      "n_genomes": 669
+    }
+  },
+  "verdict": "tier2_partial",
+  "verdict_rule": "tier1_consistent_negative: 三族 group_fe_raw 均 beta<0 且 95% CI 上界<0，且 pooled beta 的 CI 上界<0；tier3_positive_in_at_least_one_family: 任一族 group_fe_raw beta>0（与剂量律方向相反）；tier2_partial: 其余情形（仅部分族为负，或 pooled CI 覆盖 0），逐族符号在 CSV 与报告中列出。",
+  "protocol": {
+    "n_boot": 2000,
+    "seed": 42,
+    "bootstrap_unit_family": "cell",
+    "bootstrap_unit_pooled": "family::genome_id",
+    "demean": "cell_then_lineage_stratum",
+    "note": "post-hoc descriptive：单 seed、B=2000，非主口径（3-seed mean±std + paired B=10000）"
+  },
+  "cohort_check": {
+    "input_rel": "results/ctxm_axis_semantics/per_genome_annotated.csv",
+    "input_rows": 6909,
+    "family_rows": {
+      "ctxm": 644,
+      "shv": 1067,
+      "tem": 5198
+    },
+    "prereg": [
+      {
+        "name": "shv_ctxm_newaxis_per_genome.csv",
+        "rows": 1711,
+        "expected": 1711
+      },
+      {
+        "name": "tem_newaxis_per_genome.csv",
+        "rows": 5198,
+        "expected": 5198
+      }
+    ]
+  },
+  "controls": {
+    "slope_fit": "raw_cell_demeaned",
+    "slope_fit_z": "z_within_cell",
+    "note": "对照口径命名映射；本脚本统计量自写，未调用 ctxm_axis_semantics 的拟合函数"
+  },
+  "note": "post-hoc 描述性分析：B=2000、单 seed，非主结果 B=10,000 + 3-seed 协议；两阶段顺序去均值是双维 within 变换的近似"
+}

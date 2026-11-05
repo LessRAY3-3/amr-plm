@@ -1,0 +1,242 @@
+{
+  "generated_by": "experiments/unified_crosscheck.py",
+  "generated_at": "2026-11-05T02:36:49Z",
+  "post_hoc": true,
+  "post_hoc_note": "Post-hoc: the composite score was built after the B portrait results were known. A positive rank correlation is a candidate signal only and requires an independent pilot before it is treated as a routing rule. C and E verdicts are unchanged; the family axis does not exist on the C side, so an exact cell hit is reported as n/a rather than imputed.",
+  "units_note": "C cell = (species, drug, model) with the family axis collapsed on an early_warning time split; B cell = (holdout_family, species, drug) on family_era_matched / amg / sul_dfr era-matched slices. Units are not directly comparable.",
+  "n_routable_cells": 18,
+  "n_knee_cells_from_op": 7,
+  "drug_axis": {
+    "jaccard": 0.6666666666666666,
+    "c_set": [
+      "ampicillin",
+      "aztreonam",
+      "cefotaxime",
+      "ceftazidime",
+      "meropenem",
+      "piperacillin/tazobactam"
+    ],
+    "b_set": [
+      "aztreonam",
+      "cefotaxime",
+      "ceftazidime",
+      "piperacillin/tazobactam"
+    ],
+    "b_set_rule": "drug in the 6 C drugs with b_flips_n_v2 > 0 (gate n_vec_cell>=2, model-agnostic credible_flip)",
+    "version_used": "b_flips_n_v2"
+  },
+  "exact_cell_hit": {
+    "match_code": "n/a_c_has_no_family_axis",
+    "reason": "C cells are (species, drug, model) with the family axis collapsed; B cells are (holdout_family, species, drug). No family is recoverable on the C side, so no exact hit is computed and none is imputed."
+  },
+  "verdict": "partial",
+  "overlap_criteria": {
+    "verdict": "partial",
+    "jaccard_drug": 0.6666666666666666,
+    "linked_requires": {
+      "jaccard_ge": 0.6,
+      "both_ci_exclude_zero": true,
+      "direction_presence_lt_zero": true,
+      "direction_delta_gt_zero": true
+    },
+    "not_linked_requires": {
+      "jaccard_le": 0.2,
+      "both_ci_include_zero": true,
+      "abs_rho_lt": 0.2
+    },
+    "criteria": {
+      "jaccard_ge_linked": true,
+      "jaccard_le_not_linked": false,
+      "presence_ci_excludes_zero": false,
+      "presence_direction_ok": true,
+      "delta_ci_excludes_zero": false,
+      "delta_direction_ok": true,
+      "abs_presence_rho_lt_weak": false,
+      "abs_delta_rho_lt_weak": false
+    }
+  },
+  "transmission": {
+    "n_drugs": 6,
+    "presence": {
+      "rho": -0.6,
+      "ci_lo": -1.0,
+      "ci_hi": 0.8064516129032258,
+      "n_boot_used": 2000,
+      "n_distinct_x": 6,
+      "n_distinct_y": 6
+    },
+    "delta": {
+      "rho": 0.2,
+      "ci_lo": -1.0,
+      "ci_hi": 1.0,
+      "n_boot_used": 2000,
+      "n_distinct_x": 6,
+      "n_distinct_y": 6
+    }
+  },
+  "e_baseline": {
+    "verdict": "partial",
+    "drug_axis_intersection": "2/4",
+    "jaccard": 0.333,
+    "presence_transfer_rho": -0.467,
+    "presence_transfer_ci": [
+      -0.806,
+      0.048
+    ],
+    "delta_median_rho": 0.204,
+    "delta_median_ci": [
+      -0.323,
+      0.69
+    ],
+    "b_flips_n_rho": 0.098,
+    "reference_only": true,
+    "note": "values quoted from results/knee_v2_crosscheck (E); not recomputed here"
+  },
+  "c_baseline": {
+    "rho": -0.107,
+    "n": 15,
+    "reference_only": true,
+    "note": "quoted from the C risk_coverage analysis; the n=15 per-cell oof_lead_exante column is not persisted in curve_data.csv or operating_points.csv, so this value cannot be reproduced locally"
+  },
+  "rank_correlation": [
+    {
+      "record_type": "weighting",
+      "aggregation": "composite_score",
+      "w_presence": 1.0,
+      "w_delta": 1.0,
+      "n_cells": 18,
+      "n_distinct_x": 6,
+      "n_distinct_y": 18,
+      "rho": 0.20377777622365403,
+      "ci_lo": -0.3231134174394297,
+      "ci_hi": 0.6896177914003672,
+      "n_boot_used": 2000,
+      "verdict": "inconclusive",
+      "baseline_ref": "C reference rho=-0.107 (n=15): reference only, not reproducible here"
+    },
+    {
+      "record_type": "weighting",
+      "aggregation": "composite_score",
+      "w_presence": 1.0,
+      "w_delta": 2.0,
+      "n_cells": 18,
+      "n_distinct_x": 6,
+      "n_distinct_y": 18,
+      "rho": 0.20377777622365403,
+      "ci_lo": -0.3231134174394297,
+      "ci_hi": 0.6896177914003672,
+      "n_boot_used": 2000,
+      "verdict": "inconclusive",
+      "baseline_ref": "C reference rho=-0.107 (n=15): reference only, not reproducible here"
+    },
+    {
+      "record_type": "weighting",
+      "aggregation": "composite_score",
+      "w_presence": 2.0,
+      "w_delta": 1.0,
+      "n_cells": 18,
+      "n_distinct_x": 6,
+      "n_distinct_y": 18,
+      "rho": 0.24139828875725172,
+      "ci_lo": -0.29453443439463295,
+      "ci_hi": 0.7001464861803136,
+      "n_boot_used": 2000,
+      "verdict": "inconclusive",
+      "baseline_ref": "C reference rho=-0.107 (n=15): reference only, not reproducible here"
+    }
+  ],
+  "overall_rank_verdict": "inconclusive",
+  "replay_status_breakdown": {
+    "UNAVAILABLE_CLASS_COUNTS": 48,
+    "OK": 15,
+    "DEFAULT_NO_OOF": 3
+  },
+  "routable_status_breakdown": {
+    "OK": 15,
+    "DEFAULT_NO_OOF": 3
+  },
+  "b_cells_total": 49,
+  "b_v_gate_note": "B portrait has 49 cells; every row satisfies n_vec_cell >= 2, so the V>=2 gate removes nothing on the B side",
+  "n_distinct_x_note": "The composite score's B features are inherited per drug, so the x axis has far fewer distinct values than 18 cells (presence side: 6 at most). Effective n is the number of distinct x values, not the cell count.",
+  "bootstrap": {
+    "n": 2000,
+    "seed": 42,
+    "main_result": false,
+    "note": "secondary analysis; AGENTS.md reserves 10,000 resamples for main results"
+  },
+  "inputs": {
+    "operating_points": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/risk_coverage/operating_points.csv",
+      "sha256": "c898355d1984c100402d57402e2fdac7a87861b2789e513e259e06d26112e462",
+      "rows": 8
+    },
+    "paired_delta_replay": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/router_deployment/paired_delta_replay.csv",
+      "sha256": "ab13aec5004ac9e8eb98777b6223207613d600de86235627a151a76d66dd02d1",
+      "rows": 66
+    },
+    "cells_annotated": {
+      "path": "/Users/lessray/Desktop/kimi code/amr-plm/results/rescue_cell_portrait/cells_annotated.csv",
+      "sha256": "7731a243ba6fa0ea6a357d89f25b62cfce3561bb0df72c72326590b1ba680b00",
+      "rows": 49
+    }
+  },
+  "columns": {
+    "unified_cell_overlap.csv": [
+      "record_type",
+      "unit_id",
+      "species",
+      "drug",
+      "model",
+      "aggregation",
+      "knee_rank",
+      "in_knee",
+      "in_flip",
+      "c_status",
+      "c_n_test",
+      "c_n_test_R",
+      "c_n_test_S",
+      "c_presence",
+      "c_embedding",
+      "c_delta_embedding",
+      "c_delta_route",
+      "b_family",
+      "b_n_vec_cell",
+      "b_n_test",
+      "b_n_test_R",
+      "b_n_test_S",
+      "b_presence",
+      "b_delta",
+      "b_flip",
+      "v_gate_pass",
+      "b_families_n",
+      "b_families_v2_n",
+      "b_flips_n",
+      "b_flips_n_v2",
+      "b_presence_med",
+      "b_delta_med",
+      "match_code",
+      "note"
+    ],
+    "rank_correlation.csv": [
+      "record_type",
+      "aggregation",
+      "w_presence",
+      "w_delta",
+      "n_cells",
+      "n_distinct_x",
+      "n_distinct_y",
+      "rho",
+      "ci_lo",
+      "ci_hi",
+      "n_boot_used",
+      "verdict",
+      "baseline_ref"
+    ]
+  },
+  "sha256": {
+    "unified_cell_overlap.csv": "9ef369c67a9f235a4b57a4d36a6fa5d99a9e7bd0987b30ca8390eaa38f843a63",
+    "rank_correlation.csv": "67d4767c665280e1e9c5c7114d5304341d3c61e313bca998b83fcfdc4c8d14d9",
+    "report.md": "a31f12f65d8098adb62d5ec7f2f11ceea1287beeae7511524663cdb2e880bd68"
+  }
+}
