@@ -1,0 +1,17 @@
+scope,x,y,n,n_distinct_x,n_distinct_y,rho,ci_lo,ci_hi,n_boot,hypothesis_direction,consistent,reads_as
+c18_model_cell,c_presence,c_delta_route,18,18,18,-0.8163054695562435,-0.9412997903563941,-0.5218684759916496,2000,negative,yes,inside C: weaker presence -> higher knee score
+c18_model_cell,c_delta_embedding,c_delta_route,18,18,18,0.9339525283797729,0.7314945532678216,1.0,2000,positive,yes,inside C: larger embedding delta -> higher knee score
+c18_model_cell,c_presence,c_delta_embedding,18,18,18,-0.7708978328173375,-0.9248434237995825,-0.43728609338019087,2000,negative,yes,inside C: the two channels that define delta
+c18_model_cell,b_presence_med,c_delta_route,18,6,18,-0.46712136395883774,-0.8060695110355293,0.0482815439850734,2000,negative,yes,"B presence transferred to C cells (drug-level, 3x repeated)"
+c18_model_cell,b_presence_min,c_delta_route,18,6,18,-0.2664786304463168,-0.6621291493186507,0.2695657179389536,2000,negative,yes,"B weakest-family presence (drug-level, 3x repeated)"
+c18_model_cell,b_delta_med,c_delta_route,18,6,18,0.20377777622365403,-0.3231134174394297,0.6896177914003672,2000,positive,yes,"B median family delta (drug-level, 3x repeated)"
+c18_model_cell,b_delta_max,c_delta_route,18,6,18,0.15361709284552383,-0.408220051050028,0.6348049093465774,2000,positive,yes,"B best-family delta (drug-level, 3x repeated)"
+c18_model_cell,b_flips_n,c_delta_route,18,3,18,0.09820076129822268,-0.5073373610275024,0.6163017018105363,2000,positive,yes,B credible-flip count of the drug stratum
+c6_drug,b_presence_med,c_delta_route_med,6,6,6,-0.37142857142857144,-1.0,0.8,2000,negative,yes,drug level: B presence vs C knee score
+c6_drug,b_delta_min,c_delta_route_med,6,6,6,0.7142857142857143,-0.33749999999999974,1.0,2000,positive,yes,drug level: B worst-family delta (consistency of the gain)
+c6_drug,b_delta_med,c_delta_route_med,6,6,6,0.42857142857142855,-0.8,1.0,2000,positive,yes,drug level: B median family delta
+c6_drug,b_delta_max,c_delta_route_med,6,6,6,0.3142857142857143,-1.0,1.0,2000,positive,yes,drug level: B best-family delta
+c6_drug,b_flips_n,c_delta_route_med,6,3,6,0.3086066999241838,-0.9045340337332908,1.0,1957,positive,yes,drug level: B flip count
+c6_drug,c_presence_med,b_presence_med,6,6,6,0.6,-0.6,1.0,2000,positive,yes,same-name axis agreement: does presence mean the same on both sides
+c6_drug,c_pos_frac,b_pos_frac,6,4,4,0.13636363636363635,-0.9486832980505138,0.9486832980505138,1989,positive,yes,sign agreement: model-positive share vs family-positive share
+c6_drug,c_delta_embedding_med,c_delta_route_med,6,6,6,0.9428571428571428,0.5151515151515151,1.0,2000,positive,yes,inside C at drug level: embedding delta vs routed delta

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "generated_by": "experiments/knee_v2_crosscheck.py",
+  "generated_at": "2026-11-04T22:44:29+00:00",
+  "run_host": "bogon",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "dry_run": false,
+  "mode": "read-only table cross-check; no model run, no re-fit, no criterion change",
+  "inputs": {
+    "results/risk_coverage/operating_points.csv": "c898355d1984c100402d57402e2fdac7a87861b2789e513e259e06d26112e462",
+    "results/router_deployment/paired_delta_replay.csv": "ab13aec5004ac9e8eb98777b6223207613d600de86235627a151a76d66dd02d1",
+    "results/rescue_cell_portrait/cells_annotated.csv": "7731a243ba6fa0ea6a357d89f25b62cfce3561bb0df72c72326590b1ba680b00"
+  },
+  "outputs": {
+    "report.md": "3049ba53748c8a8f9d7ac653ec3a2aaa606855a8751a4153a6931aa7224c5181",
+    "cell_overlap.csv": "8ea6e0e32a7ba4701677236ed1505187ae037a72738fa6d65d0001415e848602",
+    "rank_correlation.csv": "d888da9a02247b3e8e74cdadd0ad6273b5bdf7e4267de5d66a5d2103d23cfce7",
+    "knee_v2_crosscheck_stats.json": "27d9ebad93fb4f2b7876761109bdcc0cf4e9b98233156076a976e495b82540bd"
+  },
+  "script": {
+    "path": "experiments/knee_v2_crosscheck.py",
+    "sha256": "4e150e9c3428e89dec5fe5128907dfaae870d062446ab249081abaa7081ddc3f"
+  },
+  "python": "3.12.14",
+  "packages": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6"
+  },
+  "run_parameters": {
+    "bootstrap_B": 2000,
+    "bootstrap_seed": 42
+  }
+}

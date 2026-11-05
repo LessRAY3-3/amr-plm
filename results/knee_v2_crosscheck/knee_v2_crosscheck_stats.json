@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "generated_by": "experiments/knee_v2_crosscheck.py",
+  "generated_at": "2026-11-04T22:44:29+00:00",
+  "mode": "frozen tables, read-only cross-check",
+  "anchors": {
+    "knee_rank": 7,
+    "knee_n_cells": 7,
+    "knee_cells": [
+      "ampicillin|logreg",
+      "ceftazidime|rf",
+      "ceftazidime|xgb",
+      "meropenem|rf",
+      "piperacillin/tazobactam|logreg",
+      "piperacillin/tazobactam|rf",
+      "piperacillin/tazobactam|xgb"
+    ],
+    "n_routable_c_cells": 18,
+    "n_v2_gate_cells": 49,
+    "n_credible_flips": 6,
+    "c_species": [
+      "Escherichia coli"
+    ]
+  },
+  "overlap": {
+    "drug_jaccard": 0.3333333333333333,
+    "drug_intersection": [
+      "ceftazidime",
+      "piperacillin/tazobactam"
+    ],
+    "drug_union_n": 6,
+    "knee_cells_on_flip_drug": 5,
+    "knee_cells_off_flip_drug": 2,
+    "flips_under_knee_drug": 3,
+    "flips_out_of_species_scope": 1,
+    "family_exact_cells": 0,
+    "family_axis_note": "C carries no family axis; exact family x drug overlap is undefined, not zero-information",
+    "counterfactual_b_rule": {
+      "cells_selected": 12,
+      "intersection_with_knee": 5,
+      "precision": 0.4166666666666667,
+      "recall": 0.7142857142857143,
+      "jaccard": 0.35714285714285715,
+      "selected_by_b_only": [
+        "aztreonam|logreg",
+        "aztreonam|rf",
+        "aztreonam|xgb",
+        "cefotaxime|logreg",
+        "cefotaxime|rf",
+        "cefotaxime|xgb",
+        "ceftazidime|logreg"
+      ]
+    }
+  },
+  "rank_correlation_summary": {
+    "c18_presence_vs_knee_score": {
+      "rho": -0.8163054695562435,
+      "ci": [
+        -0.9412997903563941,
+        -0.5218684759916496
+      ]
+    },
+    "c18_embedding_delta_vs_knee_score": {
+      "rho": 0.9339525283797729,
+      "ci": [
+        0.7314945532678216,
+        1.0
+      ]
+    },
+    "transferred_b_presence_vs_knee_score": {
+      "rho": -0.46712136395883774,
+      "ci": [
+        -0.8060695110355293,
+        0.0482815439850734
+      ]
+    },
+    "transferred_b_delta_med_vs_knee_score": {
+      "rho": 0.20377777622365403,
+      "ci": [
+        -0.3231134174394297,
+        0.6896177914003672
+      ]
+    },
+    "levels_note": "same-drug presence differs by up to 0.218 between the two lines"
+  },
+  "robustness_flags": {
+    "knee_cells_with_minority_class_le_1": 5,
+    "knee_default_no_oof_cells": [
+      "meropenem|rf"
+    ],
+    "knee_pip_tazo_cells": 3,
+    "knee_presence_median": 0.4149659863945578,
+    "nonknee_presence_median": 0.5975609756097561
+  },
+  "verdict": {
+    "code": "partial",
+    "text": "部分扣合：drug 轴重合有限，B 的排序特征只在同向性上部分传递，两条线不是同一批格",
+    "rule": "linked: jaccard>=0.60 and both transferred CIs exclude 0 in the hypothesised direction; not_linked: jaccard<=0.20 and both CIs contain 0 with |rho|<0.20; else partial (descriptive, not pre-registered)",
+    "inputs_to_rule": {
+      "drug_jaccard": 0.3333333333333333,
+      "rho_b_presence": -0.46712136395883774,
+      "ci_b_presence": [
+        -0.8060695110355293,
+        0.0482815439850734
+      ],
+      "rho_b_delta_med": 0.20377777622365403,
+      "ci_b_delta_med": [
+        -0.3231134174394297,
+        0.6896177914003672
+      ]
+    }
+  },
+  "run_parameters": {
+    "bootstrap_B": 2000,
+    "bootstrap_seed": 42,
+    "bootstrap_alpha": 0.05,
+    "dry_run": false
+  },
+  "column_dictionary": {
+    "cell_overlap.csv": {
+      "row_count": {
+        "knee_cell": 7,
+        "b_flip_cell": 6,
+        "drug_axis": 6,
+        "total": 19
+      },
+      "grain": "one row per compared unit: knee model-cell, B credible-flip cell, or drug axis",
+      "columns": {
+        "record_type": "knee_cell | b_flip_cell | drug_axis",
+        "unit_id": "knee: '<drug>|<model>'; flip: B cell_id; drug_axis: drug",
+        "species": "species of the row's own unit",
+        "drug": "drug label as spelled in each source table (joined verbatim)",
+        "model": "logreg|rf|xgb for knee rows; empty otherwise",
+        "aggregation": "per_model_cell | per_family_cell | drug_median",
+        "knee_rank": "C-side rank by delta_route_vs_presence (1 = best), knee rows only",
+        "in_knee": "1 if the row's unit is in the knee set (drug rows: drug in knee)",
+        "in_flip": "1 if the row's unit is a credible B flip (drug rows: drug has a flip)",
+        "c_status": "replay status of the model-cell (OK | DEFAULT_NO_OOF)",
+        "c_n_test": "C test rows with AST truth in the cell",
+        "c_n_test_R": "C test rows labelled R",
+        "c_n_test_S": "C test rows labelled S",
+        "c_presence": "C presence-arm AUROC (flip rows / drug rows: median over matches)",
+        "c_embedding": "C embedding-arm AUROC (flip rows: empty; drug rows: median)",
+        "c_delta_embedding": "C delta(embedding - presence)",
+        "c_delta_route": "C delta(route - presence) = the knee score (drug rows: median)",
+        "b_families_n": "B same-species cells for this drug (the drug stratum size)",
+        "b_flips_n": "credible flips inside that stratum",
+        "b_presence_min": "min presence AUROC over the stratum's families",
+        "b_presence_med": "median presence AUROC over the stratum's families",
+        "b_delta_min": "min delta(embedding - presence) over the stratum's families",
+        "b_delta_med": "median delta over the stratum's families",
+        "b_delta_max": "max delta over the stratum's families",
+        "b_pos_frac": "share of the stratum's families with delta > 0",
+        "b_family": "holdout family of the B flip cell",
+        "b_n_vec_cell": "V = distinct test-side genome vectors (mechanism gate)",
+        "b_n_test": "B test genomes in the flip cell",
+        "b_n_test_R": "B test genomes labelled R",
+        "b_n_test_S": "B test genomes labelled S",
+        "b_presence": "B presence AUROC of the flip cell",
+        "b_delta": "B delta(embedding - presence) of the flip cell",
+        "b_delta_ci_lo": "B paired-bootstrap 95% CI lower bound of delta",
+        "b_delta_ci_hi": "B paired-bootstrap 95% CI upper bound of delta",
+        "knee_cells_same_drug": "knee model-cells sharing the drug (semicolon list)",
+        "match_code": "same_drug_credible_flip | same_drug_no_flip | drug_absent_in_b | drug_in_knee | drug_not_in_knee | drug_absent_in_c | species_out_of_c_scope | both | knee_only | flip_only | neither",
+        "note": "one-line human note for the row"
+      }
+    },
+    "rank_correlation.csv": {
+      "row_count": 16,
+      "grain": "one row per (scope, x, y) Spearman correlation",
+      "columns": {
+        "scope": "c18_model_cell (18 routable C cells) | c6_drug (drug-level medians)",
+        "x": "left-hand feature",
+        "y": "right-hand feature",
+        "n": "rows used",
+        "n_distinct_x": "distinct values in x (B features repeat across 3 models)",
+        "n_distinct_y": "distinct values in y",
+        "rho": "Spearman rho with average ranks for ties",
+        "ci_lo": "percentile bootstrap 2.5% (B=2000, seed 42, rows resampled)",
+        "ci_hi": "percentile bootstrap 97.5%",
+        "n_boot": "non-degenerate resamples kept",
+        "hypothesis_direction": "negative | positive, per the standing H",
+        "consistent": "yes | no | na -- sign matches the hypothesised direction",
+        "reads_as": "one-line reading of the pair"
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+family,excluded_cell,n_rows_remaining,beta_full,beta_loco,sign_flipped,descriptive
+ctxm,Escherichia coli|ampicillin,522,0.8599282315083795,1.5398087079329585,False,True
+ctxm,Escherichia coli|aztreonam,620,0.8599282315083795,0.9549651922923519,False,True
+ctxm,Escherichia coli|cefotaxime,503,0.8599282315083795,-0.5990527649221109,True,True
+ctxm,Escherichia coli|ceftazidime,519,0.8599282315083795,0.5301862262118906,False,True
+ctxm,Escherichia coli|ceftriaxone,599,0.8599282315083795,0.49859392026798444,False,True
+ctxm,Escherichia coli|ertapenem,603,0.8599282315083795,1.0649100360921855,False,True
+ctxm,Escherichia coli|piperacillin/tazobactam,498,0.8599282315083795,2.9708985331619626,False,True
+shv,Escherichia coli|aztreonam,1061,-0.14136754284901387,-0.13886647745825118,False,True
+shv,Escherichia coli|cefotaxime,1020,-0.14136754284901387,-0.07089864313861363,False,True
+shv,Escherichia coli|ceftazidime,1022,-0.14136754284901387,-0.1393309949425675,False,True
+shv,Escherichia coli|ertapenem,1062,-0.14136754284901387,-0.1413675740772156,False,True
+shv,Escherichia coli|piperacillin/tazobactam,1024,-0.14136754284901387,-0.1384639322456652,False,True
+shv,Klebsiella pneumoniae|aztreonam,924,-0.14136754284901387,-0.09366989409214983,False,True
+shv,Klebsiella pneumoniae|ceftazidime,651,-0.14136754284901387,-0.0008833997395027707,False,True
+shv,Klebsiella pneumoniae|ceftriaxone,887,-0.14136754284901387,-0.49360123712241133,False,True
+shv,Klebsiella pneumoniae|piperacillin/tazobactam,885,-0.14136754284901387,-0.14197831980401104,False,True
+tem,Escherichia coli|ampicillin,4298,-0.7963841122568786,-0.7829140851792153,False,True
+tem,Escherichia coli|aztreonam,5011,-0.7963841122568786,-0.3787620747901205,False,True
+tem,Escherichia coli|cefotaxime,4184,-0.7963841122568786,-2.9920523129051184,False,True
+tem,Escherichia coli|ceftazidime,4069,-0.7963841122568786,0.6629989842333138,True,True
+tem,Escherichia coli|ceftriaxone,5104,-0.7963841122568786,-0.8175567107774107,False,True
+tem,Escherichia coli|meropenem,4348,-0.7963841122568786,-0.7735573814284505,False,True
+tem,Escherichia coli|piperacillin/tazobactam,4178,-0.7963841122568786,-0.514283247312291,False,True
+tem,Klebsiella pneumoniae|aztreonam,5196,-0.7963841122568786,-0.7963841122568787,False,True
+tem,Klebsiella pneumoniae|ceftazidime,5196,-0.7963841122568786,-0.7963841122568787,False,True

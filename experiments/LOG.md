@@ -10,6 +10,50 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-11-05 · CTX-M presence 轴语义检验（m4air）
+- **问题**：CTX-M 在 presence 维度上的方向，是否与 SHV/TEM 同一条轴？三选一 A/B/C。
+- **方法**：`experiments/ctxm_axis_semantics.py` — 三家族 half1 logreg 面对照 + cell 去均值 + 群固定效应 + cell×群区块精确分解 + 逐 cell 留一 + 0.5 分侧 + 20 条 fail-closed anchors；descriptive，B=2000/seed=42，不作检验证据，不改预注册判定。
+- **headline**：anchors 20/20 PASS；`verdict=SEMANTIC_DRIFT_NOT_SUPPORTED`，判定 C（混合）；`raw_cell_demeaned=+0.8599 [+0.1930,+1.4840]` 但 `group_fe_raw=−0.0070 [−0.6128,+0.5994]`、`group_fe_z=−0.0170 [−0.0855,+0.0485]` → 正号由群间构成承载；区块间/内 151.0%/−51.0%（互补、非常规份额）、`within_block_beta=−0.5150`；留一翻号 1（`E. coli|cefotaxime`，剔除后 β=−0.599）；`above_half` −21.37 即 `E. coli|ampicillin` 同一格；CTX-M-1 −0.322 / CTX-M-9 −1.924；ρ(ref dist)=−0.178 [−0.247,−0.106]；低方差行 CTX-M 0% vs TEM 33.7%；`n_groups_ge10=2`；产物 `results/ctxm_axis_semantics/` 11 件，report.md `c23fbdbee9e7c8ee`、provenance.json `fa6a70632abb8a58`、axis_fits.csv `9f6bf459d6298d0e`（余见 sidecar）；commit pending (base 9972eb3)。
+
+## 2026-11-05 · knee 格 × V≥2 可信翻盘格交叉核对（纯 CSV 对表，描述性，非决策门、不设 gate）：判定 partial（部分扣合）（m4air）
+
+- **问题（C 线 knee 格与 B 线可信翻盘格是否互相印证）**：`risk_coverage` 的 7 格 knee
+  与 `rescue_cell_portrait` 的 6 个可信翻盘格，是不是同一批格、同一批药。描述性比较，
+  非 G0'–G5 决策门，不改任何既有判据、不设 gate。
+- **方法**：只读两条线的 CSV，不跑模型、不重训；脚本
+  `experiments/knee_v2_crosscheck.py`（带 `--self-check` / `--dry-run`）。drug 轴按
+  species 内集合比（Jaccard）；跨线相关用 Spearman 秩相关，paired bootstrap
+  B=2000、seed 42；另做反事实选格（按 knee 排序取前若干格）与 C 正号模型占比对照。
+- **headline**（3-seed mean ± std = N/A——纯描述性对表，非 3-seed 模型指标；
+  bootstrap B=2000、seed 42，95% CI）：
+  - drug 轴 Jaccard **0.333**（交集 2 / 并集 6）；knee 5/7 落在有翻盘药物上，
+    6 翻盘格 3/6 落在 knee 药物下，1/6 物种不在 C 范围；family×drug 精确格 0/6，
+    不可定义。
+  - C 内部：ρ(knee 分数, 自身 presence) **-0.816 [-0.941, -0.522]**;
+    ρ(Δ_emb, Δ_route) **0.934 [0.731, 1.000]**。
+  - 跨线 18 格：ρ **-0.467 [-0.806, 0.048]**；B Δ_med **0.204 [-0.323, 0.690]**；
+    Δ_max 0.154；flips_n 0.098。
+  - 6 药层：ρ **-0.371 [-1.000, 0.800]**；Δ_min 0.714（事后选聚合，须标注）、
+    Δ_med 0.429、Δ_max 0.314、flips_n 0.309；C 中位 vs B 中位
+    0.600 [-0.600, 1.000]；正号占比一致性 0.136。
+  - 反事实选格命中 12/18，与 knee 交集 5/12（precision 41.7%、recall 71.4%、
+    Jaccard 0.357）。
+  - B 的 5 个同种翻盘都是家族条件；C 正号模型占比 aztreonam 0.0%、cefotaxime 0.0%、
+    ceftazidime 66.7%、pip/tazo 100%；水平差最大 0.218（ampicillin：C 0.221 vs
+    B 0.439）。
+- **判定 partial（部分扣合）**：两条线在同物种上有信号重叠（knee 5/7 落在有翻盘药物
+  上、反事实选格 recall 71.4%），但格级不可对齐。机制三条：①家族轴折叠——B 的可信
+  翻盘全带家族条件，C 的 knee 在 family×drug 精确格上 0/6 命中；②行集不同——两线
+  聚合的 strain 集与物种覆盖不一致（1/6 物种不在 C 范围）；③可信度闸不同——B 要求
+  V≥2 复核，C 只按 presence/Δ 排序。
+- **诚实边界**：n=6 / n=6 / n=18 非独立（`n_distinct_x=6`），区间只能当描述；6 药秩
+  相关不可当检验（事后选聚合已标注）；B 特征只聚合 E. coli；C 有 5/7 格少数类 ≤1 行。
+- **产物**：`results/knee_v2_crosscheck/`（report.md、cell_overlap.csv、
+  rank_correlation.csv、knee_v2_crosscheck_stats.json、provenance.json，各带
+  `.sha256` sidecar）；输入物件 sha256 前缀：knee 表 `c898355d…`、回放表
+  `ab13aec5…`、画像表 `7731a243…`。
+- **commit**：`pending (base 9972eb3)`；**产出机器**：m4air。
+
 ## 2026-11-05 · 4070 v2 十四臂 rf/xgb canonical 补齐：28/28 臂级 not_replicated、可信翻盘 0（名义翻盘 rf 2 / xgb 2 全在同一臂）；Gate D PASS（rf 5/84 格移动 max|Δ|=0.20032、xgb 0 移动）、Gate G PASS（0 字段移动、4/4 文件 sha 相同）；84 格状态分布与 v2 logreg 逐值相同（win4070 canonical + m4air deliver/annotate）
 
 - **问题（v2 十四臂的 secondary-model 面补齐；非新 G 门）**：v2 非 bla

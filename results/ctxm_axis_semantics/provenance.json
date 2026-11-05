@@ -1,0 +1,453 @@
+{
+  "generated_by": "experiments/ctxm_axis_semantics.py",
+  "generated_at": "2026-11-05T00:40:42+00:00",
+  "mode": "real",
+  "positioning": "descriptive; no new model, no preregistered criterion changed, no stored verdict rewritten",
+  "interpretation": "descriptive; no new model, no preregistered criterion changed, no stored verdict rewritten",
+  "parameters": {
+    "n_boot": 2000,
+    "boot_seed": 42,
+    "min_stratum_genomes": 10,
+    "low_variance_sd": 0.01,
+    "margin_bins": 5,
+    "bootstrap": "cell-stratified resampling (frozen B4-1 primitive); descriptive percentile interval, not a test"
+  },
+  "anchors": [
+    {
+      "check": "ctxm_rows",
+      "expected": 644,
+      "actual": 644,
+      "pass": true,
+      "note": "stored half1 logreg face"
+    },
+    {
+      "check": "ctxm_genomes",
+      "expected": 199,
+      "actual": 199,
+      "pass": true,
+      "note": "stored half1 logreg face"
+    },
+    {
+      "check": "ctxm_cells",
+      "expected": 7,
+      "actual": 7,
+      "pass": true,
+      "note": "stored half1 logreg face"
+    },
+    {
+      "check": "ctxm_margin_recompute",
+      "expected": "max|diff| <= 1e-12",
+      "actual": "0.000e+00",
+      "pass": true,
+      "note": "presence_margin == |score_presence - 0.5|"
+    },
+    {
+      "check": "ctxm_h1_beta_reproduce",
+      "expected": 0.8599282315083795,
+      "actual": 0.8599282315,
+      "pass": true,
+      "note": "cell-demeaned OLS on the stored face (B4b.2b/2c H1)"
+    },
+    {
+      "check": "ctxm_h1_n_reproduce",
+      "expected": 644,
+      "actual": 644,
+      "pass": true,
+      "note": "stored H1 n_rows"
+    },
+    {
+      "check": "shv_rows",
+      "expected": 1067,
+      "actual": 1067,
+      "pass": true,
+      "note": "stored half1 logreg face"
+    },
+    {
+      "check": "shv_genomes",
+      "expected": 470,
+      "actual": 470,
+      "pass": true,
+      "note": "stored half1 logreg face"
+    },
+    {
+      "check": "shv_cells",
+      "expected": 9,
+      "actual": 9,
+      "pass": true,
+      "note": "stored half1 logreg face"
+    },
+    {
+      "check": "shv_margin_recompute",
+      "expected": "max|diff| <= 1e-12",
+      "actual": "0.000e+00",
+      "pass": true,
+      "note": "presence_margin == |score_presence - 0.5|"
+    },
+    {
+      "check": "shv_h1_beta_reproduce",
+      "expected": -0.1413675428490138,
+      "actual": -0.1413675428,
+      "pass": true,
+      "note": "cell-demeaned OLS on the stored face (B4b.2b/2c H1)"
+    },
+    {
+      "check": "shv_h1_n_reproduce",
+      "expected": 1067,
+      "actual": 1067,
+      "pass": true,
+      "note": "stored H1 n_rows"
+    },
+    {
+      "check": "tem_rows",
+      "expected": 5198,
+      "actual": 5198,
+      "pass": true,
+      "note": "stored half1 logreg face"
+    },
+    {
+      "check": "tem_genomes",
+      "expected": 1321,
+      "actual": 1321,
+      "pass": true,
+      "note": "stored half1 logreg face"
+    },
+    {
+      "check": "tem_cells",
+      "expected": 9,
+      "actual": 9,
+      "pass": true,
+      "note": "stored half1 logreg face"
+    },
+    {
+      "check": "tem_margin_recompute",
+      "expected": "max|diff| <= 1e-12",
+      "actual": "0.000e+00",
+      "pass": true,
+      "note": "presence_margin == |score_presence - 0.5|"
+    },
+    {
+      "check": "tem_h1_beta_reproduce",
+      "expected": -0.7963841122568786,
+      "actual": -0.7963841123,
+      "pass": true,
+      "note": "cell-demeaned OLS on the stored face (B4b.2b/2c H1)"
+    },
+    {
+      "check": "tem_h1_n_reproduce",
+      "expected": 5198,
+      "actual": 5198,
+      "pass": true,
+      "note": "stored H1 n_rows"
+    },
+    {
+      "check": "ctxm_group_encoding_reproduce",
+      "expected": 0,
+      "actual": 0,
+      "pass": true,
+      "note": "allele_name-derived group == stored lineage_class for every genome"
+    },
+    {
+      "check": "ctxm_group_parse_alignment",
+      "expected": 0,
+      "actual": 0,
+      "pass": true,
+      "note": "allele_name token matches gene_symbol token"
+    }
+  ],
+  "n_anchors": 20,
+  "n_anchors_pass": 20,
+  "family_distribution": [
+    {
+      "family": "ctxm",
+      "family_label": "CTX-M",
+      "n_rows": 644,
+      "n_genomes": 199,
+      "n_cells": 7,
+      "presence_mean": 0.24243403113538814,
+      "presence_median": 0.0831782503219775,
+      "presence_q25": 0.0400219862243273,
+      "presence_q75": 0.1442686345797396,
+      "share_above_half": 0.18944099378881987,
+      "margin_mean": 0.4278697167286011,
+      "margin_median": 0.44634614040174886,
+      "margin_q25": 0.40596864468883076,
+      "margin_q75": 0.4688102152290469,
+      "margin_iqr": 0.06284157054021616,
+      "share_rows_in_low_variance_cells": 0.0,
+      "n_low_variance_cells": 0,
+      "resistance_rate": 0.6211180124223602,
+      "mean_rescue": -0.01909211770846682,
+      "share_rescue_positive": 0.41770186335403725
+    },
+    {
+      "family": "shv",
+      "family_label": "SHV",
+      "n_rows": 1067,
+      "n_genomes": 470,
+      "n_cells": 9,
+      "presence_mean": 0.420491025068268,
+      "presence_median": 0.5924863076250935,
+      "presence_q25": 0.177518303254804,
+      "presence_q75": 0.5924863076250935,
+      "share_above_half": 0.5238987816307404,
+      "margin_mean": 0.19318788924626037,
+      "margin_median": 0.14255593554377088,
+      "margin_q25": 0.09248630762509347,
+      "margin_q75": 0.322481696745196,
+      "margin_iqr": 0.22999538912010253,
+      "share_rows_in_low_variance_cells": 0.004686035613870665,
+      "n_low_variance_cells": 1,
+      "resistance_rate": 0.23617619493908154,
+      "mean_rescue": -0.20461521853177259,
+      "share_rescue_positive": 0.3458294283036551
+    },
+    {
+      "family": "tem",
+      "family_label": "TEM",
+      "n_rows": 5198,
+      "n_genomes": 1321,
+      "n_cells": 9,
+      "presence_mean": 0.4556023236211986,
+      "presence_median": 0.3538859584383189,
+      "presence_q25": 0.0205656144375693,
+      "presence_q75": 0.8764497172472044,
+      "share_above_half": 0.42593305117352825,
+      "margin_mean": 0.375221026782792,
+      "margin_median": 0.46196256528626095,
+      "margin_q25": 0.29511997105518795,
+      "margin_q75": 0.498264536859616,
+      "margin_iqr": 0.20314456580442808,
+      "share_rows_in_low_variance_cells": 0.33743747595228935,
+      "n_low_variance_cells": 4,
+      "resistance_rate": 0.18603308964986534,
+      "mean_rescue": -0.08245945182223617,
+      "share_rescue_positive": 0.3864948056944979
+    }
+  ],
+  "verdict": {
+    "verdict": "SEMANTIC_DRIFT_NOT_SUPPORTED",
+    "rule": "群内剂量关系未成立（或方向为负），且群间/分块成分或单格留一法给出可量化的替代来源",
+    "criterion_within_group_z_ci_lo_positive": false,
+    "criterion_margin_seqdist_rho_ci_lo_positive": false,
+    "criterion_alternative_quantified": true,
+    "within_group_z_ci_lo": -0.08548772800259041,
+    "within_group_raw_ci_lo": -0.6127513029782741,
+    "margin_seqdist_rho": -0.17763059738081086,
+    "margin_seqdist_ci_lo": -0.2472854012402965,
+    "between_block_share": 1.5096364239728057,
+    "within_block_beta": -0.5150471195412316,
+    "loco_flip_count": 1,
+    "n_groups_ge10": 2,
+    "descriptive": true
+  },
+  "ctxm_group_stats": {
+    "n_labeled_alleles": 46,
+    "n_numbered_inventory_calls": 8649,
+    "n_bare_family_calls": 131,
+    "n_genomes_mapped": 8323,
+    "alignment_mismatches": 0,
+    "parse_source": "AMRFinder allele_name regex CTX-M-<n>; group from the frozen B4b.2c prototype assignment"
+  },
+  "reference_correlations": [
+    {
+      "family": "ctxm",
+      "axis": "mean_seqdist",
+      "axis_label": "reference_distance",
+      "n_rows": 618,
+      "spearman_rho": -0.17763059738081086,
+      "ci_lo": -0.2472854012402965,
+      "ci_hi": -0.1058684607486756,
+      "p": 8.901861379458763e-06,
+      "descriptive": true
+    },
+    {
+      "family": "ctxm",
+      "axis": "mean_n_mut",
+      "axis_label": "n_mut",
+      "n_rows": 618,
+      "spearman_rho": -0.17763059738081086,
+      "ci_lo": -0.2472854012402965,
+      "ci_hi": -0.1058684607486756,
+      "p": 8.901861379458763e-06,
+      "descriptive": true
+    },
+    {
+      "family": "ctxm",
+      "axis": "mean_oov_frac",
+      "axis_label": "oov_fraction",
+      "n_rows": 644,
+      "spearman_rho": -0.005580292448153613,
+      "ci_lo": -0.0693302094358909,
+      "ci_hi": 0.057683789886053174,
+      "p": 0.8876029837139151,
+      "descriptive": true
+    },
+    {
+      "family": "shv",
+      "axis": "mean_seqdist",
+      "axis_label": "reference_distance",
+      "n_rows": 958,
+      "spearman_rho": 0.003297128931323903,
+      "ci_lo": -0.06661765355381095,
+      "ci_hi": 0.06971291449259659,
+      "p": 0.918821465621265,
+      "descriptive": true
+    },
+    {
+      "family": "shv",
+      "axis": "mean_n_mut",
+      "axis_label": "n_mut",
+      "n_rows": 988,
+      "spearman_rho": -0.010669753931841209,
+      "ci_lo": -0.07507426574370228,
+      "ci_hi": 0.05318728175282648,
+      "p": 0.7376540034461223,
+      "descriptive": true
+    },
+    {
+      "family": "shv",
+      "axis": "mean_oov_frac",
+      "axis_label": "oov_fraction",
+      "n_rows": 1052,
+      "spearman_rho": 0.14533201655420455,
+      "ci_lo": 0.09258503298805609,
+      "ci_hi": 0.19683760107919757,
+      "p": 2.2087054224653172e-06,
+      "descriptive": true
+    },
+    {
+      "family": "tem",
+      "axis": "mean_seqdist",
+      "axis_label": "reference_distance",
+      "n_rows": 5120,
+      "spearman_rho": 0.03398432586471934,
+      "ci_lo": 0.004300020438783788,
+      "ci_hi": 0.06252448184916756,
+      "p": 0.015022795407374239,
+      "descriptive": true
+    },
+    {
+      "family": "tem",
+      "axis": "mean_n_mut",
+      "axis_label": "n_mut",
+      "n_rows": 5120,
+      "spearman_rho": 0.03398432586471934,
+      "ci_lo": 0.004300020438783788,
+      "ci_hi": 0.06252448184916756,
+      "p": 0.015022795407374239,
+      "descriptive": true
+    },
+    {
+      "family": "tem",
+      "axis": "mean_oov_frac",
+      "axis_label": "oov_fraction",
+      "n_rows": 5183,
+      "spearman_rho": 0.05454277931656958,
+      "ci_lo": 0.02968433531065379,
+      "ci_hi": 0.07925200765303433,
+      "p": 8.54138820932453e-05,
+      "descriptive": true
+    }
+  ],
+  "joint_models": [
+    {
+      "family": "ctxm",
+      "term": "presence_margin",
+      "estimate": 0.012086890502983555,
+      "ci_lo": -0.05301719421530862,
+      "ci_hi": 0.076349850671626,
+      "n_rows": 644,
+      "model": "within_cell_z + group FE",
+      "descriptive": true
+    },
+    {
+      "family": "ctxm",
+      "term": "mean_seqdist",
+      "estimate": -0.09283836440063603,
+      "ci_lo": -0.5505982236532877,
+      "ci_hi": 0.36104709993204326,
+      "n_rows": 644,
+      "model": "within_cell_z + group FE",
+      "descriptive": true
+    },
+    {
+      "family": "shv",
+      "term": "presence_margin",
+      "estimate": -0.03977380357534823,
+      "ci_lo": -0.08866442311921893,
+      "ci_hi": 0.009421748403755276,
+      "n_rows": 1062,
+      "model": "within_cell_z + group FE",
+      "descriptive": true
+    },
+    {
+      "family": "shv",
+      "term": "mean_seqdist",
+      "estimate": -0.6439055100045573,
+      "ci_lo": -0.7378389153262205,
+      "ci_hi": -0.5502481689893142,
+      "n_rows": 1062,
+      "model": "within_cell_z + group FE",
+      "descriptive": true
+    },
+    {
+      "family": "tem",
+      "term": "presence_margin",
+      "estimate": -0.3595353525056821,
+      "ci_lo": -0.3854837106827023,
+      "ci_hi": -0.3326494621191248,
+      "n_rows": 5194,
+      "model": "within_cell_z + group FE",
+      "descriptive": true
+    },
+    {
+      "family": "tem",
+      "term": "mean_seqdist",
+      "estimate": 0.01735164463765876,
+      "ci_lo": -0.052202398237738194,
+      "ci_hi": 0.0934543838683091,
+      "n_rows": 5194,
+      "model": "within_cell_z + group FE",
+      "descriptive": true
+    }
+  ],
+  "caveats": [
+    "descriptive only: no new model, no new preregistered gate, no p-value used as evidence; every interval is a percentile bootstrap over cells (B=2000, seed=42)",
+    "the confirmed CTX-M A-axis SIGNAL (beta=+0.8599, CI [+0.2138, +1.5077]) stands exactly as preregistered; this report only re-reads what carries the sign",
+    "presence_margin is |score_presence - 0.5| by definition, so a margin slope is a fold of the signed presence slope: the two halves of the score range mix opposite mechanisms",
+    "cells with a near-degenerate margin spread (sd < 0.01) carry almost no within-cell dose information but can still dominate a raw-scale OLS; the within-cell z slope is reported beside the frozen-scale slope for that reason",
+    "CTX-M strata come from the frozen B4b.2c prototype assignment reached through the AMRFinder allele_name parse; the group axis there was pre-registered as descriptive, not confirmatory",
+    "the 7 CTX-M cells / 199 half1 genomes are a small, non-independent face; cell-stratified bootstrapping does not create independence",
+    "SHV and TEM are K. pneumoniae-heavy and E. coli-only respectively; family comparisons remain confounded by species composition"
+  ],
+  "inputs_sha256": {
+    "results/prereg_confirm/shv_ctxm_newaxis_per_genome.csv": "949b52193a3156e356d7eda3821c42f668dfbb40edd6ee211afac78e9a62574c",
+    "results/prereg_confirm/tem_newaxis_per_genome.csv": "5159c48511bb80e02ec772ed35251c5ddce234ba6f3546aff4c18a79791269ef",
+    "results/prereg_confirm/shv_ctxm_newaxis_confirmation_fits.csv": "913a8c7397b69f23e93fb204ac589c76b73f9ff04d0fa0be0a67d0cdccfec0a1",
+    "results/prereg_confirm/tem_newaxis_confirmation_fits.csv": "6fc060ca654f5da22121e6e87a4c7794cd119dbf887f95d76741c0bd8ed18aa2",
+    "results/prereg_confirm/shv_ctxm_newaxis_provenance.json": "92e99bed676c53655d57b4e3fe314726a8faca50d61a0ec560eef50058148be2",
+    "data/processed/audit_v3/gene_inventory.csv": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+    "results/era_matched/paired_delta_era_matched.csv": "51a8742a5747b73cfb32c73a8d218f7bdbd59f3de593bb4ca51b7781a30f9532",
+    "results/multi_family_holdout/paired_delta_multi_family.csv": "99f60ac9c55423d274f235d58d64264baca20d417c9e4dc715c1fe27ffffc232",
+    "experiments/ctxm_axis_semantics.py": "161bc052284e4d4fdd0d3823a90ee17b0efde59b1928d4258b2a1ba1575db27f"
+  },
+  "outputs": {
+    "report.md": "c23fbdbee9e7c8eec19c26ab3afe642fc197b90da2b18b26fad528c4bc6a1dbe",
+    "per_genome_annotated.csv": "1abbb407a3dd8e476bceee9bb50a037a38a0611964797acee924e74286ec0cd1",
+    "lineage_group_breakdown.csv": "8652882a908fb38e2d08d28c3b5b5e38f55678c9c35ea881cdb1ddc816b0fa42",
+    "axis_fits.csv": "9f6bf459d6298d0e77803e7aeacbe9da6ee110a931fa7b86596e294a0634bda2",
+    "block_decomposition.csv": "023166123f2f76f775d9710cab087f1279a738afd143037f7f01f7abbf60f4d2",
+    "block_contributions.csv": "a01f3d8fb7357b8f26e5c9a43537ee53730363c400fdbb4be39d2ae26fbd5b09",
+    "leave_one_cell_out.csv": "762bafd1e6644f46f4aa3b628879355003c6dc1e008b76f5a8deb6044bf8d86a",
+    "margin_bins.csv": "4bb81de15671c89e178a9022085af60ed31b2d715090505dba4d716eb47d85f3",
+    "cells_annotated.csv": "43f7f02fe24cecf2cdf6a43ba8840cb92a4fdd76bfab9a70b9f0caa01b769909",
+    "fig_ctxm_axis_semantics.png": "18117ab2a15f1e45a45013a2a203f9ef0d980b1e06155784e88a487431b28fbc"
+  },
+  "red_lines": {
+    "existing_results": "read-only; only results/ctxm_axis_semantics is written",
+    "git_commit_push": "not performed",
+    "test_ci_hygiene": "untouched; tests run the script via subprocess",
+    "new_models": "none trained",
+    "large_files_in_git": "none; results/ is gitignored"
+  }
+}
