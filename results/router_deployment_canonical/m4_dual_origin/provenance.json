@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "run_at": "2026-11-07T17:44:43.906095+00:00",
+  "run_host": "localhost",
+  "python": "3.12.14",
+  "split": "early_warning",
+  "labels": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "split_npz": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_early_warning/early_warning.npz",
+  "split_npz_sha256": "03315bc26562fbd23acd280288472a18112d81d6fe7e942daf57d6ee3e3ac798",
+  "split_json_sha256": "60f74d0c65472f3f927db46da9ab2cde5690360c79591c83fd3e981c9df1e515",
+  "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+  "features": "/Users/lessray/Desktop/kimi code/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+  "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+  "features_cache_labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "features_cache_dim": 1152,
+  "zs_scores": "/Users/lessray/Desktop/kimi code/amr-plm/results/zs_rescue_v2/scores/allele_score_indep_esmc-600m.csv",
+  "zs_scores_sha256": "2f9b1528665ecf22843db539e60af3aed756081c188107937bcb28b64ef196ed",
+  "citation_sources": {
+    "a41_canonical_paired": "/Users/lessray/Desktop/kimi code/amr-plm/results/gated_routing_v3_canonical/paired_delta.csv",
+    "a41_canonical_paired_sha256": "36dcfe0615edf4b2a43eb033751db04eeec606afbc12362e191e3f17e0cf4ffc",
+    "b4a_local_paired": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning/paired_delta_early_warning.csv",
+    "b4a_local_paired_sha256": "d35ea5dd82f245bc7656563614e037ded3773183dd27f23631ad552ce14b6fcf",
+    "b4a_canonical_paired": "/Users/lessray/Desktop/kimi code/amr-plm/results/early_warning_canonical/paired_delta_early_warning.csv",
+    "b4a_canonical_paired_sha256": "383b2c77f1500308ca4e2b495aeed8af08a587f3df348bbe1133960c6257d04b",
+    "g1_path": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/g1_counts_with_clones.csv",
+    "g1_sha256": "2685a88c0f30fcc56149461b021ea969c0e069f4908f044ac8c3b510609b573e"
+  },
+  "models": [
+    "logreg",
+    "rf",
+    "xgb"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "logreg_solver": "liblinear_dual",
+  "thread_env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1"
+  },
+  "alert_threshold": 0.5,
+  "arm_gate": {
+    "label": "origin",
+    "reference": "",
+    "reference_sha256": "",
+    "anchor_emitted": "results/router_deployment_canonical/b4a_anchor_m4_dual.csv"
+  },
+  "tolerances": {
+    "local_b4a": 1e-06,
+    "canonical_b4a": 0.002,
+    "artifact_match": 1e-09
+  },
+  "gates": {
+    "all_pass": true,
+    "skipped": false,
+    "drift_checks": [
+      {
+        "check": "b4a_ref:SKIPPED(origin_run_emits_anchor)",
+        "model_scope": "logreg,rf,xgb",
+        "tol": 1e-06,
+        "n_compared": 0,
+        "max_abs_diff": 0.0,
+        "n_failed": 0,
+        "fatal": false,
+        "ok": true,
+        "skipped": true,
+        "failures": []
+      },
+      {
+        "check": "prior_canonical_lbfgs_B4a_logreg_disclosure:auroc_presence",
+        "model_scope": "logreg",
+        "tol": 0.002,
+        "n_compared": 6,
+        "max_abs_diff": 0.31707317073170727,
+        "n_failed": 4,
+        "fatal": false,
+        "ok": false,
+        "failures": [
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "aztreonam",
+            "model": "logreg",
+            "auroc_presence_run": 0.618801652892562,
+            "auroc_presence_ref": 0.6270661157024794
+          },
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "cefotaxime",
+            "model": "logreg",
+            "auroc_presence_run": 0.8708029197080291,
+            "auroc_presence_ref": 0.8678832116788321
+          },
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "ceftazidime",
+            "model": "logreg",
+            "auroc_presence_run": 0.7521700800217008,
+            "auroc_presence_ref": 0.762206700122067
+          },
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "meropenem",
+            "model": "logreg",
+            "auroc_presence_run": 0.2804878048780488,
+            "auroc_presence_ref": 0.5975609756097561
+          }
+        ]
+      },
+      {
+        "check": "prior_canonical_lbfgs_B4a_logreg_disclosure:auroc_embedding",
+        "model_scope": "logreg",
+        "tol": 0.002,
+        "n_compared": 6,
+        "max_abs_diff": 0.6096491228070176,
+        "n_failed": 2,
+        "fatal": false,
+        "ok": false,
+        "failures": [
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "ampicillin",
+            "model": "logreg",
+            "auroc_embedding_run": 0.7456140350877193,
+            "auroc_embedding_ref": 0.13596491228070176
+          },
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "meropenem",
+            "model": "logreg",
+            "auroc_embedding_run": 0.6759581881533101,
+            "auroc_embedding_ref": 0.3240418118466899
+          }
+        ]
+      },
+      {
+        "check": "prior_canonical_lbfgs_B4a_rf_disclosure:auroc_presence",
+        "model_scope": "rf",
+        "tol": 0.002,
+        "n_compared": 6,
+        "max_abs_diff": 0.0,
+        "n_failed": 0,
+        "fatal": false,
+        "ok": true,
+        "failures": []
+      },
+      {
+        "check": "prior_canonical_lbfgs_B4a_rf_disclosure:auroc_embedding",
+        "model_scope": "rf",
+        "tol": 0.002,
+        "n_compared": 6,
+        "max_abs_diff": 0.005967720059677162,
+        "n_failed": 1,
+        "fatal": false,
+        "ok": false,
+        "failures": [
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "ceftazidime",
+            "model": "rf",
+            "auroc_embedding_run": 0.8835955513359555,
+            "auroc_embedding_ref": 0.8776278312762783
+          }
+        ]
+      },
+      {
+        "check": "prior_canonical_lbfgs_B4a_xgb_disclosure:auroc_presence",
+        "model_scope": "xgb",
+        "tol": 0.002,
+        "n_compared": 6,
+        "max_abs_diff": 0.0,
+        "n_failed": 0,
+        "fatal": false,
+        "ok": true,
+        "failures": []
+      },
+      {
+        "check": "prior_canonical_lbfgs_B4a_xgb_disclosure:auroc_embedding",
+        "model_scope": "xgb",
+        "tol": 0.002,
+        "n_compared": 6,
+        "max_abs_diff": 0.0,
+        "n_failed": 0,
+        "fatal": false,
+        "ok": true,
+        "failures": []
+      }
+    ],
+    "artifact_match": {
+      "n_checked": 15,
+      "max_abs_diff": 0.0,
+      "tol": 1e-09,
+      "ok": true,
+      "problems": []
+    }
+  },
+  "a41_canonical_criteria": {
+    "family_rescue_total": 10,
+    "family_held_fail_closed": 7,
+    "family_held_ci_convention": 10,
+    "family_sig_regression": 1,
+    "family_default_no_oof": 6,
+    "random_rows": 51,
+    "random_sig_regression": 0,
+    "time_rows": 39,
+    "time_sig_regression": 0,
+    "delta_route_vs_presence_median_ok_rows": 0.0
+  },
+  "coverage": {
+    "n_train_genomes": 1223,
+    "n_test_genomes": 392,
+    "train_with_embedding": 1223,
+    "test_with_embedding": 392
+  },
+  "bundle": {
+    "bundle_dir": "results/router_deployment_canonical/m4_dual_origin/bundle",
+    "reused_bundle": false,
+    "manifest_sha256": "37bebdacd0b45bc4a21c4c7f135032f95536334914d8b544b937ff5cda2af432",
+    "fit_host": "localhost",
+    "fit_elapsed_s": 81.4,
+    "fit_logreg_solver": "liblinear_dual",
+    "fit_cells_trained": 6,
+    "n_test_genomes": 392,
+    "n_call_rows": 2215,
+    "n_summary_rows": 12936,
+    "n_labelled_rows": 4773,
+    "n_unlabelled_rows": 8163,
+    "n_drug_cells_with_truth": 11,
+    "n_trace_rows": 21168
+  },
+  "scripts": {
+    "replay": "/Users/lessray/Desktop/kimi code/amr-plm/experiments/router_deployment_replay.py",
+    "replay_sha256": "024b2fbdc6e7278be891e8db4425ce8fa61f0044034f73dcf4919b09214cd6d8",
+    "artifact": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/36_rescue_router_predict.py",
+    "artifact_sha256": "332a957336a3810b6db4ff88170d229e85a32ca9570820df8e40865539557fea",
+    "method_of_record": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/fusion_08_zs_veto_routing.py",
+    "method_of_record_sha256": "4224da6d25e2a7b72212ca45bfb31053e1775ba887c9af102f81f50fe1274ba9"
+  },
+  "elapsed_s": 216.9
+}

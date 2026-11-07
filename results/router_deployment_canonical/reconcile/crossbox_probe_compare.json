@@ -1,0 +1,316 @@
+{
+  "artifacts": {
+    "logreg|cefotaxime|embedding|lbfgs|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "logreg|cefotaxime|embedding|lbfgs|coef": {
+      "max_abs_diff": 1.5527009963989258e-05,
+      "rel": 3.919407355516427e-05,
+      "n_bits_diff": 1151,
+      "n": 1152
+    },
+    "logreg|cefotaxime|embedding|lbfgs|p": {
+      "max_abs_diff": 8.195638656616211e-08,
+      "rel": 3.064451829463813e-06,
+      "n_bits_diff": 279,
+      "n": 279
+    },
+    "logreg|cefotaxime|embedding|liblinear_dual|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "logreg|cefotaxime|embedding|liblinear_dual|coef": {
+      "max_abs_diff": 9.992007221626409e-16,
+      "rel": 9.291118597566495e-16,
+      "n_bits_diff": 1100,
+      "n": 1152
+    },
+    "logreg|cefotaxime|embedding|liblinear_dual|p": {
+      "max_abs_diff": 4.163336342344337e-17,
+      "rel": 1.1847498973795352e-15,
+      "n_bits_diff": 222,
+      "n": 279
+    },
+    "logreg|cefotaxime|embedding|newton-cholesky|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "logreg|cefotaxime|embedding|newton-cholesky|coef": {
+      "max_abs_diff": 7.487833499908447e-06,
+      "rel": 1.8851789817062233e-05,
+      "n_bits_diff": 1142,
+      "n": 1152
+    },
+    "logreg|cefotaxime|embedding|newton-cholesky|p": {
+      "max_abs_diff": 1.30385160446167e-08,
+      "rel": 4.880561844701777e-07,
+      "n_bits_diff": 279,
+      "n": 279
+    },
+    "logreg|cefotaxime|presence|lbfgs|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "logreg|cefotaxime|presence|lbfgs|coef": {
+      "max_abs_diff": 1.4155343563970746e-15,
+      "rel": 5.469231631388012e-16,
+      "n_bits_diff": 139,
+      "n": 151
+    },
+    "logreg|cefotaxime|presence|lbfgs|p": {
+      "max_abs_diff": 1.1102230246251565e-16,
+      "rel": 6.649092058258884e-16,
+      "n_bits_diff": 278,
+      "n": 279
+    },
+    "logreg|cefotaxime|presence|liblinear_dual|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "logreg|cefotaxime|presence|liblinear_dual|coef": {
+      "max_abs_diff": 8.881784197001252e-16,
+      "rel": 3.5371587091866265e-16,
+      "n_bits_diff": 122,
+      "n": 151
+    },
+    "logreg|cefotaxime|presence|liblinear_dual|p": {
+      "max_abs_diff": 1.6653345369377348e-16,
+      "rel": 7.576331690938649e-16,
+      "n_bits_diff": 279,
+      "n": 279
+    },
+    "logreg|cefotaxime|presence|newton-cholesky|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "logreg|cefotaxime|presence|newton-cholesky|coef": {
+      "max_abs_diff": 7.771561172376096e-16,
+      "rel": 2.9948846651990264e-16,
+      "n_bits_diff": 129,
+      "n": 151
+    },
+    "logreg|cefotaxime|presence|newton-cholesky|p": {
+      "max_abs_diff": 1.3877787807814457e-16,
+      "rel": 8.304552587657837e-16,
+      "n_bits_diff": 266,
+      "n": 279
+    },
+    "logreg|ceftazidime|embedding|lbfgs|auroc": {
+      "max_abs_diff": 0.0009494100094941116,
+      "rel": 0.002825713997376157,
+      "n_bits_diff": 1,
+      "n": 1
+    },
+    "logreg|ceftazidime|embedding|lbfgs|coef": {
+      "max_abs_diff": 6.842613220214844e-05,
+      "rel": 0.00016332264267132678,
+      "n_bits_diff": 1151,
+      "n": 1152
+    },
+    "logreg|ceftazidime|embedding|lbfgs|p": {
+      "max_abs_diff": 1.6205012798309326e-07,
+      "rel": 6.741002621087778e-06,
+      "n_bits_diff": 247,
+      "n": 247
+    },
+    "logreg|ceftazidime|embedding|liblinear_dual|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "logreg|ceftazidime|embedding|liblinear_dual|coef": {
+      "max_abs_diff": 1.7763568394002505e-15,
+      "rel": 1.5821059272193767e-15,
+      "n_bits_diff": 1093,
+      "n": 1152
+    },
+    "logreg|ceftazidime|embedding|liblinear_dual|p": {
+      "max_abs_diff": 2.7755575615628914e-17,
+      "rel": 8.75569748162583e-16,
+      "n_bits_diff": 168,
+      "n": 247
+    },
+    "logreg|ceftazidime|embedding|newton-cholesky|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "logreg|ceftazidime|embedding|newton-cholesky|coef": {
+      "max_abs_diff": 9.566545486450195e-06,
+      "rel": 2.2751948055814145e-05,
+      "n_bits_diff": 1144,
+      "n": 1152
+    },
+    "logreg|ceftazidime|embedding|newton-cholesky|p": {
+      "max_abs_diff": 3.725290298461914e-08,
+      "rel": 1.5517431467845826e-06,
+      "n_bits_diff": 247,
+      "n": 247
+    },
+    "logreg|ceftazidime|presence|lbfgs|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "logreg|ceftazidime|presence|lbfgs|coef": {
+      "max_abs_diff": 8.881784197001252e-16,
+      "rel": 2.5114501748930197e-16,
+      "n_bits_diff": 137,
+      "n": 158
+    },
+    "logreg|ceftazidime|presence|lbfgs|p": {
+      "max_abs_diff": 1.1102230246251565e-16,
+      "rel": 7.553148950096895e-16,
+      "n_bits_diff": 174,
+      "n": 247
+    },
+    "logreg|ceftazidime|presence|liblinear_dual|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "logreg|ceftazidime|presence|liblinear_dual|coef": {
+      "max_abs_diff": 8.881784197001252e-16,
+      "rel": 2.576794676750548e-16,
+      "n_bits_diff": 125,
+      "n": 158
+    },
+    "logreg|ceftazidime|presence|liblinear_dual|p": {
+      "max_abs_diff": 1.6653345369377348e-16,
+      "rel": 7.978093274799935e-16,
+      "n_bits_diff": 187,
+      "n": 247
+    },
+    "logreg|ceftazidime|presence|newton-cholesky|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "logreg|ceftazidime|presence|newton-cholesky|coef": {
+      "max_abs_diff": 2.5066754227864863e-16,
+      "rel": 7.118723929649293e-17,
+      "n_bits_diff": 125,
+      "n": 158
+    },
+    "logreg|ceftazidime|presence|newton-cholesky|p": {
+      "max_abs_diff": 4.163336342344337e-17,
+      "rel": 2.7603450281560357e-16,
+      "n_bits_diff": 24,
+      "n": 247
+    },
+    "rf_jobs1|cefotaxime|embedding|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "rf_jobs1|cefotaxime|embedding|p": {
+      "max_abs_diff": 0.0007604015674760323,
+      "rel": 0.0011565481383921453,
+      "n_bits_diff": 279,
+      "n": 279
+    },
+    "rf_jobs1|cefotaxime|presence|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "rf_jobs1|cefotaxime|presence|p": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 279
+    },
+    "rf_jobs1|ceftazidime|embedding|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "rf_jobs1|ceftazidime|embedding|p": {
+      "max_abs_diff": 0.0046971283213997905,
+      "rel": 0.00682949259738702,
+      "n_bits_diff": 247,
+      "n": 247
+    },
+    "rf_jobs1|ceftazidime|presence|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "rf_jobs1|ceftazidime|presence|p": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 247
+    },
+    "rf_jobs_all|cefotaxime|embedding|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "rf_jobs_all|cefotaxime|embedding|p": {
+      "max_abs_diff": 0.0007604015674760323,
+      "rel": 0.0011565481383921453,
+      "n_bits_diff": 279,
+      "n": 279
+    },
+    "rf_jobs_all|cefotaxime|presence|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "rf_jobs_all|cefotaxime|presence|p": {
+      "max_abs_diff": 5.551115123125783e-17,
+      "rel": 2.010247545935256e-16,
+      "n_bits_diff": 25,
+      "n": 279
+    },
+    "rf_jobs_all|ceftazidime|embedding|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "rf_jobs_all|ceftazidime|embedding|p": {
+      "max_abs_diff": 0.0046971283213999016,
+      "rel": 0.006829492597387181,
+      "n_bits_diff": 247,
+      "n": 247
+    },
+    "rf_jobs_all|ceftazidime|presence|auroc": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "rf_jobs_all|ceftazidime|presence|p": {
+      "max_abs_diff": 5.551115123125783e-17,
+      "rel": 2.8775345231808242e-16,
+      "n_bits_diff": 34,
+      "n": 247
+    }
+  }
+}

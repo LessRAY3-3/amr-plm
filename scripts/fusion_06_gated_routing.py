@@ -475,7 +475,7 @@ def oof_base_scores(m16, model: str, X, y_tr, groups, seeds: tuple[int, ...],
                     f"{model} seed={seed}: single-class OOF fold train "
                     f"(n_R={int(y_fold.sum())}/{len(y_fold)})")
             clf = m16.get_model(model, seed)
-            clf.fit(X[tr_idx], y_fold)
+            clf.fit(m16.fit_input(model, X[tr_idx]), y_fold)
             proba = clf.predict_proba(X[va_idx])
             if proba.shape[1] != 2:
                 raise RouteOOFError(

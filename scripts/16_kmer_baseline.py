@@ -16,6 +16,7 @@ import argparse
 import math
 import json
 import importlib.util
+import os
 import warnings
 from pathlib import Path
 
@@ -287,12 +288,68 @@ def paired_bootstrap_delta(y, score_a, score_b, metric="auroc", n_boot=N_BOOT,
 
 # ---------------------------------------------------------------- models
 
+# logreg solver口径. Method of record (every main table) = lbfgs. The H3
+# deployment-replay lane pins ``AMR_LOGREG_SOLVER`` to a liblinear variant:
+# lbfgs' iterate depends on the BLAS reduction order, so the same data can land
+# in a different basin on ARM (Accelerate) vs x86 (OpenBLAS).
+#
+# ``liblinear`` / ``liblinear_dual`` reproduce bitwise *within* a host (repeat
+# runs, and the replay's two fitting paths) but not across hosts: on the real
+# H3 cells the fitted coefficients differ by ~1e-15 relative on ARM vs x86 for
+# both the primal (TRON) and the dual (coordinate descent) variant, and the
+# dense-arm scoring matmul (1152-d ``dgemv``) by itself already moves the
+# probabilities by ~1 ULP. Both residuals are ~9 orders below the replay's 1e-6
+# arm gate; see logs/h3_liblinear_20261108/tools/solver_probe.py.
+#
+# ``dual`` is not a synonym for "bitwise": it exists so a lane that needs the
+# dual (coordinate-descent) path can pin it explicitly. Solvers are read at fit
+# time, so the override only affects the process that opts in.
+LOGREG_SOLVER_ENV = "AMR_LOGREG_SOLVER"
+LOGREG_MAX_ITER = {"lbfgs": 2000, "liblinear": 5000, "liblinear_dual": 5000}
+LIBLINEAR_SOLVERS = ("liblinear", "liblinear_dual")
+
+
+def logreg_solver() -> str:
+    """Effective logreg solver (of-record ``lbfgs`` unless explicitly pinned)."""
+    solver = os.environ.get(LOGREG_SOLVER_ENV, "lbfgs").strip().lower() or "lbfgs"
+    if solver not in LOGREG_MAX_ITER:
+        raise SystemExit(f"unknown {LOGREG_SOLVER_ENV}={solver!r}; "
+                         f"expected one of {sorted(LOGREG_MAX_ITER)}")
+    return solver
+
+
+def fit_input(model: str, X):
+    """Training matrix as the requested solver accepts it.
+
+    liblinear (both the primal and the dual variant) refuses sparse matrices
+    with 64-bit indices, which scipy's hstack/csr construction produces here;
+    re-indexing to int32 preserves every value. The of-record lbfgs path and
+    the other models keep the untouched matrix.
+    """
+    if model != "logreg" or logreg_solver() not in LIBLINEAR_SOLVERS:
+        return X
+    if not (hasattr(X, "indices") and hasattr(X, "indptr")):
+        return X
+    if X.indices.dtype == np.int32 and X.indptr.dtype == np.int32:
+        return X
+    out = X.tocsr(copy=True)
+    out.indices = out.indices.astype(np.int32)
+    out.indptr = out.indptr.astype(np.int32)
+    return out
+
+
 def get_model(name: str, seed: int):
     """Model factory; sklearn/xgboost imported lazily (CI installs neither)."""
     if name == "logreg":
         from sklearn.linear_model import LogisticRegression
 
-        return LogisticRegression(max_iter=2000, random_state=seed)
+        solver = logreg_solver()
+        kwargs = {"max_iter": LOGREG_MAX_ITER[solver], "random_state": seed}
+        if solver in LIBLINEAR_SOLVERS:
+            kwargs["solver"] = "liblinear"
+            if solver == "liblinear_dual":
+                kwargs["dual"] = True
+        return LogisticRegression(**kwargs)
     if name == "rf":
         from sklearn.ensemble import RandomForestClassifier
 
@@ -317,7 +374,7 @@ def _seed_scores(model: str, X_tr, y_tr, X_te, seeds: tuple[int, ...]) -> list[n
     for seed in seeds:
         try:
             clf = get_model(model, seed)
-            clf.fit(X_tr, y_tr)
+            clf.fit(fit_input(model, X_tr), y_tr)
             scores.append(clf.predict_proba(X_te)[:, 1].astype(np.float64))
         except ImportError:
             raise

@@ -24,13 +24,28 @@ arrived. Products (``results/router_deployment/``):
 
 Fail-closed gates, evaluated BEFORE any product is written:
   1. split / label / embedding-cache / zs-table integrity (verified_split + sha);
-  2. in-run reproduction of the B4a presence/embedding readings — against the
-     local m4 table (all models, tol 1e-6) and against the win4070 canonical
-     table (logreg/xgb, tol 2e-3; rf is disclosure-only, tagged
-     pending_canonical_win4070);
+  2. in-run reproduction of the reference B4a presence/embedding arm readings at
+     tol 1e-6 (``--b4a-ref``). On the canonical (liblinear) lane the reference is
+     the m4 origin run's own arm table, which makes this the cross-machine drift
+     gate; the legacy lbfgs lane defaults to the m4 local B4a table;
   3. the artifact must reproduce the canonical route arm: for every cell x model
      with status OK, |AUROC(y_te, bundle routed score) - cell_rows auroc_route|
      <= 1e-9 (same machine, same seeds, same feature construction).
+
+logreg solver on this lane: ``liblinear`` or ``liblinear_dual`` (pinned through
+``AMR_LOGREG_SOLVER``, see scripts/16_kmer_baseline.py). lbfgs — the solver of
+record on every main table — converges to a BLAS-reduction-order dependent point,
+so the same data lands in different basins on m4 (Accelerate/ARM) vs win4070
+(OpenBLAS/x86). The liblinear variants are bitwise reproducible *within* a host
+(repeat runs and this replay's two fitting paths) but not across hosts: the
+fitted coefficients differ by ~1e-15 relative on real H3 cells for both the
+primal and the dual variant, and the dense-arm scoring ``dgemv`` alone moves the
+probabilities by ~1 ULP. That residual is ~9 orders below the 1e-6 arm gate, which
+is why the cross-machine criterion of this lane is that gate and not bit equality
+(evidence: logs/h3_liblinear_20261108/tools/solver_probe.py). The comparison
+against the previously published canonical B4a table (built with lbfgs) therefore
+stays as *disclosure*-only rows: the solver口径 shifts logreg's numbers by design,
+and the frozen reference tables are not rewritten.
 
 Not pre-registered: the 0.5 alert cut and the per-year stratification are
 deployment diagnostics defined here for the first time (no multiple-comparison
@@ -39,13 +54,17 @@ correction). Cell-level reporting follows the pre-registered B4a reportable rule
 
 Usage (repo root):
   .venv/bin/python experiments/router_deployment_replay.py --self-check
-  .venv/bin/python experiments/router_deployment_replay.py
+  .venv/bin/python experiments/router_deployment_replay.py \
+      --emit-anchor out/b4a_anchor_m4.csv          # origin box of a new lane
+  .venv/bin/python experiments/router_deployment_replay.py \
+      --b4a-ref out/b4a_anchor_m4.csv              # every other box
 """
 from __future__ import annotations
 
 import argparse
 import importlib.util
 import json
+import os
 import platform
 import sys
 import time
@@ -80,12 +99,18 @@ DIAG_MODELS = ("logreg", "xgb")   # gated against canonical; rf disclosed only
 RF_ONLY = ("rf",)
 ALERT_THR = 0.5                   # deployment cut (repo diagnostic convention)
 ALERT_BUDGET = 0.10               # rank budget: flag the top 10% of each cell/arm
-TOL_LOCAL_B4A = 1e-6
+TOL_LOCAL_B4A = 1e-6              # arm-table gate: same box, and cross box
 TOL_CANON_B4A = 2e-3
 TOL_MATCH = 1e-9
 MIN_R_S = 2                       # B4a reportable rule (early_warning_eval.py)
 MIN_N = 10
 PENDING_RF = "pending_canonical_win4070"
+DISCLOSURE_TAG = "disclosure"
+LOGREG_SOLVERS = ("lbfgs", "liblinear", "liblinear_dual")
+LOGREG_SOLVER = "liblinear"       # this lane's口径; main tables stay lbfgs
+THREAD_ENV_VARS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                   "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS")
+B4A_REF_LABEL = "b4a_ref"
 ARM_COLS = ("auroc_presence", "auroc_embedding")
 
 
@@ -438,11 +463,24 @@ def artifact_match_check(summary: pd.DataFrame, metrics: pd.DataFrame,
 
 
 def mark_disclosure(checks: list[dict]) -> list[dict]:
-    """Rows whose label carries :data:`PENDING_RF` are disclosure-only."""
+    """``PENDING_RF`` / ``disclosure`` rows are reported, never fatal."""
     for c in checks:
-        if PENDING_RF in c["check"]:
+        if PENDING_RF in c["check"] or DISCLOSURE_TAG in c["check"]:
             c["fatal"] = False
     return checks
+
+
+def skipped_check(label: str, tol: float, models: tuple[str, ...]) -> dict:
+    """The arm gate of a lane's origin run: no reference exists on this box yet.
+
+    It cannot be silently dropped (the report has to stay complete), so it is a
+    non-fatal row that says out loud that this run *emits* the reference every
+    later box is gated against.
+    """
+    return {"check": f"{label}:SKIPPED(origin_run_emits_anchor)",
+            "model_scope": ",".join(models), "tol": tol, "n_compared": 0,
+            "max_abs_diff": 0.0, "n_failed": 0, "fatal": False, "ok": True,
+            "skipped": True, "failures": []}
 
 
 def verify_inputs(d) -> dict:
@@ -536,7 +574,7 @@ def artifact_predictions(d, ctx, info: dict) -> tuple[pd.DataFrame, pd.DataFrame
     calls = ctx["inventory"][ctx["inventory"].genome_id.isin(te_genomes)][
         ["genome_id", "species", "call_kind", "gene_symbol", "family",
          "feature_eligible"]].copy()
-    bundle = s36.RouterBundle(BUNDLE_DIR)
+    bundle = s36.RouterBundle(Path(info["bundle_dir"]))
     summary, trace = bundle.predict(calls, models=MODELS)
     truth = labels.iloc[sp["test_idx"]][["genome_id", "species", "drug", "sir",
                                          "collection_year", "families"]]
@@ -630,8 +668,7 @@ def build_report(ctx, metrics, hits, by_year, agg, checks, match, a41, info,
     tier = summary.confidence_tier.value_counts()
     g_novel = (summary.groupby("genome_id").n_embed_routed.max() > 0)
     rf_drift = max((c["max_abs_diff"] for c in checks
-                    if c["check"].startswith("canonical") and c["model_scope"] == "rf"),
-                   default=float("nan"))
+                    if c["model_scope"] == "rf"), default=float("nan"))
     _tie = labelled(summary)
     _tie = _tie[(_tie.model == "logreg") & (_tie.drug == "cefotaxime")]
     _tie = _tie.risk_score.to_numpy(dtype=float)
@@ -641,6 +678,25 @@ def build_report(ctx, metrics, hits, by_year, agg, checks, match, a41, info,
         _mx = float(_tie.max())
         tie_example = (f"（例如 `E. coli / cefotaxime` logreg 路由分有 "
                        f"{int((_tie == _mx).sum())}/{len(_tie)} 行同为最大值 {_mx:.4f}）")
+    # logreg route-vs-presence readings (arm scores move with the solver口径,
+    # so the narrative numbers are recomputed here instead of hardcoded)
+    _lg = route[route.model.eq("logreg")]
+    _lg = _lg[_lg.delta_route_vs_presence_ci_hi.notna()]
+    lg_n = int(len(_lg))
+    lg_reg = int((_lg.delta_route_vs_presence_ci_hi < 0).sum())
+    lg_imp = int((_lg.delta_route_vs_presence_ci_lo > 0).sum())
+    lg_ns = lg_n - lg_reg - lg_imp
+    _worst = _lg.sort_values("delta_route_vs_presence_point").head(1)
+    worst_cell = (f"`{_worst.iloc[0].species} / {_worst.iloc[0].drug}`"
+                  f"（Δ={_worst.iloc[0].delta_route_vs_presence_point:+.3f}，CI "
+                  f"[{_worst.iloc[0].delta_route_vs_presence_ci_lo:+.3f}, "
+                  f"{_worst.iloc[0].delta_route_vs_presence_ci_hi:+.3f}]）"
+                  if len(_worst) else "—")
+    _cef = _tie
+    cef_med = float(np.median(_cef)) if len(_cef) else float("nan")
+    cef_max = float(_cef.max()) if len(_cef) else float("nan")
+    thr_note = ", ".join(f"{k}={v or 'unset'}"
+                         for k, v in (prov.get("thread_env") or {}).items())
     lines = [
         "# 新耐药基因预警器 · 部署回放报告（early_warning；方法 of record A4.1）",
         "",
@@ -664,16 +720,38 @@ def build_report(ctx, metrics, hits, by_year, agg, checks, match, a41, info,
         "|---|---|---|---|---|---|",
     ]
     for c in checks:
+        verdict = ("SKIP(无锚点·本机首跑)" if c.get("skipped") else
+                   ("PASS" if c["ok"] else f"FAIL({c['n_failed']} 格)"))
+        if not c["fatal"] and not c.get("skipped"):
+            verdict += "·披露"
         lines.append(f"| {c['check']} | {c['model_scope']} | {c['tol']:g} | "
-                     f"{c['n_compared']} | {_f(c['max_abs_diff'], 8)} | "
-                     f"{'PASS' if c['ok'] else 'FAIL(' + str(c['n_failed']) + ' 格)'} |")
+                     f"{c['n_compared']} | {_f(c['max_abs_diff'], 8)} | {verdict} |")
     lines += [
         f"| 工件 vs canonical route AUROC | {','.join(MODELS)} | {TOL_MATCH:g} | "
         f"{match['n_checked']} | {_f(match['max_abs_diff'], 12)} | "
         f"{'PASS' if match['ok'] else 'FAIL'} |",
         "",
-        f"- `rf` 对 win4070 canonical 的偏差（最大 { _f(rf_drift, 6)}）**只披露不致命**，"
-        f"标 `{PENDING_RF}`；跨机 float 漂移是已知现象，不改 canonical 数字。",
+        (f"- `rf` 对已发布 canonical B4a 的偏差（最大 { _f(rf_drift, 6)}）**只披露不致命**，"
+         "跨机 float 漂移是已知现象，不改 canonical 数字；"
+         + (f"标 `{PENDING_RF}`。"
+            if prov.get("logreg_solver") == "lbfgs" else
+            "本线 rf/xgb 的分数与路由参数不受 logreg 求解器口径影响"
+            "（对 lbfgs canonical 表的逐模型偏差见 `*_disclosure` 行）。")),
+        (f"- **logreg 求解器口径（本线）**：`{prov.get('logreg_solver')}`"
+         f"（`scripts/16_kmer_baseline.py` 的 `AMR_LOGREG_SOLVER` 开关）。"
+         "主表与救援判定的 logreg 仍是 of-record `lbfgs`；只有本 H3 部署回放线换成 "
+         "liblinear 变体。liblinear 的**拟合**在单机内逐位可复现（探针两次重跑系数 0 bit 差），"
+         "**跨机不逐位**：真实 H3 格上 primal / dual 的系数在 ARM vs x86 相差 ~1e-15 相对量，"
+         "稠密嵌入臂的打分 `dgemv` 本身也带 ~1 ULP；两者都比 1e-6 的跨机臂闸低约 9 个数量级，"
+         "所以本线的跨机判据是那道数值闸、不是逐位相等（证据见本目录 `reconcile/`）。"
+         "整条回放的产物也**不逐字节相同**：rf 的 `n_jobs=-1` 概率累加顺序在进程间可差 "
+         "1 ULP，分数与 alert 名次随之在末位浮动（同机实测 ≤2.3e-16）。"
+         "因此**本线 logreg 数字与 `results/router_deployment/` 的 lbfgs 值不同**："
+         "逐格差异与判据类别翻转见同目录 `RECONCILE_H3_LIBLINEAR.md`；"
+         "对已发布 lbfgs canonical B4a 的偏差在表内以 `*_disclosure` 行披露（不致命、"
+         "不改写 frozen reference）。")
+        if prov.get("logreg_solver") != "lbfgs" else
+        "- logreg 求解器：of-record `lbfgs`（与主表同一口径）。",
         "- 引用 A4.1 canonical（只读重算 `results/gated_routing_v3_canonical/paired_delta.csv`，"
         f"不改既有数字）：family 救援保持 **{a41['family_held_fail_closed']}/"
         f"{a41['family_rescue_total']}**（fail-closed）、CI 口径 "
@@ -744,15 +822,16 @@ def build_report(ctx, metrics, hits, by_year, agg, checks, match, a41, info,
         "**这就是本次部署最重要的一条读数**：A4.1 的救援是在 family 切分上预注册并验证的"
         "（canonical 7/10、random/time 0 回退），那里被路由的格是「presence 本来就没有信号」"
         "的格；而 early_warning 里 392 个 test 基因组全部携带训练词表外的 CTX-M，门控把几乎所有"
-        "行都推给嵌入臂，于是路由把 presence 本来仍有信号的格（`E. coli / cefotaxime` "
-        "presence AUROC 0.868）一起换成了嵌入臂——在这些格上嵌入臂本身比 presence 差。"
+        f"行都推给嵌入臂。本跑 logreg 的 {lg_n} 个可评格里，路由对 presence "
+        f"**显著回退 {lg_reg} 格、显著改进 {lg_imp} 格、不确定 {lg_ns} 格**；"
+        f"最差的回退格是 {worst_cell}。"
         "**「内容新颖」是救援的必要条件，不是充分条件**：只有当嵌入臂在新域上仍然携带信号时，"
         "把新颖行交给它才有增益；否则路由会放大损失。",
         "",
         "## 四、预警命中率 / 误报率（两种口径并列）",
         "",
-        f"- 固定切割 `score > {ALERT_THR}`：跨臂不可比（logreg 在 cefotaxime 的嵌入臂概率"
-        "整体压在 0.02 附近，0.5 切割等于不报警），只作原始清单口径披露。",
+        f"- 固定切割 `score > {ALERT_THR}`：跨臂不可比（logreg 在 cefotaxime 的路由分中位 "
+        f"{cef_med:.3f}、最大 {cef_max:.3f}，0.5 切割等于不报警），只作原始清单口径披露。",
         f"- 排名预算（每格每臂的报警容量 = `ceil({ALERT_BUDGET:.0%} × n)`，按分数名次取满）："
         "报警量对齐后才可比，下表用这一口径给结论。分数存在大量并列" + tie_example +
         "，并列处按行序（genome 顺序）"
@@ -810,7 +889,7 @@ def build_report(ctx, metrics, hits, by_year, agg, checks, match, a41, info,
         f"{a41['delta_route_vs_presence_median_ok_rows']:+.3f}——意义是**不掉点**，不是增益。"
         "家族/基因内容不变、只是表型随年代漂移的 time 型漂移，本门检测不到。"
         "本回放进一步给出反面证据：在 early_warning 上新颖门命中 100% 的 test 行，"
-        "但路由在 logreg 6 格里显著回退 4 格——新颖性本身不保证嵌入臂更好。",
+        f"logreg 的 {lg_n} 个可评格里仍有 {lg_reg} 格显著回退——新颖性本身不保证嵌入臂更好。",
         "2. **结构缺口格不给可信分**。本回放 `E. coli / meropenem`（train 仅 1 个 R 且"
         "独立成组）三模型均为 `DEFAULT_NO_OOF`（t=0 + D2 默认阈值、zs 否决），"
         "`confidence_tier=STRUCTURAL_GAP`：分数照出、清单照列，但不进命中率聚合，"
@@ -850,7 +929,11 @@ def build_report(ctx, metrics, hits, by_year, agg, checks, match, a41, info,
         f"`{str(info['manifest_sha256'])[:16]}…`，fit host `{info.get('fit_host', '')}`，"
         f"fit 耗时 {info.get('fit_elapsed_s')}s）。",
         "",
-        "复现：`.venv/bin/python experiments/router_deployment_replay.py`；"
+        f"线程环境（影响 BLAS 归约顺序，逐位复现的前提）：`{thr_note}`。",
+        "",
+        f"复现：`.venv/bin/python experiments/router_deployment_replay.py --out-dir <dir> "
+        f"--b4a-ref <anchor.csv>`（logreg solver = `{prov.get('logreg_solver')}`，"
+        f"1e-6 arm gate 的表由 `--b4a-ref` 指定；origin 机用 `--emit-anchor` 自产）；"
         "使用方式与适用域见同目录 `USAGE.md`。",
     ]
     return "\n".join(lines) + "\n"
@@ -862,7 +945,8 @@ USAGE_TEXT = """# 新耐药基因预警器（A4.1 路由工件）使用指南
 canonical 判据读数见 `results/rf_canonical_v20261102/RECONCILE_REPORT.md` §5：
 fail-closed family 救援保持 7/10、CI 口径 10/10、random/time 显著回退 0）。
 工件封装：`scripts/36_rescue_router_predict.py`；部署回放：
-`experiments/router_deployment_replay.py` → `results/router_deployment/`。
+`experiments/router_deployment_replay.py` → 输出目录由 `--out-dir` 指定
+（canonical 线：`results/router_deployment_canonical/`；旧 lbfgs 树：`results/router_deployment/`）。
 
 ## 它是什么
 
@@ -883,10 +967,10 @@ fail-closed family 救援保持 7/10、CI 口径 10/10、random/time 显著回�
 就是这个域的极端情形。
 
 **但「新颖」只是必要条件，不是充分条件。** 门控只看基因内容，不看嵌入臂在新域上是否
-仍有信号；`results/router_deployment/deploy_report.md` 的部署回放给出了反面证据：
+仍有信号；同目录 `deploy_report.md`（部署回放）给出了反面证据：
 early_warning 的 392 个 test 基因组 100% 命中新颖门，路由却把 presence 本来仍有信号的格
-（`E. coli / cefotaxime`，presence AUROC 0.868）也换给了表现更差的嵌入臂，
-logreg 6 个可评格里 4 格显著回退。上生产前必须先看该域的**嵌入臂 vs presence 单臂对比**
+（如 `E. coli / cefotaxime`）也换给了嵌入臂，logreg 的可评格里以显著回退为主
+（逐格读数见该报告 §三）。上生产前必须先看该域的**嵌入臂 vs presence 单臂对比**
 （B4a 型基线），只有嵌入臂确实更好的药格才值得让路由接管。
 
 ## 不适用于什么
@@ -901,7 +985,7 @@ logreg 6 个可评格里 4 格显著回退。上生产前必须先看该域的**
    先补提取嵌入（`--genome-embeddings` 传 npz overlay），否则按不可评处理。
 4. 非 β-内酰胺酶表型、非本 label 体系（CLSI/EUCAST 折点版本）不做外推。
 5. **跨臂、跨格的绝对分数不可比**：路由分来自不同分类器（presence / 嵌入 / 嵌入+zs），
-   概率标度各不相同（logreg 的嵌入臂在 `E. coli / cefotaxime` 上整体压在 0.02 附近）。
+   概率标度各不相同（logreg 的嵌入臂在 `E. coli / cefotaxime` 上整体远低于 0.5）。
    只有一个全局 0.5 切割时，这些格会**静默地不报警**。要用报警率口径就取排名预算
    （每格每臂报警容量 `ceil(10% × n)`，并列处按行序截断，`*_tie_frac_at_cut` 披露并列占比），
    或按格重新校准；工件输出的是排序 + 决策档，不是校准概率。
@@ -934,8 +1018,9 @@ logreg 6 个可评格里 4 格显著回退。上生产前必须先看该域的**
     --bundle-dir models/rescue_router_early_warning \\
     --fasta novel_proteins.fa --species "Escherichia coli" --out-prefix out/preds
 
-# 部署回放（写出 results/router_deployment/ 全套产物 + sidecar）
-.venv/bin/python experiments/router_deployment_replay.py
+# 部署回放（写出 --out-dir 全套产物 + sidecar；canonical 线 logreg 用 liblinear）
+.venv/bin/python experiments/router_deployment_replay.py \
+    --out-dir results/router_deployment_canonical --b4a-ref <m4_anchor.csv>
 .venv/bin/python experiments/router_deployment_replay.py --self-check
 ```
 
@@ -975,6 +1060,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--self-check", action="store_true",
                     help="pure-logic self-test; reads no repository artifact")
     ap.add_argument("--out-dir", type=Path, default=OUT_DIR)
+    ap.add_argument("--bundle-dir", type=Path, default=BUNDLE_DIR,
+                    help="artifact bundle fit/reuse path (default: of-record "
+                         "models/rescue_router_early_warning)")
+    ap.add_argument("--logreg-solver", choices=LOGREG_SOLVERS,
+                    default=LOGREG_SOLVER,
+                    help="logreg solver for this lane (main tables stay lbfgs)")
+    ap.add_argument("--b4a-ref", type=Path, default=None,
+                    help="B4a-shaped arm table the 1e-6 gate reproduces "
+                         "(liblinear lane: the m4 origin run's own table)")
+    ap.add_argument("--b4a-ref-label", default=B4A_REF_LABEL,
+                    help="label of the 1e-6 gate rows")
+    ap.add_argument("--emit-anchor", type=Path, default=None,
+                    help="origin run of a lane: write this run's B4a-shaped arm "
+                         "table here as the reference every later box is gated to")
     ap.add_argument("--reuse-bundle", action="store_true",
                     help="reuse the existing bundle instead of refitting")
     ap.add_argument("--skip-gates", action="store_true",
@@ -985,6 +1084,12 @@ def main(argv: list[str] | None = None) -> int:
 
     t0 = time.time()
     d = deps()
+    # The solver is read at fit time by scripts/16 get_model(), so it has to be
+    # pinned before cell_rows / fit_bundle run, and identically in every phase.
+    os.environ[d["m16"].LOGREG_SOLVER_ENV] = args.logreg_solver
+    solver = d["m16"].logreg_solver()
+    bundle_dir = Path(args.bundle_dir)
+    print(f"[replay] logreg solver = {solver}; bundle -> {bundle_dir}", flush=True)
     print("[replay] verifying inputs ...", flush=True)
     ctx = verify_inputs(d)
     print(f"[replay] {SPLIT_NAME}: train {ctx['n_train_genomes']} genomes "
@@ -999,19 +1104,24 @@ def main(argv: list[str] | None = None) -> int:
 
     print("[replay] artifact fit ...", flush=True)
     s36 = d["s36"]
-    if args.reuse_bundle and (BUNDLE_DIR / "manifest.json").is_file():
-        fit_meta = json.loads((BUNDLE_DIR / "bundle_meta.json").read_text())
+    if args.reuse_bundle and (bundle_dir / "manifest.json").is_file():
+        fit_meta = json.loads((bundle_dir / "bundle_meta.json").read_text())
+        fit_solver = str(fit_meta.get("logreg_solver", "lbfgs"))
+        if fit_solver != solver:
+            raise SystemExit(f"--reuse-bundle: bundle fit with logreg solver "
+                             f"{fit_solver!r} but this run wants {solver!r}")
         reused = True
     else:
         fit_meta = s36.fit_bundle(DEFAULT_LABELS, SPLIT_NAME, SPLIT_NPZ.parent,
                                   DEFAULT_INVENTORY, DEFAULT_FEATURES,
-                                  DEFAULT_ZS_SCORES, BUNDLE_DIR,
+                                  DEFAULT_ZS_SCORES, bundle_dir,
                                   models=MODELS, seeds=SEEDS)
         reused = False
-    info = {"bundle_dir": str(BUNDLE_DIR), "reused_bundle": reused,
-            "manifest_sha256": sha256_file(BUNDLE_DIR / "manifest.json"),
+    info = {"bundle_dir": str(bundle_dir), "reused_bundle": reused,
+            "manifest_sha256": sha256_file(bundle_dir / "manifest.json"),
             "fit_host": fit_meta.get("host", ""),
             "fit_elapsed_s": fit_meta.get("elapsed_s"),
+            "fit_logreg_solver": fit_meta.get("logreg_solver", ""),
             "fit_cells_trained": sum(1 for c in fit_meta["cells"].values()
                                      if c.get("status") != "UNAVAILABLE_CLASS_COUNTS")}
 
@@ -1026,13 +1136,40 @@ def main(argv: list[str] | None = None) -> int:
     match = artifact_match_check(summary, metrics, TOL_MATCH)
 
     shape = b4a_shape(metrics)
-    checks = (drift_check(shape, pd.read_csv(LOCAL_B4A_PAIRED), ARM_COLS,
-                          TOL_LOCAL_B4A, MODELS, "local_m4_B4a")
-              + drift_check(shape, pd.read_csv(CANON_B4A_PAIRED), ARM_COLS,
-                            TOL_CANON_B4A, DIAG_MODELS, "canonical_win4070_B4a")
-              + drift_check(shape, pd.read_csv(CANON_B4A_PAIRED), ARM_COLS,
-                            TOL_CANON_B4A, RF_ONLY,
-                            "canonical_win4070_B4a_" + PENDING_RF))
+    ref_path = args.b4a_ref
+    ref_label = str(args.b4a_ref_label)
+    if ref_path is None:
+        if solver == "lbfgs":
+            ref_path, ref_label = LOCAL_B4A_PAIRED, "local_m4_B4a"
+        elif args.emit_anchor is None:
+            raise SystemExit("liblinear lane: pass --b4a-ref <anchor.csv>, or "
+                             "--emit-anchor <path> when this box is the lane's "
+                             "origin (no reference exists yet)")
+        else:
+            ref_path, ref_label = None, "origin"
+    if ref_path is not None:
+        if not Path(ref_path).is_file():
+            raise SystemExit(f"missing B4a reference table: {ref_path}")
+        # round_trip precision: the gate is an exact numeric comparison, and
+        # pandas' default float parser is not correctly rounded (1 ULP drift
+        # would masquerade as a real difference against a 1e-6 tolerance).
+        checks = drift_check(shape, pd.read_csv(ref_path, float_precision="round_trip"),
+                             ARM_COLS, TOL_LOCAL_B4A, MODELS, ref_label)
+    else:
+        checks = [skipped_check(B4A_REF_LABEL, TOL_LOCAL_B4A, MODELS)]
+    prior = pd.read_csv(CANON_B4A_PAIRED, float_precision="round_trip")
+    if solver == "lbfgs":
+        checks += drift_check(shape, prior, ARM_COLS, TOL_CANON_B4A, DIAG_MODELS,
+                              "canonical_win4070_B4a")
+        checks += drift_check(shape, prior, ARM_COLS, TOL_CANON_B4A, RF_ONLY,
+                              "canonical_win4070_B4a_" + PENDING_RF)
+    else:
+        # Frozen canonical B4a was built with lbfgs; the solver口径 shift is
+        # disclosed per model, never gated and never rewritten.
+        for mdl in MODELS:
+            checks += drift_check(shape, prior, ARM_COLS, TOL_CANON_B4A, (mdl,),
+                                  f"prior_canonical_lbfgs_B4a_{mdl}_"
+                                  + DISCLOSURE_TAG)
     checks = mark_disclosure(checks)
     a41 = a41_criteria(pd.read_csv(CANON_A41_PAIRED), d["f08"].g1_pass_set(DEFAULT_G1))
     fatal = [c for c in checks if c["fatal"] and not c["ok"]]
@@ -1103,7 +1240,14 @@ def main(argv: list[str] | None = None) -> int:
             "g1_path": str(DEFAULT_G1), "g1_sha256": sha256_file(DEFAULT_G1),
         },
         "models": list(MODELS), "seeds": list(SEEDS),
+        "logreg_solver": solver,
+        "thread_env": {k: os.environ.get(k, "") for k in THREAD_ENV_VARS},
         "alert_threshold": ALERT_THR,
+        "arm_gate": {"label": (ref_label if ref_path is not None else "origin"),
+                     "reference": str(ref_path) if ref_path is not None else "",
+                     "reference_sha256": (sha256_file(Path(ref_path))
+                                          if ref_path is not None else ""),
+                     "anchor_emitted": str(args.emit_anchor or "")},
         "tolerances": {"local_b4a": TOL_LOCAL_B4A, "canonical_b4a": TOL_CANON_B4A,
                        "artifact_match": TOL_MATCH},
         "gates": {"all_pass": bool(gates_ok), "skipped": bool(args.skip_gates),
@@ -1144,6 +1288,13 @@ def main(argv: list[str] | None = None) -> int:
         p = out_dir / name
         if p.is_file():
             (out_dir / (name + ".sha256")).write_text(f"{sha256_file(p)}  {name}\n")
+    if args.emit_anchor is not None:
+        anchor = Path(args.emit_anchor)
+        anchor.parent.mkdir(parents=True, exist_ok=True)
+        shape.to_csv(anchor, index=False)
+        Path(str(anchor) + ".sha256").write_text(
+            f"{sha256_file(anchor)}  {anchor.name}\n")
+        print(f"[replay] arm table emitted as lane anchor -> {anchor}", flush=True)
     print(f"[replay] gates ok={gates_ok}; artifact-vs-canonical "
           f"max|diff|={match['max_abs_diff']:.2e}; {len(products)} products "
           f"-> {out_dir} ({time.time() - t0:.0f}s)", flush=True)
@@ -1320,6 +1471,25 @@ def self_check() -> int:
     assert all(c["fatal"] is True for c in marked
                if PENDING_RF not in c["check"]), marked
     assert any(not c["ok"] for c in marked if c["fatal"]), marked
+    disc = mark_disclosure(drift_check(run, ref, ARM_COLS, 2e-3, ("logreg",),
+                                       "prior_canonical_lbfgs_B4a_logreg_"
+                                       + DISCLOSURE_TAG))
+    assert disc and all(c["fatal"] is False for c in disc), disc
+    sk = skipped_check(B4A_REF_LABEL, 1e-6, ("logreg", "rf", "xgb"))
+    assert sk["skipped"] and sk["fatal"] is False and sk["ok"], sk
+    # a skipped origin-run row must never be counted as a fatal gate
+    assert not [c for c in mark_disclosure([sk]) if c["fatal"] and not c["ok"]]
+    # round-trip CSV must survive the exactness of the 1e-6 gate
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "anchor.csv"
+        run.to_csv(p, index=False)
+        rt = drift_check(run, pd.read_csv(p, float_precision="round_trip"),
+                         ARM_COLS, 1e-6, ("logreg", "rf"), "rt")
+        assert all(c["ok"] and c["max_abs_diff"] == 0.0 for c in rt), rt
+        loose = drift_check(run, pd.read_csv(p), ARM_COLS, 1e-6,
+                            ("logreg", "rf"), "loose")
+        assert all(c["ok"] for c in loose), loose
 
     summ = pd.DataFrame([{"species": "E", "drug": "d", "model": "logreg",
                           "risk_score": 0.7, "sir": "R"},

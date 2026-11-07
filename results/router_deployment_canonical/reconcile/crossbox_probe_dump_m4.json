@@ -1,0 +1,25 @@
+{
+  "repo": ".",
+  "auroc": {
+    "logreg|cefotaxime|presence|lbfgs": 0.8678832116788321,
+    "logreg|cefotaxime|presence|newton-cholesky": 0.8678832116788321,
+    "logreg|cefotaxime|presence|liblinear_dual": 0.8708029197080291,
+    "rf_jobs_all|cefotaxime|presence": 0.7408759124087592,
+    "rf_jobs1|cefotaxime|presence": 0.7408759124087592,
+    "logreg|cefotaxime|embedding|lbfgs": 0.4386861313868613,
+    "logreg|cefotaxime|embedding|newton-cholesky": 0.4386861313868613,
+    "logreg|cefotaxime|embedding|liblinear_dual": 0.4386861313868613,
+    "rf_jobs_all|cefotaxime|embedding": 0.5372262773722628,
+    "rf_jobs1|cefotaxime|embedding": 0.5372262773722628,
+    "logreg|ceftazidime|presence|lbfgs": 0.762206700122067,
+    "logreg|ceftazidime|presence|newton-cholesky": 0.762206700122067,
+    "logreg|ceftazidime|presence|liblinear_dual": 0.7521700800217008,
+    "rf_jobs_all|ceftazidime|presence": 0.34056693340566935,
+    "rf_jobs1|ceftazidime|presence": 0.34056693340566935,
+    "logreg|ceftazidime|embedding|lbfgs": 0.3359894208598942,
+    "logreg|ceftazidime|embedding|newton-cholesky": 0.3359894208598942,
+    "logreg|ceftazidime|embedding|liblinear_dual": 0.33592160585921604,
+    "rf_jobs_all|ceftazidime|embedding": 0.3283941407839414,
+    "rf_jobs1|ceftazidime|embedding": 0.3283941407839414
+  }
+}

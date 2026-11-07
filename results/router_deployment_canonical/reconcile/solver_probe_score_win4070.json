@@ -1,0 +1,29 @@
+{
+  "repo": "/home/lessray/rf_chain/h3_liblinear_20261108/router_root/amr-plm",
+  "scores": {
+    "cefotaxime|presence|primal": {
+      "auroc_with_m4_coef": 0.8708029197080291
+    },
+    "cefotaxime|presence|dual": {
+      "auroc_with_m4_coef": 0.8708029197080291
+    },
+    "cefotaxime|embedding|primal": {
+      "auroc_with_m4_coef": 0.4401459854014598
+    },
+    "cefotaxime|embedding|dual": {
+      "auroc_with_m4_coef": 0.4386861313868613
+    },
+    "ceftazidime|presence|primal": {
+      "auroc_with_m4_coef": 0.7521700800217008
+    },
+    "ceftazidime|presence|dual": {
+      "auroc_with_m4_coef": 0.7521700800217008
+    },
+    "ceftazidime|embedding|primal": {
+      "auroc_with_m4_coef": 0.33497219584972193
+    },
+    "ceftazidime|embedding|dual": {
+      "auroc_with_m4_coef": 0.33592160585921604
+    }
+  }
+}

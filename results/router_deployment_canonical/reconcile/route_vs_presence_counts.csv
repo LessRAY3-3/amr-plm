@@ -1,0 +1,7 @@
+model,n_cells_with_ci,n_regressed,n_improved,n_uncertain,median_delta,n_regressed_status_ok,lane
+logreg,6,4,2,0,-0.2736397471707893,3,lbfgs_old
+rf,6,2,3,1,0.09197141776181943,2,lbfgs_old
+xgb,6,2,2,2,-0.022210743801652888,2,lbfgs_old
+logreg,6,2,3,1,-0.003496233204025423,2,liblinear_dual_m4
+rf,6,2,3,1,0.09197141776181943,2,liblinear_dual_m4
+xgb,6,2,2,2,-0.022210743801652888,2,liblinear_dual_m4

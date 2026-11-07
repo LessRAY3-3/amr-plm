@@ -1,0 +1,202 @@
+{
+  "data_digests": {
+    "cefotaxime|embedding": "same",
+    "cefotaxime|presence": "same",
+    "ceftazidime|embedding": "same",
+    "ceftazidime|presence": "same"
+  },
+  "artifacts": {
+    "cefotaxime|embedding|dual|coef": {
+      "max_abs_diff": 9.992007221626409e-16,
+      "rel": 9.291118597566495e-16,
+      "n_bits_diff": 1100,
+      "n": 1152
+    },
+    "cefotaxime|embedding|dual|intercept": {
+      "max_abs_diff": 1.7763568394002505e-15,
+      "rel": 8.691957658285039e-16,
+      "n_bits_diff": 1,
+      "n": 1
+    },
+    "cefotaxime|embedding|dual|niter": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "cefotaxime|embedding|dual|p": {
+      "max_abs_diff": 4.163336342344337e-17,
+      "rel": 1.1847498973795352e-15,
+      "n_bits_diff": 222,
+      "n": 279
+    },
+    "cefotaxime|embedding|primal|coef": {
+      "max_abs_diff": 5.97091820431217e-15,
+      "rel": 5.551816961557081e-15,
+      "n_bits_diff": 867,
+      "n": 1152
+    },
+    "cefotaxime|embedding|primal|intercept": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "cefotaxime|embedding|primal|niter": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "cefotaxime|embedding|primal|p": {
+      "max_abs_diff": 4.163336342344337e-17,
+      "rel": 1.1846984385645806e-15,
+      "n_bits_diff": 186,
+      "n": 279
+    },
+    "cefotaxime|presence|dual|coef": {
+      "max_abs_diff": 8.881784197001252e-16,
+      "rel": 3.5371587091866265e-16,
+      "n_bits_diff": 122,
+      "n": 151
+    },
+    "cefotaxime|presence|dual|intercept": {
+      "max_abs_diff": 4.440892098500626e-16,
+      "rel": 2.2277611765054553e-16,
+      "n_bits_diff": 1,
+      "n": 1
+    },
+    "cefotaxime|presence|dual|niter": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "cefotaxime|presence|dual|p": {
+      "max_abs_diff": 1.6653345369377348e-16,
+      "rel": 7.576331690938649e-16,
+      "n_bits_diff": 279,
+      "n": 279
+    },
+    "cefotaxime|presence|primal|coef": {
+      "max_abs_diff": 2.6645352591003757e-15,
+      "rel": 1.0611315154315656e-15,
+      "n_bits_diff": 140,
+      "n": 151
+    },
+    "cefotaxime|presence|primal|intercept": {
+      "max_abs_diff": 1.5543122344752192e-15,
+      "rel": 7.7972754013676235e-16,
+      "n_bits_diff": 1,
+      "n": 1
+    },
+    "cefotaxime|presence|primal|niter": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "cefotaxime|presence|primal|p": {
+      "max_abs_diff": 1.942890293094024e-16,
+      "rel": 8.838881903710767e-16,
+      "n_bits_diff": 277,
+      "n": 279
+    },
+    "ceftazidime|embedding|dual|coef": {
+      "max_abs_diff": 1.7763568394002505e-15,
+      "rel": 1.5821059272193767e-15,
+      "n_bits_diff": 1093,
+      "n": 1152
+    },
+    "ceftazidime|embedding|dual|intercept": {
+      "max_abs_diff": 4.440892098500626e-16,
+      "rel": 2.1032368300366736e-16,
+      "n_bits_diff": 1,
+      "n": 1
+    },
+    "ceftazidime|embedding|dual|niter": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "ceftazidime|embedding|dual|p": {
+      "max_abs_diff": 2.7755575615628914e-17,
+      "rel": 8.75569748162583e-16,
+      "n_bits_diff": 168,
+      "n": 247
+    },
+    "ceftazidime|embedding|primal|coef": {
+      "max_abs_diff": 2.220446049250313e-15,
+      "rel": 1.9775636066516817e-15,
+      "n_bits_diff": 1011,
+      "n": 1152
+    },
+    "ceftazidime|embedding|primal|intercept": {
+      "max_abs_diff": 4.440892098500626e-16,
+      "rel": 2.1032570094031948e-16,
+      "n_bits_diff": 1,
+      "n": 1
+    },
+    "ceftazidime|embedding|primal|niter": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "ceftazidime|embedding|primal|p": {
+      "max_abs_diff": 4.163336342344337e-17,
+      "rel": 1.3132998145499096e-15,
+      "n_bits_diff": 239,
+      "n": 247
+    },
+    "ceftazidime|presence|dual|coef": {
+      "max_abs_diff": 8.881784197001252e-16,
+      "rel": 2.576794676750548e-16,
+      "n_bits_diff": 125,
+      "n": 158
+    },
+    "ceftazidime|presence|dual|intercept": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "ceftazidime|presence|dual|niter": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "ceftazidime|presence|dual|p": {
+      "max_abs_diff": 1.6653345369377348e-16,
+      "rel": 7.978093274799935e-16,
+      "n_bits_diff": 187,
+      "n": 247
+    },
+    "ceftazidime|presence|primal|coef": {
+      "max_abs_diff": 3.7192471324942744e-15,
+      "rel": 1.0790676273683877e-15,
+      "n_bits_diff": 155,
+      "n": 158
+    },
+    "ceftazidime|presence|primal|intercept": {
+      "max_abs_diff": 1.3322676295501878e-15,
+      "rel": 6.255274463970913e-16,
+      "n_bits_diff": 1,
+      "n": 1
+    },
+    "ceftazidime|presence|primal|niter": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 1
+    },
+    "ceftazidime|presence|primal|p": {
+      "max_abs_diff": 6.522560269672795e-16,
+      "rel": 3.1247425456405183e-15,
+      "n_bits_diff": 240,
+      "n": 247
+    }
+  }
+}

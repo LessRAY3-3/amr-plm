@@ -1,0 +1,53 @@
+{
+  "data_digests": {},
+  "artifacts": {
+    "cefotaxime|embedding|dual|p": {
+      "max_abs_diff": 2.0816681711721685e-17,
+      "rel": 5.923749486897676e-16,
+      "n_bits_diff": 255,
+      "n": 279
+    },
+    "cefotaxime|embedding|primal|p": {
+      "max_abs_diff": 4.163336342344337e-17,
+      "rel": 1.1846984385645806e-15,
+      "n_bits_diff": 206,
+      "n": 279
+    },
+    "cefotaxime|presence|dual|p": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 279
+    },
+    "cefotaxime|presence|primal|p": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 279
+    },
+    "ceftazidime|embedding|dual|p": {
+      "max_abs_diff": 2.7755575615628914e-17,
+      "rel": 8.75569748162583e-16,
+      "n_bits_diff": 102,
+      "n": 247
+    },
+    "ceftazidime|embedding|primal|p": {
+      "max_abs_diff": 2.7755575615628914e-17,
+      "rel": 8.755332096999398e-16,
+      "n_bits_diff": 91,
+      "n": 247
+    },
+    "ceftazidime|presence|dual|p": {
+      "max_abs_diff": 6.938893903907228e-18,
+      "rel": 3.3242055311666394e-17,
+      "n_bits_diff": 1,
+      "n": 247
+    },
+    "ceftazidime|presence|primal|p": {
+      "max_abs_diff": 0.0,
+      "rel": 0.0,
+      "n_bits_diff": 0,
+      "n": 247
+    }
+  }
+}

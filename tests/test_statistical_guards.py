@@ -376,3 +376,77 @@ def test_27_compare_presence_join_missing_row_fails(tmp_path):
     ]).to_csv(pres_path, index=False)
     with pytest.raises(ValueError, match="denominator mismatch"):
         m27.compare_presence(kmer, pres_path, cells)
+
+
+# --------------------------------------------- 16: logreg solver口径 switch
+#
+# The of-record solver on every main table is lbfgs; the H3 deployment-replay
+# lane opts into a liblinear variant because lbfgs' stopping point depends on
+# the BLAS reduction order (m4 Accelerate/ARM vs win4070 OpenBLAS/x86). These
+# guards pin the red line: default stays lbfgs, the override is explicit and
+# fail-closed, and only the liblinear branches touch the training matrix. The
+# dual variant exists so that lane can pin the coordinate-descent path by name;
+# it does not change C, the seeds, or any other model.
+
+
+def test_logreg_solver_defaults_to_method_of_record(monkeypatch):
+    monkeypatch.delenv(m16.LOGREG_SOLVER_ENV, raising=False)
+    assert m16.LOGREG_SOLVER_ENV == "AMR_LOGREG_SOLVER"
+    assert m16.logreg_solver() == "lbfgs"
+    assert m16.LOGREG_MAX_ITER["lbfgs"] == 2000
+    assert set(m16.LOGREG_MAX_ITER) == {"lbfgs", "liblinear", "liblinear_dual"}
+
+
+def test_logreg_solver_override_is_explicit_and_fail_closed(monkeypatch):
+    monkeypatch.setenv(m16.LOGREG_SOLVER_ENV, "liblinear")
+    assert m16.logreg_solver() == "liblinear"
+    monkeypatch.setenv(m16.LOGREG_SOLVER_ENV, "  LIBLINEAR ")
+    assert m16.logreg_solver() == "liblinear"
+    monkeypatch.setenv(m16.LOGREG_SOLVER_ENV, " LIBLINEAR_DUAL ")
+    assert m16.logreg_solver() == "liblinear_dual"
+    monkeypatch.setenv(m16.LOGREG_SOLVER_ENV, "newton-cg")
+    with pytest.raises(SystemExit, match="AMR_LOGREG_SOLVER"):
+        m16.logreg_solver()
+
+
+def test_get_model_keeps_lbfgs_until_pinned(monkeypatch):
+    sklm = pytest.importorskip("sklearn.linear_model")
+    monkeypatch.delenv(m16.LOGREG_SOLVER_ENV, raising=False)
+    clf = m16.get_model("logreg", 42)
+    assert isinstance(clf, sklm.LogisticRegression)
+    assert clf.solver == "lbfgs" and clf.max_iter == 2000
+    assert clf.random_state == 42
+    assert clf.C == 1.0  # C is not part of the口径 change
+    monkeypatch.setenv(m16.LOGREG_SOLVER_ENV, "liblinear")
+    lib = m16.get_model("logreg", 42)
+    assert lib.solver == "liblinear" and lib.max_iter == 5000
+    assert lib.C == clf.C and lib.random_state == clf.random_state
+    assert lib.dual is False  # primal branch is what the H3 lane ran first
+    monkeypatch.setenv(m16.LOGREG_SOLVER_ENV, "liblinear_dual")
+    dual = m16.get_model("logreg", 42)
+    assert dual.solver == "liblinear" and dual.dual is True
+    assert dual.max_iter == 5000 and dual.C == clf.C
+    assert dual.random_state == clf.random_state
+    rf = m16.get_model("rf", 42)
+    assert rf.n_estimators == 200 and rf.random_state == 42  # other models untouched
+
+
+def test_fit_input_reindexes_only_the_liblinear_branch(monkeypatch):
+    sparse = pytest.importorskip("scipy.sparse")
+    X = sparse.csr_matrix(np.array([[1.0, 0.0, 2.0], [0.0, 3.0, 0.0]]))
+    X.indices = X.indices.astype(np.int64)
+    X.indptr = X.indptr.astype(np.int64)
+    monkeypatch.delenv(m16.LOGREG_SOLVER_ENV, raising=False)
+    assert m16.fit_input("logreg", X) is X  # of-record path is untouched
+    assert m16.fit_input("rf", X) is X
+    for solver in m16.LIBLINEAR_SOLVERS:
+        monkeypatch.setenv(m16.LOGREG_SOLVER_ENV, solver)
+        out = m16.fit_input("logreg", X)
+        assert out is not X
+        assert out.indices.dtype == np.int32 and out.indptr.dtype == np.int32
+        assert np.array_equal(out.toarray(), X.toarray())  # values preserved
+    monkeypatch.setenv(m16.LOGREG_SOLVER_ENV, "liblinear_dual")
+    dense = m16.fit_input("logreg", np.zeros((2, 2)))
+    assert dense is not None and not hasattr(dense, "indices")
+    already = sparse.csr_matrix(np.eye(2))
+    assert m16.fit_input("logreg", already) is already  # no needless copy

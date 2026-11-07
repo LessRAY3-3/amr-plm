@@ -352,7 +352,7 @@ def fit_seed_models(m16, model: str, X, y, seeds) -> list:
     clfs = []
     for seed in seeds:
         clf = m16.get_model(model, seed)
-        clf.fit(X, y)
+        clf.fit(m16.fit_input(model, X), y)
         clfs.append(clf)
     return clfs
 
@@ -662,6 +662,7 @@ def fit_bundle(labels_path: Path, split: str, splits_dir: Path,
     meta = {
         "schema_version": SCHEMA_VERSION,
         "method_of_record": METHOD_OF_RECORD,
+        "logreg_solver": m16.logreg_solver(),
         "split": split,
         "split_npz": str(split_npz),
         "split_npz_sha256": sha256_file(split_npz),
@@ -730,6 +731,12 @@ class RouterBundle:
         manifest = json.loads((self.dir / "manifest.json").read_text())
         verify_manifest(self.dir, manifest)
         self.meta = json.loads((self.dir / "bundle_meta.json").read_text())
+        fit_solver = str(self.meta.get("logreg_solver", "lbfgs"))
+        if fit_solver != self.d["m16"].logreg_solver():
+            raise SystemExit(
+                f"bundle was fit with logreg solver {fit_solver!r} but this "
+                f"process runs {self.d['m16'].logreg_solver()!r} "
+                f"({self.d['m16'].LOGREG_SOLVER_ENV}); refuse to mix solvers")
         feats = Path(features_path) if features_path else Path(self.meta["features"])
         if sha256_file(feats) != self.meta["features_sha256"]:
             raise SystemExit(

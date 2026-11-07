@@ -1,0 +1,29 @@
+{
+  "repo": ".",
+  "scores": {
+    "cefotaxime|presence|primal": {
+      "auroc_with_m4_coef": 0.8708029197080291
+    },
+    "cefotaxime|presence|dual": {
+      "auroc_with_m4_coef": 0.8708029197080291
+    },
+    "cefotaxime|embedding|primal": {
+      "auroc_with_m4_coef": 0.4386861313868613
+    },
+    "cefotaxime|embedding|dual": {
+      "auroc_with_m4_coef": 0.4386861313868613
+    },
+    "ceftazidime|presence|primal": {
+      "auroc_with_m4_coef": 0.7521700800217008
+    },
+    "ceftazidime|presence|dual": {
+      "auroc_with_m4_coef": 0.7521700800217008
+    },
+    "ceftazidime|embedding|primal": {
+      "auroc_with_m4_coef": 0.33592160585921604
+    },
+    "ceftazidime|embedding|dual": {
+      "auroc_with_m4_coef": 0.33592160585921604
+    }
+  }
+}

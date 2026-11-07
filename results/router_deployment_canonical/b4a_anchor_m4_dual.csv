@@ -1,0 +1,19 @@
+split,species,drug,model,auroc_presence,auroc_embedding
+early_warning,Escherichia coli,ampicillin,logreg,0.021929824561403508,0.7456140350877193
+early_warning,Escherichia coli,ampicillin,rf,0.22149122807017543,0.25877192982456143
+early_warning,Escherichia coli,ampicillin,xgb,0.5899122807017544,0.5
+early_warning,Escherichia coli,aztreonam,logreg,0.618801652892562,0.35330578512396693
+early_warning,Escherichia coli,aztreonam,rf,0.5010330578512396,0.33884297520661155
+early_warning,Escherichia coli,aztreonam,xgb,0.5444214876033058,0.5
+early_warning,Escherichia coli,cefotaxime,logreg,0.8708029197080291,0.4386861313868613
+early_warning,Escherichia coli,cefotaxime,rf,0.843065693430657,0.6043795620437956
+early_warning,Escherichia coli,cefotaxime,xgb,0.8412408759124088,0.5711678832116789
+early_warning,Escherichia coli,ceftazidime,logreg,0.7521700800217008,0.33592160585921604
+early_warning,Escherichia coli,ceftazidime,rf,0.4078055065780551,0.8835955513359555
+early_warning,Escherichia coli,ceftazidime,xgb,0.6393259188932592,0.8189339481893395
+early_warning,Escherichia coli,meropenem,logreg,0.2804878048780488,0.6759581881533101
+early_warning,Escherichia coli,meropenem,rf,0.4529616724738676,0.7229965156794426
+early_warning,Escherichia coli,meropenem,xgb,0.5,0.5
+early_warning,Escherichia coli,piperacillin/tazobactam,logreg,0.41496598639455784,0.673469387755102
+early_warning,Escherichia coli,piperacillin/tazobactam,rf,0.4489795918367347,0.9217687074829932
+early_warning,Escherichia coli,piperacillin/tazobactam,xgb,0.38095238095238093,0.7976190476190477

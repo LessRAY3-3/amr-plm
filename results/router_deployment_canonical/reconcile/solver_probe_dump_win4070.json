@@ -1,0 +1,159 @@
+{
+  "repo": "/home/lessray/rf_chain/h3_liblinear_20261108/router_root/amr-plm",
+  "digests": {
+    "cefotaxime/presence": {
+      "xsha": "8984d81815d9146fe35f869aa307a20aec85503f023326f810943a6ee76e96ea",
+      "ysha": "592406aef512167968b2431e68401f15a681036357f74b04eea6b4d176de0326",
+      "shape": [
+        740,
+        151
+      ],
+      "kind": "sparse-int64",
+      "dtype": "float64"
+    },
+    "cefotaxime|presence|primal": {
+      "n_iter": 8,
+      "auroc": 0.8708029197080291,
+      "p_unique": 33,
+      "p_spread": 0.18614427020153854,
+      "p_tie_at_max_frac": 0.2007168458781362
+    },
+    "cefotaxime|presence|dual": {
+      "n_iter": 17,
+      "auroc": 0.8708029197080291,
+      "p_unique": 33,
+      "p_spread": 0.18614142478744738,
+      "p_tie_at_max_frac": 0.2007168458781362
+    },
+    "cefotaxime/embedding": {
+      "xsha": "a1088a3194d943a600d9a8b3d3656feec0aeab1748bea7632e262e60d9528667",
+      "ysha": "592406aef512167968b2431e68401f15a681036357f74b04eea6b4d176de0326",
+      "shape": [
+        740,
+        1152
+      ],
+      "kind": "dense",
+      "dtype": "float32"
+    },
+    "cefotaxime|embedding|primal": {
+      "n_iter": 6,
+      "auroc": 0.4401459854014598,
+      "p_unique": 11,
+      "p_spread": 0.002908786402127203,
+      "p_tie_at_max_frac": 0.0035842293906810036
+    },
+    "cefotaxime|embedding|dual": {
+      "n_iter": 13,
+      "auroc": 0.4386861313868613,
+      "p_unique": 9,
+      "p_spread": 0.0029082289742871706,
+      "p_tie_at_max_frac": 0.0035842293906810036
+    },
+    "ceftazidime/presence": {
+      "xsha": "d865c4989eff823cab98637f68893a6b3fecde76b611db892282d131012eceb3",
+      "ysha": "494fc3c68c7e97d0f8424a09bf45d36fdb11e7728be6391735588d54980beaf5",
+      "shape": [
+        883,
+        158
+      ],
+      "kind": "sparse-int64",
+      "dtype": "float64"
+    },
+    "ceftazidime|presence|primal": {
+      "n_iter": 8,
+      "auroc": 0.7521700800217008,
+      "p_unique": 38,
+      "p_spread": 0.1748999894760027,
+      "p_tie_at_max_frac": 0.020242914979757085
+    },
+    "ceftazidime|presence|dual": {
+      "n_iter": 24,
+      "auroc": 0.7521700800217008,
+      "p_unique": 38,
+      "p_spread": 0.17489814352615868,
+      "p_tie_at_max_frac": 0.020242914979757085
+    },
+    "ceftazidime/embedding": {
+      "xsha": "5b1cef0f56e128774458bfc5fe6f26d62e141b31ee370dea5e8c3468a72ad2fe",
+      "ysha": "494fc3c68c7e97d0f8424a09bf45d36fdb11e7728be6391735588d54980beaf5",
+      "shape": [
+        883,
+        1152
+      ],
+      "kind": "dense",
+      "dtype": "float32"
+    },
+    "ceftazidime|embedding|primal": {
+      "n_iter": 6,
+      "auroc": 0.33497219584972193,
+      "p_unique": 11,
+      "p_spread": 0.0026994892230646286,
+      "p_tie_at_max_frac": 0.004048582995951417
+    },
+    "ceftazidime|embedding|dual": {
+      "n_iter": 13,
+      "auroc": 0.33592160585921604,
+      "p_unique": 10,
+      "p_spread": 0.0026989656416313533,
+      "p_tie_at_max_frac": 0.004048582995951417
+    }
+  },
+  "fits": {
+    "cefotaxime|presence|primal": {
+      "n_iter": 8,
+      "auroc": 0.8708029197080291,
+      "p_unique": 33,
+      "p_spread": 0.18614427020153854,
+      "p_tie_at_max_frac": 0.2007168458781362
+    },
+    "cefotaxime|presence|dual": {
+      "n_iter": 17,
+      "auroc": 0.8708029197080291,
+      "p_unique": 33,
+      "p_spread": 0.18614142478744738,
+      "p_tie_at_max_frac": 0.2007168458781362
+    },
+    "cefotaxime|embedding|primal": {
+      "n_iter": 6,
+      "auroc": 0.4401459854014598,
+      "p_unique": 11,
+      "p_spread": 0.002908786402127203,
+      "p_tie_at_max_frac": 0.0035842293906810036
+    },
+    "cefotaxime|embedding|dual": {
+      "n_iter": 13,
+      "auroc": 0.4386861313868613,
+      "p_unique": 9,
+      "p_spread": 0.0029082289742871706,
+      "p_tie_at_max_frac": 0.0035842293906810036
+    },
+    "ceftazidime|presence|primal": {
+      "n_iter": 8,
+      "auroc": 0.7521700800217008,
+      "p_unique": 38,
+      "p_spread": 0.1748999894760027,
+      "p_tie_at_max_frac": 0.020242914979757085
+    },
+    "ceftazidime|presence|dual": {
+      "n_iter": 24,
+      "auroc": 0.7521700800217008,
+      "p_unique": 38,
+      "p_spread": 0.17489814352615868,
+      "p_tie_at_max_frac": 0.020242914979757085
+    },
+    "ceftazidime|embedding|primal": {
+      "n_iter": 6,
+      "auroc": 0.33497219584972193,
+      "p_unique": 11,
+      "p_spread": 0.0026994892230646286,
+      "p_tie_at_max_frac": 0.004048582995951417
+    },
+    "ceftazidime|embedding|dual": {
+      "n_iter": 13,
+      "auroc": 0.33592160585921604,
+      "p_unique": 10,
+      "p_spread": 0.0026989656416313533,
+      "p_tie_at_max_frac": 0.004048582995951417
+    }
+  }
+}
