@@ -1,0 +1,26 @@
+family,cell,slope_all,slope_expressible,sign_all,sign_expressible,flipped
+ctxm,Escherichia coli|ampicillin,-21.371471,,-,nan,False
+ctxm,Escherichia coli|aztreonam,-17.860949,-17.860949,-,-,False
+ctxm,Escherichia coli|cefotaxime,5.569065,5.569065,+,+,False
+ctxm,Escherichia coli|ceftazidime,4.403575,4.403575,+,+,False
+ctxm,Escherichia coli|ceftriaxone,17.680243,17.680243,+,+,False
+ctxm,Escherichia coli|ertapenem,-28.27178,-28.27178,-,-,False
+ctxm,Escherichia coli|piperacillin/tazobactam,-0.458279,,-,nan,False
+shv,Escherichia coli|aztreonam,-11.066233,-11.066233,-,-,False
+shv,Escherichia coli|cefotaxime,-1.575255,-1.575255,-,-,False
+shv,Escherichia coli|ceftazidime,-0.259663,-0.259663,-,-,False
+shv,Escherichia coli|ertapenem,0.0,,0,nan,False
+shv,Escherichia coli|piperacillin/tazobactam,-0.916929,-0.916929,-,-,False
+shv,Klebsiella pneumoniae|aztreonam,-0.488016,-0.488016,-,-,False
+shv,Klebsiella pneumoniae|ceftazidime,-0.860944,-0.860944,-,-,False
+shv,Klebsiella pneumoniae|ceftriaxone,0.552288,0.552288,+,+,False
+shv,Klebsiella pneumoniae|piperacillin/tazobactam,-0.140017,-0.140017,-,-,False
+tem,Escherichia coli|ampicillin,-224.548645,-224.548645,-,-,False
+tem,Escherichia coli|aztreonam,-2.281502,,-,nan,False
+tem,Escherichia coli|cefotaxime,3.565748,,+,nan,False
+tem,Escherichia coli|ceftazidime,-2.792965,,-,nan,False
+tem,Escherichia coli|ceftriaxone,7.300697,7.300697,+,+,False
+tem,Escherichia coli|meropenem,-330.460674,,-,nan,False
+tem,Escherichia coli|piperacillin/tazobactam,-14.155049,-14.155049,-,-,False
+tem,Klebsiella pneumoniae|aztreonam,,,nan,nan,False
+tem,Klebsiella pneumoniae|ceftazidime,,,nan,nan,False

@@ -1,0 +1,26 @@
+family,cell,n,p,label_var,margin_var,saturated,expressible
+ctxm,Escherichia coli|ampicillin,122,0.991803,0.00813,0.000313,True,False
+ctxm,Escherichia coli|aztreonam,24,0.541667,0.248264,0.00028,False,True
+ctxm,Escherichia coli|cefotaxime,141,0.964539,0.034204,0.002154,True,True
+ctxm,Escherichia coli|ceftazidime,125,0.672,0.220416,0.000875,False,True
+ctxm,Escherichia coli|ceftriaxone,45,0.955556,0.042469,0.000609,True,True
+ctxm,Escherichia coli|ertapenem,41,0.04878,0.046401,0.000223,True,True
+ctxm,Escherichia coli|piperacillin/tazobactam,146,0.006849,0.006802,0.005413,True,False
+shv,Escherichia coli|aztreonam,6,0.166667,0.138889,0.000116,False,True
+shv,Escherichia coli|cefotaxime,47,0.191489,0.154821,0.002572,False,True
+shv,Escherichia coli|ceftazidime,45,0.244444,0.184691,0.000971,False,True
+shv,Escherichia coli|ertapenem,5,0.0,0.0,0.0,True,False
+shv,Escherichia coli|piperacillin/tazobactam,43,0.116279,0.102758,0.000224,False,True
+shv,Klebsiella pneumoniae|aztreonam,143,0.398601,0.239718,0.002151,False,True
+shv,Klebsiella pneumoniae|ceftazidime,416,0.175481,0.144687,0.000994,False,True
+shv,Klebsiella pneumoniae|ceftriaxone,180,0.327778,0.22034,0.004751,False,True
+shv,Klebsiella pneumoniae|piperacillin/tazobactam,182,0.203297,0.161967,0.004342,False,True
+tem,Escherichia coli|ampicillin,900,0.977778,0.021728,1e-06,True,True
+tem,Escherichia coli|aztreonam,187,0.016043,0.015785,0.0144,True,False
+tem,Escherichia coli|cefotaxime,1014,0.008876,0.008797,0.004033,True,False
+tem,Escherichia coli|ceftazidime,1129,0.007972,0.007908,0.004568,True,False
+tem,Escherichia coli|ceftriaxone,94,0.031915,0.030896,0.000342,True,True
+tem,Escherichia coli|meropenem,850,0.001176,0.001175,1e-06,True,False
+tem,Escherichia coli|piperacillin/tazobactam,1020,0.058824,0.055363,0.000248,False,True
+tem,Klebsiella pneumoniae|aztreonam,2,0.5,0.25,0.0,False,True
+tem,Klebsiella pneumoniae|ceftazidime,2,0.5,0.25,0.0,False,True

@@ -28,11 +28,18 @@ def test_real_artifacts_present():
 
 
 def test_refuses_overwrite(tmp_path):
-    (tmp_path / "census_report.md").write_text("sentinel\n")
+    fake_shards = tmp_path / "fake_shards"
+    fake_shards.mkdir()
+    header = ("genome_id\tfamily\tambler_num\tref_aa\talt_aa\tis_omega_loop\t"
+              "allele_id\tcoverage\tidentity\tcontig\tcontig_start\tcontig_end\tstrand\tn_hits\n")
+    (fake_shards / "shard_0.tsv").write_text(header)
+    out_dir = tmp_path / "out"
+    out_dir.mkdir()
+    (out_dir / "census_report.md").write_text("sentinel\n")
     res = subprocess.run(
-        [sys.executable, str(SCRIPT), "--out", str(tmp_path)],
+        [sys.executable, str(SCRIPT), "--shards", str(fake_shards), "--out", str(out_dir)],
         cwd=str(REPO), capture_output=True, text=True, timeout=600,
     )
     assert res.returncode != 0
     assert "refusing to overwrite" in res.stderr
-    assert (tmp_path / "census_report.md").read_text() == "sentinel\n"
+    assert (out_dir / "census_report.md").read_text() == "sentinel\n"
