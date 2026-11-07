@@ -1,0 +1,65 @@
+{
+  "base_commit": "345e8f6",
+  "date": "2026-11-07",
+  "downsample_genomes": 199,
+  "downsample_reps": 200,
+  "input": {
+    "path": "results/ctxm_axis_semantics/per_genome_annotated.csv",
+    "sha256": "1abbb407a3dd8e476bceee9bb50a037a38a0611964797acee924e74286ec0cd1"
+  },
+  "main_result": false,
+  "modules": {
+    "experiments/ctxm_axis_semantics.py": "d17aec7a07675768cb44e5c8b813782cb38661508d2dc9b905f1fb44a09d01b3",
+    "experiments/rescue_dose_response_eval.py": "abf3aee9f3554b044e0dbcbfe9e92efcfa168e94b12843aaf923828b35cd6fe7",
+    "experiments/within_group_dose_law.py": "225d5d13dc0d43b94fa40f59be62e4f858af35ba7cdbd7a18632f614fdad7cf1",
+    "scripts/amr_contract.py": "dccfd84ec49daca1e054f9d34ea9061b7dcb28ce7c8049c7854f89cae14047a0"
+  },
+  "n_boot": 10000,
+  "post_hoc": true,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "v1_commit": "90e72ca",
+  "v1_frozen": {
+    "family_group_fe_raw": {
+      "ctxm": {
+        "beta": -0.006984,
+        "ci_hi": 0.612699,
+        "ci_lo": -0.572447,
+        "n_fit": 644,
+        "n_genomes": 199,
+        "n_groups": 7,
+        "n_rows": 644
+      },
+      "shv": {
+        "beta": -0.17319,
+        "ci_hi": 0.134084,
+        "ci_lo": -0.478207,
+        "n_fit": 1067,
+        "n_genomes": 470,
+        "n_groups": 9,
+        "n_rows": 1067
+      },
+      "tem": {
+        "beta": -0.804966,
+        "ci_hi": -0.640598,
+        "ci_lo": -0.976009,
+        "n_fit": 5198,
+        "n_genomes": 1321,
+        "n_groups": 9,
+        "n_rows": 5198
+      }
+    },
+    "pooled": {
+      "beta": -0.645883466249259,
+      "ci_hi": -0.48342558666701885,
+      "ci_lo": -0.8022375553387167,
+      "n": 6909,
+      "n_boot_valid": 2000,
+      "n_fit": 6909,
+      "verdict": "tier2_partial"
+    }
+  }
+}

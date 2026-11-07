@@ -1,0 +1,5 @@
+family,train_sites,hold_genomes,hold_rows,novel_site_genomes,novel_rows,seen_rows,omega_loop_rows
+TEM,200,548,49696,2,11,49685,10838
+SHV,212,1510,72628,4,11,72617,14248
+CTX-M,227,774,40160,1,4,40156,137
+KPC,132,63,102,1,2,100,16

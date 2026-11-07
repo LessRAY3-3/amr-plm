@@ -109,6 +109,14 @@ GITIGNORED_ROOTS = (
 # REPO-rooted expression exists in the test body (e.g. "cli-defaults": the
 # producers' own default paths); those entries still owe a skip guard.
 RULE6_ARTIFACT_LOADS = {
+    ("test_label_saturation_audit.py", "test_real_artifacts_present"): {
+        "artifacts": [
+            "results/label_saturation_audit/report.md",
+            "results/label_saturation_audit/cell_label_stats.csv",
+            "results/label_saturation_audit/expressible_subset.csv",
+        ],
+        "regen": "experiments/label_saturation_audit.py",
+    },
     ("test_30_triage_recipe.py", "test_end_to_end_real_artifacts_50_genomes"): {
         "artifacts": [
             "results/fusion_features/allele_dllr_600m.csv",
@@ -170,6 +178,14 @@ RULE6_ARTIFACT_LOADS = {
     ("test_within_group_dose_law.py", "test_artifacts"): {
         "artifacts": ["results/within_group_dose_law"],
         "regen": "experiments/within_group_dose_law.py",
+    },
+    ("test_within_group_dose_law_v2.py", "test_real_artifacts_present"): {
+        "artifacts": ["results/within_group_dose_law_v2"],
+        "regen": "experiments/within_group_dose_law_v2.py",
+    },
+    ("test_bla_denovo_census.py", "test_real_artifacts_present"): {
+        "artifacts": ["results/bla_site_novelty_de_novo/census"],
+        "regen": "experiments/bla_denovo_census.py",
     },
 }
 

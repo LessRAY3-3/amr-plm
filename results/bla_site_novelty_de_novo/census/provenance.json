@@ -1,0 +1,20 @@
+{
+  "base_commit": "345e8f6",
+  "date": "2026-11-08",
+  "main_result": false,
+  "n_genomes": 9177,
+  "n_shards": 28,
+  "n_variant_rows": 818480,
+  "post_hoc": true,
+  "script": {
+    "path": "experiments/bla_denovo_census.py",
+    "sha256": "597d238656cbaaedc8699c47613ec92db72db47259ab3f93812f91078775559f"
+  },
+  "shards_sha256sums": "2c9a2008327b080711ebf05fdf1cc8bd04b002d60a808e23e6c521b4d85fcc28",
+  "split": {
+    "path": "data/processed/splits/random.csv",
+    "sha256": "92e46743d1987d45b85bf72abb0686e6a736d949a5fa724c24e56c860d9bb35c"
+  },
+  "total_novel_site_carriers": 8,
+  "verdict": "FAIL_NULL_DEGENERATE"
+}

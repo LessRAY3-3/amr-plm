@@ -10,6 +10,35 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+## 2026-11-08 · bla de novo 重比对 calling + census 收口：818,480 变异行 / 9,177 基因组 / 序列级位点空间 200+ 每家族，novel-site 持有合计 8 < 20 → FAIL_NULL_DEGENERATE（序列级确认 catalog 限制非瓶颈）（win4070 calling + m4air census）
+
+- **问题**：② gyrA 死于 AMRFinder catalog 只报已知突变；bla 家族是否同样受限？"训练未见位点上的突变"（novel-site）轴在 de novo calling 下是否可估？
+- **方法**：① calling：`scripts/42_bla_denovo_calling.py`（28 shard、500/片、--resume、--jobs 16、fail-closed 留证——带 gap 的 HSP 长度断言降 WARNING + per-genome 异常隔离 skipped.tsv，两处语义变更由主 agent 拍板）从 BV-BRC assembly 提取四家族（TEM/SHV/CTX-M/KPC）CDS、对家族 consensus（TEM-1/SHV-1/CTX-M-9/KPC-2）call 变异、Ambler 编号（BLDB 比对为准）；13,502 fna 中 11,515 因 assembly 缺件/建库失败留证跳过（skipped.tsv 分类统计 stage:db 10,002 / stage:tblastn 1,513 / 家族级 1,263）；② census：`experiments/bla_denovo_census.py` 合并 28 shard → 对齐 frozen random split → novel-site 持有统计（fail-closed 拒覆盖既有产物）。
+- **headline**：合并去重 **818,480 变异行 / 9,177 基因组**；train 位点 TEM 200 / SHV 212 / CTX-M 227 / KPC 132（random split）；hold 半 novel-site（train 未见位点）持有基因组 **TEM 2 / SHV 4 / CTX-M 1 / KPC 1，合计 8**（novel 行 11/11/4/2）→ **合计 8 < 20 → FAIL_NULL_DEGENERATE（空轴不可估，非统计 null）**；Ω-loop 行 TEM 10,838 / SHV 14,248 / CTX-M 137 / KPC 16。
+- **意义**：序列级确认——不是 AMRFinder 只报已知突变（catalog 视角），是耐药数据里 novel-site 本来就几乎没有（bla 位点空间被已知位点饱和）。救援定律"新颖性开空间"的序列级定界证据落地；预注册不做（空轴无对象）。
+- **边界**：带 indel 的 HSP 跳过残基 diff（不产生变异行，census 因此偏保守）；未覆盖 11,515 基因组在 skipped.tsv 留证；FAIL_NULL 不是"无耐药信号"也不是"presence 淹没"（② 措辞纪律）。
+- **红线**：未 git commit/push；既有 shard 产物零覆盖；`test_ci_hygiene.py` 仅 rule6 登记；fail-closed（skipped 留证、拒覆盖）；大文件不入库。
+- **commit**：`pending (base 345e8f6)`
+- **产出机器署名**：win4070（calling：28 shard / 13,502 fna / ~10 min）+ m4air（census + 脚本与测试）。
+
+## 2026-11-07 · 群内剂量律功效/等价审计 v2：ctxm/shv 判 true_weak（CI 双参照全排除）、TEM 降采样到 CTX-M 规模仍全负——「证据缺失」假设被否（m4air）
+
+- **问题**：F1（tier2_partial，2026-11-06）的遗留悬案——ctxm/shv 的 within β≈0 是「证据缺失（underpowered）」还是「效应缺失（真弱）」；TEM 的干净是否只是 n 大的功效特权。
+- **方法**：`experiments/within_group_dose_law_v2.py`（post-hoc descriptive，主口径 **B=10,000 × seeds {42,43,44}** mean±std）。①等价排除表：三族 group_fe_raw 的平均 CI 下界对照两个参照（TEM −0.804966、pooled −0.645883），全部参照被排除记 true_weak；②TEM 降采样：无放回抽 199 基因组（=ctxm 规模）× 200 重复的点估计 β 分布；③v1 冻结值（commit 90e72ca）嵌入常量对照、不重跑不覆盖。
+- **headline**：**ctxm true_weak**（β=−0.0070，CI [−0.5801, +0.6174]，排除 TEM −0.805 与 pooled −0.646 双参照）；**shv true_weak**（β=−0.1732，CI [−0.4795, +0.1280]，双排除）；**TEM underpowered 参照自身**（β=−0.8050 [−0.9736, −0.6333]）且**降采样 200 次到 199 基因组 β 中位 −0.8167、2.5/97.5 分位 [−1.1568, −0.4151]、share_negative=100%**——TEM 干净不是功效特权，ctxm/shv 平坦不是证据缺失；pooled v2 = −0.6459±0.0000（3 seed 逐字节同值，确定性面板）；v2 tier 3/3 = tier2_partial（与 v1 冻结一致，判定依据补齐不改判）。
+- **意义**：与 G2（饱和结构解释不成立）扣合——CTX-M/SHV 的 within 平坦既非功效伪迹（本条）也非饱和伪迹（G2），**剂量律是 TEM 的真实特权**成立；A 线 L_PARTIAL_B 的机制侧叙述闭合。
+- **边界**：post-hoc descriptive 非确证；参照值（TEM/pooled β）来自同一数据（循环性，审计级非确认级）；不改变 A 线预注册 L_PARTIAL_B 判定本身。
+- **红线**：未 git commit/push；v1 产物零覆盖（新路径 `results/within_group_dose_law_v2/`）；`test_ci_hygiene.py` 仅按 rule6 登记新增条目；fail-closed（覆盖拒写、--limit 小样）。
+- **commit**：`pending (base 345e8f6)`
+- **产出机器署名**：m4air。
+
+## 2026-11-07 · 标签饱和度审计：三族极端饱和占比与可表达子集斜率复活检验（纯 CSV 描述性对表，非决策门、不设 gate）：12/25 格饱和 48.0% / 可表达子集斜率不复活（m4air）
+
+- **问题**：三族（ctxm/shv/tem）格内标签是否被单一取值压死；饱和是否致 cell 去均值点斜率失真；限定在可表达子集内斜率符号是否复活。post-hoc descriptive，不设 gate、不改既有判据、不重训、不产候选位点。
+- **方法**：`experiments/label_saturation_audit.py` 只读 `results/ctxm_axis_semantics/per_genome_annotated.csv`（sha256 `1abbb407…`，6909 行）与 `results/ctxm_axis_semantics/cells_annotated.csv`；`p=y.mean()`、`label_var=p(1-p)`、`saturated = p<0.05 or p>0.95`（严格）、`expressible = label_var>0.02`（严格）、`MIN_ROWS=5`；斜率口径同 `ctxm_axis_semantics.py::slope_fit`（`cell` 减均值 + OLS 点斜率，不跑 bootstrap）。AGENTS.md 主口径为 3-seed mean±std + B=10,000，本条为纯描述性、3-seed mean±std = **N/A**。
+- **headline**：三族合计 25 格，极端饱和 **12 格（48.0%）**；`ctxm` 饱和 5/7（71.4%）、可表达 5 格，斜率符号全集合 +3/−4 → 可表达子集 +3/−2；`shv` 饱和 1/9（11.1%）、可表达 8 格，+1/−7 → +1/−7；`tem` 饱和 6/9（66.7%）、可表达 5 格，+2/−5 → +1/−2；三族 `flipped=0`、`revived=False`；判定「不成立」（`report.md` §0 原句：三档判定：**不成立**）。自检 `cells=23`（2 格 `n_rows=2 < 5` 无斜率跳过）、`max|delta|=3.118e-02`、`max rel=1.388e-04`、worst `('tem', 'Escherichia coli|ampicillin')`。产物 `results/label_saturation_audit/{report.md,cell_label_stats.csv,expressible_subset.csv}` ＋ 各自 `.sha256` sidecar，不入 git。commit `pending (base 345e8f6)`；产出机器 **m4air**。
+- **边界**：纯描述性（不设 gate、不改判据、不重训、不产候选位点）；`saturated`/`expressible` 均为严格不等式，恰等于阈值不算；单格 `slope_all` 与 `slope_expressible` 数学上必然相等，真正有信息量的是族级跨格池化；`results/` 不入库，需脚本再生。
+
 ## 2026-11-06 · 群内/谱系内 presence_margin 剂量律跨家族检验（纯面板 FE + bootstrap，描述性，非决策门、不设 gate）：tier2_partial / tem 独占 pooled 信号（m4air）
 
 - **问题**：群内（group FE）与谱系内（lineage strata）`presence_margin` 是否服从剂量律；post-hoc descriptive, data unblinded in A/D, not confirmatory, L_PARTIAL_B unchanged；不改既有判据、不重训、不设 gate。
