@@ -1,0 +1,7 @@
+S_ID="H3Q"
+S_STATE="DONE"
+S_RC="0"
+S_STARTED="2026-11-08T01:53:39Z"
+S_FINISHED="2026-11-08T01:58:43Z"
+S_LOG="rf_chain/h3_quantstep_20261108/logs/run2.log"
+S_DESC="H3 canonical quantstep (run2)"

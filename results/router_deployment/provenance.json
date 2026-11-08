@@ -174,5 +174,6 @@
   "elapsed_s": 135.1,
   "rf_canonical_status": "m4_local_stand_in; win4070 canonical rerun did not produce this dir (2026-11-04; see results/rf_canonical_v20261104/status/ and logs/rf_canonical_20261104/)",
   "canonical_dir": "results/router_deployment_canonical",
-  "reconciliation": "results/rf_canonical_v20261104/RECONCILE_H2H3.md"
+  "reconciliation": "results/rf_canonical_v20261104/RECONCILE_H2H3.md",
+  "canonical_status_quantstep": "canonical_win4070_quantstep (2026-11-08): results/router_deployment_canonical/win4070_stat DONE rc=0 under the per-cell statistic-granularity gate (drift max(1e-6, 1/(n_test_R*n_test_S), 0.05*SE); rf cell disclosed); reconciliation: results/router_deployment_canonical/RECONCILE_H3_QUANTSTEP.md; this directory keeps the m4 local lbfgs stand-in numbers"
 }

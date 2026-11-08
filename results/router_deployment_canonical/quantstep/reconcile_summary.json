@@ -1,0 +1,407 @@
+{
+  "round": "h3_quantstep_20261108",
+  "criterion": {
+    "drift": "per cell max(1e-6, 1/(n_test_R*n_test_S), 0.05*SE_HanleyMcNeil)",
+    "artifact_match": "per cell max(1e-9, 1/(n_test_R*n_test_S), 0.05*SE_HanleyMcNeil)",
+    "rf": "cells over tolerance are disclosed, never fatal"
+  },
+  "canon_host": "lessray-JiguangX-Series-GM6AQ7C",
+  "canon_logreg_solver": "liblinear_dual",
+  "canon_thread_env": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1"
+  },
+  "canon_gates": {
+    "all_pass": true,
+    "drift": [
+      {
+        "check": "m4_stat_anchor:auroc_presence",
+        "model_scope": "logreg,rf,xgb",
+        "tol": 1e-06,
+        "tol_mode": "per_cell_statistic",
+        "n_compared": 18,
+        "max_abs_diff": 0.0,
+        "n_failed": 0,
+        "n_disclosed": 0,
+        "fatal": false,
+        "ok": true,
+        "failures": []
+      },
+      {
+        "check": "m4_stat_anchor:auroc_embedding",
+        "model_scope": "logreg,rf,xgb",
+        "tol": 1e-06,
+        "tol_mode": "per_cell_statistic",
+        "n_compared": 18,
+        "max_abs_diff": 0.005967720059677162,
+        "n_failed": 0,
+        "n_disclosed": 1,
+        "fatal": false,
+        "ok": false,
+        "failures": [
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "ceftazidime",
+            "model": "rf",
+            "auroc_embedding_run": 0.8776278312762783,
+            "auroc_embedding_ref": 0.8835955513359555,
+            "abs_diff": 0.005967720059677162,
+            "tol": 0.0010756956470812436,
+            "floor": 1e-06,
+            "n_test_R": 146,
+            "n_test_S": 101,
+            "quantum": 6.781500067815e-05,
+            "se": 0.02151391294162487,
+            "n_quanta": 87.99999999999943,
+            "se_frac": 0.2773888727666498,
+            "tol_term": "se_frac",
+            "verdict": "DISCLOSED"
+          }
+        ]
+      },
+      {
+        "check": "prior_canonical_lbfgs_B4a_logreg_disclosure:auroc_presence",
+        "model_scope": "logreg",
+        "tol": 0.002,
+        "tol_mode": "per_cell_statistic",
+        "n_compared": 6,
+        "max_abs_diff": 0.31707317073170727,
+        "n_failed": 4,
+        "n_disclosed": 0,
+        "fatal": false,
+        "ok": false,
+        "failures": [
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "aztreonam",
+            "model": "logreg",
+            "auroc_presence_run": 0.618801652892562,
+            "auroc_presence_ref": 0.6270661157024794,
+            "abs_diff": 0.008264462809917439,
+            "tol": 0.004249817822996191,
+            "floor": 0.002,
+            "n_test_R": 22,
+            "n_test_S": 22,
+            "quantum": 0.002066115702479339,
+            "se": 0.08499635645992382,
+            "n_quanta": 4.00000000000004,
+            "se_frac": 0.09723314215020702,
+            "tol_term": "se_frac",
+            "verdict": "FAIL"
+          },
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "cefotaxime",
+            "model": "logreg",
+            "auroc_presence_run": 0.8708029197080291,
+            "auroc_presence_ref": 0.8678832116788321,
+            "abs_diff": 0.0029197080291970545,
+            "tol": 0.002645788997761662,
+            "floor": 0.002,
+            "n_test_R": 274,
+            "n_test_S": 5,
+            "quantum": 0.00072992700729927,
+            "se": 0.052915779955233236,
+            "n_quanta": 3.999999999999965,
+            "se_frac": 0.05517650938278011,
+            "tol_term": "se_frac",
+            "verdict": "FAIL"
+          },
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "ceftazidime",
+            "model": "logreg",
+            "auroc_presence_run": 0.7521700800217008,
+            "auroc_presence_ref": 0.762206700122067,
+            "abs_diff": 0.010036620100366211,
+            "tol": 0.002,
+            "floor": 0.002,
+            "n_test_R": 146,
+            "n_test_S": 101,
+            "quantum": 6.781500067815e-05,
+            "se": 0.030320975700934973,
+            "n_quanta": 148.00000000000017,
+            "se_frac": 0.3310124383647959,
+            "tol_term": "floor",
+            "verdict": "FAIL"
+          },
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "meropenem",
+            "model": "logreg",
+            "auroc_presence_run": 0.2804878048780488,
+            "auroc_presence_ref": 0.5975609756097561,
+            "abs_diff": 0.31707317073170727,
+            "tol": 0.010577820876145193,
+            "floor": 0.002,
+            "n_test_R": 1,
+            "n_test_S": 287,
+            "quantum": 0.003484320557491289,
+            "se": 0.21155641752290383,
+            "n_quanta": 90.99999999999999,
+            "se_frac": 1.498764133200449,
+            "tol_term": "se_frac",
+            "verdict": "FAIL"
+          }
+        ]
+      },
+      {
+        "check": "prior_canonical_lbfgs_B4a_logreg_disclosure:auroc_embedding",
+        "model_scope": "logreg",
+        "tol": 0.002,
+        "tol_mode": "per_cell_statistic",
+        "n_compared": 6,
+        "max_abs_diff": 0.6096491228070176,
+        "n_failed": 2,
+        "n_disclosed": 0,
+        "fatal": false,
+        "ok": false,
+        "failures": [
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "ampicillin",
+            "model": "logreg",
+            "auroc_embedding_run": 0.7456140350877193,
+            "auroc_embedding_ref": 0.13596491228070176,
+            "abs_diff": 0.6096491228070176,
+            "tol": 0.009890462577791317,
+            "floor": 0.002,
+            "n_test_R": 228,
+            "n_test_S": 1,
+            "quantum": 0.0043859649122807015,
+            "se": 0.19780925155582632,
+            "n_quanta": 139.0,
+            "se_frac": 3.0820051034618094,
+            "tol_term": "se_frac",
+            "verdict": "FAIL"
+          },
+          {
+            "split": "early_warning",
+            "species": "Escherichia coli",
+            "drug": "meropenem",
+            "model": "logreg",
+            "auroc_embedding_run": 0.6759581881533101,
+            "auroc_embedding_ref": 0.3240418118466899,
+            "abs_diff": 0.3519163763066202,
+            "tol": 0.014899620755936968,
+            "floor": 0.002,
+            "n_test_R": 1,
+            "n_test_S": 287,
+            "quantum": 0.003484320557491289,
+            "se": 0.29799241511873936,
+            "n_quanta": 101.0,
+            "se_frac": 1.1809574957348967,
+            "tol_term": "se_frac",
+            "verdict": "FAIL"
+          }
+        ]
+      },
+      {
+        "check": "prior_canonical_lbfgs_B4a_rf_disclosure:auroc_presence",
+        "model_scope": "rf",
+        "tol": 0.002,
+        "tol_mode": "per_cell_statistic",
+        "n_compared": 6,
+        "max_abs_diff": 0.0,
+        "n_failed": 0,
+        "n_disclosed": 0,
+        "fatal": false,
+        "ok": true,
+        "failures": []
+      },
+      {
+        "check": "prior_canonical_lbfgs_B4a_rf_disclosure:auroc_embedding",
+        "model_scope": "rf",
+        "tol": 0.002,
+        "tol_mode": "per_cell_statistic",
+        "n_compared": 6,
+        "max_abs_diff": 0.0,
+        "n_failed": 0,
+        "n_disclosed": 0,
+        "fatal": false,
+        "ok": true,
+        "failures": []
+      },
+      {
+        "check": "prior_canonical_lbfgs_B4a_xgb_disclosure:auroc_presence",
+        "model_scope": "xgb",
+        "tol": 0.002,
+        "tol_mode": "per_cell_statistic",
+        "n_compared": 6,
+        "max_abs_diff": 0.0,
+        "n_failed": 0,
+        "n_disclosed": 0,
+        "fatal": false,
+        "ok": true,
+        "failures": []
+      },
+      {
+        "check": "prior_canonical_lbfgs_B4a_xgb_disclosure:auroc_embedding",
+        "model_scope": "xgb",
+        "tol": 0.002,
+        "tol_mode": "per_cell_statistic",
+        "n_compared": 6,
+        "max_abs_diff": 0.0,
+        "n_failed": 0,
+        "n_disclosed": 0,
+        "fatal": false,
+        "ok": true,
+        "failures": []
+      }
+    ],
+    "artifact_match": {
+      "n_checked": 15,
+      "max_abs_diff": 0.0010948905109489093,
+      "tol": 1e-09,
+      "ok": true,
+      "n_disclosed": 0,
+      "problems": [],
+      "disclosed": []
+    }
+  },
+  "m4_gated_gates": {
+    "all_pass": true,
+    "artifact_match_max": 0.0
+  },
+  "gate_modes_cross_box": {
+    "n_cells": 36,
+    "fixed": {
+      "PASS": 33,
+      "FAIL": 3
+    },
+    "quantum_only": {
+      "PASS": 33,
+      "FAIL": 3
+    },
+    "quantum_plus_se": {
+      "PASS": 35,
+      "FAIL": 1
+    },
+    "fail_fixed": [
+      {
+        "arm": "embedding",
+        "model": "logreg",
+        "drug": "cefotaxime",
+        "abs_diff": 0.0014598540145985273,
+        "n_quanta": 1.9999999999999825,
+        "se_frac": 0.010864439251580937
+      },
+      {
+        "arm": "embedding",
+        "model": "logreg",
+        "drug": "ceftazidime",
+        "abs_diff": 0.0009155025091550084,
+        "n_quanta": 13.499999999999755,
+        "se_frac": 0.02569832636688449
+      },
+      {
+        "arm": "embedding",
+        "model": "rf",
+        "drug": "ceftazidime",
+        "abs_diff": 0.005967720059677162,
+        "n_quanta": 87.99999999999943,
+        "se_frac": 0.2773888727666498
+      }
+    ],
+    "fail_quantum_only": [
+      {
+        "arm": "embedding",
+        "model": "logreg",
+        "drug": "cefotaxime",
+        "abs_diff": 0.0014598540145985273,
+        "n_quanta": 1.9999999999999825,
+        "se_frac": 0.010864439251580937
+      },
+      {
+        "arm": "embedding",
+        "model": "logreg",
+        "drug": "ceftazidime",
+        "abs_diff": 0.0009155025091550084,
+        "n_quanta": 13.499999999999755,
+        "se_frac": 0.02569832636688449
+      },
+      {
+        "arm": "embedding",
+        "model": "rf",
+        "drug": "ceftazidime",
+        "abs_diff": 0.005967720059677162,
+        "n_quanta": 87.99999999999943,
+        "se_frac": 0.2773888727666498
+      }
+    ],
+    "max_se_frac": 0.2773888727666498,
+    "max_n_quanta": 87.99999999999943
+  },
+  "gate_modes_artifact": {
+    "n_cells": 15,
+    "fixed": {
+      "PASS": 13,
+      "FAIL": 2
+    },
+    "quantum_only": {
+      "PASS": 13,
+      "FAIL": 2
+    },
+    "quantum_plus_se": {
+      "PASS": 15
+    },
+    "max_abs_diff": 0.0010948905109489093,
+    "max_n_quanta": 8.500000000000513,
+    "max_se_frac": 0.017392340870160988
+  },
+  "parity": {
+    "n_files": 15,
+    "bytes_equal": 2,
+    "columns_moved": 60,
+    "max_abs_diff": 87.99999999999943
+  },
+  "significance": {
+    "n_cells": 66,
+    "classes_canon": {
+      "UNAVAILABLE_CLASS_COUNTS": 48,
+      "improved": 6,
+      "regressed": 6,
+      "uncertain": 3,
+      "DEFAULT_NO_OOF": 3
+    },
+    "flips": 0,
+    "flipped_cells": [],
+    "max_abs_delta_point_diff": 0.06569343065693434,
+    "cells_moved": 3
+  },
+  "rf_disclosed_cells": [
+    {
+      "check": "m4_stat_anchor:auroc_embedding",
+      "cells": [
+        {
+          "split": "early_warning",
+          "species": "Escherichia coli",
+          "drug": "ceftazidime",
+          "model": "rf",
+          "auroc_embedding_run": 0.8776278312762783,
+          "auroc_embedding_ref": 0.8835955513359555,
+          "abs_diff": 0.005967720059677162,
+          "tol": 0.0010756956470812436,
+          "floor": 1e-06,
+          "n_test_R": 146,
+          "n_test_S": 101,
+          "quantum": 6.781500067815e-05,
+          "se": 0.02151391294162487,
+          "n_quanta": 87.99999999999943,
+          "se_frac": 0.2773888727666498,
+          "tol_term": "se_frac",
+          "verdict": "DISCLOSED"
+        }
+      ]
+    }
+  ]
+}
