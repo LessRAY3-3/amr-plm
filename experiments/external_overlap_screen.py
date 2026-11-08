@@ -8,6 +8,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 import subprocess
 
@@ -22,6 +23,18 @@ def sha(path):
     return h.hexdigest()
 
 
+def record_pair(seen, reference_index, query_index, ref, query, distance, pvalue):
+    """Require each Cartesian reference/query pair exactly once, not only a total count."""
+    if (ref not in reference_index or query not in query_index or
+            not math.isfinite(distance) or not math.isfinite(pvalue) or
+            not (0 <= distance <= 1 and 0 <= pvalue <= 1)):
+        raise ValueError("unexpected identity or invalid Mash statistic")
+    slot = query_index[query] * len(reference_index) + reference_index[ref]
+    if seen[slot]:
+        raise ValueError("duplicate Mash reference/query pair")
+    seen[slot] = 1
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--calling", type=Path, required=True)
@@ -29,13 +42,14 @@ def main():
     ap.add_argument("--sketch", type=Path, required=True)
     ap.add_argument("--mash", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--expected-historical", type=int, choices=(13555, 22866), default=13555)
     args = ap.parse_args()
     qc = json.loads((args.calling / "genome_qc.json").read_text())
     if len(qc) != 762 or len({r["genome_id"] for r in qc}) != 762:
         raise ValueError("external sequence set incomplete")
     with args.historical.open() as f:
         old = list(csv.DictReader(f))
-    if len(old) != 13555 or len({r["genome_id"] for r in old}) != 13555:
+    if len(old) != args.expected_historical or len({r["genome_id"] for r in old}) != args.expected_historical:
         raise ValueError("historical fingerprint panel incomplete")
     args.out.mkdir(parents=True, exist_ok=False)
     historical = {}
@@ -58,6 +72,9 @@ def main():
         subprocess.run(cmd, check=True, stdout=log, stderr=log)
     cmd_dist = [str(args.mash), "dist", "-p", "4", str(args.sketch), str(prefix.with_suffix(".msh"))]
     nearest, counts, pairs = {}, {}, 0
+    reference_index = {r["genome_id"]: i for i, r in enumerate(old)}
+    query_index = {r["genome_id"]: i for i, r in enumerate(qc)}
+    seen = bytearray(len(old) * len(qc))
     with (args.out / "near_pairs.tsv").open("w") as near, (args.out / "dist.log").open("w") as log:
         near.write("historical_genome\texternal_genome\tmash_distance\tp_value\tshared_hashes\n")
         proc = subprocess.Popen(cmd_dist, stdout=subprocess.PIPE, stderr=log, text=True)
@@ -65,6 +82,7 @@ def main():
             reference, query, distance, pvalue, shared = line.rstrip().split("\t")
             ref, q = Path(reference).stem, by_alias[Path(query).stem]
             d, p = float(distance), float(pvalue)
+            record_pair(seen, reference_index, query_index, ref, q, d, p)
             pairs += 1
             if q not in nearest or (d, ref) < (nearest[q][0], nearest[q][1]):
                 nearest[q] = (d, ref, p, shared)
@@ -89,7 +107,9 @@ def main():
                    n_exact_assembly_matches=sum(bool(r["exact_historical_matches"]) for r in rows),
                    n_near_historical_candidates=len(counts),
                    independent_validation_passed=False,
-                   scope="13502_development_plus53_unmapped_historical; not_all22866_exposure",
+                   scope=("all22866_historical_manifest_ids_latest_files; earlier_versions_and_patient_independence_require_separate_audit"
+                          if len(old) == 22866 else
+                          "13502_development_plus53_unmapped_historical; not_all22866_exposure"),
                    mash_version=subprocess.check_output([str(args.mash), "--version"], text=True).strip(),
                    k=21, sketch_size=1000, near_distance_max=.01, near_pvalue_max=1e-5,
                    commands=[cmd, cmd_dist], historical_fingerprint_sha256=sha(args.historical),

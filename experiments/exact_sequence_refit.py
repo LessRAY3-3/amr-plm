@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import platform
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -19,9 +20,15 @@ SEEDS = (42, 43, 44)
 
 
 def write(path, obj):
-    tmp = path.with_suffix('.tmp')
-    tmp.write_text(json.dumps(obj, indent=2, allow_nan=True) + '\n')
-    tmp.replace(path)
+    # Shards may publish the same contract simultaneously. Never share a temp name.
+    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, prefix=path.name+'.',
+                                     suffix='.tmp', delete=False) as handle:
+        tmp = Path(handle.name)
+        handle.write(json.dumps(obj, indent=2, allow_nan=True) + '\n')
+    try:
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def stats(m16, y, predictions):
@@ -46,7 +53,10 @@ def main():
     ap.add_argument('--threads', type=int, default=2)
     ap.add_argument('--shard', type=int, default=0)
     ap.add_argument('--n-shards', type=int, default=1)
+    ap.add_argument('--date-repair', action='store_true',
+                    help='Use date-only label corrections and exact-cleaned matched splits')
     args = ap.parse_args()
+    args.root = args.root.resolve()
     os.environ['AMR_LOGREG_SOLVER'] = 'lbfgs'
     m16 = repair.load_script('16_kmer_baseline.py')
     m20 = repair.load_script('20_embed_baseline.py')
@@ -60,6 +70,17 @@ def main():
     m16.get_model = get_model
     labels, _ = m16.split_module().load_labels(repair.LABELS)
     label_sha = repair.sha256_file(repair.LABELS)
+    lane_labels = {'original': (labels, label_sha), 'repaired': (labels, label_sha)}
+    if args.date_repair:
+        corrected = args.root / 'labels_genome_drug.csv'
+        new_labels, _ = m16.split_module().load_labels(corrected)
+        new_sha = repair.sha256_file(corrected)
+        proof = json.loads((args.root / 'feature_reuse_proof.json').read_text())
+        if (proof['old_labels_sha256'] != label_sha or proof['new_labels_sha256'] != new_sha
+                or not labels.drop(columns='collection_year').equals(
+                    new_labels.drop(columns='collection_year'))):
+            raise ValueError('date-only feature reuse proof failed')
+        lane_labels['repaired'] = (new_labels, new_sha)
     feat = REPO / 'results/embeddings/genome_features_esmc600m.npz'
     inv_path = REPO / 'data/processed/audit_v3/gene_inventory.csv'
     lookup, provenance = m20.load_feature_lookup(feat)
@@ -69,14 +90,28 @@ def main():
     records = m16.feature_records(inventory)
     impacts = pd.read_csv(args.root / 'cell_impact.csv', keep_default_na=False)
     main_paths = {'data/processed/splits/'+s+'.npz' for s in ('random','genome_clonal','family','time')}
-    cells = impacts[impacts.base.isin(main_paths) & impacts.changed].to_dict('records')
+    cells = (impacts[impacts.changed & ~impacts.diagnostic_only] if args.date_repair else
+             impacts[impacts.base.isin(main_paths) & impacts.changed]).to_dict('records')
     inputs = [repair.LABELS, feat, inv_path, Path(__file__),
               REPO / 'docs/exact_sequence_repair_protocol_2026-11-08.md',
               args.root / 'cell_impact.csv']
     inputs += sorted((REPO / 'scripts').glob('*.py'))
-    inputs += sorted((args.root / 'splits/splits').glob('*'))
-    inputs += [q for p in sorted((REPO / 'data/processed/splits').glob('*.npz'))
-               for q in (p,p.with_suffix('.json'))]
+    inputs += [q for stem in ('exact_sequence_groups_v1', 'ambiguous_collection_dates_v1')
+               for q in sorted((REPO / 'data/processed').glob(stem+'.*'))]
+    if args.date_repair:
+        inputs += [corrected, args.root / 'feature_reuse_proof.json',
+                   args.root / 'preparation_inputs.json',
+                   REPO / 'docs/date_repair_protocol_2026-11-09.md']
+        inputs += [q for p in sorted((args.root / 'splits').rglob('*.npz'))
+                   for q in (p, p.with_suffix('.json'))]
+        inputs += [q for p in sorted({REPO / c['base'] for c in cells})
+                   for q in (p, p.with_suffix('.json'))]
+        if proof['embedding_sha256'] != repair.sha256_file(feat):
+            raise ValueError('embedding reuse SHA differs')
+    else:
+        inputs += sorted((args.root / 'splits/splits').glob('*'))
+        inputs += [q for p in sorted((REPO / 'data/processed/splits').glob('*.npz'))
+                   for q in (p,p.with_suffix('.json'))]
     zs_path = REPO / 'results/zs_rescue_v2/scores/allele_score_indep_esmc-600m.csv'
     if args.phase == 'route':
         inputs.extend([zs_path,zs_path.with_suffix(zs_path.suffix+'.sha256')])
@@ -87,7 +122,8 @@ def main():
                     seeds=list(SEEDS),model=args.model,phase=args.phase,threads=args.threads,
                     solver='lbfgs',n_boot=10000,bootstrap_seed=42,numpy=np.__version__,
                     pandas=pd.__version__,scipy=scipy.__version__,sklearn=sklearn.__version__,
-                    xgboost=xgboost.__version__,n_cells=len(cells))
+                    xgboost=xgboost.__version__,n_cells=len(cells),
+                    correction='date' if args.date_repair else 'exact_sequence')
     out = args.root / 'refits' / args.model / args.phase
     out.mkdir(parents=True, exist_ok=True)
     anchor = out / 'run_contract.json'
@@ -112,9 +148,13 @@ def main():
         if (folder/'summary.json').exists():
             continue
         both, saved = {}, {}
-        for lane,path in [('original',REPO/cell['base']),
-                          ('repaired',args.root/'splits/splits'/ (cell['split']+'.npz'))]:
-            sp,contract = m16.verified_split(path,labels,label_sha,allow_legacy_exact=(lane=='original'))
+        repaired_path = (REPO / cell['repaired'] if args.date_repair else
+                         args.root/'splits/splits'/ (cell['split']+'.npz'))
+        for lane,path in [('original',REPO/cell['base']), ('repaired',repaired_path)]:
+            labels, label_sha = lane_labels[lane]
+            sp,contract = m16.verified_split(path,labels,label_sha,
+                allow_legacy_exact=(lane=='original' and not args.date_repair),
+                allow_legacy_date=(lane=='original' and args.date_repair))
             mask = (labels.species.eq(cell['species']) & labels.drug.eq(cell['drug'])).to_numpy()
             tr,te = (sp[k][mask[sp[k]]] for k in ('train_idx','test_idx'))
             ytr,y = (labels.iloc[ix].sir.eq('R').to_numpy(dtype=int) for ix in (tr,te))

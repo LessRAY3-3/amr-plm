@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "n_genomes": 136,
+  "registry_sha256": "e21d6c2af472593d31d9a3b602340df424b4dc4ae03891a1c21f5d52d24b3219",
+  "source_ast_sha256": "e2dc82f8af95276383ef010fad72de4cf71d8f30f511d13a32ad0fa77eb15835",
+  "original_labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "reason": "nonmissing ambiguous date field was silently ignored; year must be unknown",
+  "protocol": "docs/date_repair_protocol_2026-11-09.md"
+}

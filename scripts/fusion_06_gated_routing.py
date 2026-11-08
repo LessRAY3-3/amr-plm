@@ -463,6 +463,11 @@ def oof_base_scores(m16, model: str, X, y_tr, groups, seeds: tuple[int, ...],
                     n_splits: int) -> dict[int, np.ndarray]:
     from sklearn.model_selection import StratifiedGroupKFold
 
+    if len(groups) != len(y_tr):
+        raise RouteOOFError("OOF group assignments do not match training rows")
+    if n_splits < 2 or len(set(groups)) < n_splits or len(y_tr) < n_splits:
+        raise RouteOOFError(
+            f"insufficient distinct OOF groups: groups={len(set(groups))}, folds={n_splits}")
     oof: dict[int, np.ndarray] = {}
     for seed in seeds:
         col = np.full(len(y_tr), np.nan, dtype=np.float64)

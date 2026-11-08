@@ -52,6 +52,22 @@ m27 = _load("statguard_27", "27_kmer_recon_baseline.py")
 mab = _load("statguard_ablation", "embed_02_bla_ablation_matrix.py")
 
 
+def test_known_ambiguous_date_rejected_only_for_temporal_active_rows():
+    labels = pd.DataFrame({"genome_id": ["573.14804", "OTHER", "TEST"]})
+    sp = {"train_idx": np.array([0, 1]), "test_idx": np.array([2])}
+    with pytest.raises(ValueError, match="ambiguous collection-date"):
+        m16.enforce_temporal_date_split(Path("time.npz"), sp, labels, {"split": "time"})
+    assert m16.enforce_temporal_date_split(Path("family.npz"), sp, labels,
+        {"split": "family"})["status"] == "NOT_TEMPORAL"
+    with pytest.warns(RuntimeWarning, match="LEGACY_DATE_REPLAY_ONLY"):
+        value = m16.enforce_temporal_date_split(Path("time.npz"), sp, labels,
+            {"split": "time"}, allow_legacy_date=True)
+    assert value["status"] == "LEGACY_DATE_REPLAY_ONLY"
+    sp["train_idx"] = np.array([1])
+    assert m16.enforce_temporal_date_split(Path("time.npz"), sp, labels,
+        {"split": "time"})["n_affected_active_genomes"] == 0
+
+
 def test_group_length_is_checked_before_iid_fast_path():
     # Three distinct IDs must not hide a fourth (duplicated) group assignment.
     groups = np.array(["a", "b", "c", "c"])

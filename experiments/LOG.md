@@ -12,6 +12,24 @@
 
 
 
+## 2026-11-09 · 派生OOF单组缺口与历史manifest版本范围
+
+- **问题/方法**：日期重训暴露单组训练仍强制2折的未捕获异常；新增边界守卫，进入原DEFAULT_NO_OOF结构性拒判，不拆组凑折。165个baseline格已完成；路由在独立v4源码副本全量重放，保留旧部分结果和已完成baseline。
+- **来源勘误**：manifest有36,368条追加记录、22,866编号；`562.56784`两成功SHA不同，现存文件匹配最后记录。有限contig顺序还原未命中最早SHA，两个版本是否序列等价未解决。9311恢复与后续22866面板按最后成功记录限定，旧版本缺口单列；独立验证仍未通过。
+- **验证**：单组OOF+Mash逐对完整性守卫后CI 781 passed/13 skipped/1 deselected，full 791 passed/3 skipped/1 deselected；ruff通过。工程mean±std/CI=N/A，日期模型新效果待对账。
+- **产物**：`docs/historical_manifest_scope_erratum_2026-11-09.md`、`docs/repository_audit_results_2026-11-09.md`；外部等待后续任务PID77100、M3路由`date_repair_oof_v4`。未覆盖历史数据/结果，未push/部署。
+- **commit**：pending (base `634c6d6`)；**机器**：m4air修复和核查；m3max重训；win4070序列恢复、公开读段组装和后续排重。
+
+
+## 2026-11-09 · 日期纠错标签/守卫与派生重训；外部公开读段试运行
+
+- **问题/方法**：按日期执行限定，仅修正collection_year，不改表型或特征；对20份精确去重划分追加日期纠错。主time及两个time派生各去136株920行，le2013/2015/2017及family_era_double_new各去1株7行；主early_warning不变。非错误诊断范围55格×3模型×baseline/route，seeds42/43/44、paired B10k，在M3旧/新同机重训，尚未给结论。工程mean±std/CI=N/A。
+- **验证/执行偏差**：日期修复后CI 770 passed/13 skipped/1 deselected、full 780 passed/3 skipped/1 deselected；分片原子发布定向+卫生8 passed，ruff通过。M3前两次启动因派生输入/注册表遗漏和共享临时文件竞争在有效结果前停止；失败日志保留。补齐并预检全部55格后第三次启动才进入实际重训。新标签SHA f94f322a…fdac，所有非日期列和行顺序逐列相同，缓存旧SHA不伪改。
+- **外部缺口**：全历史9311原SHA恢复仍在4070运行。另按冻结字典序选择Japan/Oxford各2株公开配对读段作技术组装试运行（1.03GB，无预测）；SPAdes4.3.0/fastp1.4.0隔离安装，官方自检通过。Liverpool分组CI跨0的限制不变，独立验证未通过。
+- **产物**：`results/date_sequence_repair_20261109_v2/`、`results/repository_audit_20261109/`、`results/external_followup_20261109/`及相应docs。G4日期/精确重复修复和最终全项目语义审计仍未收口。
+- **commit**：pending (base `634c6d6`)；**机器**：m4air修复/核验，m3max CPU重训，win4070序列恢复/组装。未push/部署/联系作者。
+
+
 ## 2026-11-09 · 全项目复核发现检查点恢复、bootstrap边界与日期范围缺陷
 
 - **问题/方法**：125,710文件清点、228 Python语法检查及定向语义审计；最小输入复现，不以语法通过代替科学验收。

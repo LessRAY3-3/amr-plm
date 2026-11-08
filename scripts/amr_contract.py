@@ -3,6 +3,7 @@
 import json
 import hashlib
 import re
+from datetime import date
 from pathlib import Path
 
 
@@ -35,13 +36,22 @@ def normalize_drug(name: str) -> str:
 
 
 def collection_year(row: dict) -> str:
-    """Use a year or single ISO date only; ranges and conflicting fields are unknown."""
+    """Use single valid ISO dates; any ambiguous nonmissing field vetoes the year."""
     years = set()
+    missing = {"", "missing", "not collected", "not provided", "not applicable",
+               "unknown", "na", "n/a", "nan", "null"}
     for key in ("collection_year", "collection_date"):
         raw = str(row.get(key, "") or "").strip()
-        match = re.fullmatch(r"((?:19|20)\d{2})(?:-\d{2}-\d{2})?", raw)
-        if match:
-            years.add(match[1])
+        if raw.lower() in missing:
+            continue
+        match = re.fullmatch(r"((?:19|20)\d{2})(?:-\d{2}(?:-\d{2})?)?", raw)
+        if not match:
+            return ""
+        try:
+            date.fromisoformat(raw + {4: "-01-01", 7: "-01", 10: ""}[len(raw)])
+        except ValueError:
+            return ""
+        years.add(match[1])
     return next(iter(years)) if len(years) == 1 else ""
 
 

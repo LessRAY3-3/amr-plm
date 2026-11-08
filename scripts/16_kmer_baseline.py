@@ -30,6 +30,8 @@ DEFAULT_LABELS = REPO / "data/processed/audit_v3/labels_genome_drug.csv"
 DEFAULT_SPLITS_DIR = REPO / "data/processed/splits"
 EXACT_GROUPS = REPO / "data/processed/exact_sequence_groups_v1.csv"
 EXACT_SEQUENCE_RUNTIME_AUDIT = {}
+AMBIGUOUS_DATES = REPO / "data/processed/ambiguous_collection_dates_v1.csv"
+TEMPORAL_DATE_RUNTIME_AUDIT = {}
 DEFAULT_FASTA = REPO / "data" / "processed" / "gene_sequences.fa"
 DEFAULT_OUT = REPO / "results" / "kmer_baseline" / "metrics.csv"
 
@@ -733,7 +735,40 @@ def enforce_exact_sequence_split(data, labels, *, allow_legacy_exact=False):
     return audit
 
 
-def verified_split(path, labels, label_sha, *, allow_legacy_exact=False):
+def enforce_temporal_date_split(path, data, labels, contract, *, allow_legacy_date=False):
+    """Known ambiguous collection dates cannot remain active in temporal analyses."""
+    scope = str(path) + " " + str(contract.get("split", "")) + " " + str(contract.get("purpose", ""))
+    temporal = Path(path).stem == "time" or any(
+        marker in scope for marker in ("_time", "early_warning", "era_matched", "era_double"))
+    if not temporal:
+        return {"status": "NOT_TEMPORAL"}
+    if not AMBIGUOUS_DATES.exists():
+        if "573.14804" in set(labels.genome_id):
+            raise ValueError("ambiguous collection-date registry missing for audited cohort")
+        return {"status": "OUTSIDE_REGISTERED_COHORT"}
+    meta = json.loads(AMBIGUOUS_DATES.with_suffix(".json").read_text())
+    if sha256_file(AMBIGUOUS_DATES) != meta["registry_sha256"]:
+        raise ValueError("ambiguous collection-date registry SHA mismatch")
+    registry = pd.read_csv(AMBIGUOUS_DATES, dtype=str, keep_default_na=False)
+    if registry.genome_id.duplicated().any() or len(registry) != meta["n_genomes"]:
+        raise ValueError("invalid ambiguous collection-date registry")
+    active = labels.iloc[np.concatenate([data["train_idx"], data["test_idx"]])]
+    affected = sorted(set(active.genome_id) & set(registry.genome_id))
+    audit = {"status": "KNOWN_AMBIGUOUS_DATES_EXCLUDED", "n_affected_active_genomes": len(affected),
+             "registry_sha256": meta["registry_sha256"]}
+    if affected:
+        if allow_legacy_date or os.environ.get("AMR_ALLOW_LEGACY_DATE_SPLITS") == "1":
+            warnings.warn(f"LEGACY_DATE_REPLAY_ONLY: {len(affected)} ambiguous-date genomes active",
+                          RuntimeWarning, stacklevel=2)
+            audit["status"] = "LEGACY_DATE_REPLAY_ONLY"
+        else:
+            raise ValueError(f"{len(affected)} known ambiguous collection-date genomes active in "
+                             "temporal split; use experiments/date_sequence_repair.py outputs; "
+                             "AMR_ALLOW_LEGACY_DATE_SPLITS=1 is historical replay only")
+    return audit
+
+
+def verified_split(path, labels, label_sha, *, allow_legacy_exact=False, allow_legacy_date=False):
     with np.load(path, allow_pickle=False) as saved:
         data = {k: saved[k].copy() for k in saved.files}
     if str(data.get("labels_sha256", "")) != label_sha:
@@ -746,6 +781,8 @@ def verified_split(path, labels, label_sha, *, allow_legacy_exact=False):
     split_module().validate_arrays(labels, data)
     audit = enforce_exact_sequence_split(data, labels, allow_legacy_exact=allow_legacy_exact)
     EXACT_SEQUENCE_RUNTIME_AUDIT[str(Path(path).resolve())] = audit
+    TEMPORAL_DATE_RUNTIME_AUDIT[str(Path(path).resolve())] = enforce_temporal_date_split(
+        path, data, labels, contract, allow_legacy_date=allow_legacy_date)
     return data, contract
 
 
