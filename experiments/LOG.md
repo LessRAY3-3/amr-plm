@@ -12,6 +12,18 @@
 
 
 
+## 2026-11-08 · Liverpool公开注释外部压力测试：无泛化优势证据（m4air + m3max）
+
+- **问题**：公开主药逐株AST是否存在，以及现有表征/路由能否在外部注释上运行；不是确认性独立验证。
+- **方法**：Liverpool DataCat 3008的762份AMRFinder注释及736行表型；634株主药R/S。M3固定权重快照重算354条命名参考等位嵌入，建立真实新契约；原verified early_warning训练集、lbfgs/logreg、seeds42/43/44与原OOF路由，在新bundle隔离拟合，不使用外部标签调参。作者调用版本不同、序列去重未验收；协议写于预测前但已见标签计数。
+- **headline**：762输入全部记账；751可用route（8缺embedding、3无合格调用拒判）；共同评估625株（185R/440S）。route AUROC **0.477217±0.000000**，presence **0.510602±0.000000**，Δ **−0.033385 [−0.097472,0.029665]**；embedding **0.497494±0.000000**，Δ **−0.013108 [−0.079704,0.052845]**。paired bootstrap B=10,000，genome_id单位，seed42；三seed相同非零抽样不确定性。**没有优势证据，不是等效/非劣效证明；独立验证未通过/未完成。**
+- **核查**：4,496转换记录、原表逐株SIR、全部输入、trace与summary、独立rank AUROC通过。历史295株（仅1R）固定旧模型输入诊断：最大概率变化4.56e-5，0.5阈值翻转0，AUROC不变；不外推等价。ruff通过，CI/full环境各9项本次定向/卫生测试通过。
+- **其他候选/限制**：Oxford2,872条pip/tazo数值区间，314唯一样本映射、2,576未映射、7歧义；日本项目3,230历史样本重叠，不能整套独立。Liverpool公开组装下载慢、约19MiB部分文件已暂停保留；旧140无accession样本与完整基因组去重仍待处理。本轮没有作者联系/推送/部署。
+- **产物**：`docs/external_search_results_2026-11-08.md`；`docs/external_annotation_pilot_protocol_2026-11-08.md`；`experiments/external_{annotation_pilot,candidate_catalog}.py`；`results/external_search_20261108/`含源码/协议/输入/模型冻结SHA、逐株预测和完整阴性结果。
+- **commit**：pending (base `7c7a8ef`)。
+- **产出机器署名**：m3max重算嵌入；m4air搜索、连接、重池化、隔离训练/预测/统计与文档。4070 SSH超时未使用。
+
+
 ## 2026-11-08 · 外部队列身份补映射、CCRE逐株AST接入与未通过项（m4air + m3max）
 
 - **问题**：推进独立验证实际接入，检验候选数据是否与已接触数据重叠、是否有目标药逐株AST、已有工件是否能预测。

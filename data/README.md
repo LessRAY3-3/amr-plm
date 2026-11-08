@@ -3,6 +3,21 @@
 数据卡骨架（阶段 1）。本文件是全部数据资产的索引与溯源规范；
 详细方法见 [docs/methodology.md](../docs/methodology.md) 的 Data 节。
 
+## 2026-11-08补充：外部主药数据与阴性压力测试
+
+报告：[external_search_results_2026-11-08.md](../docs/external_search_results_2026-11-08.md)；执行前限定：[protocol](../docs/external_annotation_pilot_protocol_2026-11-08.md)。原始下载均保存`results/external_search_20261108/raw/`（不覆盖旧raw），全文件SHA见`candidate_catalog/raw_sha256.json`，来源URL/下载快照由同目录source JSON记录。下载/解析m4air，固定权重嵌入重算m3max。
+
+| 2026-11-08快照来源 | 文件/版本 | SHA256 |
+|---|---|---|
+| [Liverpool表型](https://datacat.liverpool.ac.uk/3008/2/meta_data_tidy.txt) | 736行；主药R191/S443/I31/NA71；CC BY 4.0 | `dd3ca8a8c0db415a1ec7269b8b31d12ca696d798b5cd6b47458b986e1b8055a9` |
+| [Liverpool注释](https://datacat.liverpool.ac.uk/3008/3/annots.zip) | 762份；AMRFinder3.11.14 / DB2023-07-13.2；CC BY 4.0 | `bbfca223383eff1dfe5c9078835f9c5305fcc6d30dbaa2bbbc357cd71be17ca6` |
+| [Oxford作者表型](https://raw.githubusercontent.com/samlipworth/ecoli_mic_arg/main/main_data.csv) | 2,897 UUID；2,872主药数值区间；未作折点解释 | `7e116c6f7ccfe6d5730cf59025a5d4c7411cb18701ad414820f5ec317eb4c9c4` |
+| [日本Dataset 6](https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-023-43516-4/MediaObjects/41467_2023_43516_MOESM9_ESM.xlsx) | 5,143个非空isolate ID，Ec3,159；原始XLSX只读 | `1e0ae22795d31efd496ccd80fb68b2a64a10bee9056d37cc45ba782006188bf8` |
+
+解析脚本：`experiments/external_candidate_catalog.py`（XLSX read-only，bundled Python）；`experiments/external_annotation_pilot.py prepare/fit/evaluate/historical`（项目.venv；prepare/evaluate不覆盖已存在产物）。原训练数据/split/bundle不变。新模型只用旧early_warning训练集，外部标签不用于拟合；source、代码、协议、准备产物和模型manifest在运行前锁SHA。
+
+主药外部公开注释压力测试：625株共同可用R/S，route0.477217±0，presence0.510602±0，Δ−0.033385 CI[−0.097472,0.029665]；embedding0.497494±0，Δ−0.013108 CI[−0.079704,0.052845]。三seed、paired B10k genome bootstrap。**无外部优势证据；不是独立/部署验证通过。**调用版本不同、完整组装未下载验收、历史140株身份/序列及患者关系未验收。新数据已揭示性能，不再称未使用确认集。
+
 ## 规则
 
 1. **`raw/` 不入库**（见 `.gitignore`）：原始文件可用脚本重新下载/抓取，
