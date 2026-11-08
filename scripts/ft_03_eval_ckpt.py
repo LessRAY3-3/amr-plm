@@ -18,9 +18,9 @@ aggregate_ft_preds`` 按 {species, drug, genome_id, y_true, y_prob} +
 一致）；抽 3 格把 y_true 与 labels CSV 的 S/R 逐行核对；写出后打印 sha256。
 checkpoint meta 与当前运行逐项比对（model / seed / exclusion sha256 /
 eval_allele_scope / exclude_eval），任一不符或缺字段即 fail-closed 终止。
-checkpoint 与当前代码键不兼容（版本漂移）时打印 missing/unexpected 摘要并
-做最小适配（heads-only payload 用预训练 backbone + 载入 heads；仅 heads
-漂移时保留 backbone 权重照常加载），不改 ft03 本体。
+checkpoint 与当前代码的任意权重键/形状不兼容即停止。仅冻结backbone的
+frozen-head模式可以恢复heads-only payload；fullFT缺backbone不能用预训练
+权重替代。任务列表、标签SHA、split SHA与outer-fold均必须存在并一致。
 
 用法（m3, conda amr）:
     nohup python scripts/ft_03_eval_ckpt.py \
@@ -129,12 +129,14 @@ def check_meta_consistency(meta: dict, args, excl_stats: dict,
     任一不符或 meta 缺字段即 SystemExit（无法验证 = 不通过，不静默降级）。
     seed 与 ``--ckpt`` 路径的 ``seed<N>`` 目录名交叉核对（目录名可解析时）。
     """
-    required = ("model", "seed", "exclusion", "exclude_eval", "eval_allele_scope")
+    required = ("model", "seed", "outer_fold", "exclusion", "exclude_eval", "eval_allele_scope")
     missing = [k for k in required if k not in meta]
     if missing:
         raise SystemExit(f"checkpoint meta missing keys {missing} — "
                          f"cannot verify consistency (fail-closed)")
     mism: list[str] = []
+    if str(meta["outer_fold"]) != str(args.outer_fold):
+        mism.append(f"outer_fold: now={args.outer_fold} ckpt={meta['outer_fold']}")
     if str(meta["model"]) != str(args.model):
         mism.append(f"model: now={args.model} ckpt={meta['model']}")
     try:
@@ -172,79 +174,39 @@ def check_meta_consistency(meta: dict, args, excl_stats: dict,
 
 def load_net_state(ft03, ckpt_payload: dict, model_name: str, device,
                    n_tasks: int, local_files_only: bool):
-    """Rebuild ft03 net and load the checkpoint; minimal key-drift adaptation."""
+    """Restore complete weights; a trained backbone cannot be reconstructed from heads."""
     mode = ckpt_payload.get("mode")
-    if "net" in ckpt_payload:
-        state = ckpt_payload["net"]
-        kind = "full-net"
-    elif "heads" in ckpt_payload:
-        state = ckpt_payload["heads"]
-        kind = "heads-only"
-        print("[ckpt] heads-only payload: backbone stays at pretrained weights "
-              "(same semantics as ft03 frozen/no-save-backbone)", flush=True)
-    else:
-        raise SystemExit(f"checkpoint has neither 'net' nor 'heads': "
-                         f"{sorted(ckpt_payload.keys())}")
-
-    base = ft03.load_backbone(model_name, device,
-                              local_files_only=local_files_only)
+    if mode not in ("full", "frozen-head"):
+        raise SystemExit(f"checkpoint has unknown/missing training mode: {mode!r}")
+    meta_mode = (ckpt_payload.get("meta") or {}).get("mode")
+    if meta_mode is not None and meta_mode != mode:
+        raise SystemExit("checkpoint mode differs from metadata")
+    has_net, has_heads = "net" in ckpt_payload, "heads" in ckpt_payload
+    if has_net == has_heads:
+        raise SystemExit("checkpoint must contain exactly one of net or heads")
+    if has_heads and mode != "frozen-head":
+        raise SystemExit(
+            "full-finetuned checkpoint is heads-only: trained backbone is missing; "
+            "recover the complete checkpoint or retrain, never replace it with pretrained weights"
+        )
+    base = ft03.load_backbone(model_name, device, local_files_only=local_files_only)
     heads = ft03.build_heads(int(base.config.hidden_size), n_tasks)
     net = ft03.build_net(base, heads).to(device)
+    kind = "full-net" if has_net else "frozen-heads-only"
     try:
-        net.load_state_dict(state, strict=True)
-        print(f"[ckpt] load_state_dict(strict=True) OK ({kind}, mode={mode}, "
-              f"{len(state)} tensors)", flush=True)
-        return net, kind
-    except RuntimeError as err:
-        own_keys = set(net.state_dict())
-        missing = sorted(own_keys - set(state))
-        unexpected = sorted(set(state) - own_keys)
-        print("[ckpt] strict load failed — key drift between checkpoint and "
-              "current code:", flush=True)
-        print(f"  missing ({len(missing)}): {missing[:8]}"
-              f"{' ...' if len(missing) > 8 else ''}", flush=True)
-        print(f"  unexpected ({len(unexpected)}): {unexpected[:8]}"
-              f"{' ...' if len(unexpected) > 8 else ''}", flush=True)
-        print(f"  original error: {err}", flush=True)
-        # minimal script-side adaptation: every backbone tensor present in the
-        # payload must still exist in the rebuilt net; then load backbone state
-        # when there is any and adapt heads non-strictly, reporting residual
-        # head drift. Heads-only payloads (no backbone. keys) keep the freshly
-        # loaded pretrained backbone — the documented ft03 frozen /
-        # --no-save-backbone semantics. Any backbone rename/shape change is
-        # fatal.
-        bb_state = {k: v for k, v in state.items() if k.startswith("backbone.")}
-        bb_bad = [k for k in bb_state if k not in own_keys]
-        if not bb_bad:
-            if bb_state:
-                net.load_state_dict(bb_state, strict=False)
-            # heads key space: full-net payloads prefix with "heads."; heads-only
-            # payloads are already net.heads' own state_dict keys ("0.0.weight"…)
-            hd_state = {
-                (k[len("heads."):] if k.startswith("heads.") else k): v
-                for k, v in state.items()
-                if not k.startswith("backbone.")
-            }
-            own_heads = {k[len("heads."):] for k in own_keys if k.startswith("heads.")}
-            if not own_heads & set(hd_state):
-                raise SystemExit(
-                    "[ckpt] no head tensor survived key adaptation "
-                    f"(payload head keys: {sorted(hd_state)[:8]}); "
-                    "refusing to predict with randomly initialised heads"
-                )
-            incompatible = net.heads.load_state_dict(hd_state, strict=False)
-            print(f"[ckpt] adapted: backbone tensors loaded "
-                  f"({len(bb_state)}); heads missing="
-                  f"{list(incompatible.missing_keys)} unexpected="
-                  f"{list(incompatible.unexpected_keys)}", flush=True)
-            return net, f"{kind}+heads-adapted"
-        print(f"[ckpt] backbone tensors not in current net: {bb_bad[:8]}"
-              f"{' ...' if len(bb_bad) > 8 else ''}", flush=True)
+        if has_net:
+            net.load_state_dict(ckpt_payload["net"], strict=True)
+        else:
+            # This is the exact heads.state_dict layout written by save_checkpoint.
+            # Missing, extra or incompatible tensors are not a recoverable rename.
+            net.heads.load_state_dict(ckpt_payload["heads"], strict=True)
+    except (RuntimeError, TypeError) as err:
         raise SystemExit(
-            "[ckpt] unrecoverable key drift (backbone tensors renamed/reshaped); "
-            "not silently degrading — pin the ft_03 code revision that wrote "
-            "this checkpoint"
-        )
+            f"checkpoint weights incomplete or incompatible ({kind}); "
+            f"pin the producing code/checkpoint instead of predicting with partial weights: {err}"
+        ) from err
+    print(f"[ckpt] strict complete load OK ({kind}, mode={mode})", flush=True)
+    return net, kind
 
 
 def spot_check_y_true(pred_df: pd.DataFrame, labels: pd.DataFrame,
@@ -293,10 +255,15 @@ def main(argv=None) -> int:
           f"model={meta.get('model')} best_epoch={meta.get('best_epoch')} "
           f"best_valid={meta.get('best_valid_score')}", flush=True)
 
+    required = ("tasks", "labels_sha256", "split_arrays_sha256")
+    missing = [k for k in required if not meta.get(k)]
+    if missing:
+        raise SystemExit(f"checkpoint evaluation contract missing: {missing}")
+
     # ---- tasks: same assembly as training; must equal checkpoint meta ----
     tasks = assemble_tasks(ft03, args.g1_counts, args.extra_drugs)
     meta_tasks = [tuple(t) for t in (meta.get("tasks") or [])]
-    if meta_tasks and tasks != meta_tasks:
+    if tasks != meta_tasks:
         raise SystemExit(f"task list drift vs checkpoint meta:\n  now={tasks}\n"
                          f"  ckpt={meta_tasks}")
     n_tasks = len(tasks)
@@ -306,15 +273,14 @@ def main(argv=None) -> int:
     s16 = ft03.kmer16()
     labels, _ = s16.split_module().load_labels(args.labels)
     label_sha = s16.sha256_file(args.labels)
-    if meta.get("labels_sha256") and meta["labels_sha256"] != label_sha:
+    if meta["labels_sha256"] != label_sha:
         raise SystemExit(f"labels sha256 drift: now={label_sha} "
                          f"ckpt={meta['labels_sha256']}")
     split, contract = s16.verified_split(
         args.splits_dir / f"{args.outer_fold}.npz", labels, label_sha
     )
     group_ids = np.asarray(split["group_ids"])
-    if meta.get("split_arrays_sha256") and \
-            meta["split_arrays_sha256"] != contract.get("arrays_sha256"):
+    if meta["split_arrays_sha256"] != contract.get("arrays_sha256"):
         raise SystemExit(f"split arrays sha256 drift: "
                          f"now={contract.get('arrays_sha256')} "
                          f"ckpt={meta['split_arrays_sha256']}")
@@ -411,7 +377,9 @@ def main(argv=None) -> int:
     digest = sha256_file(out)
     provenance = {
         "script": "scripts/ft_03_eval_ckpt.py",
-        "ckpt": str(args.ckpt), "ckpt_load": load_kind, "seed": seed,
+        "ckpt": str(args.ckpt), "ckpt_sha256": sha256_file(args.ckpt),
+        "ckpt_load": load_kind, "seed": seed,
+        "exact_sequence_audit": dict(s16.EXACT_SEQUENCE_RUNTIME_AUDIT),
         "outer_fold": args.outer_fold, "n_tasks": n_tasks,
         "n_rows": len(pred_rows), "n_test_genomes": len(samples_te),
         "eval_allele_scope": eval_scope,

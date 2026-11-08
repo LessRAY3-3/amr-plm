@@ -221,6 +221,8 @@ _DRAW_CHUNK = 2048  # replicates per vectorized block (bounds the (b, n) set)
 
 
 def resampler(n, groups=None):
+    if groups is not None and len(groups) != n:
+        raise ValueError("bootstrap group length mismatch")
     if groups is None or len(set(groups)) == n:
         return lambda rng: rng.integers(0, n, size=n)
     groups = np.asarray(groups)
@@ -252,6 +254,8 @@ def _draw_plan(n, groups, seed, n_boot):
     are expanded per chunk. Neither reorders nor skips a draw, so the paired
     bootstrap keeps its original resampling indices.
     """
+    if groups is not None and len(groups) != n:
+        raise ValueError("bootstrap group length mismatch")
     key = (n, None if groups is None else tuple(np.asarray(groups).tolist()),
            int(seed), int(n_boot))
     plan = _DRAW_CACHE.get(key)

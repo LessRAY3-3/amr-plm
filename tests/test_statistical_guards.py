@@ -52,6 +52,17 @@ m27 = _load("statguard_27", "27_kmer_recon_baseline.py")
 mab = _load("statguard_ablation", "embed_02_bla_ablation_matrix.py")
 
 
+def test_group_length_is_checked_before_iid_fast_path():
+    # Three distinct IDs must not hide a fourth (duplicated) group assignment.
+    groups = np.array(["a", "b", "c", "c"])
+    with pytest.raises(ValueError, match="group length mismatch"):
+        m16.resampler(3, groups)
+    with pytest.raises(ValueError, match="group length mismatch"):
+        m16._draw_plan(3, groups, 42, 10)
+    with pytest.raises(ValueError, match="group length mismatch"):
+        m16.resample_indices(3, np.random.default_rng(42), groups)
+
+
 # --------------------------------------------------------- 24: seed identity
 
 

@@ -12,6 +12,14 @@
 
 
 
+## 2026-11-09 · 全项目复核发现检查点恢复、bootstrap边界与日期范围缺陷
+
+- **问题/方法**：125,710文件清点、228 Python语法检查及定向语义审计；最小输入复现，不以语法通过代替科学验收。
+- **结果**：full检查点部分heads仍被接受的P1缺陷已改为严格完整恢复；M3历史378张量严格恢复日志不触发该缺陷。bootstrap groups长度检查快捷路径绕过已修。日期范围被忽略导致136个有标签K.pneumoniae年份应未知，原time训练920行受影响，early_warning这136株均已排除；纠错重训尚未完成，不宣称time结论不变。工程seed mean±std/CI=N/A。
+- **验证/产物**：检查点/bootstrap修复后CI 755 passed/13 skipped/1 deselected；full 765 passed/3 skipped/1 deselected，ruff通过。`results/repository_audit_20261109/`；[审计进展](../docs/repository_audit_results_2026-11-09.md)。日期执行限定在新效果计算前冻结，后续独立留档。
+- **commit**：pending (base `5388ebd`)；**机器**：m4air复现/测试，m3max历史日志核对。未push/部署。
+
+
 ## 2026-11-09 · Liverpool共同样本与相关性敏感性：优势区间不稳健
 
 - **问题/方法**：原两轮效果已知，按新执行限定固定588株共同可评分人群、不重新拟合；Mash2.3/k21/s1000同阈值全配对，近缘连通分量bootstrap B10k/seed42。不是确认性分析。
