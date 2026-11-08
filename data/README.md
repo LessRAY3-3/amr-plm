@@ -203,3 +203,11 @@ CTX-M-14 活性位点 DMS）· 临床变异面板（BLDB + NCBI refgene + 文献
 > 残基一致性断言 8/8 通过）。逐文件来源 URL/日期/sha256 见
 > `proteingym_ext/sources_append.tsv`；行数 + sha256 manifest 见
 > `raw/sha256sums.txt` 2026-10-20 C-line 小节。raw 不入库规矩照守。
+
+
+## 2026-11-08 外部验证候选接入（未通过独立性验收）
+
+- 原始数据及逐文件URL/SHA：`results/external_validation_20261108/raw/`。BV-BRC公开genome元数据163,344条由m3max下载，ENA公共accession别名由m4air补全；原始响应只新增、不覆盖。历史22,866株中22,726株解析至SAM BioSample，140株无公共编号，见`identity_audit_final/historical_crosswalk.csv`。
+- CCRE出版商附表：[正式mmc2.xlsx](https://ars.els-cdn.com/content/image/1-s2.0-S2666524725002496-mmc2.xlsx)，2026-11-08下载；SHA256 `3e545ba80c5803ef5740967960860c2a9b3d23504abc41c0a984d23bb30b0885`。548株全部连接ENA，55潜在患者重复、1物种登记冲突，492通过元数据初筛；其中455株有ertapenem R/S（R178/S277），37缺失。
+- 附表缺主药pip/tazo逐株AST，不使用基因预测或总体率填补。I排除、Missing保留，来源PHAS解释原样使用；未重新应用药敏折点，未连接模型预测，未产生独立验证AUROC。编号无命中不等于无序列/患者重叠。
+- 原始附表已接触次药标签，不能声称全程盲态。旧模型/训练/切分数据未改；legacy特征契约和序列去重仍待验收。本批不并入原训练集。完整方法、边界与数据请求见`docs/external_validation_execution_2026-11-08.md`。

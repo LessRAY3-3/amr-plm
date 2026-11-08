@@ -12,6 +12,18 @@
 
 
 
+## 2026-11-08 · 外部队列身份补映射、CCRE逐株AST接入与未通过项（m4air + m3max）
+
+- **问题**：推进独立验证实际接入，检验候选数据是否与已接触数据重叠、是否有目标药逐株AST、已有工件是否能预测。
+- **方法**：M3获取BV-BRC两物种公开genome元数据，分页与SHA校验；本机以ENA run/secondary sample补真实SAM编号。下载出版商CCRE正式附表，548株全部唯一连接ENA。I/缺失不作S，55株潜在患者重复排除，物种冲突保留待核实；未连接模型预测。仅核查原early_warning模型178个成员SHA，未改原工件。
+- **headline**：历史22,866株全部找到元数据，22,726株有BioSample映射，140株无公共accession；EuSCAPE项目1,545个Kp样本命中旧暴露，CCRE当前无直接编号命中（未做序列去重，不是独立性PASS）。548株中55重复标记、1物种登记冲突、492通过元数据初筛；后者ertapenem R178/S277/Missing37，有标签455。主药pip/tazo附表无逐株AST，主终点可评估数0。seed mean±std/Δ/paired B10k CI=N/A（接入检查，没有模型效果评估）。
+- **未通过项**：缺主药AST；140旧株身份及候选序列去重未验收；legacy embedding缺真实revision/layer契约；现有early_warning ertapenem工件无可用模型。未冻结确认性工件/统计方案、未计算新AUROC、未宣称A4.1独立验证通过。先前仅来源调查的记录保留。
+- **数据接触**：已见论文总体统计、附表前两行，并解析全部次药AST；尚无预测-标签连接，不能称完全盲态。仅拟数据请求文字，未联系作者/第三方。
+- **产物**：`docs/external_validation_execution_2026-11-08.md`；`experiments/external_validation_{intake,ccre}.py`；`results/external_validation_20261108/identity_audit_final/`、`ccre_linkage/`、`model_readiness.json`。ruff通过，CI与全量环境各8项定向/卫生测试通过（不是全套模型复跑）。
+- **commit**：pending (base `1554ba6`)。
+- **产出机器署名**：m3max公共genome下载；m4air别名解析、逐株连接、检查及文档。
+
+
 ## 2026-11-08 · 审核版本归档准备、摘要/结论/对外叙述统一、外部队列可行性核查（m4air）
 
 - **问题**：将本轮部署修复/补充实验固定为可审阅版本，避免英文摘要、结论和对外介绍仍与勘误冲突；核实独立验证是否已有可接入数据。此前执行协议及历史结果保持原样。
