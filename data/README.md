@@ -3,6 +3,18 @@
 数据卡骨架（阶段 1）。本文件是全部数据资产的索引与溯源规范；
 详细方法见 [docs/methodology.md](../docs/methodology.md) 的 Data 节。
 
+## 2026-11-08补充：历史全基因组原样恢复
+
+用户恢复4070连接后，在`/home/lessray/bvbrc_assemblies`找到13,502个原组装，逐文件SHA全部匹配历史manifest。原140株无公共accession样本中的87株在该目录；剩余53株（47Ec/6Kp）于2026-11-08从公开`https://www.bv-brc.org/api/genome_sequence/?eq(genome_id,<id>)&limit(100000)`恢复，contig MD5通过、53/53完整FASTA SHA与历史记录一致。原文件未修改。详见[序列恢复报告](../docs/external_sequence_recovery_results_2026-11-08.md)。
+
+本地`results/external_sequence_recovery_20261108`保存原manifest、逐文件核验、53株来源/摘要、13,555株内容指纹及重复样本诊断；恢复序列备份`recovered53_sequences.tar.gz` SHA `e1cd7b2ed5f90c8c8c21da23e2bf6d7acc28ea783a0a2b5a8b5a1d77ce7bb66d`；新Mash2.3/k21/s1000面板`historical_13555.msh` SHA `b5399c0722f5fdc3bb34a3426d5090b2506fa1b33089b02586a03a59b2eb547b`。运行脚本`experiments/external_sequence_recovery.py`和`external_sequence_fingerprints.py`，来源下载逻辑来自4070原`04_download_assemblies.py`，实际SHA记在恢复摘要中。下载/计算win4070，本地对账m4air。
+
+重要限定：全部140株现有序列不等于全部140株有BioSample编号；本轮13,555序列面板未覆盖其余9,311历史暴露样本。规范化内容SHA发现4对完全相同组装，不能以文件字节SHA唯一声称无内容重复；原ANI99分组均将它们归入同簇，但其中一对在random跨训练/测试，见上述报告。
+
+同轮完整取得[Liverpool组装ZIP](https://datacat.liverpool.ac.uk/3008/7/genomes.zip)，1,256,671,748 bytes，SHA256 `2381e2f089816040b9b99a296e6cf924f4160eb20f01070afa1e8b88d2b2834a`；完整MD5与发布方`3b57f1be03a6de15941605bd424f9615`一致，762份FASTA逐成员CRC通过。原ZIP/FASTA保留4070 `/home/lessray/amr-external-20261108/`，本地上述结果目录的`sequence_reports/`保存762份AMRFinder4.2.7/DB2026-08-07.1报告及数据库/工具SHA、调用对账、全配对Mash摘要和逐株筛查。调用成功762/762、相对历史内容匹配0株、近缘候选742株；不是全历史/患者独立性通过。
+
+同版本固定模型结果在`results/external_samecaller_20261108/pilot/`：588共同R/S、route0.602105、presence0.504594，Δ+0.097511 CI[0.043054,0.154096]；剔除近缘仅12可用R/S，route Δ+0.074074 CI[−0.150000,0.444444]。未重训、未修改标签，原模型及输入冻结SHA均核验。前轮作者注释阴性结果保持；不同可评分子集不构成版本因果比较。
+
 ## 2026-11-08补充：外部主药数据与阴性压力测试
 
 报告：[external_search_results_2026-11-08.md](../docs/external_search_results_2026-11-08.md)；执行前限定：[protocol](../docs/external_annotation_pilot_protocol_2026-11-08.md)。原始下载均保存`results/external_search_20261108/raw/`（不覆盖旧raw），全文件SHA见`candidate_catalog/raw_sha256.json`，来源URL/下载快照由同目录source JSON记录。下载/解析m4air，固定权重嵌入重算m3max。
@@ -16,7 +28,7 @@
 
 解析脚本：`experiments/external_candidate_catalog.py`（XLSX read-only，bundled Python）；`experiments/external_annotation_pilot.py prepare/fit/evaluate/historical`（项目.venv；prepare/evaluate不覆盖已存在产物）。原训练数据/split/bundle不变。新模型只用旧early_warning训练集，外部标签不用于拟合；source、代码、协议、准备产物和模型manifest在运行前锁SHA。
 
-主药外部公开注释压力测试：625株共同可用R/S，route0.477217±0，presence0.510602±0，Δ−0.033385 CI[−0.097472,0.029665]；embedding0.497494±0，Δ−0.013108 CI[−0.079704,0.052845]。三seed、paired B10k genome bootstrap。**无外部优势证据；不是独立/部署验证通过。**调用版本不同、完整组装未下载验收、历史140株身份/序列及患者关系未验收。新数据已揭示性能，不再称未使用确认集。
+前轮主药外部公开注释压力测试：625株共同可用R/S，route0.477217±0，presence0.510602±0，Δ−0.033385 CI[−0.097472,0.029665]；embedding0.497494±0，Δ−0.013108 CI[−0.079704,0.052845]。三seed、paired B10k genome bootstrap。**该次作者注释评估无优势证据；不是独立/部署验证通过。**该次调用版本不同，执行时完整组装/历史序列尚未验收；后续恢复、下载及同版本结果见上段，患者关系仍未验收。新数据已揭示性能，不再称未使用确认集。
 
 ## 规则
 
