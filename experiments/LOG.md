@@ -12,6 +12,14 @@
 
 
 
+## 2026-11-09 · 单测试组CI撤回、日期基线对账与新队列冻结接入
+
+- **问题/方法**：只有一个重采样组的零宽CI不代表组间不确定性。代码返回不可估计，保留点估计；四份历史表共24行撤回区间。grouped-time六个模型格不可估计，余33格对原genome bootstrap有8格判定变化，替代旧11/39；正/负/不确定/不可估计为logreg 1/3/7/2、rf 1/2/8/2、xgb 1/0/10/2。未改训练、样本、预测，未改成逐株重采样。工程seed mean±std/CI=N/A。
+- **日期基线**：M3 165格全部回传，源码/输入SHA与三seed逐格AUROC独立核验；87 OK、63不可拟合、15单类测试，两侧状态一致。embedding−presence点差3格翻转，6格区间判定改变。单测试组旧CI在汇总层撤回、原输出保留。全部效应表`results/date_sequence_repair_20261109_v2/baseline_comparison.csv`；这些是日期修正相对精确去重输入的增量结果。路由尚未完整对账，不能称最终完成。
+- **外部接入**：Japan/Oxford各2株公开读段试运行全部组装成功，原MD5/bytes/SHA校验。Japan完整106株组装启动（PID78150，2 CPU worker）；106 paired Illumina runs，17,879,591,697 bytes。Oxford1563株有可用paired Illumina输入，21株为Nanopore单端，暂不进入该流程。首版过严ENA WGS/GENOMIC规则误排作者已说明WGS、登记OTHER/OTHER的1088株；模型预测前透明更正v2并保存v1源码/清单，未按效果挑样本。CLSI2022研究终点冻结：Japan 95S/10R/1SDD，Oxford1494S/72R/18SDD，SDD不并S。候选不等于独立验证通过。
+- **验证**：单组CI修复后双层非slow 782/792 passed，13/3 skipped，1 deselected；首次旧fixture错误断言有限CI的失败日志保留。新增表型映射/质量边界+CI卫生16 passed；随后含新接入与汇总边界的全套CI 792 passed/13 skipped/1 deselected、full 802 passed/3 skipped/1 deselected，ruff通过；bootstrap B10k既有主结果沿用，单组CI有效不确定性次数0。
+- **工件/机器/commit**：`docs/single_group_ci_erratum_2026-11-09.md`、`docs/external_candidate_processing_protocol_2026-11-09.md`及对应结果目录；m4air修复核验、m3max日期重训、win4070历史恢复和组装；pending (base `8bda8f5`)。无push/部署/作者联系；G4重训、全历史覆盖、最终语义审核仍未收口。
+
 ## 2026-11-09 · 派生OOF单组缺口与历史manifest版本范围
 
 - **问题/方法**：日期重训暴露单组训练仍强制2折的未捕获异常；新增边界守卫，进入原DEFAULT_NO_OOF结构性拒判，不拆组凑折。165个baseline格已完成；路由在独立v4源码副本全量重放，保留旧部分结果和已完成baseline。

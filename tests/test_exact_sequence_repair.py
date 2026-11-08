@@ -8,6 +8,15 @@ pd = pytest.importorskip('pandas')
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_summary_does_not_classify_unestimable_ci_as_uncertain():
+    pytest.importorskip("sklearn")
+    sys.path.insert(0, str(ROOT / "experiments"))
+    from exact_sequence_summarize import verdict
+    for bounds in ([None, None], [np.nan, np.nan], [0.1, np.inf]):
+        assert verdict({"ci95": bounds}) == "not_evaluable"
+    assert verdict({"ci95": [-0.1, 0.1]}) == "uncertain"
+
+
 def module():
     sys.path.insert(0, str(ROOT))
     from experiments import exact_sequence_repair as mod

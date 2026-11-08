@@ -79,6 +79,18 @@ def test_group_length_is_checked_before_iid_fast_path():
         m16.resample_indices(3, np.random.default_rng(42), groups)
 
 
+def test_single_cluster_has_no_estimable_bootstrap_interval():
+    y = np.array([0, 0, 1, 1])
+    a, b = np.array([.1, .2, .8, .9]), np.array([.5, .5, .5, .5])
+    groups = np.array(["same"] * 4)
+    info = {}
+    point, lo, hi = m16.paired_bootstrap_delta(y, a, b, groups=groups, info=info)
+    assert point == .5 and np.isnan(lo) and np.isnan(hi)
+    assert info["n_boot_valid"] == 0 and info["n_resampling_units"] == 1
+    assert info["bootstrap_status"] == "INSUFFICIENT_RESAMPLING_UNITS"
+    assert all(np.isnan(x) for x in m16.bootstrap_ci(y, a, "auroc", groups=groups))
+
+
 # --------------------------------------------------------- 24: seed identity
 
 

@@ -752,7 +752,11 @@ def test_pipeline_end_to_end(fx, tmp_path):
     assert len(ok) > 0
     auroc = ok["auroc_mean"].dropna()
     assert len(auroc) > 0 and ((auroc >= 0) & (auroc <= 1)).all()
-    assert ok["auroc_ci_lo"].le(ok["auroc_ci_hi"]).all()
+    estimable = ok[ok.n_test_groups.ge(2)]
+    assert estimable["auroc_ci_lo"].le(estimable["auroc_ci_hi"]).all()
+    single_group = ok[ok.n_test_groups.lt(2)]
+    assert len(single_group) > 0  # fixture exercises the non-estimable boundary
+    assert single_group[["auroc_ci_lo", "auroc_ci_hi"]].isna().all().all()
     assert table[table.model == "logreg"]["delta_auroc_ref"].isna().all()
     assert "delta_auroc_ref" in table.columns
     provenance = json.loads(out.with_suffix(".json").read_text(encoding="utf-8"))

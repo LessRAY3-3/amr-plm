@@ -1,5 +1,13 @@
 # AMR-pLM 项目约定（AGENTS.md）
 
+> 2026-11-09 审核更正：下述 2026-10 月历史验收叙述不代表当前重新认证。
+> 精确重复与日期歧义另见 `docs/exact_sequence_repair_results_2026-11-09.md`
+> 和 `docs/date_repair_protocol_2026-11-09.md`；G4 受影响权重尚未去重/纠错重训。
+> 单一测试组不能估计组间 bootstrap 区间：grouped-time 39 个拟合格中 6 格
+> CI 不可估计，剩余 33 格与 genome-id 区间比较有 8 格判定变化，替代旧 11 格。
+> 修正后正/负/不确定/不可估计分别为 logreg 1/3/7/2、rf 1/2/8/2、xgb 1/0/10/2。
+> 详见 `docs/single_group_ci_erratum_2026-11-09.md`；历史行保留供追溯。
+
 蛋白语言模型 × 抗生素耐药（β-内酰胺酶）计算研究。工程约定对齐
 `qsar-activity-prediction` 仓库；方案定稿见 `docs/proposal.md`，
 核查记录见 `docs/literature_audit.md`。

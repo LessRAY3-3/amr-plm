@@ -668,5 +668,38 @@
         ]
       }
     }
+  ],
+  "subsequent_corrections_as_of": "2026-11-09, base 8bda8f5; prior entries retained as historical provenance",
+  "subsequent_corrections": [
+    {
+      "claim_id": "exact_assembly_refits",
+      "artifact": "results/exact_sequence_repair_20261108/route_reconciliation.json",
+      "artifact_sha256": "47b9ca33281aee43f6bb2f148521cffab1f414b488df267f6182b92197a50cc6",
+      "status": "CPU基线和路由完成；G4未重训"
+    },
+    {
+      "claim_id": "single_cluster_ci",
+      "artifact": "results/single_group_ci_erratum_20261109_v2/summary.json",
+      "artifact_sha256": "27fb7c84d9089db5afbaeb9d5a8f89f50d357659464e3ef15ba38fe847f6f628",
+      "status": "单组区间撤回；点估计不变"
+    },
+    {
+      "claim_id": "liverpool_relatedness",
+      "artifact": "results/external_followup_20261109/liverpool_sensitivity_v3/summary.json",
+      "artifact_sha256": "4150f14a9fa085329f7e37b0f84887145cbab10f071a8f43d90dfb5516b25fa8",
+      "status": "route−presence分组区间跨0，独立验证未通过"
+    },
+    {
+      "claim_id": "date_baseline",
+      "artifact": "results/date_sequence_repair_20261109_v2/baseline_reconciliation.json",
+      "artifact_sha256": "abf0fd967314f951bd14ba7f7cfb71760b6bd10f20848a97c3e69b338d0d7e1c",
+      "status": "基线165格完成；路由尚未完整对账"
+    },
+    {
+      "claim_id": "candidate_intake",
+      "artifact": "results/external_followup_20261109/candidate_manifest_v2/summary.json",
+      "artifact_sha256": "cd0b9526936c375fd0b45758cd7870062059bc8fe61f59280dccba1009c15aa7",
+      "status": "公开候选表型与序列清单；不是验证结果"
+    }
   ]
 }

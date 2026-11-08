@@ -381,6 +381,18 @@ def _auroc_fast_path(metric, y, scores):
     return all(np.isfinite(np.asarray(s)).all() for s in scores)
 
 
+def _insufficient_resampling_units(n, groups, info):
+    if groups is not None and len(groups) != n:
+        raise ValueError("bootstrap group length mismatch")
+    units = n if groups is None else len(set(groups))
+    if units < 2:
+        if info is not None:
+            info.update(n_boot_valid=0, n_resampling_units=units,
+                        bootstrap_status="INSUFFICIENT_RESAMPLING_UNITS")
+        return True
+    return False
+
+
 def bootstrap_ci(y, score, metric, n_boot=N_BOOT, seed=BOOT_SEED,
                  threshold=THRESHOLD, groups=None, info: dict | None = None):
     """Percentile CI from ``n_boot`` replicates.
@@ -391,6 +403,8 @@ def bootstrap_ci(y, score, metric, n_boot=N_BOOT, seed=BOOT_SEED,
     on fewer draws.
     """
     y, score = np.asarray(y), np.asarray(score)
+    if _insufficient_resampling_units(len(y), groups, info):
+        return math.nan, math.nan
     if len(y) == 0 or not np.isfinite(metric_fn(metric, y, score, threshold)):
         if info is not None:
             info["n_boot_valid"] = 0
@@ -423,6 +437,8 @@ def paired_bootstrap_delta(y, score_a, score_b, metric="auroc", n_boot=N_BOOT,
     """Paired Δ + percentile CI; ``info['n_boot_valid']`` records effective reps."""
     y, score_a, score_b = map(np.asarray, (y, score_a, score_b))
     point = metric_fn(metric, y, score_a, threshold) - metric_fn(metric, y, score_b, threshold)
+    if _insufficient_resampling_units(len(y), groups, info):
+        return point, math.nan, math.nan
     if len(y) == 0 or not np.isfinite(point):
         if info is not None:
             info["n_boot_valid"] = 0

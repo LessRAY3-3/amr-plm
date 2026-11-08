@@ -36,11 +36,21 @@ Oxford作者[公开数据仓库](https://github.com/samlipworth/ecoli_mic_arg)�
 
 唯一连接且有主药区间的Ec为1,584株，公共编号与全22,866历史登记无已知命中。作者以log₂ MIC区间建模，并对删失区间延展边界；不能将上界直接当成每株精确MIC或凭数值猜SIR。未计算这批样本的模型效果。作者Figshare附件仅提供组装统计，没有序列本体；项目ENA assembly查询均为0。1,584个run中1,581有公共FASTQ路径/摘要/大小，总压缩大小421,279,689,859 bytes；另3个缺下载路径，仍需处理。
 
-日本[全国监测论文及Dataset 6](https://www.nature.com/articles/s41467-023-43516-4)的5,143行中，5,141通过原样strain/isolate字段唯一连接，2未连接；3,230行命中历史公共编号。剩余唯一连接且源表和公共物种均为Ec者730株，其中106有PIPC/TAZ MIC。原始值分布：≤4为86、8为9、16为1、32为1、64为2、>64为7；未转成S/I/R，未算预测。109个关联run均有FASTQ路径/摘要，总21,685,110,551 bytes；项目7份已提交组装均不对应这106株。不能用“整个项目减去历史样本”替代这份逐行连接结果。
+日本[全国监测论文及Dataset 6](https://www.nature.com/articles/s41467-023-43516-4)的5,143行中，5,141通过原样strain/isolate字段唯一连接，2未连接；3,230行命中历史公共编号。剩余唯一连接且源表和公共物种均为Ec者730株，其中106有PIPC/TAZ MIC。原始值分布：≤4为86、8为9、16为1、32为1、64为2、>64为7；初始接入时未转成S/I/R；后续冻结转换见下节，仍未算预测。109个关联run均有FASTQ路径/摘要，总21,685,110,551 bytes；项目7份已提交组装均不对应这106株。不能用“整个项目减去历史样本”替代这份逐行连接结果。
 
 这些只是接入候选。两来源仍缺完整序列处理、重叠筛查和患者关系验收；研究设计均不自动代表连续临床人群。Oxford当前候选比日本更有样本量潜力，但需要约421GB原始数据及组装，不能把目录检索完成当作验证完成。
 
-**实际接入已启动**：4070隔离环境安装SPAdes4.3.0、fastp1.4.0、Python3.12.16，保存conda明确版本/构建清单。SPAdes自检首次命令将`--test`与`-o`混用被拒，修正后官方自检通过，失败日志保留。按[组装试运行限定](external_assembly_pilot_protocol_2026-11-09.md)冻结Japan/Oxford各2株（字典序选择，不按MIC或分数），8个FASTQ共1,033,227,070 bytes，逐文件bytes/MD5/SHA校验后质控、组装。PID76072，`/home/lessray/amr-external-20261108/assembly_pilot_20261109/`。该步骤没有模型预测，不能据组装成功替代质量、身份、独立性或性能验收。
+**试运行执行记录（现已完成，见下节）**：4070隔离环境安装SPAdes4.3.0、fastp1.4.0、Python3.12.16，保存conda明确版本/构建清单。SPAdes自检首次命令将`--test`与`-o`混用被拒，修正后官方自检通过，失败日志保留。按[组装试运行限定](external_assembly_pilot_protocol_2026-11-09.md)冻结Japan/Oxford各2株（字典序选择，不按MIC或分数），8个FASTQ共1,033,227,070 bytes，逐文件bytes/MD5/SHA校验后质控、组装。原PID76072，`/home/lessray/amr-external-20261108/assembly_pilot_20261109/`。该步骤没有模型预测，不能据组装成功替代质量、身份、独立性或性能验收。
+
+## 新队列试运行已完成，Japan完整组装已启动
+
+四株全部ASSEMBLED，逐读段bytes/MD5/SHA一致。≥500bp contig的总长依次为5,004,028、5,018,382、4,839,538、4,838,955 bp，N50为157,232、140,271、176,291、254,682 bp。仅是技术成功，未计算模型预测。
+
+[后续冻结限定](external_candidate_processing_protocol_2026-11-09.md)已固定序列纳入、技术QC、CLSI2022研究终点和分析范围。Japan 95S/10R/1SDD，Oxford1494S/72R/18SDD；SDD保留但不进R-vs-S主分析。Oxford右删失(6,9)重建为>64而非实测512，普通(4,5)为稀释读数32；完整保留原pair。作者公开表与正式论文人数不完全一致，不冒充重建原论文队列。
+
+平台核查后Japan106株各有一个paired Illumina run，合计17,879,591,697 bytes；原21.7GB包括3个不用于此流程的长读段run。Oxford1563株可用、409,629,803,255 bytes；21株Nanopore单端另列。初版v1把1088个作者WGS但ENA登记OTHER/OTHER的Oxford候选排除；在任何模型预测前按指定项目证据补充v2规则，旧清单/源码SHA均保留。
+
+Japan完整106株已由4070 PID78150执行，2 worker，隔离目录`japan_candidate_assembly_20261109`；复用两株已核验试运行，初始2/106技术QC通过。Oxford清单冻结但全量组装尚未启动。患者关系、物种/污染和历史近缘仍须单独验收。清单`candidate_manifest_v2/assembly_manifest.json` SHA149a2209…29da8，试运行摘要`assembly_pilot_summary.json`。
 
 ## 全历史序列补齐正在执行
 

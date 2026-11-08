@@ -26,6 +26,10 @@
 
 ## 本次已经完成的检查
 
+### P1：单一测试组产生伪精确置信区间（已修）
+
+8个派生species×drug格只有一个重采样组；历史四份CSV中24行有限区间因此须撤回，点估计和预测不变。grouped-time主表6个模型格变为不可估计，剩余33格与原genome bootstrap比较有8格判定变化，替代旧11/39。正向、负向显著结论均有撤回，不把不可估计改称等效。详见[独立勘误](single_group_ci_erratum_2026-11-09.md)。代码已拒绝不足2个重采样单位的区间，双层测试782/792通过；历史输出保留，修正副本v2可重建。正在运行的日期重训不替换源码，回传汇总时依据保存的真实group_ids撤回单组CI。
+
 ### P2：单一训练组导致路由OOF未捕获异常（已修，重放中）
 
 派生time分析存在整个训练侧只有一个近缘组的药物格，旧OOF折数仍取2，sklearn直接ValueError，未进入已有结构性缺口逻辑。现进入拟合前检查分组长度和可用组数，以RouteOOFError进入原DEFAULT_NO_OOF拒判路径；不把同一组拆成随机折。三项边界测试通过。有效分组的计算不变。
@@ -38,7 +42,7 @@ M3已完成165个日期纠错基线格；旧路由部分结果保留，新路由
 
 检查点/bootstrap修复后的非slow套件：CI环境755 passed、13 skipped、1 deselected；完整环境765 passed、3 skipped、1 deselected。完整日志含既有常量相关性等警告，保存在本轮审计目录。上述计数不包含后续日期修复。
 
-日期修复后非slow套件：CI 770 passed/13 skipped/1 deselected，完整环境780 passed/3 skipped/1 deselected；并发发布修复后定向测试及CI卫生8 passed，ruff通过。新组装worker仅完成语法/ruff与工具自检，其公开样本运行尚未结束。
+日期修复后非slow套件：CI 770 passed/13 skipped/1 deselected，完整环境780 passed/3 skipped/1 deselected；并发发布修复后定向测试及CI卫生8 passed，ruff通过。该轮验证时组装worker仅完成语法/ruff与工具自检；随后四株公开试运行全部成功，日本完整队列现已启动，详见外部接入报告。
 
 加入单组OOF边界与Mash逐对完整性检查后的非slow套件：CI 781 passed/13 skipped/1 deselected，完整环境791 passed/3 skipped/1 deselected。全历史面板的来源计数限定另以真实manifest预检，完整22866面板计算未结束。
 

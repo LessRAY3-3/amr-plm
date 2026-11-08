@@ -1,5 +1,8 @@
 # Zero-Shot Early Warning of Novel β-Lactamase Resistance Variants: the Usable Form and the Boundary of Protein Language Models
 
+> **2026-11-09 single-cluster interval correction:** Six grouped-time rows have only one test cluster and no estimable CI. Positive/negative/uncertain/unestimable counts are 1/3/7/2 (logreg), 1/2/8/2 (rf), and 1/0/10/2 (xgb). Eight of the remaining 33 comparable intervals change classification versus genome bootstrap; the prior 11-flip statement is superseded. Point estimates are unchanged; date-corrected refits are separate. [Evidence](single_group_ci_erratum_2026-11-09.md).
+
+
 > **2026-11-09 exact-assembly correction supersedes historical acceptance labels below:** Four exact assembly duplicate pairs were found, including one across random train/test and overlaps in some inner validation folds. Matched refits of 135 baseline model cells show directional changes in some RF/XGBoost results; 135 routing cells are also complete, with 9 delta sign changes and 10 interval-classification changes. The prior G2/G4/A4.1 figures remain historical. Affected fine-tuned checkpoints have not been retrained by this CPU exercise and are not certified on exact-deduplicated data. Cite the [correction and limitations](exact_sequence_repair_results_2026-11-09.md); independent validation has not passed.
 
 > **Follow-up completed:** 110 cells checked (72 evaluable); all 600 control mappings retained. The family pip-tazo gain reproduces with only two resistant test genomes, its fixed-presence empirical oracle is 1, and control advantages weaken after era matching. See the [audit results](audit_results_2026-11-08.md) and [artifact index](claim_artifact_index_2026-11-08.md).
@@ -34,10 +37,10 @@ a subset scan (12 assays) shows dramatic splits (MTH3 +0.234 vs HRAS −0.136),
 but the full-library scan including ESMC-6B (189 assays) shows **no consistent library-wide dominance was observed among the three
 models**: 6B vs ESM2 median −0.001 (49% win rate), 6B
 vs 600M +0.010 with human-group reversal (−0.020, 32%), 600M vs ESM2 +0.006 —
-every subset-level pattern is a sampling artifact of the full-library tie
-(all three models tied: 6B vs ESM2 median −0.001, 6B vs 600M +0.010 with a
-human-group reversal, 600M vs ESM2 +0.006, 189 assays, validated against the
-official ProteinGym leaderboard 189/189); the full-library scan (189
+subset findings should not be generalized to all proteins. Near-zero aggregate
+medians do not invalidate individual protein or subgroup differences and do
+not establish equivalence; the 189-assay table was checked against the official
+ProteinGym leaderboard; the full-library scan (189
 ProteinGym assays) shows ESMC-600M and ESM2-650M are **near-tied with a
 slightly positive median** (Δ +0.006, TOST equivalence not established,
 IQR −0.04~+0.04, range −0.49~+0.45) — per-assay selection is mandatory and
@@ -278,9 +281,10 @@ three winning cells, post-hoc analysis.
 
 **Pointer to the rescue line:** in-distribution splits show no embedding
 increment, yet under extrapolation (family holdout, held-out families, temporal
-early warning) the embedding rescue is real, controllable, harvestable and
-replay-deployable — the full evidence chain and its deployment boundary are in
-**4.7**.
+early warning), historical analyses show exploratory conditional gains.
+Affected cells require exact-duplicate/date-corrected verification. Fixed-bundle
+replay agreement does not establish external effectiveness or clinical deployment
+validity; see **4.7** and the current correction reports.
 
 ### 4.2 Study B zero-shot — real but protein-dependent
 | Evidence | Number |

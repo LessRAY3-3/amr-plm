@@ -3,6 +3,7 @@
 
 import argparse
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -13,7 +14,7 @@ import exact_sequence_repair as repair
 
 def verdict(delta):
     lo, hi = delta["ci95"]
-    if lo is None or hi is None:
+    if lo is None or hi is None or not np.isfinite([lo, hi]).all():
         return "not_evaluable"
     return "positive" if lo > 0 else "negative" if hi < 0 else "uncertain"
 
@@ -21,20 +22,40 @@ def verdict(delta):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--phase", choices=["baseline", "route"], default="baseline")
+    ap.add_argument("--root", type=Path, default=repair.ROOT)
+    ap.add_argument("--date-repair", action="store_true")
     args = ap.parse_args()
-    root = repair.ROOT
+    root = args.root.resolve()
+    expected_count = 55 if args.date_repair else 45
+    snapshot = (repair.REPO / "results/date_sequence_repair_20261109_v4/executed_sources"
+                if args.date_repair and args.phase == "route" else root / "executed_sources")
+    impacts = pd.read_csv(root / "cell_impact.csv", keep_default_na=False)
+    if args.date_repair:
+        impacts = impacts[impacts.changed & ~impacts.diagnostic_only]
+    else:
+        impacts = impacts[impacts.changed & impacts.base.isin(
+            {f"data/processed/splits/{s}.npz" for s in ("random", "genome_clonal", "family", "time")})]
+    expected_cells = {tuple(r[k] for k in ("split", "species", "drug"))
+                      for r in impacts.to_dict("records")}
+    if len(expected_cells) != expected_count:
+        raise ValueError("unexpected frozen cell set")
     rows = []
     repeat_checks = []
+    withdrawn = []
     for model, host in [("logreg", "m3"), ("xgb", "m3"), ("rf", "win4070")]:
+        if args.date_repair:
+            host = "m3"
         folder = root / ("remote_" + host) / "refits" / model / args.phase
         summaries = sorted(folder.glob("*/summary.json"))
-        if len(summaries) != 45:
-            raise ValueError(f"{model}/{args.phase} incomplete: {len(summaries)}/45")
+        if len(summaries) != expected_count:
+            raise ValueError(f"{model}/{args.phase} incomplete: {len(summaries)}/{expected_count}")
         contract = json.loads((folder / "run_contract.json").read_text())
         for path, digest in contract["inputs"].items():
             p = repair.REPO / path
             if path.startswith(("scripts/", "experiments/", "docs/")):
-                p = root / "executed_sources" / path
+                p = snapshot / path
+            elif args.date_repair and path.startswith("results/date_sequence_repair_20261109_v4/"):
+                p = root / path.split("/", 2)[2]
             if repair.sha256_file(p) != digest:
                 raise ValueError(f"Executed input hash differs: {path}")
         seen = set()
@@ -94,6 +115,12 @@ def main():
                             if not np.allclose(aurocs, metrics["per_seed"], atol=1e-12, rtol=0):
                                 raise ValueError("independent AUROC check failed")
                     loaded[lane] = data
+                    record[lane + "_n_test_groups"] = len(set(data["group_ids"]))
+                    if record[lane + "_n_test_groups"] < 2 and delta:
+                        withdrawn.append(dict(model=model, cell=key, lane=lane,
+                                              original_ci=delta["ci95"]))
+                        record[lane + "_ci_lo"] = record[lane + "_ci_hi"] = float("nan")
+                        record[lane + "_verdict"] = "not_evaluable"
                     if args.phase == "route":
                         baseline = (
                             folder.parent
@@ -141,7 +168,12 @@ def main():
                             raise ValueError("paired delta mismatch")
                     record[arm + "_change_common_test"] = change["delta"]
                     record[arm + "_change_ci_lo"], record[arm + "_change_ci_hi"] = change["ci95"]
+                    if len(set(b["group_ids"])) < 2:
+                        record[arm + "_change_ci_lo"] = float("nan")
+                        record[arm + "_change_ci_hi"] = float("nan")
             rows.append(record)
+        if seen != expected_cells:
+            raise ValueError("completed cells differ from frozen impact set")
     frame = pd.DataFrame(rows)
     frame.to_csv(root / (args.phase + "_comparison.csv"), index=False)
     summaries = []
@@ -171,11 +203,13 @@ def main():
     result = dict(
         phase=args.phase,
         n_cells=len(frame),
-        n_per_model=45,
+        n_per_model=expected_count,
         all_executed_input_hashes_verified=True,
         independent_auroc_verified=True,
         same_machine_paired_comparison=True,
-        source_snapshot="executed_sources",
+        source_snapshot=str(snapshot.relative_to(repair.REPO)),
+        single_test_group_intervals_withdrawn=withdrawn,
+        raw_executed_outputs_preserved=True,
         groups=summaries,
     )
     result["estimand_note"] = (
