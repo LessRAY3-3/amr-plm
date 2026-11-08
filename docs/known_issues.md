@@ -134,9 +134,9 @@
 
 ## 今晚补跑 / 外部待办（未关闭；方案见 `docs/rerun_plan_2026-10-26.md`）
 
-1. **P1：G4 family/time 五档补跑**（**已收口：family 已完成并独立验证；time 已于
+1. **P1：G4 family/time 五档补跑**（**已收口：family 已完成并复核工件（非新队列独立验证）；time 已于
    2026-10-31 收齐并随四切分 as-executed 验收（2026-10-31）**）：**family 收口（2026-10-27）**——五档 delta + 原始 metrics +
-   provenance **全 PASS**；**39 格×3 模型分母齐**；`g4_tost_summary_family.csv`
+   provenance **全 PASS**；**39 个任务×模型组合格分母齐**；`g4_tost_summary_family.csv`
    （sha256 `0e5ac738…ca46de`）TOST ±0.01、B=10,000、95%CI 保守口径：
    equiv **0** / inferior **8** / superior **2** / uncertain **6** /
    not_eval **23**（16 evaluable / 23 not_evaluable）。两格 superior 均

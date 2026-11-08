@@ -1,5 +1,9 @@
 # Methodology
 
+> **2026-11-08 审核勘误（现行解释）**：A4.1 为使用既有测试反馈迭代得到的探索性原型；7/10 为开发后描述性结果，缺少独立确认数据，零显著回退不等于非劣效。ANI99 grouped 仅调整相关性下的重采样，不消除跨侧同源共享。V=1⇒AUROC=0.5 仅限双类测试集、仅依赖该嵌入的确定性模型；逆命题不成立。“不可约”仅指已测模型/协议/预算未稳定复现增益，非普遍定理。G3b 是已知有益集合 vs 未标注扫描背景，不是实验确认的阳性/阴性或临床预测任务。H3 已于 11 月 8 日完成 `win4070_stat` 验收（LOG 记载），采用事后追认的统计粒度容差及 liblinear_dual；下文旧 m4/lbfgs 回放数字保留为历史结果，不能与新版混用。详情见 [审核后执行协议](audit_followup_2026-11-08.md)。
+
+> **本轮补充分析已完成**：110 格中 72 格可评估，600 个负对照映射全部保留。family pip-tazo 增益复现，但仅 2 个耐药测试样本；其 presence 经验 oracle=1，年代匹配后负对照优势减弱。完整结果与限制见 [审核结果](audit_results_2026-11-08.md)及[工件索引](claim_artifact_index_2026-11-08.md)。
+
 > 阶段 1 建骨架；本版 **2026-10-10** 按阶段 0–3 实测填实：只写"已经确定的事实"
 > （来源：`experiments/LOG.md` 2026-10-09/10 全部条目、`data/README.md` 数据卡、
 > `docs/proposal.md` v3、`docs/setup_*.md` 三机环境记录），未跑的一律标
@@ -236,7 +240,7 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 - **AST 聚合（记录 → genome × drug）**：每条记录取**报告 SIR 字符串**
   （resistant→R、susceptible→S；空/`not defined`→无标签）；intermediate 与
   冲突组按现行策略 **drop**（`intermediate_policy=drop`、`conflict_policy=drop`，
-  见 `audit_v3/data_audit.json`）；组内聚合 any-R 语义见 Splits 节。
+  见 `audit_v3/data_audit.json`）；组内 R/S 冲突丢弃，见 Splits 节。
 - **折点口径（明说，不虚构版本）**：最终标签**以 reported SIR 为主**，
   `mic_policy=disabled`——**占位折点表未参与最终标签**；CLSI/EUCAST
   **从未签核任何版本**，任何场合不得引用折点版本号。脚本内置的
@@ -255,7 +259,7 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 
 | 切分 | 定义（as-executed） | 目的 |
 |---|---|---|
-| random | 标签行 80/20 seeded shuffle（`RANDOM_SEED=42`），test = ceil(0.2×n) | 对照诊断，暴露文献随机切分虚高 |
+| random | 基因组 80/20 seeded shuffle（seed=42），test genomes = ceil(0.2×n_genomes)，再映射至标签行 | 对照诊断，暴露文献随机切分虚高 |
 | genome_clonal | **MLST ST-clone split**：`clone_group` = 物种前缀 ST（如 `Ec_ST131`，`genome_clones.csv`），克隆组不跨 train/test | 诚实泛化：新克隆/新 ST |
 | family | train = TEM + SHV，test = CTX-M，**其余家族整对排除**（家族外推） | 极限泛化（新家族） |
 | time | **`collection_year` ≤2017 train、2018–2023 test**（已签署边界；缺失年份排除出该切分） | 回顾性边界模拟耐药监测预警 |
@@ -269,9 +273,7 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 - **切分单元**：标签行索引（`{split}.npz` train/test/excluded 行号 +
   `labels_sha256` 完整性字段）+ `{split}.csv` 对照表；泄漏断言
   train∩test genome = 0 且 group = 0（4/4 过）。
-- **any-R 标签协调规则**：基因组×药标签 = 该基因组该药全部 confirmed 实测记录
-  聚合——**任一条 R 即判 R**（any-R；pilot 的 R% 即按此口径：≥1 R 基因组 /
-  ≥1 S/I/R 基因组）。MIC → S/I/R 折点判定**未参与最终标签**（见标签管线节）。
+- **现行标签协调规则**：同一 genome×drug 的 confirmed 实测 S/R 记录冲突即丢弃（conflict_policy=drop）；不冲突时保留唯一类别。any-R 只属于历史 pilot 的计数定义，不用于最终监督标签。MIC 折点未参与最终标签。
 - **时间切分字段纪律**：只用采样时间（`collection_year`/`collection_date`）；
   `genome_amr.date_inserted` 是入库时间，**不参与切分**，避免用"未来才入库"的
   记录泄漏。
@@ -422,10 +424,9 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
 
 ### 路由 gate（A4.1，of record）
 
-- **融合**：`fusion_08`（presence / embedding / dllr 三族按 OOF 权重融合）+
-  **zs OOF 否决**：OOF 侧领先低于 margin（0.02）即否决融合、退回 presence 单臂。
-- **`DEFAULT_NO_OOF`**：OOF 缺失或单类时 fail-closed 退回 presence——该分支正是
-  两口径差（3 个结构性单类回退格）的根因，须显式披露。
+- **条件路由**：novelty≤t 选 presence，否则选 embedding 或 embedding+zs；不是三族 OOF 加权平均。
+- **zs 否决**：仅当 OOF AUROC(embedding+zs)>AUROC(embedding) 时保留 zs 候选；相等或非有限均禁 zs。0.02 margin 只约束 t=-1 的全 embedding 哨兵，不是 zs 否决阈值。
+- **DEFAULT_NO_OOF**：t=0 且禁 zs；novelty>0 仍可走 embedding，但结果标结构缺口、不可信，统计验收按失败计。它不等于实际退回 presence。
 - **阈值存储**：fan/novelty 阈值存 `routing_params.jsonl`（repr 全精度），读取用
   `float_precision="round_trip"` 并入 bundle 完整性校验；**禁止从 CSV 读回阈值**
   （`t=1/7` 曾低 1 ULP 且严格不等式，导致 17 个基因组静默切错臂）。
@@ -450,9 +451,7 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
   worst 5.55e-17。
 - **路由档**：NOVEL_DETECTED / STRUCTURAL_GAP / IN_DISTRIBUTION；结构缺口格
   **照出分但不给可信分**（进清单、不进命中率聚合、不作决策依据）。
-- **canonical 缺口（blocked）**：H3 canonical 三次尝试未产出（drift 闸全过，
-  两次卡 artifact 同机复现闸，第三次主机失联），按红线不第四次点火；现有终值为
-  **m4 本地代跑**，rf 对 canonical B4a 含 **5.97e-3** 已知跨机漂移。
+- **canonical 现状（2026-11-08）**：`results/router_deployment_canonical/win4070_stat/` 已验收（见 LOG）。新口径为 liblinear_dual + 按格统计粒度容差，其中 0.05×SE 项是事后追认；rf 部分漂移只披露。上文 tol=1e-9、maxΔ=0 的数值属于旧 m4/lbfgs 回放，不代表新版逐位等价，也不是正式等效性检验。
 - **bug 留档**：阈值读回精度 bug 与"固定 0.5 切割不报警"两个真 bug 的修复口径见
   报告 4.7.7；两处修复均入 bundle 完整性校验。
 
@@ -490,7 +489,7 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
   并行分别署名）。
 - **救援线引用纪律（2026-11-04）**：终值一律带 **canonical 出处 + fail-closed**，
   **CI 过零口径并列披露**（A4.1 canonical 7/10 vs 10/10、A4 对照 6/10 vs 9/10）；
-  H3 部署回放**无 canonical**，引用须写明 **m4 本地代跑 + rf 5.97e-3 跨机漂移**；
+  H3 新 canonical 已按 11-08 事后统计容差验收；旧 m4 回放须注明 lbfgs 与 rf 5.97e-3 跨机漂移，不与新版混用；
   H2 的 14 个新臂只扩检 logreg（rf/xgb 待补），**唯一非 bla 救援是 logreg 特有**；
   **不得**引用 in-sample 融合 0.7628 为泛化增益（G3b 以 6B 单打 0.7578 为准）；
   **不得**称"新颖即救援"（双条件是必要条件、非充分条件）；**不得**把 H 线写进
@@ -518,7 +517,7 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
   `results/ft_paired_delta/`。报告见 `docs/report_draft.md` / `report_draft_en.md`。
 - ECE 已实测（presence logreg mean ECE 0.039，`results/ft_paired_delta/`）；
   risk-coverage 曲线已于 2026-11-05 补做 descriptive 版
-  （`results/risk_coverage/`：knee k=7/45.7% 覆盖、7/7 格 CI 全正、0 回退、
+  （`results/risk_coverage/`：knee k=7/45.7% 覆盖、7/7 格 CI 全正、0 显著回退、
   中位 +0.270；全开 −0.042/8 回退；OOF 选格 ρ=−0.107 无排序力，兑现需
   目标域 pilot），仍不入主表。
 - SAE 富集检验显著计数已切换为 pooled family×latent BH 全局 FDR 口径
@@ -530,12 +529,11 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
   - 已收口：二波/三波 family 折与跨家族复现（`results/multi_family_holdout/`、
     `results/early_warning/`、`results/rescue_lineage/`）、H2 v1/v2
     （`results/rescue_law_generalization/`、`results/rescue_law_generalization_v2/`）、
-    不可约三臂（`results/irreducibility/`）、TEM 新轴与 B4-2 盲测
+    已测模型/预算边界三臂（`results/irreducibility/`）、TEM 新轴与 B4-2 盲测
     （`results/prereg_confirm/`）、路由 of record **A4.1**（`results/router_deployment/`、
     `results/rf_canonical_v20261102/RECONCILE_REPORT.md`，fail-closed 7/10）、H4
     SAE 归因（阴性）。
-  - **blocked**：H3 部署回放的 canonical 未产出（三次尝试、红线不第四次点火），
-    现有终值 m4 本地代跑 + rf 5.97e-3 跨机漂移注记。
+  - **已验收（11-08）**：H3 win4070_stat canonical，采用新的 solver/事后统计容差；旧 m4 回放作为历史对照保留。
   - **待补**：B4a.2 ≤2015 窗 Ec/ceftazidime/rf
     一格敏感性（canonical 下 0.879→0.675、sig+→ns 的唯一跨机翻转）；LAST 空间
     SAE 需按 MSE 重标 l1 才可扫。H2 v2 十四臂 rf/xgb canonical 已于 2026-11-05

@@ -1,0 +1,672 @@
+{
+  "scope": "本次审核所涉主要数值与README核心主张；非全仓库每一句叙述的完整目录",
+  "index_as_of_commit": "550b691 (working tree with audit changes)",
+  "note": "文件SHA绑定本地工件；历史缺少生成commit/solver时明确保留缺口，不回填为现行HEAD。G4各tier的JSON都应与summary并用，选列的ft02仅为一个lineage入口。",
+  "entries": [
+    {
+      "claim_id": "A4.1",
+      "claim": "开发后 family 7/10；不是独立确认",
+      "split": "family/random/time 等",
+      "artifact": "results/gated_routing_v3_canonical/paired_delta.csv",
+      "artifact_sha256": "36dcfe0615edf4b2a43eb033751db04eeec606afbc12362e191e3f17e0cf4ffc",
+      "provenance": "results/gated_routing_v3_canonical/gated_routing_v3_provenance.json",
+      "provenance_sha256": "c0e12884b9d5469813b3deb79073fc061d4802b5da021f35b7af96247424a0d9",
+      "solver": "lbfgs / rf / xgb",
+      "seed": "42,43,44",
+      "bootstrap_B": "10000",
+      "bootstrap_unit": "逐行 bootstrap_unit；分割 group_ids",
+      "status": "探索性开发结果",
+      "code_commit": "not recorded in selected provenance; do not infer from current HEAD",
+      "recorded_lineage": {
+        "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "labels": "/home/lessray/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+        "splits_dir": "/home/lessray/amr-plm/data/processed/splits",
+        "era_splits_dir": "/home/lessray/amr-plm/data/processed/splits_era_matched",
+        "splits_npz_sha256": {
+          "family": "8dc1dee21c2e68a5d76f796c012ae33838dc9baf3e05933cea9a00e0b44303ac",
+          "random": "58ff9761191af4e96b05fe59eafdf744da147a71feb8e8f07dcc68826a5188fe",
+          "time": "7fa9c207d5cb7129497c53490b48f94716de172999f3fdfc1e5066ebc6083673",
+          "genome_clonal": "dff91080d7cf5051004e4fd8ea941fb86baf7b5cfaebb3c116ed66c709bf1423",
+          "family_era_matched": "927b21114a16951a7653d9e92a0408c9e119cf15752ea9d67abaab7e57efa139"
+        },
+        "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+        "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+        "features_cache_sha256": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+        "zs_scores_sha256": "2f9b1528665ecf22843db539e60af3aed756081c188107937bcb28b64ef196ed",
+        "seeds": "42,43,44",
+        "n_boot": 10000,
+        "script": "/home/lessray/amr-plm/scripts/fusion_08_zs_veto_routing.py",
+        "script_sha256": "4224da6d25e2a7b72212ca45bfb31053e1775ba887c9af102f81f50fe1274ba9",
+        "fusion06_sha256": "da7154a730a39359603fd396df390466db15b3706a295e92c90bd4fd8020bee7",
+        "fusion07_sha256": "04803043428e46515ffde84631985e6988c9cbde6f41440b466ed7e911bbe05c",
+        "a4_paired_sha256": "823010067c12783c3e770b0daa424ad7fa1d00fa9a172c520577a88626421575",
+        "canonical_machine_script_label": "win4070 pending for rf (pending_canonical_win4070)"
+      }
+    },
+    {
+      "claim_id": "H3-new",
+      "claim": "win4070_stat 新 canonical 验收",
+      "split": "early_warning",
+      "artifact": "results/router_deployment_canonical/win4070_stat/headline_checks.csv",
+      "artifact_sha256": "174fcc87474cb3ca189a4a786296ea7390ec91a5664f030b5172269bd851c123",
+      "provenance": "results/router_deployment_canonical/win4070_stat/provenance.json",
+      "provenance_sha256": "77e6ce9a97b23e73b374fd9451c306ab9c2044847088faa37458eb865b8043db",
+      "solver": "liblinear_dual / rf / xgb",
+      "seed": "42,43,44",
+      "bootstrap_B": "10000",
+      "bootstrap_unit": "genome_id",
+      "status": "事后统计容差 + rf 披露；非逐位等价",
+      "code_commit": "not recorded in selected provenance; do not infer from current HEAD",
+      "recorded_lineage": {
+        "split": "early_warning",
+        "labels": "/home/lessray/rf_chain/h3_quantstep_20261108/router_root/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+        "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "split_npz": "/home/lessray/rf_chain/h3_quantstep_20261108/router_root/amr-plm/data/processed/splits_early_warning/early_warning.npz",
+        "split_npz_sha256": "03315bc26562fbd23acd280288472a18112d81d6fe7e942daf57d6ee3e3ac798",
+        "split_json_sha256": "60f74d0c65472f3f927db46da9ab2cde5690360c79591c83fd3e981c9df1e515",
+        "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+        "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+        "features_cache_labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "zs_scores_sha256": "2f9b1528665ecf22843db539e60af3aed756081c188107937bcb28b64ef196ed",
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "logreg_solver": "liblinear_dual",
+        "scripts": {
+          "replay": "/home/lessray/rf_chain/h3_quantstep_20261108/router_root/amr-plm/experiments/router_deployment_replay.py",
+          "replay_sha256": "707083915dfaaf6886cb6120e0effbeb1c91017f9dddfd44c6eb51d97471daa9",
+          "artifact": "/home/lessray/rf_chain/h3_quantstep_20261108/router_root/amr-plm/scripts/36_rescue_router_predict.py",
+          "artifact_sha256": "332a957336a3810b6db4ff88170d229e85a32ca9570820df8e40865539557fea",
+          "method_of_record": "/home/lessray/rf_chain/h3_quantstep_20261108/router_root/amr-plm/scripts/fusion_08_zs_veto_routing.py",
+          "method_of_record_sha256": "4224da6d25e2a7b72212ca45bfb31053e1775ba887c9af102f81f50fe1274ba9"
+        }
+      }
+    },
+    {
+      "claim_id": "H3-old",
+      "claim": "旧 m4/lbfgs 回放；不与新 canonical 混用",
+      "split": "early_warning",
+      "artifact": "results/router_deployment/router_replay_metrics.csv",
+      "artifact_sha256": "f0b10a0565b6eae3262d6ac3cd6057162f9d9f13d8a6ddadd5ca566603c2ee37",
+      "provenance": "results/router_deployment/provenance.json",
+      "provenance_sha256": "984ffaf0619e2ce83c2ee5b8c29dc87eae6276e4ad756a2fe0eac45ba6778a66",
+      "solver": "lbfgs / rf / xgb",
+      "seed": "42,43,44",
+      "bootstrap_B": "10000",
+      "bootstrap_unit": "genome_id",
+      "status": "历史对照",
+      "code_commit": "not recorded in selected provenance; do not infer from current HEAD",
+      "recorded_lineage": {
+        "split": "early_warning",
+        "labels": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+        "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "split_npz": "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/splits_early_warning/early_warning.npz",
+        "split_npz_sha256": "03315bc26562fbd23acd280288472a18112d81d6fe7e942daf57d6ee3e3ac798",
+        "split_json_sha256": "60f74d0c65472f3f927db46da9ab2cde5690360c79591c83fd3e981c9df1e515",
+        "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+        "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+        "features_cache_labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "zs_scores_sha256": "2f9b1528665ecf22843db539e60af3aed756081c188107937bcb28b64ef196ed",
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "scripts": {
+          "replay": "/Users/lessray/Desktop/kimi code/amr-plm/experiments/router_deployment_replay.py",
+          "replay_sha256": "37cd08636c5442de14de93f83f18981539091443be03aecf156b4ef3bf48b56c",
+          "artifact": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/36_rescue_router_predict.py",
+          "artifact_sha256": "377b5ccc5e5b6ffffc0f550c8b1a76b6b3b8639535cc91f563a056fe33757abd",
+          "method_of_record": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/fusion_08_zs_veto_routing.py",
+          "method_of_record_sha256": "4224da6d25e2a7b72212ca45bfb31053e1775ba887c9af102f81f50fe1274ba9"
+        }
+      }
+    },
+    {
+      "claim_id": "G4-family",
+      "claim": "39格；0等价/8劣/2优/6不确定/23不可评估",
+      "split": "family",
+      "artifact": "results/ft_paired_delta/g4_tost_summary_family.csv",
+      "artifact_sha256": "0e5ac738548d2980eb688903a07d3011f037238ce730bd11471b52a92fca46de",
+      "provenance": "results/ft_paired_delta/paired_delta_ft02_family_vs_presence.json",
+      "provenance_sha256": "53065abed463cc53182be74fdee9f8b9b47ac59a0bd1d271383875dd8cd2a4e5",
+      "solver": "多模型；见逐 tier 工件",
+      "seed": "42,43,44",
+      "bootstrap_B": "10000",
+      "bootstrap_unit": "genome_id；各 FT 自身测试群体",
+      "status": "as-executed；不改判",
+      "code_commit": "not recorded in selected provenance; do not infer from current HEAD",
+      "recorded_lineage": {
+        "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+        "n_boot": 10000,
+        "seeds": "42,43,44",
+        "n_seeds": 3,
+        "seed_policy": "preds seed-file set must equal --seeds exactly per cell/split (identity, not count); missing/duplicate seeds fail closed",
+        "splits": "family"
+      }
+    },
+    {
+      "claim_id": "G4-time",
+      "claim": "39格；6等价/1劣/0优/21不确定/11不可评估",
+      "split": "time",
+      "artifact": "results/ft_paired_delta/g4_tost_summary_time.csv",
+      "artifact_sha256": "c1af2e2453bb469850de5121f30131723ebd2853853fe99b9d16cf78311174ce",
+      "provenance": "results/ft_paired_delta/paired_delta_ft02_time_vs_presence.json",
+      "provenance_sha256": "f16564cd7c61992e96c456640237f65032f093a663abc4792248a72e6106f3e0",
+      "solver": "多模型；见逐 tier 工件",
+      "seed": "42,43,44",
+      "bootstrap_B": "10000",
+      "bootstrap_unit": "genome_id；各 FT 自身测试群体",
+      "status": "as-executed；不改判",
+      "code_commit": "not recorded in selected provenance; do not infer from current HEAD",
+      "recorded_lineage": {
+        "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+        "n_boot": 10000,
+        "seeds": "42,43,44",
+        "n_seeds": 3,
+        "seed_policy": "preds seed-file set must equal --seeds exactly per cell/split (identity, not count); missing/duplicate seeds fail closed",
+        "splits": "time"
+      }
+    },
+    {
+      "claim_id": "G2-ANI99-random",
+      "claim": "相关性敏感性；非同源隔离",
+      "split": "genome_ani99_grouped",
+      "artifact": "results/genome_ani99_grouped/paired_delta_vs_presence.csv",
+      "artifact_sha256": "2d12444e3e14897fd0e742b47c70026ed162cb03d538128700e44666e2423905",
+      "provenance": "results/genome_ani99_grouped/paired_delta_vs_presence.json",
+      "provenance_sha256": "6e9afb03b13f4091d9b75bfedca05930cd9d1196b07e14e28f35975f0c45e3ad",
+      "solver": "lbfgs / rf / xgb（按历史脚本默认；provenance未记录solver）",
+      "seed": "42,43,44",
+      "bootstrap_B": "10000",
+      "bootstrap_unit": "cluster_id",
+      "status": "保留全部样本，CI重采样单位改变",
+      "code_commit": "not recorded in selected provenance; do not infer from current HEAD",
+      "recorded_lineage": {
+        "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+        "features_cache_sha256": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+        "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+        "n_boot": 10000,
+        "seeds": "42,43,44",
+        "splits": "genome_ani99_grouped",
+        "splits_dir": "data/processed/splits_genome_ani99_grouped",
+        "splits_npz_sha256": {
+          "genome_ani99_grouped": "e7901e362be81c93e4285a2230dc4fd04e5f6782584970567c846c7de6707b08"
+        },
+        "G2_binding_split": "genome_clonal"
+      }
+    },
+    {
+      "claim_id": "G2-ANI99-time",
+      "claim": "时间折相关性敏感性；非同源隔离",
+      "split": "time / genome_ani99_grouped_time",
+      "artifact": "results/genome_ani99_grouped_time/paired_delta_vs_presence.csv",
+      "artifact_sha256": "b17c717b64e779d38563510fea7a353dc3f1384de8ce27d34cde47a025182009",
+      "provenance": "results/genome_ani99_grouped_time/paired_delta_vs_presence.json",
+      "provenance_sha256": "f191e2d40dae20ce74c20e8e2c32698a6bddafe32130a34c84d51bf2f2dbaf5c",
+      "solver": "lbfgs / rf / xgb（按历史脚本默认；provenance未记录solver）",
+      "seed": "42,43,44",
+      "bootstrap_B": "10000",
+      "bootstrap_unit": "cluster_id",
+      "status": "敏感性分析",
+      "code_commit": "not recorded in selected provenance; do not infer from current HEAD",
+      "recorded_lineage": {
+        "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+        "features_cache_sha256": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+        "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+        "n_boot": 10000,
+        "seeds": "42,43,44",
+        "splits": "genome_ani99_grouped",
+        "splits_dir": "data/processed/splits_genome_ani99_grouped_time",
+        "splits_npz_sha256": {
+          "genome_ani99_grouped": "32bcb2dff792ee9a4f111834237e8670d1ac110d51325cd60d2ff344b4355843"
+        },
+        "G2_binding_split": "genome_clonal"
+      }
+    },
+    {
+      "claim_id": "G3b",
+      "claim": "positive-vs-background；不构成完整预注册PASS",
+      "split": "KPC-2 scan / position OOF",
+      "artifact": "results/g3b_kpc2/g3b_wtlr_delta_ci_B10000_tied.csv",
+      "artifact_sha256": "53c5fdda232925648854c226035ccecdb6262a004738bafe008034c926b14214",
+      "provenance": "results/g3b_kpc2/g3b_wtlr_delta_ci_tied_provenance.json",
+      "provenance_sha256": "0e1877dd48c15db7becbaa45e25de3a45fd76f61ae0bc89f677c4071ab0c56c0",
+      "solver": "WT-LR lbfgs；scorers 固定",
+      "seed": "WT-LR 42,43,44；bootstrap 20261015",
+      "bootstrap_B": "10000",
+      "bootstrap_unit": "sequential_pos_grouped",
+      "status": "有益集 vs 未标注扫描背景；使用 tied 版本",
+      "code_commit": "not recorded in selected provenance; do not infer from current HEAD",
+      "recorded_lineage": {
+        "script": "/Users/lessray/Desktop/kimi code/amr-plm/scripts/zs_02b_wtlr_delta_ci.py",
+        "n_boot": 10000,
+        "bootstrap_seed": 20261015,
+        "bootstrap_unit": "sequential_pos_grouped (paired; single-class replicates skipped+counted)",
+        "label_source": "three-way verified eval_detail label columns; gold == unique Fig.5B set embedded in scripts/10_kpc2_directed_evolution.py",
+        "inputs_sha256": {
+          "/tmp/g3b_tied_stage/esm2-650m__kpc2_eval_detail.csv": "06a5c658cbdc39aef338ff63b72c7d8de11960e9f86dfa62234e83496eee7297",
+          "/tmp/g3b_tied_stage/esmc-600m__kpc2_eval_detail.csv": "a590d6c04421f5b9d0da42ee78bb299cf07a7dddc360913ae96560620cfe6b14",
+          "/tmp/g3b_tied_stage/esmc-6b__kpc2_eval_detail.csv": "53b441dd85b2deb57821a9909f19faa0b7afdd63f5d5e80d8f850e88f2b4bfde",
+          "/tmp/g3b_tied_stage/esm2-650m__kpc2_full_scan.csv": "17df2ad676884fbd8a09a25ef344c34cbc13a4a187b5c6f7c8142c72e8d4ece5",
+          "/tmp/g3b_tied_stage/esmc-600m__kpc2_full_scan.csv": "09d011a896687333e40d305c0ecf63874a4546943b11458422571aa1a9cdc76f",
+          "/tmp/g3b_tied_stage/esmc-6b__kpc2_full_scan.csv": "813f4727be34f521d6b406ee83b8f955913cd9806e360cc91537a9d9f4d53b0f",
+          "/tmp/g3b_tied_stage/prosst-2048__kpc2_full_scan.csv": "6765e44059af03a4c0564122f58a85a9d55b01dfcc7ad3cdaa763a4019b504f6",
+          "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/allele_seqs.fa": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026",
+          "/Users/lessray/Desktop/kimi code/amr-plm/data/processed/kpc2_directed_evolution_trajectory.csv": "2c6835bbc0ff8818ee6787abd1d84ddc2fb5e87dae500d6b47da8bc26891ff04",
+          "/Users/lessray/Desktop/kimi code/amr-plm/scripts/10_kpc2_directed_evolution.py": "712a0882a6549d3c2d529689134594be8606bb199487d922bbe9e5af3aa64263"
+        }
+      }
+    },
+    {
+      "claim_id": "RQ5",
+      "claim": "18.16%±2.42pp；旧 wrapup 表不能作为现行来源",
+      "split": "random",
+      "artifact": "results/ft03/rq5_3seed/rq5_3seed_summary.csv",
+      "artifact_sha256": "8a49cdf1e1ff537a86d84ef9e60117205cbeae36c6c18199f31339af3914cbf4",
+      "provenance": "results/ft03/rq5_3seed/provenance_rq5_3seed.json",
+      "provenance_sha256": "9b41e1369af2b9b939caaabc70ebd657e2eeb02b792f99a7c010d7723a65ca1f",
+      "solver": "多任务头；本表为冻结预测聚合",
+      "seed": "42-filtered,43,44",
+      "bootstrap_B": "N/A",
+      "bootstrap_unit": "N/A",
+      "status": "现行三种子描述统计；不是bootstrap CI",
+      "code_commit": "not recorded in selected provenance; do not infer from current HEAD",
+      "recorded_lineage": {
+        "script": "scripts/rv02b_rq5_3seed.py",
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "regression_seeds": [
+          43,
+          44
+        ],
+        "kp_prop_per_seed": {
+          "s42-filtered": 0.18562874251497005,
+          "s43": 0.20359281437125748,
+          "s44": 0.15568862275449102
+        },
+        "inputs_sha256": {
+          "labels_genome_drug.csv": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+          "s42/joint_cazavi_meropenem_random.csv": "f76294debe6c06ec3ba975340c298bd4cb20986dc914ac40e37149536ae52b6b",
+          "s42/joint_summary_random.csv": "40c08455972c26c288c90c0eb5a445b267401545acfa40874c5a03557a58e2af",
+          "s43/joint_cazavi_meropenem_random.csv": "6eb1978a563008ef02c5781c37e39e5c8d7ad2a343b6a4771dca0b1e2b5fd31f",
+          "s43/joint_summary_random.csv": "699b506e328e96d0bec07c394f2bf16d13d063b788833f4611d9d326369dd14c",
+          "s44/joint_cazavi_meropenem_random.csv": "ae982263da96001418a094a00d881f23b272f898fb0ab7644ae9087c8380c05b",
+          "s44/joint_summary_random.csv": "357fa8e9e6c4b4b9b5c03c71a6d70689d3fabecf027ac11fcd29dd6b3f28dd33"
+        },
+        "outputs_sha256": {
+          "joint_summary_s42_filtered.csv": "94a7d41ba7a2aea5984576288689b3b8350ba9d574ed40675d27b81a05989003",
+          "rq5_3seed_summary.csv": "8a49cdf1e1ff537a86d84ef9e60117205cbeae36c6c18199f31339af3914cbf4",
+          "rq5_final_3seed.txt": "a29d354a8f19bcfa4d52f44e29f3d6ff7016d8bc843660537795f407653a8e81"
+        }
+      }
+    },
+    {
+      "claim_id": "C4",
+      "claim": "有限模型扫描上限，非所有预测函数上限",
+      "split": "family_era_matched",
+      "artifact": "results/irreducibility_canonical/oracle_summary.csv",
+      "artifact_sha256": "68a3c2c58d3a2f3519a1b0131371dbe99ace2c323bf3ba42e09d0ea1f5786096",
+      "provenance": "results/irreducibility_canonical/provenance.json",
+      "provenance_sha256": "7d46edf2afa1e12f6fc38fdc7bf2daa3c4453113f24700b209380e33f1a48210",
+      "solver": "见 provenance.protocol",
+      "seed": "见 provenance.protocol",
+      "bootstrap_B": "见 provenance.protocol",
+      "bootstrap_unit": "见 provenance.protocol",
+      "status": "post-hoc；不能推导普遍不可约",
+      "code_commit": "not recorded in selected provenance; do not infer from current HEAD",
+      "recorded_lineage": {
+        "inputs": {
+          "labels": {
+            "path": "/home/lessray/amr-plm/data/processed/audit_v3/labels_genome_drug.csv",
+            "sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+          },
+          "inventory": {
+            "path": "/home/lessray/amr-plm/data/processed/audit_v3/gene_inventory.csv",
+            "sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+          },
+          "features": {
+            "path": "/home/lessray/amr-plm/results/embeddings/genome_features_esmc600m.npz",
+            "sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+            "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e"
+          },
+          "split_npz": {
+            "path": "/home/lessray/amr-plm/data/processed/splits_era_matched/family_era_matched.npz",
+            "sha256": "927b21114a16951a7653d9e92a0408c9e119cf15752ea9d67abaab7e57efa139"
+          },
+          "split_json": {
+            "path": "/home/lessray/amr-plm/data/processed/splits_era_matched/family_era_matched.json",
+            "sha256": "d6af66c2a20fe149b417dbcf0f8e21c7a7c26b9b038dc779adf8fbbc0ea73a8a"
+          },
+          "stored_delta": {
+            "path": "/home/lessray/amr-plm/results/era_matched_canonical/paired_delta_era_matched.csv",
+            "sha256": "3518c2a890bc4fd76880a58d5e2f68032e847e5b23fc6745f7b9c3366181cbf4"
+          },
+          "head_start_curves": {
+            "path": "/home/lessray/amr-plm/results/head_start_canonical/curves.csv",
+            "sha256": "582e6f46049df3376c55340403320e8c156fe66a4d905d8815150f60c8226ec4"
+          },
+          "allele_fa": {
+            "path": "/home/lessray/amr-plm/data/processed/allele_seqs.fa",
+            "sha256": "27fcb06edfa03992977e57c4be641588c3d011bc7e127b31012b3308193a2026"
+          },
+          "variant_labels": {
+            "path": "/home/lessray/amr-plm/data/processed/bla_variant_labels.csv",
+            "sha256": "a3de01d340172eb3dde530d07c9bc3c38dab00e324c1e12a0466bce216fa1b7d"
+          },
+          "reconstructed_allele_seqs": {
+            "path": "/home/lessray/amr-plm/results/kmer_baseline/reconstructed_allele_seqs.fa",
+            "sha256": "690ab33d7e6aa304c082adf0a6d4567fcf06242f006c8b3896636d1215db3424",
+            "rebuilt_sha256": "690ab33d7e6aa304c082adf0a6d4567fcf06242f006c8b3896636d1215db3424",
+            "byte_identical": true
+          },
+          "kmer_recon_script": {
+            "path": "/home/lessray/amr-plm/scripts/27_kmer_recon_baseline.py",
+            "sha256": "2393f45b7758f5408ddb05eb1151efae72dbf72972e07432511f7f5ea7778278"
+          }
+        },
+        "protocol": {
+          "split": "family_era_matched",
+          "seeds": [
+            42,
+            43,
+            44
+          ],
+          "primary_models": [
+            "logreg",
+            "xgb"
+          ],
+          "canonical_status": {
+            "logreg": "m4_local_primary",
+            "rf": "pending_canonical_win4070",
+            "xgb": "m4_local_primary",
+            "knn1": "m4_local_experimental",
+            "knn5": "m4_local_experimental",
+            "svc_rbf": "m4_local_experimental"
+          },
+          "oracle_definition": "max over budgets {k0, k845, oracle_all} x model classes {logreg, rf, xgb, knn1, knn5, svc_rbf} of mean-over-seed presence AUROC, selected per cell ON the test AUROC — a deliberately optimistic upper bound",
+          "ceiling_tiers": {
+            "full": "all six model classes, test-selected (optimistic)",
+            "protocol": "logreg/rf/xgb only, test-selected",
+            "logreg": "logreg only, budget-selected (primary reading)"
+          },
+          "budgets": {
+            "k0": "frozen train only",
+            "k845": "C2 in-window Ec CTX-M co-carrier pool (head_start)",
+            "oracle_all": "every holdout-free Ec genome outside frozen train/test (no era window, any family)"
+          },
+          "ablation_variants": [
+            "presence",
+            "presence_family",
+            "presence_seq",
+            "presence_mgene",
+            "presence_all",
+            "coarse_only",
+            "pooled_kmer",
+            "coarse_pooled",
+            "coarse_fampost",
+            "coarse_pooled_fampost"
+          ],
+          "ablation_budgets": [
+            "k0",
+            "oracle_all"
+          ],
+          "context_variants": {
+            "pooled_kmer": "allele-level pooled protein k-mers only: 27号 HashingVectorizer char_wb ngram 3-5, 2^18 bits, alternate_sign=0, norm=None, length-normalised per allele then mean pooled over the genome's bla loci + n_alleles column; sequences from the deterministic allele reconstruction (gene_sequences.fa blocked — see anchor gene_sequences_fa)",
+            "coarse_pooled": "coarse_only dict keys + pooled_kmer block",
+            "coarse_fampost": "coarse_only dict keys + one scalar: empirical-Bayes shrunk P(R|family) fitted on the cell's augmented train rows only (alpha=1 toward the train global R-rate; genome = mean over its families; unseen/no family -> global); label-derived feature, recomputed per cell x budget",
+            "coarse_pooled_fampost": "coarse_pooled + coarse_fampost"
+          },
+          "channel_fullscan": "full six model-class scan (logreg/rf/xgb/knn1/knn5/svc_rbf) x budgets {k0, oracle_all} for coarse_only, pooled_kmer, coarse_pooled, coarse_fampost, coarse_pooled_fampost on the C2 leading cells only; AUROC = AUROC(mean-over-seed scores), ΔCI vs embed0 x logreg mean scores (the §1 reference line for every tier); protocol-model scores reused from the ablation sweep",
+          "scalar_transform": "log1p, no z-score (label-free, bounded ~0-12)",
+          "family_channel": "genome-level families multi-hot; structurally constant across each cell's test set (pure CTX-M) — see report",
+          "bootstrap": "per-cell paired grouped bootstrap B=10000, BOOT_SEED 42, variant/ceiling mean-over-seed scores vs embed0 mean-over-seed scores (21_g2 estimator)",
+          "dip": "embedding x logreg at k in {0,5,10,20}, protocol vs class_weight=balanced, nested subsets per seed (head_start permutation), minority-class ranks recorded",
+          "curve_estimator": "mean-over-seed AUROC (21_g2) for all readings"
+        }
+      }
+    },
+    {
+      "claim_id": "repair",
+      "claim": "两套固定bundle读方前后相同",
+      "split": "early_warning",
+      "artifact": "results/audit_followup_20261108/replay_final/auroc_comparison.csv",
+      "artifact_sha256": "8a3b50eb7605fac66d42da38e7bc226c1fceaf0c19de6d74f6e576475f927590",
+      "provenance": "results/audit_followup_20261108/replay_final/report.json",
+      "provenance_sha256": "b761003d4cb95b7b9a9ca40ffd4fb4be99aa1bb1ef8faa8c889ec4ccd23ce04d",
+      "solver": "原固定 lbfgs / liblinear_dual bundle，另含 rf/xgb",
+      "seed": "固定bundle 42,43,44",
+      "bootstrap_B": "N/A",
+      "bootstrap_unit": "逐genome及seed核对",
+      "status": "36个诊断AUROC不变，非新泛化验证",
+      "code_commit": "pending (base 550b691)",
+      "recorded_lineage": {
+        "before_sha256": "4b979283e272701624b820dc86ce1c6ba3e6a693d0e3199549a6bed79d0ba04e",
+        "replay_script_sha256": "d83105fe1fbcc4e19e6f7e2b4d5b17e65117def09e8224e0e415654b374b282f",
+        "after_sha256": "ff1755f4e546c8f8910bc046121d4873395924c429ece19117b99526fb598d17",
+        "features_sha256": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+        "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+        "inventory_sha256": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b"
+      }
+    },
+    {
+      "claim_id": "followup-A-C",
+      "claim": "表示边界、逐genome/clone删除影响",
+      "split": "random/genome_clonal/time",
+      "artifact": "results/audit_followup_20261108/analysis_m4/cells.csv",
+      "artifact_sha256": "8691f3083c16f627eac65c734131bbe034c67a3d30f661b9460437e86f981ce6",
+      "provenance": "results/audit_followup_20261108/analysis_m4/run_contract.json",
+      "provenance_sha256": "4314f83f9f1967738ad48d2cf5f22cfb0c643aa313fc555a9613cd814f48c524",
+      "solver": "lbfgs",
+      "seed": "42,43,44；bootstrap42",
+      "bootstrap_B": "10000",
+      "bootstrap_unit": "split group_ids；删除另按genome/MLST clone",
+      "status": "事后探索性；含全部22格/折",
+      "code_commit": "pending (base 550b691)",
+      "recorded_lineage": {
+        "input_sha256": {
+          "data/processed/audit_v3/labels_genome_drug.csv": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+          "data/processed/audit_v3/gene_inventory.csv": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+          "results/embeddings/genome_features_esmc600m.npz": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+          "results/embeddings/esmc600m_allele.npz": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+          "data/processed/amrfinder_variants.csv": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce",
+          "data/processed/genome_clones.csv": "27d698169b996fe9388e4dc92ad852232905eecec458125925dcee4936d46d10",
+          "docs/audit_followup_2026-11-08.md": "240906045231d7d10f7910f2ebb68587916f22c1a86315552dfcbd6306b10c05",
+          "scripts/16_kmer_baseline.py": "8f025bffeabeb1aa7c0d6616d88326c07145614e9f5980f303902b82353c5a7d",
+          "scripts/20_embed_baseline.py": "495a67a51fd8832d000e2af986fdee8a808f6bccf147f549eb0edea848a12ac9",
+          "scripts/embed_02_genome_pool.py": "8c786404c8a788e128c81b518e82dc7d93c67693b447b84c0d7cc3da1a76ba1f",
+          "scripts/17b_embed_alleles.py": "6e7b958865d176ab7526d4ba072d16a27de283f9be09c0892b6af715c25d10cc",
+          "scripts/15_make_splits.py": "b1ae2709adb4b4dc004bef3260de3f97b71ce30ffa23d7906adb997dcb02a84f",
+          "scripts/amr_contract.py": "dccfd84ec49daca1e054f9d34ea9061b7dcb28ce7c8049c7854f89cae14047a0",
+          "experiments/representation_followup.py": "5175c0784cda6cab38130c37e18b061b30162d719621a41051326a9829f9b871",
+          "data/processed/splits/random.npz": "58ff9761191af4e96b05fe59eafdf744da147a71feb8e8f07dcc68826a5188fe",
+          "data/processed/splits/random.json": "1aecb0090e7147d541d4e43414bc0e3dd715cded2236531904f211c251bda831",
+          "data/processed/splits/genome_clonal.npz": "dff91080d7cf5051004e4fd8ea941fb86baf7b5cfaebb3c116ed66c709bf1423",
+          "data/processed/splits/genome_clonal.json": "8655a71e55da13cc8331b49333b38864e04f06161369c5ce6cd63b3b77369461",
+          "data/processed/splits/time.npz": "7fa9c207d5cb7129497c53490b48f94716de172999f3fdfc1e5066ebc6083673",
+          "data/processed/splits/time.json": "46b9d9fb0b78ace39c7698c0ba64dc756bcdb1f2ffa038c80c5ddbe219626292"
+        },
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "mapping_seeds": [
+          2026110800,
+          2026110801,
+          2026110802,
+          2026110803,
+          2026110804,
+          2026110805,
+          2026110806,
+          2026110807,
+          2026110808,
+          2026110809,
+          2026110810,
+          2026110811,
+          2026110812,
+          2026110813,
+          2026110814,
+          2026110815,
+          2026110816,
+          2026110817,
+          2026110818,
+          2026110819
+        ],
+        "n_boot": 10000,
+        "splits": [
+          "random",
+          "genome_clonal",
+          "time"
+        ]
+      }
+    },
+    {
+      "claim_id": "followup-family",
+      "claim": "family/年代匹配表示边界和删除",
+      "split": "family/family_era_matched",
+      "artifact": "results/audit_followup_20261108/analysis_m4_family/cells.csv",
+      "artifact_sha256": "3e3eff8fe3298f9aa2eb436a97fba51e2bbcbc71c26e2e409351078eed70b0e8",
+      "provenance": "results/audit_followup_20261108/analysis_m4_family/run_contract.json",
+      "provenance_sha256": "e3fb8b516423b902322f7df70bab6b7724e2695e462362a5e5560ede7127795a",
+      "solver": "lbfgs",
+      "seed": "42,43,44；bootstrap42",
+      "bootstrap_B": "10000",
+      "bootstrap_unit": "genome_id；删除另按MLST clone",
+      "status": "15个可评估格；小样本显式披露",
+      "code_commit": "pending (base 550b691)",
+      "recorded_lineage": {
+        "input_sha256": {
+          "data/processed/audit_v3/labels_genome_drug.csv": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+          "data/processed/audit_v3/gene_inventory.csv": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+          "results/embeddings/genome_features_esmc600m.npz": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+          "results/embeddings/esmc600m_allele.npz": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+          "data/processed/amrfinder_variants.csv": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce",
+          "data/processed/genome_clones.csv": "27d698169b996fe9388e4dc92ad852232905eecec458125925dcee4936d46d10",
+          "docs/audit_followup_2026-11-08.md": "240906045231d7d10f7910f2ebb68587916f22c1a86315552dfcbd6306b10c05",
+          "scripts/16_kmer_baseline.py": "8f025bffeabeb1aa7c0d6616d88326c07145614e9f5980f303902b82353c5a7d",
+          "scripts/20_embed_baseline.py": "495a67a51fd8832d000e2af986fdee8a808f6bccf147f549eb0edea848a12ac9",
+          "scripts/embed_02_genome_pool.py": "8c786404c8a788e128c81b518e82dc7d93c67693b447b84c0d7cc3da1a76ba1f",
+          "scripts/17b_embed_alleles.py": "6e7b958865d176ab7526d4ba072d16a27de283f9be09c0892b6af715c25d10cc",
+          "scripts/15_make_splits.py": "b1ae2709adb4b4dc004bef3260de3f97b71ce30ffa23d7906adb997dcb02a84f",
+          "scripts/amr_contract.py": "dccfd84ec49daca1e054f9d34ea9061b7dcb28ce7c8049c7854f89cae14047a0",
+          "experiments/representation_followup.py": "5175c0784cda6cab38130c37e18b061b30162d719621a41051326a9829f9b871",
+          "data/processed/splits/family.npz": "8dc1dee21c2e68a5d76f796c012ae33838dc9baf3e05933cea9a00e0b44303ac",
+          "data/processed/splits/family.json": "834c49602dbf64a72218ada340ba97ff393dbb685f1760afe775110d648864e8",
+          "data/processed/splits_era_matched/family_era_matched.npz": "927b21114a16951a7653d9e92a0408c9e119cf15752ea9d67abaab7e57efa139",
+          "data/processed/splits_era_matched/family_era_matched.json": "d6af66c2a20fe149b417dbcf0f8e21c7a7c26b9b038dc779adf8fbbc0ea73a8a"
+        },
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "mapping_seeds": [
+          2026110800,
+          2026110801,
+          2026110802,
+          2026110803,
+          2026110804,
+          2026110805,
+          2026110806,
+          2026110807,
+          2026110808,
+          2026110809,
+          2026110810,
+          2026110811,
+          2026110812,
+          2026110813,
+          2026110814,
+          2026110815,
+          2026110816,
+          2026110817,
+          2026110818,
+          2026110819
+        ],
+        "n_boot": 10000,
+        "splits": [
+          "family",
+          "family_era_matched"
+        ]
+      }
+    },
+    {
+      "claim_id": "followup-B",
+      "claim": "两类映射负对照",
+      "split": "family/family_era_matched",
+      "artifact": "results/audit_followup_20261108/analysis_m4_family/controls.csv",
+      "artifact_sha256": "3f9101ff8ea6131f189b0769488b86aae323b9b3ff3819521bb94961bd8c8f2f",
+      "provenance": "results/audit_followup_20261108/analysis_m4_family/run_contract.json",
+      "provenance_sha256": "e3fb8b516423b902322f7df70bab6b7724e2695e462362a5e5560ede7127795a",
+      "solver": "lbfgs",
+      "seed": "训练42,43,44；映射2026110800..819；bootstrap42",
+      "bootstrap_B": "10000/map",
+      "bootstrap_unit": "genome_id；20映射非20独立队列",
+      "status": "600映射/1800拟合；无正式随机化p值",
+      "code_commit": "pending (base 550b691)",
+      "recorded_lineage": {
+        "input_sha256": {
+          "data/processed/audit_v3/labels_genome_drug.csv": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+          "data/processed/audit_v3/gene_inventory.csv": "0b8a4f4b9a09735cc2b5373e56d5d5fb45a4821734e622404d54167df5cdec3b",
+          "results/embeddings/genome_features_esmc600m.npz": "83d7d9c21e05f5ff15aaded64465840798422945e7d3a2d82000da9d2aa77735",
+          "results/embeddings/esmc600m_allele.npz": "d1d95971357ca82812958ae177709e2e66b2a46e0b8625a275c0f1987dfe9e7e",
+          "data/processed/amrfinder_variants.csv": "9b41d28d7944f48959a3dfab3e8d3754629b45d31536cca8808f94427facf3ce",
+          "data/processed/genome_clones.csv": "27d698169b996fe9388e4dc92ad852232905eecec458125925dcee4936d46d10",
+          "docs/audit_followup_2026-11-08.md": "240906045231d7d10f7910f2ebb68587916f22c1a86315552dfcbd6306b10c05",
+          "scripts/16_kmer_baseline.py": "8f025bffeabeb1aa7c0d6616d88326c07145614e9f5980f303902b82353c5a7d",
+          "scripts/20_embed_baseline.py": "495a67a51fd8832d000e2af986fdee8a808f6bccf147f549eb0edea848a12ac9",
+          "scripts/embed_02_genome_pool.py": "8c786404c8a788e128c81b518e82dc7d93c67693b447b84c0d7cc3da1a76ba1f",
+          "scripts/17b_embed_alleles.py": "6e7b958865d176ab7526d4ba072d16a27de283f9be09c0892b6af715c25d10cc",
+          "scripts/15_make_splits.py": "b1ae2709adb4b4dc004bef3260de3f97b71ce30ffa23d7906adb997dcb02a84f",
+          "scripts/amr_contract.py": "dccfd84ec49daca1e054f9d34ea9061b7dcb28ce7c8049c7854f89cae14047a0",
+          "experiments/representation_followup.py": "5175c0784cda6cab38130c37e18b061b30162d719621a41051326a9829f9b871",
+          "data/processed/splits/family.npz": "8dc1dee21c2e68a5d76f796c012ae33838dc9baf3e05933cea9a00e0b44303ac",
+          "data/processed/splits/family.json": "834c49602dbf64a72218ada340ba97ff393dbb685f1760afe775110d648864e8",
+          "data/processed/splits_era_matched/family_era_matched.npz": "927b21114a16951a7653d9e92a0408c9e119cf15752ea9d67abaab7e57efa139",
+          "data/processed/splits_era_matched/family_era_matched.json": "d6af66c2a20fe149b417dbcf0f8e21c7a7c26b9b038dc779adf8fbbc0ea73a8a"
+        },
+        "seeds": [
+          42,
+          43,
+          44
+        ],
+        "mapping_seeds": [
+          2026110800,
+          2026110801,
+          2026110802,
+          2026110803,
+          2026110804,
+          2026110805,
+          2026110806,
+          2026110807,
+          2026110808,
+          2026110809,
+          2026110810,
+          2026110811,
+          2026110812,
+          2026110813,
+          2026110814,
+          2026110815,
+          2026110816,
+          2026110817,
+          2026110818,
+          2026110819
+        ],
+        "n_boot": 10000,
+        "splits": [
+          "family",
+          "family_era_matched"
+        ]
+      }
+    }
+  ]
+}

@@ -10,6 +10,34 @@
 > 决策门结论必落本文件；frozen splits 复现校验失败即 abort，也记录在案；
 > 阴性结果照常入日志（人设就是诚实基准）。
 
+
+
+## 2026-11-08 · 审核版本归档准备、摘要/结论/对外叙述统一、外部队列可行性核查（m4air）
+
+- **问题**：将本轮部署修复/补充实验固定为可审阅版本，避免英文摘要、结论和对外介绍仍与勘误冲突；核实独立验证是否已有可接入数据。此前执行协议及历史结果保持原样。
+- **方法**：逐段复核README、双语摘要/结论、方法、图表说明、interview和known_issues；修正残留“杜绝同源泄漏”“监督增量不存在”“安全使用”“0回退”及旧H3/C4说法。G4 random0/39与family两格superior同时披露；S181T图说明改为计算证据，非独立验证。新建外部数据可行性文档；仅下载公开ENA accession/物种/公开日期元数据，无逐株AST或序列下载、无模型效果评估。
+- **headline**：统计训练seed mean±std/paired CI=N/A（文档与来源审计，不产生新效应量）。已接触genome并集22,866（含原始候选记录，不只13,502监督标签genome）；PRJEB39943为3434 unique samples（Ec530/Kp2904），PRJEB51224为87（Ec17/Kp67/其他3），PRJEB10018为2691（Ec370/Kp2253/其他68；2699 runs）。这些是元数据计数，不是无重叠AST样本量。三个项目均未通过独立性验收：旧文件缺完整BioSample映射，BV-BRC在线补查HTTP403，尚未序列核查。不得将“换数据门户”或新论文发布日期当独立/前瞻证明。
+- **产物**：docs/external_validation_feasibility_2026-11-08.md；results/external_validation_feasibility_20261108/（ENA原始TSV、URL/SHA、下载脚本、历史暴露名单）；docs/audit_release_2026-11-08.md说明归档与验收边界。本地源码commit与证据归档分开；Git只收本轮源码/文档，14个此前修改的bundle manifest不纳入本轮提交。归档完成的commit与SHA写入release_manifest，不伪造自指commit。
+- **边界**：本轮是本人复核，未声称Kimi或另一审稿人已签署；未联系第三方、未向GitHub推送或发布私有工件。独立验证接入设计尚未冻结为确认性方案，先补身份映射及样本量/工件契约。
+- **commit**：本条写入时 `pending (base 550b691)`；最终版本见本地release_manifest。
+- **产出机器署名**：m4air。
+
+
+## 2026-11-08 · 审核勘误 + 部署边界修复 + 三项事后分析收口（m4air）
+
+- **问题**：部署 overlay 来源/覆盖、缺嵌入拒判、无调用输入对账；理论叙述是否把有限实验夸大为普遍不可约或独立验证。此前历史条目保留，本条为现行勘误。
+- **勘误**：V=1 与 AUROC=0.5 改为单向蕴含（仅依赖该嵌入的确定性模型、双类测试集）；A4.1 是利用 A3→A4→A4.1 已揭盲测试反馈的探索性原型，7/10 为开发后描述，缺少独立确认数据，零显著回退不等于非劣效；ANI99 grouped 是相关性敏感性分析，不是同源隔离；G3b 是 positive-vs-unlabelled-background。现行标签冲突 drop、random 按 genome、A4.1 novelty/zs-veto 真实定义已对齐。C4 full 六模型 leading canonical 为0.739（旧m4 0.726），高于embed0 0.638；protocol子集0.609不构成普遍不可约，逐格CI全含0限定leading三格。H3 新 win4070_stat canonical 已按 11-08 事后统计容差验收；旧 m4/lbfgs 读数不可混用，该验收不是正式等效性检验。
+- **方法（工程）**：overlay 必须绑定完全相同的模型/revision/层/池化/归一化契约并拒非有限值/不同向量覆盖；legacy 固定缓存可用，但缺真实契约不能接 overlay。缺嵌入而走 embedding 时 STRUCTURAL_GAP、risk_score=NaN；新增 prediction_usable 和完整 genome manifest 对账。两套历史 bundle 固定输入重放，不重训、不改历史签名。有效 presence 路由保留；DEFAULT_NO_OOF 原分数仅诊断。
+- **headline（工程）**：每 bundle 392 genome、12,936 summary、21,168 trace；旧/新读方逐 seed 路由完全一致，max score diff=2.220446049250313e-16≤预定1e-12，36 个可评估诊断 AUROC 差0。3-seed mean±std/CI=N/A（固定预测对账）。CI 环境739 passed/8 skipped/1 deselected，全量依赖环境744 passed/3 skipped/1 deselected；ruff PASS。14 个原有未提交 manifest 摘要保持不变。
+- **方法（补充分析）**：先固定 docs/audit_followup_2026-11-08.md（协议SHA256 `240906045231d7d10f7910f2ebb68587916f22c1a86315552dfcbd6306b10c05`），不声称预注册/独立确认。logreg/lbfgs，seeds42/43/44，B=10000、bootstrap seed42，按 frozen split group_ids；四原折及 family_era_matched 共110格，72可评估、25单类测试、13训练不可评估。原22,601 genome缓存重池化逐元素一致。A：固定 presence 等价类的测试标签经验 oracle + embedding 组内 concordance；B：family/年代匹配全部15可评估格，家族内向量置换与随机等位身份向量各20映射、每映射3seed（600映射/1800拟合）；C：固定预测逐 genome/MLST clone 删除，不重训，单类删除单列。
+- **headline（科学）**：family E. coli/pip-tazo presence **0.1450±0.0000** → embedding **0.9592±0.0000**，Δ **+0.8142 [0.6362,0.9733]**，test **2R/300S**，有效bootstrap8677/10000；年代匹配 **0.0867±0.0000 → 0.6308±0.0000**，Δ **+0.5442 [0.1694,0.9033]**。这两格 presence 经验 oracle 均为1、混合R/S等价组0，不能归因为固定 presence 表示必然缺失区分信息。原 family/pip-tazo 胜过18/20家族置换、20/20随机身份；年代匹配只11/20、13/20（映射分布描述，不是随机化p值）。family ertapenem Δ+0.4829 [0.3649,0.5972]，但train仅1R/test仅2R，删去承载两个R的clone变单类不可评估。72格中10格存在逐genome删除翻号、14格存在逐clone翻号、8格存在逐genome删除后单类。完整阴性和小样本结果见报告，不设新门判。
+- **对账边界**：与历史canonical单臂比，72格presence AUC一致；family/era/time embedding一致，random/clone中20格有数值差，max0.0011068；72格ΔCI正/负/跨零类别无变。不调参追平、不替换旧表；本次不唯一归因跨机差异。种子std近0来自确定性拟合，不代表数据不确定性为0。
+- **产物**：docs/audit_results_2026-11-08.md；docs/claim_artifact_index_2026-11-08.{md,json}；results/audit_followup_20261108/{analysis_m4,analysis_m4_family,replay_final,validation,all_cells.csv,split_summary.csv,baseline_comparison.csv}。两个analysis manifest共297+724成员校验通过；完整代码/输入/协议摘要在run_contract。results不入库，旧工件不覆盖；原历史LOG不重写。
+- **结论与停止**：保留条件性正向数字，收窄普遍不可约/部署有效/独立验证主张。本轮全部已完成；真正提升确认性证据需冻结方法后获取未揭盲新队列，不能用同数据追加扫描替代。M3私有包复制被自动审批拒绝后未传输，改本机完成；未用4070。
+- **commit**：`pending (base 550b691)`；未 git commit/push。
+- **产出机器署名**：m4air（修复、测试、全部补充分析、文档）。
+
+
 ## 2026-11-08 · 老 router bundle `vocab.npz` dtype 改造（object → str）：48/48 转换（42 canonical + 6 of-record）+ 8 个 manifest 重签，`allow_pickle=False` 读取方全通（m4air）
 
 - **问题**：A+B+C 修复（`926c117`）把写入方 `scripts/36_rescue_router_predict.py:640` 改 `dtype=str`、读取方改 `allow_pickle=False`，但老 bundle 的 `cells/*/vocab.npz` 仍是 object dtype——读方 `RouterBundle._cell` 在成员访问处抛 `ValueError`（`Object arrays cannot be loaded when allow_pickle=False`）→ `SystemExit` 提示重生成：7 个 canonical bundle 共 42 格 + of-record 的 `models/rescue_router_early_warning` 6 格（合计 48 格）全部无法加载。本轮只做**格式转换**：字符串内容逐字不变，只改 dtype，让 fail-closed 读方重新可用。

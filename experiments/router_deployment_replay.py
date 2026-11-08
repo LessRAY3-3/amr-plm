@@ -1064,9 +1064,10 @@ def build_report(ctx, metrics, hits, by_year, agg, checks, match, a41, info,
         "预警器给的是**排序 + 决策档**，不是校准过的概率：跨臂、跨格的绝对分数不可直接比较。",
         "4. **单家族、单方向**：early_warning 只检验了「CTX-M 取代 TEM/SHV」这一次转移，"
         "不能外推成「任何新家族都会被救援」。",
-        "5. **嵌入缺失会让工件失效一半**。本回放 test 侧嵌入全覆盖；真实部署里新基因组"
-        "常常不在缓存内 → 必须补提取（`--genome-embeddings` npz overlay）或用 "
-        "`--strict-embeddings` 拒答。零填充还走嵌入臂的分数没有意义。",
+        "5. **缺嵌入时按所选臂拒判**。本回放 test 侧嵌入全覆盖；新 genome 缺嵌入而"
+        "选中 embedding 时输出 STRUCTURAL_GAP、risk_score=NaN、prediction_usable=False。"
+        "overlay 须有与固定缓存一致的来源契约；旧缓存缺该契约时须重建缓存/bundle，"
+        "不能仅凭维度一致接入。有效 presence 路由仍可出分。",
         "6. **多数药格无 AST 记录**：工件按物种把所有药格都跑了一遍（预警本就该覆盖未测药），"
         "这些行没有事后真值，命中率只在有真值的行上算。",
         "",
@@ -1105,6 +1106,8 @@ USAGE_TEXT = """# 新耐药基因预警器（A4.1 路由工件）使用指南
 方法 of record：A4.1「zs 否决路由」（`scripts/fusion_08_zs_veto_routing.py`；
 canonical 判据读数见 `results/rf_canonical_v20261102/RECONCILE_REPORT.md` §5：
 fail-closed family 救援保持 7/10、CI 口径 10/10、random/time 显著回退 0）。
+这些是已揭盲开发数据上的描述性结果；A4.1 是探索性原型，缺少独立确认数据，
+零显著回退不构成非劣效证明。
 工件封装：`scripts/36_rescue_router_predict.py`；部署回放：
 `experiments/router_deployment_replay.py` → 输出目录由 `--out-dir` 指定
 （canonical 线：`results/router_deployment_canonical/`；旧 lbfgs 树：`results/router_deployment/`）。
@@ -1117,9 +1120,9 @@ fail-closed family 救援保持 7/10、CI 口径 10/10、random/time 显著回�
 * `IN_DISTRIBUTION` — 走 presence（基因存在性/k-mer）臂：这类内容模型见过；
 * `NOVEL_DETECTED` — 走嵌入臂（ESMC-600m 基因组表征），必要时叠加零样本(zs)修正。
   **救援就发生在这里**：presence 对新家族通常塌到 ~0.5 甚至反向，嵌入臂仍保留信号；
-* `STRUCTURAL_GAP` — 该格存在少数类结构缺口（`UNAVAILABLE_CLASS_COUNTS` /
-  `ROUTE_FAILED` / `DEFAULT_NO_OOF`）。分数照给（fail-closed 默认路由），
-  但**不可信**，必须逐条披露、不得进决策。
+* `STRUCTURAL_GAP` — 结构缺口、缺少所需嵌入或无可用输入特征。
+  历史 `DEFAULT_NO_OOF` 分数保留作诊断；缺嵌入/无特征拒判的 risk_score 为 NaN。
+  下游必须检查 `prediction_usable`，不得把拒判记录用于决策。
 
 ## 适用于什么域
 
@@ -1138,12 +1141,17 @@ early_warning 的 392 个 test 基因组 100% 命中新颖门，路由却把 pre
 
 1. **时间型漂移**：家族/基因内容不变、只有表型分布随年代漂移（time split）时，
    novelty 门恒为 0，路由 = presence。canonical 结论是 random/time 上路由的价值
-   仅在于「不掉点」（Δ(route−presence) 中位 +0.000、显著回退 0 格），**不是**增益。
+   在开发数据上未观察到显著回退（Δ(route−presence) 中位 +0.000），
+   这不证明新数据上的非劣效或增益。
 2. **少数类结构缺口格**：canonical family 6 格、time 3 格；本回放里
    `E. coli / meropenem`（train 只有 1 个 R 且独立成组）三模型全为 `DEFAULT_NO_OOF`。
-3. **零填充嵌入**：查询基因组不在嵌入缓存内时，嵌入臂分数无定义。默认给
-   `embedding_missing=True` 旗标（零填充仍会出分）；`--strict-embeddings` 直接 raise。
-   先补提取嵌入（`--genome-embeddings` 传 npz overlay），否则按不可评处理。
+3. **缺嵌入**：查询基因组缺嵌入且选中嵌入臂时，输出 STRUCTURAL_GAP、
+   risk_score=NaN、prediction_usable=False；原计算值仅在 diagnostic_risk_score
+   留作诊断。`--strict-embeddings` 直接 raise；有效 presence 路由仍可出分。
+   `--genome-embeddings` 的 overlay 必须与 bundle 固定缓存具有完全一致的
+   embedding_contract（模型、revision、层、两级池化、归一化），禁止覆盖不同向量。
+   旧缓存没有该契约时只能用于原固定输入，须以真实来源重建缓存/bundle 后才能接 overlay。
+   `--genome-manifest` CSV（genome_id,species）可登记无调用基因组，保证拒判也有输出。
 4. 非 β-内酰胺酶表型、非本 label 体系（CLSI/EUCAST 折点版本）不做外推。
 5. **跨臂、跨格的绝对分数不可比**：路由分来自不同分类器（presence / 嵌入 / 嵌入+zs），
    概率标度各不相同（logreg 的嵌入臂在 `E. coli / cefotaxime` 上整体远低于 0.5）。

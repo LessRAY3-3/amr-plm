@@ -27,8 +27,8 @@ fit -> bundle -> predict pipeline for "new resistance gene early warning":
       regime), STRUCTURAL_GAP (cell status UNAVAILABLE_CLASS_COUNTS /
       ROUTE_FAILED / DEFAULT_NO_OOF: the minority-class structural holes the
       canonical table discloses; those scores are not trustworthy).
-      ``embedding_missing`` is flagged separately (zero-filled query genome:
-      the embedding-arm score is undefined, never silently trusted).
+      Missing embeddings on an embedding-routed query force STRUCTURAL_GAP
+      and risk_score=NaN; arm scores remain diagnostic only.
 * ``--self-check`` exercises the pure logic (tier rule, FASTA resolution, zs
   stat lookups, calls parsing, a synthetic fit->learn round trip including the
   DEFAULT_NO_OOF structural gap) via subprocess — no repository artifact read.
@@ -267,12 +267,37 @@ def parse_calls_frame(df: pd.DataFrame, default_species: str = "") -> pd.DataFra
 
 
 def calls_to_records(frame: pd.DataFrame) -> dict[str, dict]:
-    records: dict[str, dict] = {}
+    records: dict[str, dict] = {str(g): {} for g in frame.genome_id.unique()}
     for r in frame.itertuples():
         if not r.feature_eligible:
             continue
         records.setdefault(str(r.genome_id), {})[str(r.feature_key)] = 1.0
     return records
+
+
+def merge_embedding_overlay(lookup: dict, base_prov: dict,
+                            overlay: dict, overlay_prov: dict) -> dict:
+    """Require explicit matching representation semantics; never infer legacy metadata."""
+    required = {"model", "revision", "layer", "residue_pooling",
+                "genome_pooling", "normalization"}
+    base = base_prov.get("embedding_contract")
+    extra = overlay_prov.get("embedding_contract")
+    for contract in (base, extra):
+        if not isinstance(contract, dict) or contract.get("schema_version") != 1:
+            raise ValueError("overlay requires verified embedding_contract schema_version=1; "
+                             "legacy caches remain usable without overlays")
+        if any(not isinstance(contract.get(k), str) or
+               contract[k].strip().lower() in ("", "unknown", "unverified") for k in required):
+            raise ValueError("embedding_contract missing verified representation metadata")
+    if base != extra or base_prov.get("dim") != overlay_prov.get("dim"):
+        raise ValueError("overlay representation contract/dimension mismatch")
+    dim = base_prov["dim"]
+    for g, value in overlay.items():
+        if np.asarray(value).shape != (dim,) or not np.isfinite(value).all():
+            raise ValueError(f"invalid overlay vector for {g}")
+        if g in lookup and not np.array_equal(lookup[g], value):
+            raise ValueError(f"overlay would overwrite pinned genome {g}")
+    return {**lookup, **overlay}
 
 
 def read_fasta_calls(path: Path) -> dict[str, dict]:
@@ -675,6 +700,7 @@ def fit_bundle(labels_path: Path, split: str, splits_dir: Path,
         "features_sha256": sha256_file(features_path),
         "features_cache_labels_sha256": feat_prov.get("labels_sha256", ""),
         "features_dim": int(feat_prov.get("dim", 0)),
+        "embedding_contract": feat_prov.get("embedding_contract"),
         "zs_scores": str(zs_scores_path),
         "zs_scores_sha256": sha256_file(zs_scores_path),
         "family_columns": family_columns,
@@ -747,9 +773,12 @@ class RouterBundle:
             raise SystemExit("embedding cache labels_sha256 drifted from bundle")
         if extra_embeddings is not None:
             ov, ov_prov = self.d["m20"].load_feature_lookup(Path(extra_embeddings))
-            if int(ov_prov.get("dim", 0)) != int(self.meta["features_dim"]):
-                raise SystemExit("overlay embedding dim mismatch")
-            lookup.update(ov)
+            pinned_contract = self.meta.get("embedding_contract")
+            if pinned_contract != prov.get("embedding_contract"):
+                raise ValueError("bundle embedding contract differs from pinned cache")
+            lookup = merge_embedding_overlay(lookup, prov, ov, ov_prov)
+        self.overlay_sha256 = (sha256_file(Path(extra_embeddings))
+                               if extra_embeddings is not None else None)
         self.lookup = lookup
         scores = pd.read_csv(self.dir / "zs_score_snapshot.csv", dtype={"allele": str},
                              float_precision="round_trip")
@@ -804,7 +833,8 @@ class RouterBundle:
             cell["families"])
 
     def predict(self, calls: pd.DataFrame, models=None, species: str = "",
-                strict_embeddings=False) -> tuple[pd.DataFrame, pd.DataFrame]:
+                strict_embeddings=False,
+                genome_manifest: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
         """Route every (genome, cell-of-its-species, model).
 
         Returns (summary_rows, per_seed_trace_rows); see module docstring.
@@ -816,15 +846,49 @@ class RouterBundle:
                 self.family_columns.setdefault(r.feature_key, r.family)
         records = calls_to_records(frame)
         models = tuple(models) if models else tuple(self.meta["models"])
+        if not models or len(set(models)) != len(models) or set(models) - set(self.meta["models"]):
+            raise ValueError("requested models must be distinct fitted bundle models")
+        identity = frame[["genome_id", "species"]].copy()
+        if genome_manifest is not None:
+            if not {"genome_id", "species"} <= set(genome_manifest):
+                raise ValueError("genome manifest requires genome_id and species")
+            manifest = genome_manifest[["genome_id", "species"]].fillna("").astype(str)
+            if manifest.genome_id.duplicated().any():
+                raise ValueError("duplicate genome_id in genome manifest")
+            if set(frame.genome_id) - set(manifest.genome_id):
+                raise ValueError("calls contain genomes absent from explicit manifest")
+            identity = pd.concat([identity, manifest], ignore_index=True)
+            for g in manifest.genome_id:
+                records.setdefault(g, {})
+        if identity.genome_id.isin(("", "nan", "None")).any():
+            raise ValueError("missing genome identity")
+        if identity.groupby("genome_id").species.nunique().gt(1).any():
+            raise ValueError("inconsistent species for genome_id")
         genomes = sorted(records)
         if not genomes:
-            raise SystemExit("no feature-eligible calls to predict")
-        species_of = {g: str(frame.loc[frame.genome_id == g, "species"].iloc[0])
-                      for g in genomes}
+            raise SystemExit("no input genomes to predict")
+        species_of = identity.drop_duplicates("genome_id").set_index("genome_id").species.to_dict()
         summary_rows, trace_rows = [], []
+
+        def reject(g, drug, model, reason):
+            summary_rows.append({"genome_id": g, "species": species_of[g], "drug": drug,
+                                 "model": model, "cell_status": reason,
+                                 "risk_score": float("nan"), "confidence_tier": TIER_GAP,
+                                 "gap_reason": reason, "embedding_missing": g not in self.lookup})
+
+        known_species = {split_cell_key(k)[0] for k in self.cells}
+        for g in genomes:
+            if species_of[g] not in known_species:
+                for model in models:
+                    reject(g, "", model, "UNKNOWN_SPECIES")
         for key in sorted(self.cells):
             sp_name, drug = split_cell_key(key)
             gids = [g for g in genomes if species_of[g] == sp_name]
+            for g in gids:
+                if not records[g]:
+                    for model in models:
+                        reject(g, drug, model, "NO_ELIGIBLE_FEATURES")
+            gids = [g for g in gids if records[g]]
             if not gids:
                 continue
             cell_meta = self.cells[key]
@@ -942,6 +1006,7 @@ class RouterBundle:
                     tier, gap = confidence_tier(cell_status, arms, float(nov[i]))
                     embed_routed = sum(1 for a in arms if a.startswith("embedding"))
                     if miss[i] and embed_routed:
+                        tier = TIER_GAP
                         gap = (gap + ";EMBEDDING_MISSING") if gap \
                             else "EMBEDDING_MISSING"
                         if strict_embeddings:
@@ -951,7 +1016,9 @@ class RouterBundle:
                     summary_rows.append({
                         "genome_id": g, "species": sp_name, "drug": drug,
                         "model": model, "cell_status": cell_status,
-                        "risk_score": float(np.mean(routed)) if routed else float("nan"),
+                        "risk_score": (float(np.mean(routed)) if routed and
+                                       not (miss[i] and embed_routed) else float("nan")),
+                        "diagnostic_risk_score": float(np.mean(routed)) if routed else float("nan"),
                         "presence_score": float(np.mean(ps)) if ps else float("nan"),
                         "embedding_score": float(np.mean(es)) if es else float("nan"),
                         "embedding_zs_score": float(np.mean(zs_)) if zs_ else float("nan"),
@@ -980,12 +1047,97 @@ class RouterBundle:
                             "presence_margin": info["presence_margin"],
                             "secondary_source": info["secondary_source"],
                             "status": info["status"]})
-        return pd.DataFrame(summary_rows), pd.DataFrame(trace_rows)
+        summary = pd.DataFrame(summary_rows)
+        expected = {(g, species_of[g], drug, model)
+                    for g in genomes
+                    for drug in ([split_cell_key(k)[1] for k in self.cells
+                                  if split_cell_key(k)[0] == species_of[g]]
+                                 if species_of[g] in known_species else [""])
+                    for model in models}
+        key_cols = ["genome_id", "species", "drug", "model"]
+        actual = set(summary[key_cols].itertuples(index=False, name=None))
+        if actual != expected or summary.duplicated(key_cols).any():
+            raise RuntimeError("prediction coverage reconciliation failed")
+        summary["prediction_usable"] = (summary.confidence_tier.ne(TIER_GAP)
+                                         & np.isfinite(summary.risk_score))
+        return summary, pd.DataFrame(trace_rows)
 
 
 # ---------------------------------------------------------------------------
 # Self-check (synthetic only; no repository artifact is read)
 # ---------------------------------------------------------------------------
+
+
+def boundary_self_check():
+    """Exercise actual prediction branches, including mixed eligible/rejected batches."""
+    from types import SimpleNamespace
+    import tempfile
+
+    contract = {"schema_version": 1, "model": "synthetic", "revision": "sha:test",
+                "layer": "last", "residue_pooling": "mean", "genome_pooling": "mean_unique",
+                "normalization": "none"}
+    prov = {"embedding_contract": contract, "dim": 2}
+    base = {"g": np.ones(2)}
+    assert len(merge_embedding_overlay(base, prov, {"g": np.ones(2), "n": np.zeros(2)}, prov)) == 2
+    for overlay, meta in (({"g": np.zeros(2)}, prov), ({"n": np.array([np.nan, 0])}, prov),
+                          ({"n": np.zeros(2)}, {}),
+                          ({"n": np.zeros(2)}, {**prov, "embedding_contract": {**contract, "layer": "1"}})):
+        try:
+            merge_embedding_overlay(base, prov, overlay, meta)
+            raise AssertionError("invalid overlay accepted")
+        except ValueError:
+            pass
+    d = deps()
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td) / "invalid.npz"
+        np.savez(p, genome_ids=np.array(["g"]), features=np.array([[np.inf, 0.]]))
+        try:
+            d["m20"].load_feature_lookup(p)
+            raise AssertionError("non-finite cache accepted")
+        except ValueError:
+            pass
+    b = RouterBundle.__new__(RouterBundle)
+    b.d = d
+    b.meta = {"models": ["logreg"], "d2_defaults": {"thr_mut": .85, "thr_pm": .35, "thr_delta": 0.}}
+    b.lookup = {"reference": np.ones(2, dtype=np.float32)}
+    b.dllr_map, b.n_mut_map, b.family_columns, b.split_vocab = {}, {}, {}, set()
+    key = cell_key("E", "drug")
+    b.cells = {key: {"status": "OK", "model_status": {"logreg": "OK"}}}
+    b.params = pd.DataFrame([{"species": "E", "drug": "drug", "model": "logreg",
+                             "status": "OK", "seed": seed, "t": 0., "zs_vetoed": True}
+                            for seed in DEFAULT_SEEDS])
+    b._cell = lambda key: {"vectorizer": SimpleNamespace(transform=lambda rows: np.ones((len(rows), 1))),
+                           "emb_mean": np.ones(2)}
+    b.novelty = lambda *args: {"novel_family_frac": 1., "n_oov": 1., "frac_oov": 1.}
+    b._clf = lambda *args: SimpleNamespace(predict_proba=lambda x: np.tile([.2, .8], (x.shape[0], 1)))
+    calls = pd.DataFrame({"genome_id": ["new", "filtered", "unknown"],
+                          "gene_symbol": ["blaTEM-1"] * 3,
+                          "species": ["E", "E", "X"], "feature_eligible": [True, False, True]})
+    manifest = pd.DataFrame({"genome_id": ["new", "filtered", "unknown", "no_calls"],
+                             "species": ["E", "E", "X", "E"]})
+    summary, _ = b.predict(calls, genome_manifest=manifest)
+    assert len(summary) == 4 and not summary.prediction_usable.any()
+    row = summary.set_index("genome_id").loc["new"]
+    assert row.confidence_tier == TIER_GAP and np.isnan(row.risk_score)
+    assert row.gap_reason == "EMBEDDING_MISSING" and np.isclose(row.diagnostic_risk_score, .8)
+    assert set(summary.gap_reason) == {"EMBEDDING_MISSING", "NO_ELIGIBLE_FEATURES", "UNKNOWN_SPECIES"}
+    empty_calls = pd.DataFrame(columns=["genome_id", "gene_symbol", "species"])
+    empty_result, _ = b.predict(empty_calls, genome_manifest=manifest)
+    assert len(empty_result) == 4 and not empty_result.prediction_usable.any()
+    b.params["t"] = 1.0  # missing embedding must NOT block a valid presence route
+    summary, _ = b.predict(calls.iloc[:1])
+    assert summary.prediction_usable.iloc[0] and np.isclose(summary.risk_score.iloc[0], .8)
+    b.params["t"] = 0.
+    try:
+        b.predict(calls.iloc[:1], strict_embeddings=True)
+        raise AssertionError("strict missing embedding accepted")
+    except SystemExit:
+        pass
+    try:
+        b.predict(pd.concat([calls.iloc[:1], calls.iloc[:1].assign(species="X")]))
+        raise AssertionError("conflicting species accepted")
+    except ValueError:
+        pass
 
 
 def self_check() -> int:
@@ -1054,6 +1206,8 @@ def self_check() -> int:
     assert trace.loc[0, "source"] == "header"
     assert bool(trace.loc[1, "exact"]) is False
     assert trace.loc[1, "source"] == "resolved"
+
+    boundary_self_check()
 
     # --- synthetic routing learning: novel rescue cell ---
     d = deps()
@@ -1182,7 +1336,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     pp = sub.add_parser("predict", help="route new genomes with a fitted bundle")
     pp.add_argument("--bundle-dir", type=Path, required=True)
-    src = pp.add_mutually_exclusive_group(required=True)
+    src = pp.add_mutually_exclusive_group()
     src.add_argument("--calls", type=Path, help="inventory-style call CSV/TSV")
     src.add_argument("--fasta", type=Path,
                      help="protein FASTA (one record per carried allele)")
@@ -1193,6 +1347,8 @@ def build_parser() -> argparse.ArgumentParser:
     pp.add_argument("--genome-embeddings", type=Path, default=None,
                     help="npz overlay (genome_ids/features) for genomes missing "
                          "from the pinned embedding cache")
+    pp.add_argument("--genome-manifest", type=Path,
+                    help="CSV genome_id,species including genomes without any calls")
     pp.add_argument("--models", default=None)
     pp.add_argument("--out-prefix", type=Path, default=None)
     pp.add_argument("--strict-embeddings", action="store_true")
@@ -1221,7 +1377,7 @@ def main(argv: list[str] | None = None) -> int:
             sep = args.sep or ("," if args.calls.suffix in (".csv", "") else "\t")
             calls = pd.read_csv(args.calls, sep=sep, dtype=str,
                                 keep_default_na=False)
-        else:
+        elif args.fasta:
             if not args.allele_db.is_file():
                 raise SystemExit(f"allele DB not found: {args.allele_db}")
             fasta = read_fasta_calls(args.fasta)
@@ -1230,10 +1386,17 @@ def main(argv: list[str] | None = None) -> int:
                 f"bla_protein:{s}", bundle.family_columns)
             calls, trace_fa = fasta_to_calls(fasta, allele_db, fam_of,
                                              args.species or "UNKNOWN")
+        elif args.genome_manifest:
+            calls = pd.DataFrame(columns=["genome_id", "gene_symbol", "species"])
+        else:
+            raise SystemExit("predict requires --calls, --fasta or --genome-manifest")
         models = tuple(args.models.split(",")) if args.models else None
         summary, trace = bundle.predict(calls, models=models,
                                         species=args.species,
-                                        strict_embeddings=args.strict_embeddings)
+                                        strict_embeddings=args.strict_embeddings,
+                                        genome_manifest=(pd.read_csv(args.genome_manifest, dtype=str,
+                                                                     keep_default_na=False)
+                                                         if args.genome_manifest else None))
         prefix = args.out_prefix
         if prefix is None:
             print(summary.to_csv(index=False))
@@ -1244,6 +1407,16 @@ def main(argv: list[str] | None = None) -> int:
         summary.to_csv(Path(str(prefix) + "_summary.csv"), index=False)
         trace.to_csv(Path(str(prefix) + "_trace.csv.gz"), index=False,
                      compression="gzip")
+        provenance = {"bundle_manifest_sha256": sha256_file(args.bundle_dir / "manifest.json"),
+                      "overlay_sha256": bundle.overlay_sha256,
+                      "input_sha256": sha256_file(args.calls or args.fasta or args.genome_manifest),
+                      "genome_manifest_sha256": (sha256_file(args.genome_manifest)
+                                                  if args.genome_manifest else None),
+                      "n_input_genomes": int(summary.genome_id.nunique()),
+                      "n_rows": len(summary),
+                      "n_usable_rows": int(summary.prediction_usable.sum()),
+                      "script_sha256": sha256_file(Path(__file__))}
+        Path(str(prefix) + "_provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
         if args.jsonl:
             with open(Path(str(prefix) + "_trace.jsonl"), "w") as fh:
                 for r in trace.to_dict("records"):

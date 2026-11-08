@@ -83,10 +83,14 @@ def load_feature_lookup(path: Path) -> tuple[dict[str, np.ndarray], dict]:
         features = data["features"].astype(np.float32)
         provenance = {key: str(data[key]) for key in
                       ("sha256", "variants_sha256", "labels_sha256") if key in data.files}
+        if "embedding_contract" in data.files:
+            provenance["embedding_contract"] = json.loads(str(data["embedding_contract"]))
     if features.ndim != 2 or features.shape[0] != len(gids):
         raise ValueError("feature cache genome_ids/features shape mismatch")
     if len(set(gids)) != len(gids):
         raise ValueError("duplicate genome ids in feature cache")
+    if not np.isfinite(features).all():
+        raise ValueError("non-finite values in feature cache")
     lookup = {genome: features[i] for i, genome in enumerate(gids)}
     provenance["dim"] = int(features.shape[1])
     return lookup, provenance
