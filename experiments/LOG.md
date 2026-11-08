@@ -12,6 +12,13 @@
 
 
 
+## 2026-11-09 · 用户要求M3分工：Oxford全冻结队列读段下载与校验
+
+- **方法/任务**：M3四路后台下载冻结Oxford 1563株/3126份paired Illumina FASTQ，409629803255 bytes，保留100GiB磁盘余量；逐文件bytes/发布MD5/SHA核对。源码和清单传输后逐SHA一致，nohup+caffeinate，启动PID54317，独立隔离目录。4070继续Japan，启动时65/106已组装、64技术初筛通过。
+- **headline/限制**：训练seed/均值/CI均N/A；这是公开读段接入，不计算新模型预测，不宣称独立验证。观察到读段开始实际写入；最终下载完成仍需summary验收。失败receipt保留，不默认为通过。
+- **验证/产物**：重复run身份和已核验文件漂移拒绝测试+CI卫生，两环境各9项通过；ruff通过。`docs/m3_oxford_intake_2026-11-09.md`及`results/external_followup_20261109/m3_oxford_intake_launch.json`。
+- **commit/机器**：pending (base `92aa446`)，m4air准备/测试，m3max下载。G4未因此启动或完成。
+
 ## 2026-11-09 · 编号类型修复：1350行基因连接遗漏与3行SHV重复连接
 
 - **问题/方法**：编号被pandas浮点推断后丢末尾零，字符串基因清单连接失败。先保存旧源码/原输入SHA，再仅改变genome_id读取类型；固定预测/标签不变，不混入exact/date干预。旧catalog重建与历史80行表匹配，修复生产版与独立重建一致。新目录保留全部旧/新长表，不覆盖历史。
