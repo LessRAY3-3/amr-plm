@@ -275,6 +275,9 @@ def build_catalog(per_genome: pd.DataFrame, inventory: pd.DataFrame,
                   allele_labels: pd.DataFrame,
                   labels: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     """Return (long attributed frame, summary stats)."""
+    for frame in (per_genome, inventory, labels):
+        if not frame["genome_id"].map(lambda value: isinstance(value, str) and bool(value)).all():
+            raise ValueError("genome_id must be read as nonempty strings; numeric coercion loses identity")
     inv = inventory[(inventory["call_kind"] == "bla_protein")
                     & (inventory["feature_eligible"].str.lower() == "true")]
     allele_by_genome: dict[str, list[str]] = {}
@@ -522,69 +525,20 @@ def build_report(catalog: pd.DataFrame, totals: dict,
 
     lines += [
         "",
-        "## 4. 生物学解读（描述性，与文献用词一致）",
+        "## 4. 描述性解释与读取类型修正",
         "",
-        "先分清两个统计量（避免把丰度读成功能）：",
+        "本表使用原始字符串genome_id连接；编号中的末尾零属于身份，不是数值格式。",
+        "旧数值推断会把真实基因遗漏到(no_labeled_bla)桶；旧硬编码份额及强度叙述不再使用。",
+        "各等位的份额、排名和年份只引用本次上方表格和CSV，不将历史正文数字复制到新表。",
         "",
-        "- **质量** `sum_rc_positive` / `share_positive`：臂内正救援的"
-        "等位份额——受 test 携带基因组数强烈影响；",
-        "- **强度**（两口径）：`mean_rc_all` = 该等位全部携带基因组的"
-        "平均归因贡献；正贡献子集均值 = 仅 `attributed_rc>0` 基因组的"
-        "平均（见下文各臂注）。",
+        "share_positive是臂内正归因贡献的份额，受携带数、药物和half行数影响。",
+        "mean_rc_all是全部等位归因行的均值；同一genome可跨药物/half多次出现，",
+        "不能称作每株只计一次的基因组均值，也不是独立生物学实验的效应估计。",
+        "正贡献子集的均值另受按结果筛选影响，不能据此证明功能改变导致救援。",
         "",
-        "救援落在**功能改变类谱系**的读法（克制表述）：",
-        "",
-        "1. **CTX-M 臂**：正救援质量集中在 **ESBL 类 CTX-M**"
-        "（AMRFinder 注释均为 extended-spectrum class A）。"
-        "其中 **CTX-M-27（n_mut=2，质量份额 0.43，mean_rc_all +0.34）** "
-        "与 **CTX-M-14（n_mut=1，份额 0.11；正贡献子集均值约 +0.65，"
-        "全体均值为负）** 对家族 WT（CTX-M-9）只有 1–2 个替换，"
-        "属 group 9 内的低新颖度 ESBL 谱系，与 B4b 观察"
-        "「n_mut≈2 的 ESBL 谱系承载救援」一致；"
-        "**CTX-M-15**（group 1，对 CTX-M-9 的 n_mut≈60，份额 0.29）"
-        "也占可观份额——该 n_mut 是**跨 group 的序列分歧度**，"
-        "不宜与 group 9 内的 1–2 个功能位点替换直接同轴比较；"
-        "且 CTX-M-15 的 `mean_rc_all` 为负（负贡献基因组拖低全体均值），"
-        "高份额来自大量正贡献基因组的加总。",
-        "2. **SHV 臂**：质量榜首是 **SHV-1（broad-spectrum，n_mut=0，"
-        "份额 0.41，mean_rc_all ≈ +0.05）**——高份额主要反映 test 中"
-        "携带量大；**SHV-12（ESBL，n_mut=3，份额 0.19）** 紧随其后，"
-        "其**正贡献子集均值约 +0.28 > SHV-1 的 +0.19**"
-        "（但 SHV-12 全体 `mean_rc_all` 为负——大量零/负贡献基因组），"
-        "与 SHV-2/5/12 等经典 ESBL 谱系的文献分类一致。"
-        "另有少量 IRT（如 SHV-52，inhibitor-resistant 注释）。",
-        "3. **TEM 臂**：质量由 **TEM-1（broad-spectrum，n_mut=0，"
-        "份额 0.79）** 主导（携带基因组最多；`mean_rc_all` ≈ −0.10）；"
-        "**IRT 谱系（TEM-30/33/40 等，n_mut=1）** 的 `mean_rc_all` "
-        "为正（如 TEM-30 ≈ +0.33、TEM-33 ≈ +0.49）且**正贡献子集均值"
-        "（≈ +0.59）明显高于 TEM-1 的 ≈ +0.31**；"
-        "**ESBL（TEM-12 等）** 同向。"
-        "即在 TEM 上，功能改变类等位在单基因组尺度更吃救援，"
-        "尽管绝对质量仍被 TEM-1 丰度主导。"
-        "TEM 的 n_mut 轴在 OK 面上近退化（约 94% 为 0），"
-        "这正是 B4b.2b 预注册改用 presence-margin / 谱系轴的动机。",
-        "",
-        "**跨臂规律（三家族承载谱系的共性）**：",
-        "",
-        "- **质量 ≠ 强度**：绝对正质量常落在**高频 WT 型等位**"
-        "（TEM-1、SHV-1），因 test 携带量压倒性大；"
-        "**功能改变类**（ESBL / IRT，以及 CTX-M 的低 n_mut group-9 ESBL）"
-        "在**正贡献子集的平均贡献**上系统性更高"
-        "（TEM 的 IRT 还在全体均值上为正，见 §4.3）。",
-        "- **中等新颖度 + 功能改变**：CTX-M-14/27（n_mut 1–2，ESBL）、"
-        "SHV-12（n_mut 3，ESBL）、TEM-30/33/40（n_mut 1，IRT）"
-        "共同指向——承载正救援的谱系更多落在**相对家族 WT 只差少数位点、"
-        "但已改变底物/抑制剂谱**的等位上，而不是差 60+ 位点的远缘等位"
-        "（CTX-M-15 有份额但强度口径分化），也不是「零差 WT 本身更需要"
-        "救援」——WT 的质量份额由丰度解释。",
-        "- **出现年份**：三臂承载等位的携带基因组年份多落在 "
-        "**2000s–2010s** 临床分离窗内，与 era-matched 切分窗口一致；"
-        "不作独立时间外推结论。",
-        "",
-        "措辞约束：以上为**既有 OK 格上的等位解剖**，"
-        "与「presence one-hot 对 novel-family 等位失明 → 嵌入排序补位」"
-        "的机制叙述相容；**不**声称等位功能本身导致表型耐药翻转，"
-        "也**不**把描述性排名升级为因果或预注册检验。",
+        "AMRFinder文本功能类别和对家族WT的突变数用于描述；CTX-M跨group距离",
+        "不能与同group少数功能位点直接等同。等位份额不单独证明机制、因果或跨队列泛化。",
+        "本轮仅修正身份连接，仍沿用历史预测/标签；exact/date重训与独立验证另行验收。",
         "",
         "## 5. 限制",
         "",
@@ -593,22 +547,33 @@ def build_report(catalog: pd.DataFrame, totals: dict,
         "3. functional_class 来自 AMRFinder 文本解析，"
         "个别等位的实验室表型可能更细（IRT vs ESBL 边界）——"
         "以注释原文为准，不改写。",
-        "4. n_mut 对 CTX-M 跨 group 不可比（见 §4.1）。",
+        "4. n_mut 对 CTX-M 跨 group 不可直接比较。",
         "5. 只用 logreg × OK；rf/xgb pending canonical。",
         "",
-        "产物 sha256 sidecar 与 provenance 见本目录；未做 git commit。",
+        "产物sha256及执行源码摘要见本目录provenance；不据报告生成宣称研究验收。",
         "",
     ]
     return "\n".join(lines)
 
 
-def run_catalog(args) -> int:
-    per_genome = pd.read_csv(DEFAULT_PER_GENOME)
+def load_catalog_inputs():
+    per_genome = pd.read_csv(DEFAULT_PER_GENOME, dtype={"genome_id": str})
     inventory = pd.read_csv(DEFAULT_INVENTORY, dtype=str,
                             keep_default_na=False)
     allele_labels = pd.read_csv(DEFAULT_ALLELE_LABELS)
     labels = pd.read_csv(DEFAULT_LABELS,
-                         usecols=["genome_id", "collection_year"])
+                         usecols=["genome_id", "collection_year"], dtype={"genome_id": str})
+    return per_genome, inventory, allele_labels, labels
+
+
+def run_catalog(args) -> int:
+    per_genome, inventory, allele_labels, labels = load_catalog_inputs()
+    out_dir = Path(args.out)
+    out_catalog = out_dir / OUT_CATALOG.name
+    out_report = out_dir / OUT_REPORT.name
+    out_prov = out_dir / OUT_PROV.name
+    if any(p.exists() for p in (out_catalog, out_report, out_prov)):
+        raise SystemExit("refusing to overwrite historical catalog; choose a new --out directory")
 
     headline = run_headline_gate()
     print(f"[gate] headlines OK ({len(headline)} checks)", flush=True)
@@ -622,8 +587,8 @@ def run_catalog(args) -> int:
 
     catalog = aggregate_catalog(long)
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    catalog.to_csv(OUT_CATALOG, index=False)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    catalog.to_csv(out_catalog, index=False)
 
     prov = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -645,15 +610,15 @@ def run_catalog(args) -> int:
         "attribution_totals": totals,
         "n_catalog_rows": int(len(catalog)),
         "canonical_status_rf_xgb": "pending_canonical_win4070",
-        "git_commit": "none (no git commit per red line)",
+        "git_commit": "not recorded by this producer; executed source pinned by script_sha256",
     }
-    OUT_PROV.write_text(json.dumps(prov, indent=2, ensure_ascii=False) + "\n")
+    out_prov.write_text(json.dumps(prov, indent=2, ensure_ascii=False) + "\n")
 
     report = build_report(catalog, totals, headline)
-    OUT_REPORT.write_text(report)
+    out_report.write_text(report)
 
-    write_sidecars([OUT_CATALOG, OUT_REPORT, OUT_PROV])
-    print(f"[out] wrote {OUT_DIR}", flush=True)
+    write_sidecars([out_catalog, out_report, out_prov])
+    print(f"[out] wrote {out_dir}", flush=True)
     return 0
 
 
@@ -661,6 +626,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--self-check", action="store_true",
                     help="run pure-logic self-check and exit")
+    ap.add_argument("--out", type=Path, default=OUT_DIR,
+                    help="new output directory; historical products are never overwritten")
     args = ap.parse_args(argv)
     if args.self_check:
         return self_check()

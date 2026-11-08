@@ -718,6 +718,24 @@
       "artifact": "results/within_group_cluster_repair_20261109/additional_sensitivity/summary.json",
       "artifact_sha256": "67525e56a3b2700da9d09209b32055fd5d7a39762be9fdf273b0aad15b85cbc3",
       "status": "pooled genome聚类和精确双向点估计限定敏感性"
+    },
+    {
+      "claim_id": "liverpool_full_history",
+      "artifact": "results/external_followup_20261109/liverpool_full_history_reconciliation_v1/summary.json",
+      "artifact_sha256": "d8081344b11ca43a397e0d94a3c0cd83e670f5e66c53fd98ad9379e83f0a2c25",
+      "status": "完整22866最后版本筛查后9株6R/3S，route差0；非独立验证"
+    },
+    {
+      "claim_id": "statistics_repair_release",
+      "artifact": "release/date_statistics_repair_20261109/release_manifest.json",
+      "artifact_sha256": "fcb69cebd928c249d70df58fe0857a892974ba9da958674661ca606f942247cd",
+      "status": "1606份证据成员逐份复核；G4和新队列验证未完成"
+    },
+    {
+      "claim_id": "genome_id_catalog_and_census",
+      "artifact": "results/genome_id_read_repair_20261109/final_reconciliation.json",
+      "artifact_sha256": "e7fe216fcba4c359c02d78fa81169ad35fe497b3dd9c51f2328876ded41e74d7",
+      "status": "编号字符串修复恢复1350行基因连接；SHV census去除3条重复连接；固定预测未改"
     }
   ]
 }

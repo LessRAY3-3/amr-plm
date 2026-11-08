@@ -1,5 +1,8 @@
 # 新变异零样本预警：蛋白语言模型的可用形态与边界
 
+> **2026-11-09谱系身份勘误**：编号数值化使1,350行失去本来存在的基因清单连接；修复后CTX-M-27/CTX-M-15/SHV-1/TEM-1正贡献份额为0.458701/0.329694/0.488419/0.875568。下文旧谱系强度文字由[修复报告](genome_id_read_repair_results_2026-11-09.md)取代；统计单位是可重复同株的药物/half归因行，不是独立的单株因果效应。
+
+
 > **2026-11-09 最新结论修订**：日期纠错CPU重训已完成并改变部分方向/区间判定；群内剂量律整组bootstrap修复后，三家族区间均跨0，旧“CTX-M/SHV真弱、TEM特权”强解释撤回，pooled负向描述仍保留。参见[日期结果](date_repair_results_2026-11-09.md)与[机制勘误](within_group_bootstrap_repair_results_2026-11-09.md)。下文历史实验数字不得视为已通过G4重训或外部独立验证。
 
 
@@ -330,12 +333,8 @@ ESMC-600M，主读数取 **logreg**。
 
 #### 4.7.2 受控（新颖性开空间，等位谱系定位置）
 
-- 谱系解剖（`results/rescue_lineage/`）：CTX-M-27 n_mut=2/share 0.43、CTX-M-15
-  n_mut=60/share 0.29（但均值贡献为负）；SHV-12 n_mut=3；TEM-30/33/40（IRT）
-  n_mut=1，正贡献子集均值 ≈ **+0.59** > TEM-1 ≈ +0.31。
-- **质量 ≠ 强度**：家族新颖性打开空间，决定性的是**等位谱系**（近 WT 但功能已
-  变）。规律改述为：「**家族新颖性开空间、等位谱系（近 WT 但功能已变）决定兑现
-  位置**」。
+- 谱系归因已按字符串编号修复，详见[勘误](genome_id_read_repair_results_2026-11-09.md)：CTX-M-27/CTX-M-15正贡献份额0.458701/0.329694，后者全行平均贡献仍负；SHV-1/TEM-1份额0.488419/0.875568。TEM臂所有IRT注释等位的正归因行均值0.490536（176行），TEM-1为0.305544（3566行）。
+- **份额与行均值不是同一统计量**：同株可跨药物/half重复，对正贡献再筛选也会改变人群。这些结果描述承载分布，不能证明等位功能“决定救援兑现”，也不是独立机制验证。
 - **H2 v1 前瞻**（`results/rescue_law_generalization/`）：五臂仅 **1/5 复现**
   ——aac(3)-IIe（Kp × tobramycin，Δ +0.134 [0.020, 0.242]）；qnrS1 单序列 →
   常向量 **AUROC ≡ 0.500**；bla 对照三臂全 replicated（7/2/1、9/2/2、9/2/2），
@@ -554,7 +553,7 @@ logreg 仍 4/6 回退）。因此本项目的结论不是"pLM 胜出"，而是**
 | 环节 | 主产物 | 关键数字 | 口径与限制 |
 |---|---|---|---|
 | ① 存在 | `results/multi_family_holdout/`、`results/early_warning/` | family 折 24 格中 10 格翻盘（pip-tazo 0.145→0.959，Δ +0.814 [0.636, 0.973]）；跨家族 3/3（5 格，格级不重合）；预警折 Δ +0.259 [0.190, 0.328]、reportable 0/3 | 嵌入臂 ESMC-600M、logreg 主读数；预警折两格退化、ertapenem UNAVAILABLE |
-| ② 受控 | `results/rescue_lineage/`、`results/rescue_law_generalization/` | CTX-M-27 n_mut=2/share 0.43、CTX-M-15 n_mut=60 但均值为负；IRT n_mut=1、正贡献均值 ≈+0.59；H2 v1 五臂 1/5 复现（aac(3)-IIe +0.134 [0.020, 0.242]） | 质量≠强度；家族新颖性开空间、等位谱系定位置 |
+| ② 受控 | `results/rescue_lineage/`、`results/rescue_law_generalization/` | CTX-M-27 n_mut=2/share 0.459、CTX-M-15 n_mut=60 但均值为负；IRT正归因行均值0.490536（同株可重复）；H2 v1 五臂 1/5 复现（aac(3)-IIe +0.134 [0.020, 0.242]） | 份额与行均值不同；承载分布是描述性结果，非功能因果证明 |
 | ③ 双条件 | `results/rescue_law_generalization_v2/` | `n_vec_cell==1 ⇒ AUROC==0.500` 69/69；阈上可信翻盘 6/49 = 12.2%（Wilson 5.7–24.2%）；cell 级 ρ=0.024 [−0.259, 0.299]（n=49）；臂级 ρ=0.641 [0.251, 0.840]（p=0.0023）；非 bla 同轴 17 臂 ρ=0.236 [0.000, 0.521] | 必要条件非充分；阈值 (1, 2]；14 新臂 14/14 not_replicated；非 bla 唯一救援仅 logreg |
 | ④ 预注册确认 | `results/prereg_confirm/tem_newaxis_report.md`、`RECONCILE_H2H3.md` | B4-2 1/4 PASS（family/era/SHV FAIL_OPPOSITE：−0.0063/−0.0057/−0.0566；TEM +0.1603）；TEM 新轴 H1 β=−0.7964、H2 IRT +0.3367/ESBL +0.2231、H3 +0.1603（95.3% 零值）；canonical 90 格仅 2 格移动、翻转 0 | 计划+代码 sha 先冻结、零偏差；cell-level 非独立（基因组级重采样） |
 | ⑤ 已测范围内的边界 | `results/irreducibility/` | head-start k=845 时 presence 仍 0.348/0.452/0.100（embed0 0.529/0.753/0.631）、所测预算范围内未观察到追平点；C4 协议 oracle 0.609 < 0.638；C4.3 `coarse_only` 0.631、`coarse_pooled` 0.634、`gene_sequences` 0.439 | full/fullscan 在所述 leading 子集点估计越线但逐格 ΔCI 全含 0（与小样本排序不稳定相容，不证明无增益），须披露 ΔCI 不含 0 的胜出格 |

@@ -30,8 +30,8 @@ DEFAULT_OUT = SHARD_DIR / "census"
 SHARD_RE = re.compile(r"shard_\d+\.tsv$")
 FAMILIES = ("TEM", "SHV", "CTX-M", "KPC")
 NOVEL_MIN_CARRIERS = 20
-DATE = "2026-11-08"
-BASE_COMMIT = "345e8f6"
+DATE = "2026-11-09"
+BASE_COMMIT = "6a5f5c3"
 
 PRODUCTS = (
     "census_report.md",
@@ -49,6 +49,14 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def display_path(path):
+    path = Path(path).resolve()
+    try:
+        return str(path.relative_to(REPO))
+    except ValueError:
+        return str(path)
+
+
 def write_sidecars(paths):
     for p in paths:
         p.with_suffix(p.suffix + ".sha256").write_text(
@@ -63,7 +71,7 @@ def load_shards(shard_dir: Path) -> pd.DataFrame:
     )
     if not files:
         raise SystemExit(f"no shard_N.tsv found in {shard_dir}")
-    dfs = [pd.read_csv(f, sep="\t", low_memory=False) for f in files]
+    dfs = [pd.read_csv(f, sep="\t", low_memory=False, dtype={"genome_id": str}) for f in files]
     return pd.concat(dfs, ignore_index=True)
 
 
@@ -73,14 +81,15 @@ def main(argv=None):
     parser.add_argument("--split", type=Path, default=SPLIT_CSV)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args(argv)
+    shard_files = sorted(p for p in args.shards.glob("shard_*.tsv") if SHARD_RE.match(p.name))
 
     df = load_shards(args.shards)
     n_variant_rows = int(len(df))
     n_genomes = int(df.genome_id.nunique())
     omega_rows = int((df.is_omega_loop.astype(str).str.lower() == "true").sum())
 
-    sp = pd.read_csv(args.split, low_memory=False)[["genome_id", "split"]]
-    dfm = df.merge(sp, on="genome_id", how="left")
+    sp = pd.read_csv(args.split, low_memory=False, dtype={"genome_id": str})[["genome_id", "split"]]
+    dfm = df.merge(sp, on="genome_id", how="left", validate="many_to_one")
     n_unaligned_rows = int(dfm.split.isna().sum())
     n_unaligned_genomes = int(dfm[dfm.split.isna()].genome_id.nunique())
     dfm = dfm[dfm.split.notna()]
@@ -133,10 +142,10 @@ def main(argv=None):
     report = [
         "# de novo bla calling census (post-hoc descriptive; no prereg: empty axis)",
         "",
-        "- input: 28 shard TSVs in `results/bla_site_novelty_de_novo/` (calling complete: 28/28 done, 0 FAILED)",
+        f"- input: {len(shard_files)} variant shard TSVs in `{display_path(args.shards)}`; "
+        "this census does not independently certify every upstream calling job",
         f"- variants: {n_variant_rows:,} rows over {n_genomes:,} genomes; omega-loop rows: {omega_rows}",
-        f"- split: `data/processed/splits/random.csv` (frozen); unaligned rows: {n_unaligned_rows} (genomes: {n_unaligned_genomes})",
-        "- train sites per family: TEM 200 / SHV 212 / CTX-M 227 / KPC 132",
+        f"- split: `{display_path(args.split)}`; unaligned rows: {n_unaligned_rows} (genomes: {n_unaligned_genomes})",
         "",
         "## Novel-site census (random split, holdout half)",
         "",
@@ -153,19 +162,17 @@ def main(argv=None):
         "",
         f"## Verdict: **{verdict}**",
         "",
-        f"- {total_novel_carriers} novel-site carrier genomes < {NOVEL_MIN_CARRIERS}: the arm is an",
-        "  **empty axis, not estimable** — NOT a statistical null. Do not report this as",
-        "  \"no resistance signal\" nor \"presence swamped\" (same wording discipline as the",
-        "  gyrA precedent).",
-        "- No preregistration is produced: an empty axis leaves nothing to confirm.",
-        "- Interpretation: across 13,501 genomes and 818,480 de novo variant rows the",
-        "  site space of bla families is saturated by known sites; novel sites on",
-        "  holdout genomes are essentially absent. This closes the sequence-level",
-        "  version of the gyrA question: the AMRFinder catalogue limitation was not",
-        "  the bottleneck — the data simply has almost no novel-site variants.",
-        "- Caveat: HSPs with indels are skipped at residue-diff level (gap-aware",
-        "  alignment out of scope); that path cannot add novel sites because skipped",
-        "  HSPs produce no variant rows at all, so the census is conservative.",
+        f"- Sum of family-specific novel-site carrier counts: {total_novel_carriers}; "
+        f"threshold {NOVEL_MIN_CARRIERS}. This sum need not count unique genomes across families.",
+        ("- Too few observed carriers for the planned analysis; this is not evidence of no resistance signal."
+         if total_novel_carriers < NOVEL_MIN_CARRIERS else
+         "- Carrier-count screen permits a separately frozen analysis; it does not establish a predictive effect."),
+        f"- Scope: {n_genomes:,} genomes represented in {n_variant_rows:,} reported variant rows. "
+        "Genomes without variant rows are not counted by this table.",
+        "- HSPs with indels and unaligned sequence are not assessed by this residue-difference census. "
+        "Observed site coverage cannot prove whole-sequence saturation or rule out catalogue/annotation limitations.",
+        "- This identity-reading correction retains the supplied historical split; it does not certify "
+        "exact-duplicate repair, patient independence, or external validation.",
         "",
         f"- commit: pending (base {BASE_COMMIT}); date: {DATE}; machines: win4070 (calling) + m4air (census).",
         "",
@@ -182,10 +189,11 @@ def main(argv=None):
         "total_novel_site_carriers": total_novel_carriers,
         "n_variant_rows": n_variant_rows,
         "n_genomes": n_genomes,
-        "n_shards": 28,
+        "n_shards": len(shard_files),
+        "actual_shard_sha256": {display_path(p): sha256_file(p) for p in shard_files},
         "shards_sha256sums": sha256_file(args.shards / "sha256sums.txt"),
         "split": {
-            "path": str(args.split.relative_to(REPO)),
+            "path": display_path(args.split),
             "sha256": sha256_file(args.split),
         },
         "script": {
@@ -198,7 +206,7 @@ def main(argv=None):
 
     write_sidecars([out_dir / p for p in PRODUCTS])
     print(f"[census] OK verdict={verdict} novel_carriers={total_novel_carriers} "
-          f"rows={n_variant_rows} genomes={n_genomes} out={out_dir.relative_to(REPO)}")
+          f"rows={n_variant_rows} genomes={n_genomes} out={display_path(out_dir)}")
     return 0
 
 

@@ -22,6 +22,18 @@
 | followup-family：family/年代匹配表示边界和删除 | [cells.csv](../results/audit_followup_20261108/analysis_m4_family/cells.csv)；[来源](../results/audit_followup_20261108/analysis_m4_family/run_contract.json) | lbfgs；42,43,44；bootstrap42；B=10000 / genome_id；删除另按MLST clone | 15个可评估格；小样本显式披露 |
 | followup-B：两类映射负对照 | [controls.csv](../results/audit_followup_20261108/analysis_m4_family/controls.csv)；[来源](../results/audit_followup_20261108/analysis_m4_family/run_contract.json) | lbfgs；训练42,43,44；映射2026110800..819；bootstrap42；B=10000/map / genome_id；20映射非20独立队列 | 600映射/1800拟合；无正式随机化p值 |
 
+## 2026-11-09 后续纠错优先入口
+
+旧行保留as-executed来源，不能继续作为已通过数据纠错的结论。具体摘要SHA见同名JSON的后续条目。
+
+| 当前结果 | 入口 | 结论边界 |
+|---|---|---|
+| 编号字符串修复 | [归因与census勘误](genome_id_read_repair_results_2026-11-09.md) | 恢复1350行基因连接，份额改变；固定预测未重训 |
+| exact重复重训与日期纠错 | [exact结果](exact_sequence_repair_results_2026-11-09.md)、[日期结果](date_repair_results_2026-11-09.md) | CPU已对账；部分方向改变；G4未重训 |
+| 群内剂量律整组bootstrap纠错 | [结果](within_group_bootstrap_repair_results_2026-11-09.md) | 家族区间全部跨0，撤回家族真弱/特权强解释 |
+| Liverpool完整历史面板 | [结果](external_completion_results_2026-11-09.md) | 严格9株6R/3S，route差0；新队列仍处理中，独立验证未通过 |
+| 可复核完成部分归档 | [release manifest](../release/date_statistics_repair_20261109/release_manifest.json) | 1606份证据逐一复核；不代表全项目或外部验证收口 |
+
 ## 版本与追溯边界
 
 - H3 新旧 solver/容差不同，各自引用对应目录；旧 provenance 中 bundle manifest 摘要可能早于此前 dtype 转换。本轮读方重放另外绑定实际 manifest，未改写历史记录。

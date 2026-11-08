@@ -50,8 +50,15 @@ def main():
     versions = {p.name: subprocess.check_output([str(p), "--version"], env=env,
                                                 stderr=subprocess.STDOUT, text=True).strip()
                 for p in (tool, diamond)}
+    runtime = json.loads(subprocess.check_output([
+        str(args.prefix / "bin/python"), "-c",
+        "import importlib.metadata as m,json; print(json.dumps({k:m.version(k) "
+        "for k in ['scikit-learn','tensorflow']}))"], env=env, text=True))
+    versions.update(runtime)
     if "1.1.0" not in versions["checkm2"] or "2.1.11" not in versions["diamond"]:
         raise ValueError("quality software versions differ from protocol")
+    if runtime != {"scikit-learn": "1.6.1", "tensorflow": "2.19.1"}:
+        raise ValueError("quality model dependency versions differ from protocol")
     cmd = [str(tool), "testrun", "--threads", "4", "--lowmem", "--database_path", str(db)]
     contract = dict(archive=receipt, database=str(db), database_sha256=digest(db),
                     versions=versions, command=cmd, script_sha256=digest(Path(__file__)),

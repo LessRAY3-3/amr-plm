@@ -43,9 +43,12 @@ def main():
     ap.add_argument("--mash", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--expected-historical", type=int, choices=(13555, 22866), default=13555)
+    ap.add_argument("--expected-external", type=int, default=762)
     args = ap.parse_args()
     qc = json.loads((args.calling / "genome_qc.json").read_text())
-    if len(qc) != 762 or len({r["genome_id"] for r in qc}) != 762:
+    if (args.expected_external < 1 or len(qc) != args.expected_external
+            or len({r["genome_id"] for r in qc}) != args.expected_external
+            or len({r["sample_alias"] for r in qc}) != args.expected_external):
         raise ValueError("external sequence set incomplete")
     with args.historical.open() as f:
         old = list(csv.DictReader(f))
@@ -61,7 +64,7 @@ def main():
         if sha(path) != row["sha256"]:
             raise ValueError("external file changed")
         f = fingerprint(path.read_bytes())
-        external.append(dict(**row, canonical_sha256=f["canonical_sha256"],
+        external.append(dict(row, canonical_sha256=f["canonical_sha256"],
                              exact_historical_matches=";".join(historical.get(f["canonical_sha256"], []))))
         by_alias[row["sample_alias"]] = row["genome_id"]
     input_list = args.out / "query_inputs.list"

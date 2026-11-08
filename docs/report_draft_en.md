@@ -1,5 +1,8 @@
 # Zero-Shot Early Warning of Novel β-Lactamase Resistance Variants: the Usable Form and the Boundary of Protein Language Models
 
+> **2026-11-09 lineage identity correction:** Numeric parsing of genome IDs dropped trailing zeros, losing 1,350 eligible gene-inventory joins. Corrected CTX-M-27/CTX-M-15/SHV-1/TEM-1 positive contribution shares are 0.458701/0.329694/0.488419/0.875568. Historical lineage intensity prose below is superseded; these are repeated genome–drug/half attribution rows, not independent per-genome causal effects. See the [correction](genome_id_read_repair_results_2026-11-09.md).
+
+
 > **2026-11-09 current corrections:** Date-repair CPU refits are complete and change some effect directions and interval classifications. Correct whole-cluster bootstrap makes all three family-level dose-law intervals cross zero; the strong CTX-M/SHV weakness and TEM-specific significance claims are withdrawn, while the pooled negative descriptive slope remains. See the [date results](date_repair_results_2026-11-09.md) and [mechanism erratum](within_group_bootstrap_repair_results_2026-11-09.md). Historical figures below do not certify repaired G4 weights or independent external validation.
 
 
@@ -513,14 +516,8 @@ side by side. The embedding arm is ESMC-600M and the primary readout is
 
 #### 4.7.2 Control (novelty opens the space, allele lineage sets the location)
 
-- Lineage anatomy (`results/rescue_lineage/`): CTX-M-27 n_mut=2/share 0.43,
-  CTX-M-15 n_mut=60/share 0.29 but a negative mean contribution; SHV-12
-  n_mut=3; TEM-30/33/40 (IRT) n_mut=1 with a positive-contribution subset mean of
-  ≈ **+0.59** against TEM-1's ≈ +0.31.
-- **Mass ≠ strength:** family novelty opens the space; what decides where the
-  gain is paid out is the **allele lineage** (near-WT but functionally changed).
-  The law is therefore restated as: **family novelty opens the space, the allele
-  lineage (near-WT yet functionally altered) determines where it is realized.**
+- Lineage attribution is corrected for string genome identity; see the [erratum](genome_id_read_repair_results_2026-11-09.md). CTX-M-27/CTX-M-15 positive contribution shares are 0.458701/0.329694; the latter retains a negative all-row mean. SHV-1/TEM-1 shares are 0.488419/0.875568. Across all IRT-annotated TEM alleles, the mean among positive attribution rows is 0.490536 (176 rows), versus 0.305544 (3,566 rows) for TEM-1.
+- **Contribution shares and row means are distinct statistics.** A genome can contribute rows across drugs/halves, and conditioning on positive contribution changes the population. These are descriptive carrier distributions; they do not establish that allele function determines rescue or independently validate a mechanism.
 - **H2 v1 prospective test** (`results/rescue_law_generalization/`): only **1 of
   5 arms replicates** — aac(3)-IIe (Kp × tobramycin, Δ +0.134 [0.020, 0.242]);
   qnrS1 has a single sequence and becomes a constant vector, **AUROC ≡ 0.500**;
@@ -784,7 +781,7 @@ terminated** (the latter's 1/15 artifact is retained without inference).
 | Stage | Primary artifacts | Key numbers | Caliber and limits |
 |---|---|---|---|
 | ① Existence | `results/multi_family_holdout/`, `results/early_warning/` | the family fold flips 10 of 24 cells (pip-tazo 0.145→0.959, Δ +0.814 [0.636, 0.973]); cross-family 3/3 (5 cells, no cell-level overlap); early-warning fold Δ +0.259 [0.190, 0.328], reportable 0/3 | embedding arm ESMC-600M, logreg main read; two flip cells degenerate in the warning fold, ertapenem UNAVAILABLE |
-| ② Control | `results/rescue_lineage/`, `results/rescue_law_generalization/` | CTX-M-27 n_mut=2 / share 0.43, CTX-M-15 n_mut=60 but a negative mean; IRT n_mut=1 with positive-contribution mean ≈ +0.59; H2 v1 five arms 1/5 replicated (aac(3)-IIe +0.134 [0.020, 0.242]) | quality ≠ strength; family novelty opens the space, allele lineage sets the location |
+| ② Control | `results/rescue_lineage/`, `results/rescue_law_generalization/` | CTX-M-27 n_mut=2 / share 0.459, CTX-M-15 n_mut=60 but a negative mean; IRT positive-attribution row mean 0.490536 (genomes may repeat); H2 v1 five arms 1/5 replicated (aac(3)-IIe +0.134 [0.020, 0.242]) | shares differ from row means; descriptive carrier distributions do not establish functional causation |
 | ③ Double condition | `results/rescue_law_generalization_v2/` | `n_vec_cell == 1 ⇒ AUROC == 0.500` 69/69; credible flips above the gate 6/49 = 12.2% (Wilson 5.7–24.2%); cell-level ρ = 0.024 [−0.259, 0.299] (n = 49); arm-level ρ = 0.641 [0.251, 0.840] (p = 0.0023); non-bla, same axis, 17 arms ρ = 0.236 [0.000, 0.521] | necessary, not sufficient; gate V ≥ 2 (threshold interval (1, 2]); 14/14 new arms not replicated; the only non-bla rescue is logreg-specific |
 | ④ Pre-registered confirmation | `results/prereg_confirm/tem_newaxis_report.md`, `RECONCILE_H2H3.md` | B4-2 1/4 PASS (family / era-matched / SHV FAIL_OPPOSITE: −0.0063 / −0.0057 / −0.0566; TEM +0.1603); TEM new axis H1 β = −0.7964, H2 IRT +0.3367 / ESBL +0.2231, H3 +0.1603 (95.3% zeros); of the canonical 90 cells only 2 move, 0 flips | plan and code sha256 frozen first, zero deviation; cell-level non-independence (genome-level resampling) |
 | ⑤ Tested-scope limitation | `results/irreducibility/` | with a head start of k = 845 presence still reaches 0.348 / 0.452 / 0.100 (embed0 lines 0.529 / 0.753 / 0.631), no catching-up point observed within tested budgets; C4 protocol oracle 0.609 < 0.638; C4.3 `coarse_only` 0.631, `coarse_pooled` 0.634, `gene_sequences` 0.439 | full / fullscan point estimates cross the line in the stated leading subset, but those per-cell ΔCIs include 0 (compatible with small-sample ranking uncertainty, not proof of no gain); winning cells whose ΔCI excludes 0 must be disclosed |
