@@ -1,6 +1,10 @@
 # 已知问题与口径备忘（2026-10-26 终审后；当日深夜随代码批交付更新；
 # 2026-11-02 追加 ProSST LM 头勘误 `prosst_untied_head_2026-11-02`）
 
+## 2026-11-09 · 精确组装重复和受影响旧训练工件
+
+4对内容相同组装中1对跨random train/test；旧random/family部分OOF及微调内部valid也有交叉。新代表split、完整注册表和默认阻断legacy误用已实现；135个基线模型格已重训，部分RF/XGBoost结果翻号，A4.1重算仍在进行。受影响G4需要单独重训或撤回其作为“精确去重后结果”的主张，不能靠基线/固定特征重拟合代替。原time/early_warning对这些已知重复组无active划分变化；不等于所有近缘/患者独立性已解决。详见[修复报告](exact_sequence_repair_results_2026-11-09.md)。
+
 > 两轮四域只读终审（6 个审查代理）后的剩余清单。2026-10-26 两轮修复：
 > ① 文档/日志/科学口径（Batch A）已收口；② 代码与工程批（Batch B–F）
 > **已交付并通过各自 scoped 测试**（queue / statistical guards / pipeline /

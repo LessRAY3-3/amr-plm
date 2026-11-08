@@ -3,6 +3,10 @@
 数据卡骨架（阶段 1）。本文件是全部数据资产的索引与溯源规范；
 详细方法见 [docs/methodology.md](../docs/methodology.md) 的 Data 节。
 
+## 2026-11-09补充：精确重复隔离与重新拟合
+
+`exact_sequence_groups_v1.csv`覆盖13,502个有标签genome，字段为genome_id和规范化组装内容SHA；同名JSON钉住注册表、原标签及完整历史指纹SHA。来自前轮逐文件核验，不改变BioSample身份。新split构造和默认防误用见[修复报告](../docs/exact_sequence_repair_results_2026-11-09.md)。原random/family/genome_clonal仍保留历史复现，但包含已知重复时普通训练读方将拒绝；只有显式legacy重放允许读取并发出警告。修复后的四折在新结果目录，不覆盖原冻结文件。
+
 ## 2026-11-08补充：历史全基因组原样恢复
 
 用户恢复4070连接后，在`/home/lessray/bvbrc_assemblies`找到13,502个原组装，逐文件SHA全部匹配历史manifest。原140株无公共accession样本中的87株在该目录；剩余53株（47Ec/6Kp）于2026-11-08从公开`https://www.bv-brc.org/api/genome_sequence/?eq(genome_id,<id>)&limit(100000)`恢复，contig MD5通过、53/53完整FASTA SHA与历史记录一致。原文件未修改。详见[序列恢复报告](../docs/external_sequence_recovery_results_2026-11-08.md)。

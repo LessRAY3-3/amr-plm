@@ -212,6 +212,7 @@ def main(argv: list[str] | None = None) -> int:
         "G2": "NOT_EVALUATED",
         "n_boot": args.n_boot,
         "seeds": args.seeds,
+        "exact_sequence_audit": dict(m16.EXACT_SEQUENCE_RUNTIME_AUDIT),
     }
     args.out.with_suffix(".json").write_text(json.dumps(provenance, indent=2) + "\n")
     print(f"wrote {len(frame)} species/drug/model cells to {args.out}")

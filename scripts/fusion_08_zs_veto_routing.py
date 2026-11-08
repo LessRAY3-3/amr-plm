@@ -1557,6 +1557,7 @@ def main(argv: list[str] | None = None) -> int:
                   args, a_path, a2_path)
 
     provenance = {
+        "exact_sequence_audit": dict(m16.EXACT_SEQUENCE_RUNTIME_AUDIT),
         "labels_sha256": label_sha,
         "labels": str(args.labels),
         "splits_dir": str(args.splits_dir),

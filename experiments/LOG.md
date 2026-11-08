@@ -12,6 +12,17 @@
 
 
 
+## 2026-11-09 · 精确组装重复隔离、防误用守卫及新旧配对重训（执行中）
+
+- **问题**：4对相同组装不能仅靠删除测试预测或grouped bootstrap掩盖；同时检查外层、内部OOF/valid与同侧重复计数，并限定受影响旧工件的结论地位。
+- **方法**：在本轮结果前冻结`docs/exact_sequence_repair_protocol_2026-11-08.md`；按test优先、同侧ID字典序代表，不看标签/效果，原excluded不复活，临床保留案例同组全排除。13,502个有标签genome内容注册表100%覆盖。20份现存split全部审计，诊断/已知错误split继承原地位；修复原四折但不覆盖历史文件。新`exact_group_ids`检查不受clustered_bootstrap豁免；通用读方默认拒绝已知重复旧split，历史对照须显式legacy模式并警告。
+- **headline（工程）**：random去4genome/36行、genome_clonal去4/36、family去1/9、time0；对应18/18/9/0个species×drug格，合计45格。900项新旧内部划分检查，修复侧0精确交叉；旧family/random有OOF及inner-valid交叉，所有8个重复genome在微调等位排除后仍有输入。新守卫代码在新目录复现20份split，数组与实际计算版本全部一致。工程seed mean±std/CI=N/A。
+- **重训**：presence/固定ESMC600M embedding及A4.1，logreg/lbfgs、rf、xgb，每格旧/新同机拟合、seeds42/43/44、paired B10k。OOF阈值重新学习，拒判如实保存；baseline已完成各45格，route计算中，尚不提前宣布科学结论不变。
+- **旧G4地位**：两机218份来源记录（含副本），147份绑定受影响split、69份time的active划分未变、2份汇总需另外追溯；不是218个独立模型。本轮CPU重训不等于LoRA/fullFT/多任务共享参数重训，受影响旧G4作为历史结果保留，不认证为精确去重后成立。README和专项报告已注明。
+- **验证/产物**：`results/exact_sequence_repair_20261108/`；`docs/exact_sequence_repair_results_2026-11-09.md`。最新非slow套件CI 749 passed/8 skipped/1 deselected；full 754 passed/3 skipped/1 deselected；ruff通过。计算包与执行源码快照独立留档，不用更新后的守卫源码伪装实际执行版本。
+- **commit**：pending (base `dc8345f`)。
+- **产出机器署名**：m4air方案、清理、守卫、测试和审计；m3max logreg/xgb；win4070 rf。用户明确批准本次55MB包复制到两机隔离目录并执行。未push/部署。
+
 ## 2026-11-08 · 53株原样恢复、762株同版本调用及固定模型外部敏感性复核（win4070 + m4air）
 
 - **问题**：历史全基因组是否仍在、无accession的53株缺失序列能否按原样恢复，并继续外部序列/同版本calling复核。

@@ -547,7 +547,8 @@ def test_verified_split_wiring(name):
     s16 = mod.kmer16()
     labels, _ = s16.split_module().load_labels(mod.DEFAULT_LABELS)
     sha = s16.sha256_file(mod.DEFAULT_LABELS)
-    data, contract = s16.verified_split(mod.DEFAULT_SPLITS_DIR / "random.npz", labels, sha)
+    data, contract = s16.verified_split(mod.DEFAULT_SPLITS_DIR / "random.npz", labels, sha,
+                                      allow_legacy_exact=True)
     assert contract["schema_version"] == 2
     assert contract["labels_sha256"] == sha
     assert str(data["labels_sha256"]) == sha
@@ -559,7 +560,8 @@ def test_build_multitask_samples_on_real_split(ft03):
     s16 = ft03.kmer16()
     labels, _ = s16.split_module().load_labels(ft03.DEFAULT_LABELS)
     sha = s16.sha256_file(ft03.DEFAULT_LABELS)
-    data, _ = s16.verified_split(ft03.DEFAULT_SPLITS_DIR / "random.npz", labels, sha)
+    data, _ = s16.verified_split(ft03.DEFAULT_SPLITS_DIR / "random.npz", labels, sha,
+                               allow_legacy_exact=True)
     group_ids = np.asarray(data["group_ids"])
     allele_index, stats = ft03.load_allele_index(
         ft03.DEFAULT_VARIANTS, ft03.DEFAULT_ALLELE_FASTA

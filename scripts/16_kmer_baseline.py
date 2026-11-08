@@ -28,6 +28,8 @@ from amr_contract import read_fasta, sha256_file, arrays_sha256
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_LABELS = REPO / "data/processed/audit_v3/labels_genome_drug.csv"
 DEFAULT_SPLITS_DIR = REPO / "data/processed/splits"
+EXACT_GROUPS = REPO / "data/processed/exact_sequence_groups_v1.csv"
+EXACT_SEQUENCE_RUNTIME_AUDIT = {}
 DEFAULT_FASTA = REPO / "data" / "processed" / "gene_sequences.fa"
 DEFAULT_OUT = REPO / "results" / "kmer_baseline" / "metrics.csv"
 
@@ -680,7 +682,54 @@ def split_module():
     return module
 
 
-def verified_split(path, labels, label_sha):
+def enforce_exact_sequence_split(data, labels, *, allow_legacy_exact=False):
+    """Reject known exact duplicates in active training/evaluation by default.
+
+    Explicit legacy replay is available for matched before/after audits only.
+    It does not certify a legacy split as repaired. Synthetic/unrelated datasets
+    outside this registry are unaffected; partial coverage of this cohort fails.
+    """
+    if not EXACT_GROUPS.exists():
+        # A checked-in production registry must not silently disappear.
+        if set(labels.genome_id) & {"562.20499", "562.42762", "573.15217", "574.26"}:
+            raise ValueError("exact sequence registry missing for audited cohort")
+        return {"status": "OUTSIDE_REGISTERED_COHORT"}
+    meta = json.loads(EXACT_GROUPS.with_suffix(".json").read_text())
+    if sha256_file(EXACT_GROUPS) != meta["groups_sha256"]:
+        raise ValueError("exact sequence registry SHA mismatch")
+    registry = pd.read_csv(EXACT_GROUPS, dtype=str, keep_default_na=False)
+    if registry.genome_id.duplicated().any() or registry.canonical_sha256.eq("").any():
+        raise ValueError("invalid exact sequence registry")
+    lookup = registry.set_index("genome_id").canonical_sha256
+    if not set(labels.genome_id) & set(lookup.index):
+        return {"status": "OUTSIDE_REGISTERED_COHORT"}
+    if set(labels.genome_id) - set(lookup.index):
+        raise ValueError("partial exact sequence registry coverage; fingerprint new genomes first")
+    exact = labels.genome_id.map(lookup).to_numpy()
+    if "exact_group_ids" in data and not np.array_equal(exact, data["exact_group_ids"]):
+        raise ValueError("split exact sequence IDs differ from verified registry")
+    repeated = []
+    for side in ("train_idx", "test_idx"):
+        frame = labels.iloc[data[side]].assign(exact=exact[data[side]])
+        if frame.groupby("exact").genome_id.nunique().gt(1).any():
+            repeated.append(side)
+    overlap = set(exact[data["train_idx"]]) & set(exact[data["test_idx"]])
+    audit = {"status": "EXACT_SEQUENCE_CLEAN", "registry_sha256": meta["groups_sha256"],
+             "n_covered_genomes": int(labels.genome_id.nunique()),
+             "n_cross_groups": len(overlap), "repeated_sides": repeated}
+    if repeated or overlap:
+        detail = f"cross_groups={len(overlap)}, repeated_sides={repeated}"
+        if allow_legacy_exact or os.environ.get("AMR_ALLOW_LEGACY_EXACT_SPLITS") == "1":
+            warnings.warn("LEGACY_EXACT_REPLAY_ONLY: " + detail, RuntimeWarning, stacklevel=2)
+            audit["status"] = "LEGACY_EXACT_REPLAY_ONLY"
+        else:
+            raise ValueError("known exact sequence duplicates in legacy split (" + detail + "); "
+                             "use repaired splits from experiments/exact_sequence_repair.py; "
+                             "AMR_ALLOW_LEGACY_EXACT_SPLITS=1 is historical replay only")
+    return audit
+
+
+def verified_split(path, labels, label_sha, *, allow_legacy_exact=False):
     with np.load(path, allow_pickle=False) as saved:
         data = {k: saved[k].copy() for k in saved.files}
     if str(data.get("labels_sha256", "")) != label_sha:
@@ -691,6 +740,8 @@ def verified_split(path, labels, label_sha):
     if contract.get("arrays_sha256") != arrays_sha256(data):
         raise ValueError("frozen split arrays checksum mismatch")
     split_module().validate_arrays(labels, data)
+    audit = enforce_exact_sequence_split(data, labels, allow_legacy_exact=allow_legacy_exact)
+    EXACT_SEQUENCE_RUNTIME_AUDIT[str(Path(path).resolve())] = audit
     return data, contract
 
 
@@ -821,7 +872,8 @@ def main(argv=None):
                   "fasta_sha256": sha256_file(args.fasta) if args.fasta else None,
                   "sample_unit": "genome_id x drug", "feature_mode": args.feature_mode,
                   "threshold": args.threshold, "threshold_role": "diagnostic, not clinical",
-                  "G2": "NOT_EVALUATED", "n_boot": args.n_boot, "seeds": args.seeds}
+                  "G2": "NOT_EVALUATED", "n_boot": args.n_boot, "seeds": args.seeds,
+                  "exact_sequence_audit": dict(EXACT_SEQUENCE_RUNTIME_AUDIT)}
     args.out.with_suffix(".json").write_text(json.dumps(provenance, indent=2) + "\n")
     print(f"wrote {len(out)} species/drug/model cells to {args.out}")
     return 0

@@ -1,0 +1,7 @@
+{
+  "n_genomes": 13502,
+  "labels_sha256": "38a5a4f6ea59016c4538b13d1445093f259739ebfa1dca0c09a5813bf68ffa2e",
+  "groups_sha256": "b4a4461776cac3282f6a0d0e5021a2cb258b2a200d550e7437a4e1ec1991afce",
+  "source_fingerprints_sha256": "8a3833a3b3352fc2762803b314d009de476478c0b2b6511125037e601c417ea3",
+  "scope": "Canonical assembly content, not patient identity or near-homology; full current labeled-genome coverage"
+}

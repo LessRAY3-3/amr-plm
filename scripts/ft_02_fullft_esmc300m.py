@@ -1001,6 +1001,7 @@ def main(argv=None) -> int:
     pd.DataFrame(metric_rows).to_csv(metrics_path, index=False)
     provenance = {"labels_sha256": label_sha,
                   "split_arrays_sha256": contract.get("arrays_sha256"),
+                  "exact_sequence_audit": dict(s16.EXACT_SEQUENCE_RUNTIME_AUDIT),
                   "outer_fold": args.outer_fold, "seeds": list(seeds),
                   "model": args.model, "mode": mode,
                   "full_finetune_flag": bool(args.full_finetune),

@@ -534,6 +534,17 @@ def validate_arrays(labels, arrays):
         raise ValueError("genome leakage between excluded and train/test")
     if tr.holdout_reason.ne("").any() or te.holdout_reason.ne("").any():
         raise ValueError("reserved clinical-case genome entered development split")
+    if "exact_group_ids" in arrays:
+        exact = np.asarray(arrays["exact_group_ids"])
+        if exact.ndim != 1 or len(exact) != n or any(not str(x) for x in exact):
+            raise ValueError("invalid exact sequence group ids")
+        if set(exact[arrays["train_idx"]]) & set(exact[arrays["test_idx"]]):
+            raise ValueError("exact sequence leakage between train and test")
+        # This guard is intentionally NOT waived for clustered bootstrap.
+        for side in ("train_idx", "test_idx"):
+            frame = labels.iloc[arrays[side]].assign(exact=exact[arrays[side]])
+            if frame.groupby("exact").genome_id.nunique().gt(1).any():
+                raise ValueError("duplicate exact sequence representative within side")
     if "group_ids" in arrays:
         group_ids = np.asarray(arrays["group_ids"])
         if len(group_ids) != n:

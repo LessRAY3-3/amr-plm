@@ -1140,6 +1140,7 @@ def main(argv=None) -> int:
 
     provenance = {"labels_sha256": label_sha,
                   "split_arrays_sha256": contract.get("arrays_sha256"),
+                  "exact_sequence_audit": dict(s16.EXACT_SEQUENCE_RUNTIME_AUDIT),
                   "outer_fold": args.outer_fold, "seeds": list(seeds),
                   "model": args.model, "mode": mode, "n_tasks": n_tasks,
                   "n_pass_tasks": sum(1 for t in tasks if t in pass_set),
