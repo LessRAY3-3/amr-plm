@@ -1,0 +1,5 @@
+gene_family	ref_allele	ref_len	offset	verified	n_pairs	agreement
+TEM	TEM-1	286	0	1	29	1.0
+SHV	SHV-1	286	0	1	65	1.0
+CTX-M	CTX-M-9	291	0	1	45	0.84
+KPC	KPC-2	293	0	1	12	0.833

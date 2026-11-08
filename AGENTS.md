@@ -18,7 +18,7 @@
 | `notebooks/` | 探索性 notebook | 是 |
 | `tests/` | pytest（testpaths=tests，slow marker 已注册） | 是 |
 | `models/` `logs/` `results/` `release/` | 权重、长任务日志、结果、Release 大文件 | 否 |
-| `.github/workflows/` | CI：push/PR → ruff check + `pytest -m "not slow"` | 是 |
+| `.github/workflows/` | CI：push/PR → ruff check + `pytest -m "not slow"`（仅 docs/`*.md` 变更不触发；同 ref 新推送取消在跑任务，pip 缓存） | 是 |
 
 ## 数据工程规范（沿用 QSAR 标准）
 

@@ -208,6 +208,16 @@ def metric_fn(name: str, y, score, threshold: float = THRESHOLD) -> float:
 
 # ---------------------------------------------------------------- bootstrap
 
+# A resampling draw is a pure function of (n, groups, seed, n_boot), so the same
+# cell re-bootstrapped for several arms / models / seeds-of-scoring reuses one
+# pre-generated draw matrix instead of redrawing. Bounded by entry count *and*
+# element count so a sweep over many distinct cells cannot grow memory quietly.
+_DRAW_CACHE: dict[tuple, dict] = {}
+_DRAW_CACHE_MAX = 4
+_DRAW_CACHE_MAX_ELEMS = 8_000_000  # 4 bytes/elem -> 32 MB per cached matrix
+_DRAW_CHUNK = 2048  # replicates per vectorized block (bounds the (b, n) set)
+
+
 def resampler(n, groups=None):
     if groups is None or len(set(groups)) == n:
         return lambda rng: rng.integers(0, n, size=n)
@@ -231,6 +241,138 @@ def resample_indices(n, rng, groups=None):
     return np.concatenate([members[g] for g in selected])
 
 
+def _draw_plan(n, groups, seed, n_boot):
+    """Cached replicate-index plan that replays ``resampler``'s exact stream.
+
+    ungrouped: ``rng.integers(0, n, size=(B, n))`` draws row-major, which is the
+    same sequence as B calls of ``size=n``. grouped: the B draws of
+    ``rng.integers(0, G, size=G)`` are likewise one ``(B, G)`` block; members
+    are expanded per chunk. Neither reorders nor skips a draw, so the paired
+    bootstrap keeps its original resampling indices.
+    """
+    key = (n, None if groups is None else tuple(np.asarray(groups).tolist()),
+           int(seed), int(n_boot))
+    plan = _DRAW_CACHE.get(key)
+    if plan is not None:
+        return plan
+    rng = np.random.default_rng(seed)
+    iid = groups is None or len(set(groups)) == n
+    if iid:
+        idx = rng.integers(0, n, size=(n_boot, n)).astype(np.int32)
+        plan = {"kind": "iid", "idx": idx}
+        elems = idx.size
+    else:
+        groups = np.asarray(groups)
+        if len(groups) != n:
+            raise ValueError("bootstrap group length mismatch")
+        unique = np.unique(groups)
+        members = [np.flatnonzero(groups == g) for g in unique]
+        sizes = np.array([len(m) for m in members], dtype=np.int64)
+        sel = rng.integers(0, len(unique), size=(n_boot, len(unique)))
+        plan = {"kind": "grouped", "sel": sel.astype(np.int32),
+                "flat": np.concatenate(members),
+                "offs": np.concatenate(([0], np.cumsum(sizes)[:-1])),
+                "sizes": sizes}
+        elems = sel.size
+    if elems <= _DRAW_CACHE_MAX_ELEMS:
+        if len(_DRAW_CACHE) >= _DRAW_CACHE_MAX:
+            _DRAW_CACHE.pop(next(iter(_DRAW_CACHE)))
+        _DRAW_CACHE[key] = plan
+    return plan
+
+
+def _draw_block(plan, start, stop, n):
+    """Padded (b, width) replicate indices plus each row's real length."""
+    if plan["kind"] == "iid":
+        idx = plan["idx"][start:stop].astype(np.int64)
+        return idx, np.full(len(idx), n, dtype=np.int64)
+    sel = plan["sel"][start:stop]
+    gsz = plan["sizes"][sel].ravel()
+    rows = plan["sizes"][sel].sum(axis=1)
+    total = int(rows.sum())
+    block_start = np.repeat(np.cumsum(gsz) - gsz, gsz)
+    base = np.repeat(plan["offs"][sel.ravel()], gsz)
+    values = plan["flat"][base + (np.arange(total) - block_start)]
+    idx = np.zeros((len(sel), int(rows.max())), dtype=np.int64)
+    row_start = np.repeat(np.cumsum(rows) - rows, rows)
+    idx[np.repeat(np.arange(len(sel)), rows), np.arange(total) - row_start] = values
+    return idx, rows
+
+
+def _auroc_rows(y_mat, score_mat, n_real):
+    """Row-wise AUROC with ``auroc``'s average-rank tie convention.
+
+    Padding rows are filled with score=-inf and y=0: they form one tie block
+    ahead of every finite real score, shifting every real rank by the pad
+    width, which is removed again before the Mann-Whitney sum.
+    """
+    b, n = score_mat.shape
+    order = np.argsort(score_mat, axis=1, kind="mergesort")
+    ss = np.take_along_axis(score_mat, order, axis=1)
+    new = np.empty(ss.shape, dtype=bool)
+    new[:, 0] = True
+    np.not_equal(ss[:, 1:], ss[:, :-1], out=new[:, 1:])
+    ar = np.arange(n)
+    start = np.maximum.accumulate(np.where(new, ar, 0), axis=1)
+    # end of each tie group = (next group start) - 1, i.e. a strict suffix min
+    rev = np.where(new[:, ::-1], ar[::-1], n)
+    shifted = np.empty_like(rev)
+    shifted[:, 0] = n
+    shifted[:, 1:] = np.minimum.accumulate(rev[:, :-1], axis=1)
+    end = shifted[:, ::-1] - 1
+    avg = (start + end) / 2.0 + 1.0
+    ranks = np.empty_like(avg)
+    np.put_along_axis(ranks, order, avg, axis=1)
+    n_pos = y_mat.sum(axis=1)
+    n_neg = (1 - y_mat).sum(axis=1) - (n - n_real)  # padding rows count as y=0
+    rank_pos = np.where(
+        y_mat == 1, ranks - (n - n_real)[:, None], 0.0
+    ).sum(axis=1)
+    out = np.full(b, np.nan, dtype=np.float64)
+    np.divide(rank_pos - n_pos * (n_pos + 1) / 2.0, n_pos * n_neg,
+              out=out, where=(n_pos > 0) & (n_neg > 0))
+    return out
+
+
+def _bootstrap_auroc(y, scores, n_boot, seed, groups):
+    """Finite AUROC replicates for ``scores`` (one array -> CI, two -> paired).
+
+    Replaces the B-call ``metric_fn`` loop for the one metric that dominates the
+    tables' bootstrap cost; other metrics keep the scalar path.
+    """
+    plan = _draw_plan(len(y), groups, seed, n_boot)
+    n = len(y)
+    out = []
+    for start in range(0, max(int(n_boot), 1), _DRAW_CHUNK):
+        stop = min(start + _DRAW_CHUNK, int(n_boot))
+        if stop <= start:
+            break
+        idx, n_real = _draw_block(plan, start, stop, n)
+        valid = np.arange(idx.shape[1])[None, :] < n_real[:, None]
+        y_mat = y[idx]
+        y_mat[~valid] = 0
+        cols = []
+        for s in scores:
+            mat = np.asarray(s, dtype=np.float64)[idx]
+            mat[~valid] = -np.inf
+            cols.append(_auroc_rows(y_mat, mat, n_real))
+        if len(cols) == 1:
+            out.append(cols[0])
+        else:
+            out.append(cols[0] - cols[1])
+    if not out:
+        return np.empty(0, dtype=np.float64)
+    vals = np.concatenate(out)
+    return vals[np.isfinite(vals)]
+
+
+def _auroc_fast_path(metric, y, scores):
+    """True when the scalar loop can be replaced without changing a number."""
+    if metric != "auroc" or y.ndim != 1:
+        return False
+    return all(np.isfinite(np.asarray(s)).all() for s in scores)
+
+
 def bootstrap_ci(y, score, metric, n_boot=N_BOOT, seed=BOOT_SEED,
                  threshold=THRESHOLD, groups=None, info: dict | None = None):
     """Percentile CI from ``n_boot`` replicates.
@@ -245,6 +387,13 @@ def bootstrap_ci(y, score, metric, n_boot=N_BOOT, seed=BOOT_SEED,
         if info is not None:
             info["n_boot_valid"] = 0
         return math.nan, math.nan
+    if _auroc_fast_path(metric, y, (score,)):
+        vals = _bootstrap_auroc(y, (score,), n_boot, seed, groups)
+        if info is not None:
+            info["n_boot_valid"] = len(vals)
+        if len(vals) == 0:
+            return math.nan, math.nan
+        return tuple(float(x) for x in np.percentile(vals, CI_PCT))
     rng = np.random.default_rng(seed)
     vals = []
     draw = resampler(len(y), groups)
@@ -270,6 +419,14 @@ def paired_bootstrap_delta(y, score_a, score_b, metric="auroc", n_boot=N_BOOT,
         if info is not None:
             info["n_boot_valid"] = 0
         return point, math.nan, math.nan
+    if _auroc_fast_path(metric, y, (score_a, score_b)):
+        vals = _bootstrap_auroc(y, (score_a, score_b), n_boot, seed, groups)
+        if info is not None:
+            info["n_boot_valid"] = len(vals)
+        if len(vals) == 0:
+            return point, math.nan, math.nan
+        lo, hi = np.percentile(vals, CI_PCT)
+        return float(point), float(lo), float(hi)
     rng = np.random.default_rng(seed)
     vals = []
     draw = resampler(len(y), groups)

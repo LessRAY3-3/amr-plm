@@ -245,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
     gdf["resolved"] = gdf["major_allele"].ne(BARE_CALL).astype(int)
 
     # ---- allele embedding decision values (logreg head, mean over seeds)
-    az = np.load(args.allele_npz, allow_pickle=True)
+    az = np.load(args.allele_npz, allow_pickle=False)
     ids = [str(x) for x in az["ids"]]
     emb = az["embedding"].astype(np.float64)
     emb_idx = {a: i for i, a in enumerate(ids)}

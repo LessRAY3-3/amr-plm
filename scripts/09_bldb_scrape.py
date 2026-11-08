@@ -4,7 +4,8 @@ BLDB has no bulk export or API; every enzyme lives on a class page with links to
 its mutant table (M-BLDB) and its protein FASTA (seq_prot/*.fasta). This script
 walks those pages, caches every raw response under data/raw/bldb_cache/
 (gitignored, resumable) and parses the mutant tables into
-data/processed/bldb_mutations.csv plus bldb_scrape_report.md.
+data/processed/bldb_mutations.csv plus bldb_scrape_report.md; both products get
+a ``.sha256`` sidecar (sha256sum format) so every scrape leaves a digest trail.
 
 Site facts verified 2026-10-10 (also recorded in the report):
   * robots.txt -> HTTP 404, no crawler directives; we still throttle (>=1.5 s).
@@ -91,10 +92,21 @@ def decode_bytes(raw: bytes) -> str:
 
 
 def cache_path_for(url: str, cache_dir: Path) -> Path:
-    """Map a URL to a cache file, mirroring path + query (e.g. M-BLDB.php__prot=TEM-1)."""
+    """Map a URL to a cache file, mirroring path + query (e.g. M-BLDB.php__prot=TEM-1).
+
+    Fail-closed on any path that would land outside ``cache_dir``: links come
+    from scraped HTML, so a ``../`` segment or an absolute path must never be
+    able to write (or later read) a file elsewhere on disk.
+    """
     rel = re.sub(r"^https?://[^/]+/", "", url)
     rel = rel.replace("?", "__").replace("&", "__")
-    return cache_dir / rel
+    if not rel or rel.startswith("/") or ".." in Path(rel).parts:
+        raise FetchError(f"unsafe cache path for {url!r}: {rel!r}")
+    root = cache_dir.resolve()
+    path = (root / rel).resolve()
+    if root not in path.parents:
+        raise FetchError(f"cache path escapes {root}: {url!r} -> {path}")
+    return path
 
 
 class PoliteFetcher:
@@ -439,6 +451,13 @@ def sha256_of(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def write_sha256_sidecar(path: Path) -> Path:
+    """Write ``<name>.sha256`` in ``sha256sum -c`` format: digest, two spaces, filename."""
+    sidecar = path.with_name(path.name + ".sha256")
+    sidecar.write_text(f"{sha256_of(path)}  {path.name}\n", encoding="utf-8")
+    return sidecar
+
+
 def write_report(path: Path, report: dict, csv_path: Path, families: list[str]) -> None:
     try:
         csv_display = str(csv_path.relative_to(REPO_ROOT))
@@ -543,6 +562,8 @@ def main() -> int:
 
     print(f"CSV -> {args.out} ({len(csv_rows)} rows)")
     print(f"csv sha256 -> {sha256_of(args.out)}")
+    for out_path in (args.out, args.report):
+        print(f"sidecar -> {write_sha256_sidecar(out_path)}")
     print(f"report -> {args.report}")
     for fam in args.families:
         s = report["families"].get(fam, {}).get("stats", {})

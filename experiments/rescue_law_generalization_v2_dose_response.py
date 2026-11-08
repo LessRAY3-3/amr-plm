@@ -121,16 +121,13 @@ def nonbla_feature_path(dir_: Path, space: str) -> Path:
     return dir_ / ("genome_features_nonbla_" + space + "_esmc600m.npz")
 
 
-def _lookup(features_path: Path) -> dict[str, np.ndarray]:
-    d = np.load(features_path, allow_pickle=True)
-    return {str(g): f for g, f in zip(d["genome_ids"], d["features"])}
-
-
-def _npz_labels_sha(features_path: Path) -> str:
-    d = np.load(features_path, allow_pickle=True)
-    if "labels_sha256" not in d:
-        die("feature cache " + str(features_path) + " carries no labels_sha256")
-    return str(d["labels_sha256"])
+def _load_features(features_path: Path) -> tuple[dict[str, np.ndarray], str]:
+    """One np.load per cache: the genome lookup and its labels sha together."""
+    with np.load(features_path, allow_pickle=False) as d:
+        if "labels_sha256" not in d:
+            die("feature cache " + str(features_path) + " carries no labels_sha256")
+        lut = {str(g): f for g, f in zip(d["genome_ids"], d["features"])}
+        return lut, str(d["labels_sha256"])
 
 
 def n_distinct_vectors(lut: dict[str, np.ndarray], genome_ids) -> tuple[int, int]:
@@ -501,10 +498,10 @@ def build_tables(args) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     bla_labels = pd.read_csv(args.bla_labels, dtype={"genome_id": str})
     bla_features = dict(args.bla_splits)
     split_of = dict(bla_features)
-    lut_bla = _lookup(args.bla_features)
-    lut = {s: _lookup(nonbla_feature_path(args.nonbla_features, s)) for s in SPACES}
-    npz_sha = {s: _npz_labels_sha(nonbla_feature_path(args.nonbla_features, s))
-               for s in SPACES}
+    lut_bla = _load_features(args.bla_features)[0]
+    lut, npz_sha = {}, {}
+    for s in SPACES:
+        lut[s], npz_sha[s] = _load_features(nonbla_feature_path(args.nonbla_features, s))
     labels = {}
     for ver, base in (("v1", V1), ("v2", V2)):
         for s in SPACES:

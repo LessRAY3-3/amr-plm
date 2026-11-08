@@ -627,14 +627,14 @@ def cmd_embed2(args) -> int:
             # strip cls/eos tokens from the mean-pool
             keep = attn.clone()
             keep[:, 0] = False  # cls
-            for b in range(keep.shape[0]):
-                ids_b = enc["input_ids"][b]
-                eos_pos = (ids_b == eos_id).nonzero(as_tuple=True)[0]
-                if len(eos_pos):
-                    keep[b, int(eos_pos[0])] = False
-            for b in range(len(chunk)):
-                m = keep[b]
-                embs[start + b] = out_h[b][m].mean(dim=0).float().cpu().numpy()
+            # first EOS per row (0 when the row has none: keep[:, 0] is already
+            # False, so the write is a no-op) — vectorized, no per-sample sync
+            first_eos = enc["input_ids"].eq(eos_id).to(torch.uint8).argmax(dim=1)
+            keep[torch.arange(keep.shape[0], device=device), first_eos] = False
+            # one host transfer per batch: mask+sum/count is the same masked mean
+            mask = keep.unsqueeze(-1).to(out_h.dtype)
+            pooled = (out_h * mask).sum(dim=1) / mask.sum(dim=1)
+            embs[start:start + len(chunk)] = pooled.float().cpu().numpy()
             if (start // batch) % 10 == 0:
                 print(f"[embed2] {start + len(chunk)}/{len(ids)}", flush=True)
 

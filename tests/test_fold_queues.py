@@ -292,6 +292,19 @@ def repo(tmp_path):
     return root
 
 
+# 2026-11-04 事故根因：pre-push 钩子注入 GIT_DIR（推送临时 worktree），os.environ.copy()
+# 继承后传给夹具临时 repo 里跑的 autopilot，其 harvest 段 git add/commit 命中外部真实仓库
+# ——必须清掉全部 GIT 定位变量，否则夹具子进程的 git 能改写仓库外的 git 状态。
+GIT_ENV_VARS = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_PREFIX",
+    "GIT_INTERNAL_SUPERPARAMS",
+)
+
+
 def queue_env(root: Path, **extra) -> dict:
     env = os.environ.copy()
     env.update(
@@ -303,6 +316,9 @@ def queue_env(root: Path, **extra) -> dict:
         }
     )
     env.update(extra)
+    # 清洗放在最后（连 extra 也覆盖）：夹具子进程永远看不到外部仓库的 GIT 定位。
+    for name in GIT_ENV_VARS:
+        env.pop(name, None)
     return env
 
 

@@ -184,6 +184,45 @@ def test_bootstrap_records_effective_replicates():
     assert np.isfinite(point) and dlo <= dhi
 
 
+def test_bootstrap_draw_plan_replays_legacy_stream():
+    """The (B, n) draw plan must issue the same resampling indices as resampler."""
+    rng = np.random.default_rng(5)
+    n = 30
+    groups = rng.integers(0, 6, n).astype(str)
+    for g in (None, groups):
+        plan = m16._draw_plan(n, g, 7, 40)
+        idx, n_real = m16._draw_block(plan, 0, 40, n)
+        draw = m16.resampler(n, g)
+        ref_rng = np.random.default_rng(7)
+        ref = [draw(ref_rng) for _ in range(40)]
+        assert n_real.tolist() == [len(r) for r in ref]
+        for row, expected in zip(idx, ref):
+            assert row[:len(expected)].tolist() == list(expected)
+
+
+def test_auroc_bootstrap_fast_path_matches_scalar_loop():
+    """Vectorized AUROC replicates must reproduce the B-call metric loop."""
+    rng = np.random.default_rng(11)
+    n = 90
+    y = (rng.random(n) < 0.4).astype(int)
+    a = np.round(y * 0.6 + rng.random(n) * 0.5, 2)   # coarse -> ties
+    b = np.round(y * 0.5 + rng.random(n) * 0.5, 2)
+    groups = rng.integers(0, 12, n).astype(str)
+    for g in (None, groups):
+        draw = m16.resampler(n, g)
+        ref_rng = np.random.default_rng(42)
+        ref = [m16.auroc(y[i], a[i]) - m16.auroc(y[i], b[i])
+               for i in (draw(ref_rng) for _ in range(200))]
+        ref = [v for v in ref if np.isfinite(v)]
+        lo, hi = np.percentile(ref, (2.5, 97.5))
+        info: dict = {}
+        _point, flo, fhi = m16.paired_bootstrap_delta(
+            y, a, b, "auroc", n_boot=200, seed=42, groups=g, info=info)
+        assert info["n_boot_valid"] == len(ref)
+        assert flo == pytest.approx(lo, rel=0, abs=1e-12)
+        assert fhi == pytest.approx(hi, rel=0, abs=1e-12)
+
+
 # --------------------------------------------------- 25: pooled family x BH
 
 

@@ -7,7 +7,7 @@ Official chain (ai4protein/ProSST, NeurIPS 2024):
   structure tokens -> ProSST-2048 joint scoring (``ss_input_ids`` wrapped as
   ``[1, tok+3..., 2]`` exactly like ``zero_shot/proteingym_benchmark.py``)
   -> masked-marginal ΔLLR with the zs_01 convention (mutant position masked,
-  logP(mut) − logP(wt), one forward per unique position).
+  logP(mut) − logP(wt), batched forward on CPU, per-position on MPS).
 
 Why NOT Foldseek 3Di: the released ``AI4Protein/ProSST-2048`` weights were
 trained on the GVP quantizer vocabulary (paper Table 3 ablation "ProSST
@@ -72,6 +72,7 @@ import csv
 import difflib
 import hashlib
 import json
+import pickle
 import shutil
 import sys
 import time
@@ -98,6 +99,12 @@ FOLDSEEK_NOTE = (
 
 # ProSST tokenizer special ids (vocab.txt: pad=0 cls=1 eos=2 A..Y=3..22 unk=23 mask=24)
 CLS_ID, EOS_ID, MASK_ID = 1, 2, 24
+# max masked positions per forward. ProSST-2048 at L=293 (KPC-2) is compute
+# bound, so batching buys only GEMM efficiency: measured bitwise-identical
+# scores at 4/19 positions 0.47->0.41 s and 2.24->1.79 s on CPU, while on MPS a
+# multi-row batch is 10-20% SLOWER than single rows (per-sample attention bias
+# tensors dominate). Hence the device-dependent batch size below.
+FORWARD_BATCH = 32
 SS_WRAP_CLS, SS_WRAP_EOS, SS_TOKEN_OFFSET = 1, 2, 3
 
 # LM-head tying (see module docstring) and the erratum it caused
@@ -573,7 +580,11 @@ class ProSSTQuantizer:
             state = torch.load(static / "AE.pt", map_location="cpu", weights_only=True)
         except TypeError:  # older torch without weights_only kwarg
             state = torch.load(static / "AE.pt", map_location="cpu")
-        except Exception:  # noqa: BLE001 - upstream state_dict is trusted repo code
+        except pickle.UnpicklingError:
+            # weights_only=True refuses a checkpoint whose globals are outside its
+            # allowlist; that refusal is the only sanctioned downgrade (upstream
+            # state_dict is trusted repo code). Corruption or a torch-version
+            # mismatch must surface instead of being retried as an unsafe load.
             state = torch.load(static / "AE.pt", map_location="cpu", weights_only=False)
 
         from prosst.structure.encoder.gvp import AutoGraphEncoder
@@ -797,18 +808,31 @@ class ProSSTScorer:
             raise ValueError(f"ss_input_ids {len(ss_ids)} != input_ids {len(base_ids)}")
         out: dict[int, object] = {}
         L = len(seq)
-        for pos in sorted(set(positions_1based)):
+        positions = sorted(set(positions_1based))
+        for pos in positions:
             if pos < 1 or pos > L:
                 raise ValueError(f"position {pos} out of range L={L}")
-            ids = list(base_ids)
-            ids[pos] = MASK_ID  # ids[0]=CLS -> residue pos lives at ids[pos]
-            input_ids = torch.tensor([ids], dtype=torch.long, device=self.device)
-            ss = torch.tensor([ss_ids], dtype=torch.long, device=self.device)
-            attn = torch.ones_like(input_ids)
+        batch = FORWARD_BATCH if self.device.type == "cpu" else 1
+        for start in range(0, len(positions), batch):
+            chunk = positions[start:start + batch]
+            # one row per unique masked position: identical context, one MASK
+            # each — n positions share one (n, L+2) forward
+            ids = torch.tensor(
+                [base_ids] * len(chunk), dtype=torch.long, device=self.device
+            )
+            rows = torch.arange(len(chunk), device=self.device)
+            cols = torch.tensor(chunk, dtype=torch.long, device=self.device)
+            ids[rows, cols] = MASK_ID  # ids[0]=CLS -> residue pos lives at ids[pos]
+            attn = torch.ones_like(ids)
+            ss = torch.tensor(
+                [ss_ids] * len(chunk), dtype=torch.long, device=self.device
+            )
             logits = self.model(
-                input_ids=input_ids, attention_mask=attn, ss_input_ids=ss
-            ).logits[0, pos]
-            out[pos] = F.log_softmax(logits.float(), dim=-1)
+                input_ids=ids, attention_mask=attn, ss_input_ids=ss
+            ).logits[rows, cols]
+            probs = F.log_softmax(logits.float(), dim=-1)
+            for i, pos in enumerate(chunk):
+                out[pos] = probs[i]
         return out
 
     def dllr_batch(

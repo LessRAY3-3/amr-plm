@@ -1,0 +1,5 @@
+gene_family, ref_len, omega_start, omega_end, offset
+TEM, 286, 164, 179, 0
+SHV, 286, 164, 179, 0
+CTX-M, 291, 164, 179, 0
+KPC, 293, 164, 179, 0

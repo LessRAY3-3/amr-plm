@@ -637,8 +637,8 @@ def fit_bundle(labels_path: Path, split: str, splits_dir: Path,
                 pickle.dump(vectorizer, fh, protocol=4)
             np.savez_compressed(
                 cell_dir / "vocab.npz",
-                vocab=np.array(sorted(vocab), dtype=object),
-                families=np.array(sorted(train_families), dtype=object),
+                vocab=np.array(sorted(vocab), dtype=str),
+                families=np.array(sorted(train_families), dtype=str),
                 emb_mean=train_emb_mean_direction(x_e_tr, d["f06"]))
             statuses = {}
             for model in models:
@@ -771,11 +771,21 @@ class RouterBundle:
             cd = self.dir / "cells" / key
             with open(cd / "vectorizer.pkl", "rb") as fh:
                 vectorizer = pickle.load(fh)
-            with np.load(cd / "vocab.npz", allow_pickle=True) as z:
+            with np.load(cd / "vocab.npz", allow_pickle=False) as z:
+                try:
+                    vocab = {str(x) for x in z["vocab"]}
+                    families = {str(x) for x in z["families"]}
+                except ValueError as exc:
+                    # object-dtype vocab from a pre-2026-11-08 bundle: fail closed
+                    # with the regeneration hint instead of loading pickled data.
+                    raise SystemExit(
+                        f"{cd / 'vocab.npz'} predates the str-dtype vocab writer; "
+                        "regenerate the bundle with the current script (allow_pickle stays off)"
+                    ) from exc
                 self._cell_cache[key] = {
                     "vectorizer": vectorizer,
-                    "vocab": {str(x) for x in z["vocab"]},
-                    "families": {str(x) for x in z["families"]},
+                    "vocab": vocab,
+                    "families": families,
                     "emb_mean": z["emb_mean"].astype(np.float64)}
         return self._cell_cache[key]
 

@@ -188,6 +188,76 @@ def linear_slope(x: np.ndarray, y: np.ndarray) -> float:
     return float(np.polyfit(xv, yv, 1)[0])
 
 
+# A stratified draw is a pure function of (cell layout, seed): the same cells
+# are re-bootstrapped for every arm / model / axis, and paired-bootstrap
+# semantics need one shared set of indices. Cache the draw matrix (bounded).
+_STRAT_CACHE: dict[tuple, np.ndarray] = {}
+_STRAT_CACHE_MAX = 4
+_STRAT_CACHE_MAX_ELEMS = 8_000_000  # 4 bytes/elem -> 32 MB per cached matrix
+_SLOPE_CHUNK = 1024
+_SLOPE_CHUNK_ELEMS = 8_000_000  # per-chunk (rows x n) cap -> 64 MB per matrix
+_BIN_BOOT = N_BOOT // 5  # 2000 reps for bin CIs
+
+
+def _stratified_draws(
+    cell_ids: np.ndarray, rng: np.random.Generator, n_rep: int
+) -> np.ndarray:
+    """``n_rep`` stratified draws as one (n_rep, n) index matrix.
+
+    ``stratified_indices`` draws, replicate by replicate, ``len(members[c])``
+    bounded integers per cell; one ``integers`` call with a per-column bound
+    consumes the generator in that same order, so the indices are the same
+    draws (the paired bootstrap keeps its resampling indices).
+    """
+    cell_ids = np.asarray(cell_ids)
+    members = [np.flatnonzero(cell_ids == c) for c in pd.unique(cell_ids)]
+    sizes = np.array([len(m) for m in members], dtype=np.int64)
+    flat = np.concatenate(members)
+    base = np.repeat(np.concatenate(([0], np.cumsum(sizes)[:-1])), sizes)
+    high = np.repeat(sizes, sizes)
+    offs = rng.integers(0, high, size=(n_rep, len(high)), dtype=np.int64)
+    return flat[base[None, :] + offs]
+
+
+def stratified_index_matrix(
+    cell_ids: np.ndarray, n_boot: int = SLOPE_BOOT, seed: int = 42
+) -> np.ndarray:
+    """Cached (n_boot, n) stratified draws for one cell layout."""
+    cell_ids = np.asarray(cell_ids)
+    key = (tuple(cell_ids.tolist()), int(n_boot), int(seed))
+    idx = _STRAT_CACHE.get(key)
+    if idx is not None:
+        return idx
+    idx = _stratified_draws(
+        cell_ids, np.random.default_rng(seed), n_boot
+    ).astype(np.int32)
+    if idx.size <= _STRAT_CACHE_MAX_ELEMS:
+        if len(_STRAT_CACHE) >= _STRAT_CACHE_MAX:
+            _STRAT_CACHE.pop(next(iter(_STRAT_CACHE)))
+        _STRAT_CACHE[key] = idx
+    return idx
+
+
+def _slope_replicates(xd: np.ndarray, yd: np.ndarray, idx: np.ndarray) -> np.ndarray:
+    """Per-replicate OLS slope from cov/var sums (same vertex as polyfit)."""
+    n = len(xd)
+    step = max(1, min(_SLOPE_CHUNK, _SLOPE_CHUNK_ELEMS // max(n, 1)))
+    out = []
+    for start in range(0, len(idx), step):
+        sub = idx[start:start + step]
+        xm, ym = xd[sub], yd[sub]
+        sx, sy = xm.sum(axis=1), ym.sum(axis=1)
+        sxx = np.einsum("ij,ij->i", xm, xm)
+        sxy = np.einsum("ij,ij->i", xm, ym)
+        sxx_c = sxx - sx * sx / n
+        sxy_c = sxy - sx * sy / n
+        vals = np.full(len(sub), np.nan)
+        ok = (sxx_c != 0) & (np.ptp(xm, axis=1) != 0)
+        np.divide(sxy_c, sxx_c, out=vals, where=ok)
+        out.append(vals)
+    return np.concatenate(out) if out else np.zeros(0, dtype=float)
+
+
 def slope_bootstrap(
     x: np.ndarray, y: np.ndarray, cell_ids: np.ndarray,
     n_boot: int = SLOPE_BOOT, seed: int = 42,
@@ -204,19 +274,16 @@ def slope_bootstrap(
     xd = cell_demean(x, cell_ids)
     yd = cell_demean(y, cell_ids)
     point = linear_slope(xd, yd)
-    rng = np.random.default_rng(seed)
-    boots = []
-    for _ in range(n_boot):
-        idx = stratified_indices(cell_ids, rng)
-        if len(idx) < 5:
-            continue
-        s = linear_slope(xd[idx], yd[idx])
-        if np.isfinite(s):
-            boots.append(s)
-    if not boots:
+    # every resample draws its values from xd, so a flat xd is flat in every
+    # replicate: the per-replicate degeneracy check collapses to one global one
+    if n_boot <= 0 or np.ptp(xd) == 0:
         return {"slope": point, "ci_lo": float("nan"), "ci_hi": float("nan"),
                 "n": int(len(x)), "n_boot_valid": 0}
-    arr = np.asarray(boots)
+    arr = _slope_replicates(xd, yd, stratified_index_matrix(cell_ids, n_boot, seed))
+    arr = arr[np.isfinite(arr)]
+    if len(arr) == 0:
+        return {"slope": point, "ci_lo": float("nan"), "ci_hi": float("nan"),
+                "n": int(len(x)), "n_boot_valid": 0}
     return {
         "slope": float(point),
         "ci_lo": float(np.percentile(arr, 2.5)),
@@ -263,12 +330,13 @@ def novelty_bins(
         if not sel.any():
             continue
         xb, yb, cb = x[sel], y_dm[sel], cell_ids[sel]
-        boots = []
-        for _ in range(N_BOOT // 5):  # 2000 reps for bin CIs
-            idx = stratified_indices(cb, rng)
-            if len(idx):
-                boots.append(float(np.mean(yb[idx])))
-        arr = np.asarray(boots) if boots else np.array([np.nan])
+        # chunked draws keep the generator stream (same draws, bounded memory)
+        step = max(1, min(_BIN_BOOT, _SLOPE_CHUNK_ELEMS // max(len(cb), 1)))
+        means = []
+        for st in range(0, _BIN_BOOT, step):
+            idx = _stratified_draws(cb, rng, min(step, _BIN_BOOT - st))
+            means.append(yb[idx].mean(axis=1))
+        arr = np.concatenate(means)
         rows.append({
             "bin": b,
             "x_lo": float(xb.min()),
@@ -530,6 +598,27 @@ def self_check() -> int:
     # stratified bootstrap keeps cell sizes
     idx = stratified_indices(cells, np.random.default_rng(0))
     assert len(idx) == len(cells)
+
+    # vectorized draws replay the per-replicate loop's exact stream
+    rng_a = np.random.default_rng(0)
+    legacy = np.concatenate([stratified_indices(cells, rng_a) for _ in range(20)])
+    mat = _stratified_draws(cells, np.random.default_rng(0), 20)
+    assert np.array_equal(legacy, mat.reshape(-1))
+
+    # vectorized slope CI == the per-replicate polyfit loop (last-bit parity)
+    xd, yd = cell_demean(x, cells4), cell_demean(y4, cells4)
+    rng_b = np.random.default_rng(1)
+    boots = []
+    for _ in range(100):
+        ii = stratified_indices(cells4, rng_b)
+        s = linear_slope(xd[ii], yd[ii])
+        if np.isfinite(s):
+            boots.append(s)
+    ref = np.percentile(boots, (2.5, 97.5))
+    fit_v = slope_bootstrap(x, y4, cells4, n_boot=100, seed=1)
+    assert fit_v["n_boot_valid"] == len(boots)
+    assert abs(fit_v["ci_lo"] - ref[0]) <= 1e-12 * max(1.0, abs(ref[0]))
+    assert abs(fit_v["ci_hi"] - ref[1]) <= 1e-12 * max(1.0, abs(ref[1]))
 
     print("SELF-CHECK OK")
     return 0
