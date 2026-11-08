@@ -12,6 +12,21 @@
 
 
 
+## 2026-11-09 · 群内剂量律错误抽样纠正：撤回家族“真弱/特权”强解释
+
+- **问题/方法**：v1实际固定所有组、组内抽行，与报告的整块bootstrap不符；v2同样受影响。固定6909行输入和全部点估计，仅修正整组抽样；v1 B2000/42与v2 B10000×42/43/44重放完成，原工件不覆盖。协议在重算前冻结。
+- **headline**：点估计差0。v2三区间端点均值：CTX-M β−0.006984，CI[−5.999549,5.025979]；SHV β−0.173190，CI[−1.062364,0.429317]；TEM β−0.804966，CI[−4.935832,3.145702]，逐seed均跨0。CTX-M/SHV由内部参照true_weak转underpowered，旧“证据缺失被否”“TEM真实特权”须撤回。pooled β−0.645883±0（确定性点估计），区间端点均值[−0.780440,−0.510147]仍负；tier2_partial未变不代表原解释成立。三个seed是bootstrap MC稳定性，不是三次独立训练。
+- **限定敏感性**：1990个genome无跨family重复；全局genome整组B10k/42 CI[−0.780650,−0.511419]。精确双向残差化raw点斜率CTX-M/SHV/TEM/pooled分别−0.016822/−0.171906/−0.804954/−0.646468，仅作点估计对照，不声称显著或因果。
+- **验证/产物**：整组完整性与单组CI边界+既有检查13 passed；最新CI 794 passed/13 skipped/1 deselected，full 804 passed/3 skipped/1 deselected。`results/within_group_cluster_repair_20261109/`、`docs/within_group_bootstrap_repair_results_2026-11-09.md`。旧LOG行保留，以本条勘误优先；历史固定预测的数据修复与独立验证仍未认证。
+- **commit/机器**：pending (base `8a4f1f2`)；m4air。无模型重训/新候选预测/推送/部署。
+
+## 2026-11-09 · 日期纠错CPU基线与路由全部对账完成
+
+- **方法/结果**：M3三模型×55格，baseline和route各165格完整回传，旧/新同机、seeds42/43/44、配对B10k。baseline双类87、不可拟合63、单类15，Δ点差3翻转、区间6变化；route双类69、不可拟合63、单类6、DEFAULT_NO_OOF 27，Δ点差6翻转、区间4变化。两侧状态计数相同，不把不可评估格当零效应。
+- **数值口径**：主Δ为三seed平均概率集成AUROC差；逐seed mean/std另列完整CSV。主time RF/aztreonam routeΔ+0.002265→+0.117449，修复CI[0.060858,0.176520]；era_double_new XGB/ertapenem +0.288242→+0.166096，CI[−0.065941,0.345679]。不能把6次点差翻转全部称显著性翻转。
+- **核验/产物**：全部执行输入SHA、55格集合及逐seedAUROC独立核验；两阶段各204份预测文件逐项匹配冻结ID/y/group/count。408个同输入基础臂重拟合对照最大概率差2.22e−16、集成AUROC差0。`docs/date_repair_results_2026-11-09.md`、`results/date_sequence_repair_20261109_v2/`；G4未重训，主early_warning输入未变，外部验证仍未通过。
+- **commit/机器**：pending (base `8a4f1f2`)；m3max计算，m4air对账。未push/部署。
+
 ## 2026-11-09 · 单测试组CI撤回、日期基线对账与新队列冻结接入
 
 - **问题/方法**：只有一个重采样组的零宽CI不代表组间不确定性。代码返回不可估计，保留点估计；四份历史表共24行撤回区间。grouped-time六个模型格不可估计，余33格对原genome bootstrap有8格判定变化，替代旧11/39；正/负/不确定/不可估计为logreg 1/3/7/2、rf 1/2/8/2、xgb 1/0/10/2。未改训练、样本、预测，未改成逐株重采样。工程seed mean±std/CI=N/A。

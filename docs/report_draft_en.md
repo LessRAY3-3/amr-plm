@@ -1,5 +1,8 @@
 # Zero-Shot Early Warning of Novel β-Lactamase Resistance Variants: the Usable Form and the Boundary of Protein Language Models
 
+> **2026-11-09 current corrections:** Date-repair CPU refits are complete and change some effect directions and interval classifications. Correct whole-cluster bootstrap makes all three family-level dose-law intervals cross zero; the strong CTX-M/SHV weakness and TEM-specific significance claims are withdrawn, while the pooled negative descriptive slope remains. See the [date results](date_repair_results_2026-11-09.md) and [mechanism erratum](within_group_bootstrap_repair_results_2026-11-09.md). Historical figures below do not certify repaired G4 weights or independent external validation.
+
+
 > **2026-11-09 single-cluster interval correction:** Six grouped-time rows have only one test cluster and no estimable CI. Positive/negative/uncertain/unestimable counts are 1/3/7/2 (logreg), 1/2/8/2 (rf), and 1/0/10/2 (xgb). Eight of the remaining 33 comparable intervals change classification versus genome bootstrap; the prior 11-flip statement is superseded. Point estimates are unchanged; date-corrected refits are separate. [Evidence](single_group_ci_erratum_2026-11-09.md).
 
 

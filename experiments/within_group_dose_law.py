@@ -31,7 +31,7 @@ REPO = Path(__file__).resolve().parents[1]
 FAMILIES = ("ctxm", "shv", "tem")
 MIN_STRATUM_GENOMES = 10
 DEFAULT_INPUT = REPO / "results" / "ctxm_axis_semantics" / "per_genome_annotated.csv"
-DEFAULT_OUT = "results/within_group_dose_law"
+DEFAULT_OUT = "results/within_group_cluster_repair_20261109/v1"
 REQUIRED_COLS = (
     "family",
     "cell",
@@ -49,8 +49,8 @@ PRODUCTS = (
     "report.md",
     "provenance.json",
 )
-BASE_COMMIT = "90e72ca"
-DATE = "2026-11-06"
+BASE_COMMIT = "8a4f1f2"
+DATE = "2026-11-09"
 PREREG_EXPECTED_ROWS = {
     "shv_ctxm_newaxis_per_genome.csv": 1711,
     "tem_newaxis_per_genome.csv": 5198,
@@ -127,7 +127,8 @@ def _chain_slope(x, y, cell_codes, n_cells, lin_codes=None, n_lins=0):
 
 
 def _resample(groups, rng):
-    parts = [g[rng.integers(0, g.size, size=g.size)] for g in groups if g.size]
+    nonempty = [g for g in groups if g.size]
+    parts = [nonempty[i] for i in rng.integers(0, len(nonempty), size=len(nonempty))] if nonempty else []
     if not parts:
         return np.zeros(0, dtype=np.int64)
     return np.concatenate(parts)
@@ -158,6 +159,9 @@ def fe_slope(
     cl = cell_codes if cluster_codes is None else np.asarray(cluster_codes, dtype=np.int64)
     nc = int(n_cells if n_clusters is None else n_clusters)
     groups = _group_indices(cl, nc)
+    if sum(bool(g.size) for g in groups) < 2:
+        out["bootstrap_status"] = "INSUFFICIENT_RESAMPLING_UNITS"
+        return out
     rng = np.random.default_rng(seed)
     draws = []
     for _ in range(int(n_boot)):
@@ -338,6 +342,9 @@ def build_report(fam_rows, lin_rows, pooled, loo, tier, meta):
     add("")
     add("## 方法")
     add("")
+    add("**2026-11-09纠错重放**：旧实现实际为组内行重采样；本版才按所述整组抽样。"
+        "保留历史输入和描述性点估计，不据CI修复认证训练数据或因果解释。")
+    add("")
     add("**1. 逐家族组内 FE。** 对每个家族取子集，先按 `cell` 对 `presence_margin`"
         " 与 `rescue_contrib` 去均值，再按 `lineage_stratum` 对已去均值变量二次去均值，"
         "对二次去均值后的点做 OLS 取斜率；`group_fe_z` 为同一流程作用于 "
@@ -357,7 +364,7 @@ def build_report(fam_rows, lin_rows, pooled, loo, tier, meta):
     add(f"**重采样设置。** B = {meta['n_boot']}，seed = {meta['seed']}"
         "（post-hoc 口径，非主结果 B=10,000 协议）。")
     add("")
-    add("**判定规则（预注册于本脚本常量 `TIER_RULE`）。**")
+    add("**判定规则（本轮沿用历史脚本常量 `TIER_RULE`；事后分析，不是独立预注册验证）。**")
     add("")
     add(f"> {TIER_RULE}")
     add("")
@@ -410,7 +417,8 @@ def build_report(fam_rows, lin_rows, pooled, loo, tier, meta):
     add("- `results/ctxm_axis_semantics/` 已报告：CTX-M `group_fe_raw` = "
         "−0.0070 [−0.6128, +0.5994]，`group_fe_z` = −0.0170 [−0.0855, +0.0485]，"
         "`raw_cell_demeaned`（cell 层塌缩口径）= +0.8599 [+0.1930, +1.4840]。")
-    add("- 本脚本 `group_fe_raw` / `group_fe_z` 与上述两列同口径；"
+    add("- 本脚本 `group_fe_raw` / `group_fe_z` 的点估计与上述两列同口径；"
+        "本版CI改为整组抽样，与旧cell内行重采样区间不能混用。"
         "`raw_cell_demeaned` 属于 cell 层塌缩，不在本脚本输出中，不可直接比较。")
     add("")
     add("## 局限")
@@ -426,6 +434,9 @@ def build_report(fam_rows, lin_rows, pooled, loo, tier, meta):
     add("5. **CTX-M 仅 2 条谱系**达到 n >= "
         f"{MIN_STRATUM_GENOMES}，谱系结论主要由 shv / tem 提供。")
     add("6. NaN 以 `nan` 显示；`n_fit` 为斜率实际参与拟合的行数。")
+    add("7. 家族级cell只有7–9组；同一genome可能跨cell出现，"
+        "修正抽样实现不自动消除交叉相关性。pooled的family::genome分组"
+        "也不自动吸收同一genome跨family的相关性。")
     add("")
     return "\n".join(lines) + "\n"
 
@@ -472,6 +483,8 @@ def main(argv=None):
             raise SystemExit(f"prereg row count mismatch: {path.name} {rows} != {expected}")
 
     out_dir = Path(args.out)
+    if any((out_dir / name).exists() for name in PRODUCTS):
+        raise SystemExit(f"refusing to overwrite existing products: {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     fam_rows = family_group_fe(frame, args.B, args.seed)

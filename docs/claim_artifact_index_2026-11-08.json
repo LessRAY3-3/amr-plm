@@ -693,13 +693,31 @@
       "claim_id": "date_baseline",
       "artifact": "results/date_sequence_repair_20261109_v2/baseline_reconciliation.json",
       "artifact_sha256": "abf0fd967314f951bd14ba7f7cfb71760b6bd10f20848a97c3e69b338d0d7e1c",
-      "status": "基线165格完成；路由尚未完整对账"
+      "status": "基线165格和路由165格均已对账；G4未重训"
     },
     {
       "claim_id": "candidate_intake",
       "artifact": "results/external_followup_20261109/candidate_manifest_v2/summary.json",
       "artifact_sha256": "cd0b9526936c375fd0b45758cd7870062059bc8fe61f59280dccba1009c15aa7",
       "status": "公开候选表型与序列清单；不是验证结果"
+    },
+    {
+      "claim_id": "date_route",
+      "artifact": "results/date_sequence_repair_20261109_v2/route_reconciliation.json",
+      "artifact_sha256": "410e9b41f944912f8326f0d5975ae374c4c6aa21710b24a1dd4564f6c351d65b",
+      "status": "路由165格完整对账；6点差翻转、4区间变化"
+    },
+    {
+      "claim_id": "within_group_bootstrap",
+      "artifact": "results/within_group_cluster_repair_20261109/v2/main_protocol_summary.csv",
+      "artifact_sha256": "3ce646a4b1215b2a30a5ea4c3c9e40c45f6609a2da82fd8e193e58318dc49f1b",
+      "status": "整组纠错后家族区间均跨0，撤回true_weak和TEM特权强解释"
+    },
+    {
+      "claim_id": "within_group_additional",
+      "artifact": "results/within_group_cluster_repair_20261109/additional_sensitivity/summary.json",
+      "artifact_sha256": "67525e56a3b2700da9d09209b32055fd5d7a39762be9fdf273b0aad15b85cbc3",
+      "status": "pooled genome聚类和精确双向点估计限定敏感性"
     }
   ]
 }

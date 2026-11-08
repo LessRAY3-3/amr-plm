@@ -43,11 +43,11 @@ FAMILIES = ("ctxm", "shv", "tem")
 TARGETS = ("pooled",) + FAMILIES
 
 DEFAULT_INPUT = "results/ctxm_axis_semantics/per_genome_annotated.csv"
-DEFAULT_OUT = "results/within_group_dose_law_v2"
+DEFAULT_OUT = "results/within_group_cluster_repair_20261109/v2"
 
-BASE_COMMIT = "345e8f6"
+BASE_COMMIT = "8a4f1f2"
 V1_COMMIT = "90e72ca"
-DATE = "2026-11-07"
+DATE = "2026-11-09"
 
 PROTOCOL_BOOT = 10000
 PROTOCOL_SEEDS = (42, 43, 44)
@@ -418,7 +418,7 @@ def main(argv=None):
     parser.add_argument("--B", type=int, default=PROTOCOL_BOOT,
                         help="bootstrap resamples for the main protocol")
     parser.add_argument("--seed", type=int, default=PROTOCOL_SEEDS[0],
-                        help="first seed; further seeds follow PROTOCOL_SEEDS")
+                        help="TEM downsampling seed; main bootstrap seeds remain fixed at 42,43,44")
     parser.add_argument("--downsample-reps", type=int, default=DEFAULT_DOWN_REPS,
                         help="TEM downsampling repetitions")
     parser.add_argument("--downsample-genomes", type=int, default=DEFAULT_DOWN_GENOMES,
