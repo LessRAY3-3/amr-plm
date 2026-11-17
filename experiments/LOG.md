@@ -1,5 +1,18 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-17 · FT03单类预测验收与指定折接续修复
+
+- family seed42的4个单类头保存了合法预测；旧验收错误要求全部为空。保留原CSV与旧失败检查，
+  原件SHA核对一致；修复后48项预测/指标一致性检查通过，尚不等于三seed完整重载验收。
+- SINGLE_CLASS_TEST须行数等于n_test且至多一种标签，仍无AUROC；其他不可用状态仍不得有预测。
+  不删预测、不改训练、不选seed。新队列可固定family/time范围，scope变化拒绝，保留已验收random。
+- 等旧队列在family验收边界退出再备份部署，运行中源码未修改。新root只复用完整训练候选，
+  仍须通过真实重载；指定两折完成不冒充全三折、全G4或独立验证完成。
+- 新回归旧代码4失败；相关轻环境50 passed/4 skipped；全非slow轻环境1393 passed/21 skipped/7 deselected，
+  完整环境1411 passed/3 skipped/7 deselected；ruff通过。AUROC/Δ/CI=N/A。
+- docs/g4_ft03_single_class_acceptance_2026-11-17.md；本地凭据results/ft03_single_class_contract_review_20261117。
+  pending(base507f156)，m4air修复核查、win4070原件与持续训练。
+
 ## 2026-11-17 · clonal 外层守卫与三seed内层材料核查（只读）
 
 - repaired clonal通过verified_split且无legacy放宽；49553/14098标签行，2326/581克隆组，

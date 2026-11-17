@@ -1,5 +1,8 @@
 # FT03 重载汇总索引修复与接续（2026-11-17）
 
+本页记录索引修复时点；其后完成的统计见 [random结果](g4_ft03_random_results_2026-11-17.md)，
+尾部全部原件恢复见 [来源复核](proteingym_tail_recovery_2026-11-17.md)。下方现场状态保留供追溯。
+
 ## 已核实现场
 
 - 4070 的 `g4_ft03_full_resume_20261116` random seed 42/43/44 均以 rc=0

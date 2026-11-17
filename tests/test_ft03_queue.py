@@ -107,7 +107,7 @@ def test_cli_defaults_to_no_execution(tmp_path):
 
 
 def test_main_preserves_child_exit_code(tmp_path, monkeypatch):
-    def fail(self):
+    def fail(self, folds):
         self.stage = "train_random_s42"
         raise subprocess.CalledProcessError(7, ["fake-training"])
     monkeypatch.chdir(tmp_path)
@@ -117,7 +117,8 @@ def test_main_preserves_child_exit_code(tmp_path, monkeypatch):
     assert mod.read("queue/queue_state.json")["status"] == "FAILED_RETAINED"
 
 
-def test_full_queue_nine_runs_then_resume_and_reject_tamper(tmp_path, monkeypatch):
+@pytest.mark.parametrize("folds", [mod.FOLDS, ("family", "time")])
+def test_queue_requested_runs_then_resume_and_reject_tamper(tmp_path, monkeypatch, folds):
     import ft03_acceptance as acceptance
     monkeypatch.chdir(tmp_path)
     queue = mod.Queue("queue", sys.executable, "legacy")
@@ -176,17 +177,39 @@ def test_full_queue_nine_runs_then_resume_and_reject_tamper(tmp_path, monkeypatc
                 "seeds": list(mod.SEEDS), "n_registered_heads": 19, "n_graded_cells": 17})
         return 0, 100
     monkeypatch.setattr(queue, "run", fake_run)
-    queue.execute()
-    assert len(calls) == 15
-    assert len(list(Path("models").rglob("checkpoint.pt"))) == 9
+    queue.execute(folds)
+    assert len(calls) == 5 * len(folds)
+    assert len(list(Path("models").rglob("checkpoint.pt"))) == 3 * len(folds)
     assert mod.read(queue.root / "queue_complete.json")["all_g4_complete"] is False
+    assert mod.read(queue.root / "queue_complete.json")["folds"] == list(folds)
+    assert mod.read(queue.root / "queue_scope.json")["folds"] == list(folds)
     cost_before = (queue.root / "seed_runs.tsv").read_text()
-    queue.execute()
-    assert len(calls) == 15  # no training, acceptance, or statistics rerun
+    queue.execute(folds)
+    assert len(calls) == 5 * len(folds)  # no training, acceptance, or statistics rerun
     assert (queue.root / "seed_runs.tsv").read_text() == cost_before
-    for fold in mod.FOLDS:
+    for fold in folds:
         lines = (queue.root / f"cost_{fold}.tsv").read_text().splitlines()
         assert len(lines) == 3 and all(line.startswith(fold + "\t") for line in lines)
     (queue.root / "statistics_time_repeat_a/receipt.json").write_text("{}")
     with pytest.raises(RuntimeError, match="changed"):
-        queue.execute()
+        queue.execute(folds)
+
+
+@pytest.mark.parametrize("folds", [(), ("family", "family"), ("clonal",)])
+def test_invalid_scope_stops_before_scientific_work(tmp_path, folds):
+    queue = mod.Queue(tmp_path / "queue", sys.executable, tmp_path / "legacy")
+    with pytest.raises(ValueError, match="nonempty unique subset"):
+        queue.execute(folds)
+    assert not (queue.root / "queue_scope.json").exists()
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_existing_scope_cannot_be_narrowed(tmp_path, legacy):
+    queue = mod.Queue(tmp_path / "queue", sys.executable, tmp_path / "legacy")
+    if legacy:
+        mod.atomic_json(queue.root / "queue_inputs.json", {})
+    else:
+        mod.atomic_json(queue.root / "queue_scope.json",
+                        {"folds": list(mod.FOLDS), "seeds": list(mod.SEEDS)})
+    with pytest.raises(RuntimeError, match="scope"):
+        queue.execute(("family", "time"))

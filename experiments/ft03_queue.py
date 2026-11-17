@@ -152,10 +152,24 @@ class Queue:
             raise RuntimeError(f"{self.stage}: training returned success without full outputs")
         return self.train(fold, seed)
 
-    def execute(self):
+    def execute(self, folds=FOLDS):
+        folds = tuple(folds)
+        if (not folds or len(set(folds)) != len(folds)
+                or any(fold not in FOLDS for fold in folds)):
+            raise ValueError("folds must be a nonempty unique subset of random/family/time")
+        folds = tuple(fold for fold in FOLDS if fold in folds)
+        scope = {"folds": list(folds), "seeds": list(SEEDS)}
+        scope_path = self.root / "queue_scope.json"
+        if scope_path.exists() and read(scope_path) != scope:
+            raise RuntimeError("queue scope changed; use a new queue root")
+        if not scope_path.exists():
+            # Pre-scope roots always requested all three folds.
+            if (self.root / "queue_inputs.json").exists() and folds != FOLDS:
+                raise RuntimeError("legacy queue scope is all folds; use a new queue root")
+            atomic_json(scope_path, scope)
         import ft03_acceptance as acceptance
         import ft03_statistics as statistics
-        for fold in FOLDS:
+        for fold in folds:
             args = acceptance.build_parser().parse_args([
                 "--fold", fold, "--labels", "repair_inputs/labels_genome_drug.csv",
                 "--splits-dir", "repair_inputs/splits", "--out", str(self.root / "unused")])
@@ -179,7 +193,7 @@ class Queue:
             raise RuntimeError("queue input/code contract changed; use a new queue root")
         if not contract.exists():
             atomic_json(contract, inputs)
-        for fold in FOLDS:
+        for fold in folds:
             entries = []
             for seed in SEEDS:
                 if hashes(common) != inputs:
@@ -234,9 +248,9 @@ class Queue:
                               common + artifacts + tree_files(accept) + [cost],
                               output, validate_stats)
         atomic_json(self.root / "queue_complete.json", {
-            "status": "QUEUE_COMPLETE_FT03_ONLY", "folds": list(FOLDS),
+            "status": "QUEUE_COMPLETE_FT03_ONLY", "folds": list(folds),
             "all_g4_complete": False, "independent_validation_passed": False})
-        self.state("QUEUE_COMPLETE_FT03_ONLY", "all folds verified")
+        self.state("QUEUE_COMPLETE_FT03_ONLY", "requested folds verified")
 
 
 def main():
@@ -245,6 +259,8 @@ def main():
     parser.add_argument("--root", default="results/g4_ft03_queue_20261117")
     parser.add_argument("--legacy-root", default="results/g4_ft03_full_resume_20261116")
     parser.add_argument("--python", default=sys.executable)
+    parser.add_argument("--folds", nargs="+", choices=FOLDS, default=FOLDS,
+                        help="Frozen queue scope; use a new root to change the requested folds")
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     if not args.execute:
@@ -262,7 +278,7 @@ def main():
             return 1
         queue = Queue(args.root, args.python, args.legacy_root)
         try:
-            queue.execute()
+            queue.execute(args.folds)
         except (Exception, KeyboardInterrupt) as exc:
             code = exc.returncode if isinstance(exc, subprocess.CalledProcessError) else 1
             code = code if code > 0 else 128 - code

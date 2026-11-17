@@ -15,9 +15,9 @@ used elsewhere:
 * **metrics/preds**: per seed the 19 metric rows must describe one net (identical
   ``best_epoch`` / ``best_valid_score`` / ``valid_metric`` / ``n_skipped_no_allele``),
   every ``OK`` cell's ``test_auroc`` is reproduced from its own prediction rows,
-  per-task ``n_test`` agrees with the rebuilt test material, unevaluable cells
-  carry no prediction rows, and every predicted ``y_true`` matches the repaired
-  labels;
+  per-task ``n_test`` agrees with the rebuilt test material, single-class cells
+  retain their observed predictions without an AUROC, other unavailable cells
+  carry no prediction rows, and every predicted ``y_true`` matches the repaired labels;
 * **complete checkpoint / provenance**: exactly one of ``net`` / ``heads`` is
   stored; a ``full``-mode checkpoint must contain the finetuned backbone (a
   heads-only full-FT payload is refused, never substituted with pretrained
@@ -384,7 +384,7 @@ def preds_by_cell(rows, fold: str, seed: int) -> dict:
 
 
 def check_preds_against_metrics(preds, metrics, seed: int) -> list:
-    """Every OK cell reproduces its own test_auroc; unevaluable cells have no rows."""
+    """Reproduce evaluable AUROC and retain/count observed single-class predictions."""
     checks = []
     for cell, mrow in sorted(metrics.items()):
         status = str(mrow["status"])
@@ -405,6 +405,11 @@ def check_preds_against_metrics(preds, metrics, seed: int) -> list:
             checks.append(check(f"{tag}_auroc_recomputed",
                                 close(got, float(mrow["test_auroc"]), AUROC_TOL),
                                 [got, float(mrow["test_auroc"])]))
+        elif status == "SINGLE_CLASS_TEST":
+            checks.append(check(f"{tag}_preds_count", len(rows) == n_test,
+                                [len(rows), n_test]))
+            labels = sorted({int(r["y_true"]) for r in rows})
+            checks.append(check(f"{tag}_preds_at_most_one_class", len(labels) <= 1, labels))
         else:
             checks.append(check(f"{tag}_unevaluable_without_preds", not rows,
                                 [status, len(rows)]))

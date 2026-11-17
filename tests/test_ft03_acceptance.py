@@ -256,12 +256,35 @@ def test_check_preds_against_metrics_recomputes_auroc():
     assert not mod.all_ok(checks)
 
 
-def test_check_preds_against_metrics_rejects_rows_on_unevaluable_cells():
+def test_check_preds_against_metrics_rejects_two_classes_for_single_class_status():
     cell = TASKS[0]
     preds = mod.preds_by_cell(preds_rows(cell, n=50), "random", 42)
     metrics = {cell: metrics_row(cell, status="SINGLE_CLASS_TEST", n_test=50)}
     checks = mod.check_preds_against_metrics(preds, metrics, 42)
     assert not mod.all_ok(checks)
+
+
+@pytest.mark.parametrize('n,label', [(0, 0), (1, 0), (1, 1), (5, 0), (5, 1)])
+def test_single_class_predictions_are_retained_without_auc(n, label):
+    cell = TASKS[0]
+    rows = preds_rows(cell, n=n)
+    for row in rows:
+        row['y_true'] = str(label)
+    preds = mod.preds_by_cell(rows, 'random', 42) if rows else {}
+    metrics = {cell: metrics_row(cell, status='SINGLE_CLASS_TEST', n_test=n)}
+    assert mod.all_ok(mod.check_preds_against_metrics(preds, metrics, 42))
+    if rows:
+        metrics[cell]['n_test'] = str(n + 1)
+        assert not mod.all_ok(mod.check_preds_against_metrics(preds, metrics, 42))
+
+
+@pytest.mark.parametrize('status', ['NO_DATA', 'UNAVAILABLE_TRAIN', 'NO_ALLELES'])
+def test_non_prediction_status_still_rejects_rows(status):
+    cell = TASKS[0]
+    rows = preds_rows(cell, n=2)
+    metrics = {cell: metrics_row(cell, status=status, n_test=2)}
+    preds = mod.preds_by_cell(rows, 'random', 42)
+    assert not mod.all_ok(mod.check_preds_against_metrics(preds, metrics, 42))
 
 
 def test_preds_by_cell_rejects_duplicates_and_bad_values():
