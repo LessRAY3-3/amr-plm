@@ -350,9 +350,25 @@ does not mean no positive interval: Ec/imipenem versus xgb has Δ=+0.06912,
 established; multiplicity remains uncorrected. Training wall time totals 11.0992 hours,
 not GPU energy. The main RQ5 table still uses run predictions. Among 21 Kp carriers
 with both labels, the repeat_a subset audit finds zero predicted and observed target
-events for each seed, which cannot establish detection ability. Family/time continue;
+events for each seed, which cannot establish detection ability. Current family results follow;
 other tiers, clonal and independent external validation are not certified by these results.
 See [FT03 random results and provenance limits](g4_ft03_random_results_2026-11-17.md).
+
+**Repaired FT03 family (2026-11-17):** complete checkpoints and six reloads passed,
+with zero repeat differences and zero drift from run predictions. Eight of 17 graded
+tasks support three baseline comparisons (24 comparisons); nine unevaluable tasks
+remain in the denominator. The genome_id classifications are 4 positive / 0 equivalence-category /
+4 negative / 16 uncertain; ANI99 gives 2/0/3/19. These are not formal TOST results.
+Both positive comparisons retained under ANI99 are ampicillin versus logreg/rf, but
+this task has 252R/1S and FT ensemble AUROC is only 0.140873. Relative improvement
+therefore does not establish useful generalization. The positive genome_id comparison
+for Ec/ceftazidime versus xgb becomes uncertain under ANI99. Training wall time totals
+1.5414 hours. RQ5 has only five both-labelled Ec genomes and no such Kp genome;
+detection ability is unestablished. A separate panel-label-count erratum leaves AUROC
+and event counts unchanged. Time continues on 4070 and clonal on M3.
+See [family results](g4_ft03_family_results_2026-11-17.md) and
+[the RQ5 denominator erratum](g4_ft03_rq5_denominator_erratum_2026-11-17.md).
+
 
 **Adjacent lines closed (2026-11-01/04):** all three side routes that tried to
 found a separate main line instead of presence are now closed; **only
@@ -373,27 +389,35 @@ was **not** patched post hoc.
 RQ5: the multitask head predicts the CAZ-AVI-R ∧ meropenem-S pattern in 18.16%±2.42pp
 of exclusion-allele-carrying genomes (3-seed mean±std, s42-filtered/s43/s44,
 ddof=1, n_carrier=334/fold; per-seed 0.1856/0.2036/0.1557; s42 recovered by
-joint-caliber re-derivation with species filtering, not retraining) vs
-**0/46 observed** (1 genome in 4,957, 0.020%, library-wide) — a clinically
-dangerous false coupling. The earlier dual-seed figure 17.96%±3.4pp is retained
-in `results/ft03/rq5_final.txt` as a historical sensitivity caliber.
-G4 as-executed note: all five tiers were run on the random fold (plus an ft03
+joint-caliber re-derivation with species filtering, not retraining). The old **0/46 observed**
+count concerns all jointly labelled Kp test genomes, a different population. Among the
+same 21 jointly labelled carriers, predictions are 1/0/0 and observations 0/21; among
+all 46 jointly labelled genomes, predictions are 2/0/0 and observations 0/46.
+Unlabelled outcomes cannot be counted as false positives. Claims of systematic false
+coupling or a clinical risk multiplier are withdrawn. These remain historical-weight
+diagnostics. Repaired random/family results are reported above; time/clonal remain in progress.
+The earlier dual-seed figure 17.96%±3.4pp remains historical only.
+Source: `results/m4_continuation_20261109/rq5_matched/`.
+**Historical G4 record before input repair; not current certification:** all five tiers were run on the random fold (plus an ft03
 genome_clonal rescue fold, same 0/19 verdict). **Family fold collected and
-accepted 2026-10-27**: 39-cell denominator complete, TOST ±0.01 / B=10,000 /
+recorded 2026-10-27**: 39 historical slots, interval boundary ±0.01 / B=10,000 /
 conservative 95% CI → 0 equivalent / 8 inferior / **2 superior** / 6
 uncertain / 23 not-evaluable. Both superior cells are E. coli ceftazidime
 (logreg, n_test=275, 3-seed, CI entirely positive): tier4 fullFT-600M
 Δ=+0.183739 [0.112557, 0.256915] (AUROC_ft 0.845093 vs presence 0.661354);
 ft03 multitask Δ=+0.162610 [0.084945, 0.239771] (0.823964 vs 0.661354) —
-**real family-extrapolation positive evidence, not a bug**, and not a
-family-wide flip. The random-fold 0/39 is retained. **The time fold was
-collected on 2026-10-31: 39-cell TOST 6/1/0/21/11 (0 superior, 6 equivalent,
+historical intervals from the old weights and inputs. Exact-duplicate/date repair
+prevents treating these as currently certified family-extrapolation gains or a
+family-wide improvement. The random-fold 0/39 is retained. **The time fold was
+collected on 2026-10-31: 39-slot historical interval classification 6/1/0/21/11 (0 superior, 6 equivalent,
 1 inferior)** (m3 duplex; companion `dedup95_purged_time` purged sensitivity
 completed, 9 evaluable cells — original time absolute metrics need cautious
 interpretation). Overall: random all-negative, family two positive cells, time
-0 superior / 6 equivalent / 1 inferior — **accepted 2026-10-31: four-split as-executed closure** (random 0/39, genome_clonal rescue 0/19, family TOST 0/8/2/6/23, time 6/1/0/21/11; pre-registered 10-seed + TOST ±0.02 vs as-executed 3-seed + TOST ±0.01); and "the baseline is stronger on
-every split" must not be stated as a conclusion. TOST used 3 seeds and ±0.01
-bounds (pre-registered: 10 seeds, ±0.02).
+0 superior / 6 equivalent / 1 inferior — **historical status dated 2026-10-31, not current re-certification** (random 0/39, genome_clonal rescue 0/19, family interval classification 0/8/2/6/23, time 6/1/0/21/11; pre-registered 10-seed + TOST ±0.02 vs as-executed 3-seed interval classification ±0.01); and "the baseline is stronger on
+every split" must not be stated as a conclusion. Historical interval classifications
+used three seeds and ±0.01; they did not implement the planned ten-seed formal TOST
+with ±0.02. Historical “accepted/closure/TOST” labels below or in archived tables do
+not supersede the repaired-input results and their explicit certification scope.
 
 ### 4.4 Mechanistic interpretation — the KPC × CAZ-AVI case study
 - **Combination-background case observation** (computational scores alone do not
@@ -779,12 +803,12 @@ calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan: 6B 0.758,
 **not a full pre-registered PASS** (WT-LR baseline and difference CI completed
 2026-10-31, negative: 6B vs WT-LR OOF 0.737, Δ=+0.021 [−0.140, 0.167],
 ΔCI_lo ≤ 0 vs all three baselines, `g3b_full_prereg_pass=False` — baselines
-complete, verdict failed) · G4 fine-tuning economics **random 0/39 five
+complete, verdict failed) · **Current G4 scope:** repaired FT03 random/family accepted; time/clonal in progress. Random has 51 comparisons and family 24, with the denominator and sensitivity limits in §4.3. Full G4 remains incomplete. Historical fine-tuning economics **random 0/39 five
 tiers** (final 2026-10-24; plus ft03 genome_clonal rescue) **+ family fold
 2026-10-27: two superior cells** (E. coli ceftazidime, logreg, CI entirely
-positive; 39-cell TOST 0/8/2/6/23); **time fold collected on 2026-10-31: 39-cell TOST 6/1/0/21/11 (0 superior, 6 equivalent, 1 inferior)** (m3 duplex; companion
+positive; 39-slot historical interval classification 0/8/2/6/23); **time fold collected on 2026-10-31: 39-slot historical interval classification 6/1/0/21/11 (0 superior, 6 equivalent, 1 inferior)** (m3 duplex; companion
 `dedup95_purged_time` purged sensitivity completed, 9 evaluable cells) — overall
-random all-negative / family two positive cells / time 0 superior / 6 equivalent / 1 inferior; **accepted 2026-10-31: four-split as-executed closure** (random 0/39, genome_clonal rescue 0/19, family TOST 0/8/2/6/23, time 6/1/0/21/11; pre-registered 10-seed + TOST ±0.02 vs as-executed 3-seed + TOST ±0.01) (docs/rerun_plan_2026-10-26.md) ·
+random all-negative / family two positive cells / time 0 superior / 6 equivalent / 1 inferior; **historical status dated 2026-10-31, not current re-certification** (random 0/39, genome_clonal rescue 0/19, family interval classification 0/8/2/6/23, time 6/1/0/21/11; pre-registered 10-seed + TOST ±0.02 vs as-executed 3-seed interval classification ±0.01) (docs/rerun_plan_2026-10-26.md) ·
 G5 generative design **dual verdict: GO for exploratory hypothesis generation;
 NO-GO for validated/adopted design** (S181T candidate, not validated;
 multi-model scoring does not replace experiments) · SAE negative (reported as such) · case report complete.

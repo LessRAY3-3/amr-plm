@@ -308,9 +308,9 @@ def rq5_panels(rows, species: str, seed: int) -> dict:
         out[name] = {"species": species, "seed": seed, "panel": name,
                      "n": len(panel), "n_pred_RS": int(predicted),
                      "n_obs_true_RS": int(observed),
-                     "n_obs_both_labels": int(len(both) if name in
-                                              ("all_test", "exclusion_carriers")
-                                              else len(panel)),
+                     "n_obs_both_labels": sum(r["y_cazavi"] is not None
+                                              and r["y_meropenem"] is not None
+                                              for r in panel),
                      "prop_pred_RS": (predicted / len(panel)) if panel else math.nan,
                      "genome_ids": [r["genome_id"] for r in panel]}
     return out
@@ -350,6 +350,7 @@ def rq5_ensemble(rows_by_seed) -> dict:
             out[(species, name)] = {"species": species, "seed": "ensemble", "panel": name,
                                     "n": len(panel), "n_pred_RS": int(predicted),
                                     "n_obs_true_RS": int(observed),
+                                    "n_obs_both_labels": len(set(panel).intersection(both)),
                                     "prop_pred_RS": (predicted / len(panel)) if panel
                                     else math.nan}
     return out

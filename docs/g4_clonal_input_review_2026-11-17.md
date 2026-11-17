@@ -95,3 +95,10 @@ seed42历史lane人数与其原meta一致，但这只是人数对照成功，**�
 其训练/双进程重载/整克隆组主bootstrap与ANI99敏感性均有独立输出与失败保留。
 此处记录部署与dry-run完成，尚不代表训练或重载通过。不同设备须在方法和成本比较中
 注明；clonal重训仍属于现有数据的内部验证，不构成独立外部队列验证。
+
+
+随后已用提交14aef22对应的训练/队列/验收/统计源码启动独立MPS队列，
+`results/g4_ft03_clonal_queue_20261117`，PID73000。启动前再次核对23文件和当前
+300M缓存SHA；argv、环境覆盖与完整payload记录于本机setup目录的
+`launch_stdout.json`及远端`preflight/launch.json`。现处seed42首次训练，尚无验收结论。
+该启动不等于整个运行树均与该Git提交一致，依赖身份以逐文件payload为准。

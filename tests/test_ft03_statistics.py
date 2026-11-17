@@ -171,6 +171,23 @@ def test_rq5_panels_ec_has_no_carriers():
     assert math_is_nan(panels["exclusion_carriers"]["prop_pred_RS"])
 
 
+@pytest.mark.parametrize("species,expected", [
+    (KW, {"all_test": 6, "exclusion_carriers": 2,
+          "both_labelled": 6, "both_labelled_carriers": 2}),
+    (EC, {"all_test": 2, "exclusion_carriers": 0,
+          "both_labelled": 2, "both_labelled_carriers": 0}),
+])
+@pytest.mark.parametrize("mode", ["seed", "ensemble"])
+def test_rq5_observed_count_belongs_to_each_panel_and_ensemble(species, expected, mode):
+    rows = kw_rows() + ec_rows()
+    panels = mod.rq5_panels(rows, species, 42)
+    ensemble = mod.rq5_ensemble({seed: rows for seed in mod.SEEDS})
+    for name, count in expected.items():
+        panel = panels[name] if mode == "seed" else ensemble[(species, name)]
+        assert panel["n_obs_both_labels"] == count
+        assert 0 <= panel["n_obs_true_RS"] <= count <= panel["n"]
+
+
 def math_is_nan(value):
     import math
     return isinstance(value, float) and math.isnan(value)

@@ -68,6 +68,60 @@
         "results/tier1_historical_source_recovery_20261117/sources/fe43017668a4b79e8bc92ba96b040f917f7b48d45d048ae2c40330b2f9a672c3/g4_tier1_reload_acceptance.py": "fe43017668a4b79e8bc92ba96b040f917f7b48d45d048ae2c40330b2f9a672c3"
       },
       "limitation": "Resolves 5 historical source-byte bindings (3 unique versions), not the complete historical environment or new scientific acceptance."
+    },
+    {
+      "id": "FT03_family_reload",
+      "artifact": "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/acceptance_family/summary.json",
+      "artifact_sha256": "2ccb2413d4717bda8a9b7cf145d2a9d00b8ff461fc2cbc68467a8375436a9456",
+      "state": "FT03_REPEAT_ACCEPTED_DRIFT_AUDITED",
+      "supporting_artifacts": {
+        "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/acceptance_family/contract.json": "f78fae3882752d2c979d17576bef7e0b58de3b6273bd96a5b06ade7807d1b535",
+        "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/seals/accept_family.json": "cc3d5102fdfe5d6367e803b482ba9b1fb1941097879d4afd25197214a8e187fd"
+      },
+      "limitation": "Three seeds, six reloads; repeat and run-to-repeat differences zero in the recorded environment."
+    },
+    {
+      "id": "FT03_family_statistics",
+      "artifact": "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/receipt.json",
+      "artifact_sha256": "ab9dde94e5ffb465faa3164a9695a5af3f1d43ba73545309ea33163a17df3461",
+      "state": "FT03_MULTITASK_THREESEED_EXPLORATORY_COMPLETE",
+      "supporting_artifacts": {
+        "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/ensemble.csv": "44ff4171d54e13b71ed8107e220024c2ec4b37502d536c5e9a8b013bd4310f84",
+        "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/unevaluable.csv": "2c12a43f7b9280fa8cde3497965a1487a45f5b9af346778fc644f796e9e6c02b",
+        "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/populations.json": "3ba20219e0610d88bb311bdd2596eeff5f579fcf094dc407af07c30224023b87",
+        "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/rq5.json": "21f1b6c4810a85f6b8382db987052ab7c785facd5c8378f0046b2986e74ef76d",
+        "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/cost_summary.json": "6d49145fe04b54b8ca7831ab468d5db716c34778e510247f58f35c38f88c92ee",
+        "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/seals/stats_family.json": "cee7fc540c849bc644f1f00e54cd1ddba37bf3407b28b5bd09f67eceb517ce8a"
+      },
+      "limitation": "8 comparable graded tasks, 24 comparisons, 9 unevaluable tasks; severe class imbalance; exploratory intervals, not formal TOST. Original RQ5 label-count field requires erratum."
+    },
+    {
+      "id": "FT03_random_point_estimates_and_RQ5_erratum",
+      "artifact": "results/ft03_random_reconciliation_20261117/receipt.json",
+      "artifact_sha256": "906b4ac225b9e09aa2f61474490d60ae6c140e6444f8faf318e09537bbe8a12c",
+      "state": "SEALED_POINT_ESTIMATES_REPRODUCED_RQ5_DENOMINATOR_ERRATUM",
+      "supporting_artifacts": {
+        "results/ft03_random_reconciliation_20261117/rq5_panel_corrected.csv": "cadb3d9633886a6ebb0af4618b7d067fbb9059c961d876c9918c2ed8f32973e2",
+        "results/ft03_random_reconciliation_20261117/denominator_corrections.csv": "3a10cb7de2a0fd1aa8cafe9f04b8d53a896a66284c83505b7d43eecc60cd101d",
+        "results/ft03_random_reconciliation_20261117/comparison_populations.csv": "022d37bff1aa8c7dcea7ad47de1a4f8074eb31dd39936be21ba5501319a84f29",
+        "results/ft03_random_reconciliation_20261117/rq5_repeat_labelled_panels.csv": "0958b5eca16de5c6dd529a64ba738c4c2ab67b42a97a6abf83f9b96a27cc537c",
+        "results/ft03_random_reconciliation_20261117/audit_script.py": "3b273bc0d1ab32624d1d8207e34f3a0c0b04ed43ba3186cbbeed9e7bcc0e3b3e"
+      },
+      "limitation": "Preserves original sealed tables. Corrects panel-local observed-label counts and fills ensemble counts; existing event counts/proportions unchanged. Repeat-source audit covers both-labelled subsets only. CIs not recomputed."
+    },
+    {
+      "id": "FT03_family_point_estimates_and_RQ5_erratum",
+      "artifact": "results/ft03_family_reconciliation_20261117/receipt.json",
+      "artifact_sha256": "f30134da9a715e03d6cb78577b7e5127a61a975541ab7c6819a7640a6f592edc",
+      "state": "SEALED_POINT_ESTIMATES_REPRODUCED_RQ5_DENOMINATOR_ERRATUM",
+      "supporting_artifacts": {
+        "results/ft03_family_reconciliation_20261117/rq5_panel_corrected.csv": "af4c6f810d947de9e6d789247458bf6c99caefe44acf699f0eb4e15c01451c78",
+        "results/ft03_family_reconciliation_20261117/denominator_corrections.csv": "9bfd45e014c11af95504a48b99d1fca7bbcdcbc11cdde319870f526c710fc478",
+        "results/ft03_family_reconciliation_20261117/comparison_populations.csv": "f6b0e59f8b6a2dce86f9450ee6075cfdd01c57751345aacbc96cf2a309ce3021",
+        "results/ft03_family_reconciliation_20261117/rq5_repeat_labelled_panels.csv": "4307b8dad0b3b59a22434458d7794cc2c2e6c454bb8111ea0d832ea838b914df",
+        "results/ft03_family_reconciliation_20261117/audit_script.py": "267aa3472752fa02199cd739f4535f6b71c368a3012445473dd9c4e600b46748"
+      },
+      "limitation": "Preserves original sealed tables. Corrects panel-local observed-label counts and fills ensemble counts; existing event counts/proportions unchanged. Repeat-source audit covers both-labelled subsets only. CIs not recomputed."
     }
   ],
   "all_g4_complete": false,

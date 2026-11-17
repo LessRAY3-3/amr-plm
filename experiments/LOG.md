@@ -1,5 +1,14 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-17 — FT03 family收回验收、RQ5分母勘误与M3 clonal启动
+
+- G4/RQ5：family三seed六次重载通过，重复与run差异均0；86份轻量工件SHA一致。17主任务中8任务×3基线=24比较，9任务不可评估；主口径正/等价类/负/不确定=4/0/4/16，ANI99=2/0/3/19，非正式TOST。两口径保留正向均来自252R/1S的ampicillin比较，FT集成AUROC仅0.140873，不作可靠泛化主张。
+- 成本：988/3131/1430秒，mean±sample SD=1849.67±1131.46秒，合计1.5414h子进程墙钟，不含验收/统计/等待。CI与分母详见family结果文档。
+- 审计：本机复算random51、family24个比较的AUROC点估计/seed均值SD/Δ全部一致。RQ5面板内标签数修正random6处、family3处，并各补8个ensemble值；已有面板n、预测/观察事件数与比例不变。独立勘误留存，原sealed结果不改。双标签重载联合判断random195/family15条均0翻转；未覆盖无标签联合预测。
+- 执行：4070已接time；M3以14aef22对应四个核心源码、23文件payload与核对后的模型缓存启动独立genome_clonal三seed队列，当前seed42训练中。两机运行源码保持冻结，不中途部署分母修复。
+- 验证：新回归旧代码4失败、修复后模块31 passed；全量非slow轻环境1413 passed/21 skipped/7 deselected，完整环境1431 passed/3 skipped/7 deselected；ruff通过。ProSST专用环境本轮未跑。
+- 文稿/来源：中英文新增family现行结果，收紧历史验收/TOST表述；addendum现10主工件+32支撑绑定逐SHA匹配。commit：本提交；机器：win4070执行，m3max训练，m4air复核/勘误。
+
 ## 2026-11-17 — FT03 空标签重载修复与独立MPS队列准备
 
 - 问题/RQ：G4 family训练完成后，前置审计330项通过，重载导出因空标签AUROC失败；失败root及三seed原权重保留。

@@ -200,9 +200,21 @@ in-sample 的 fixed 6B+ProSST 0.762881 仅 Δ +0.005119 [−0.031677, +0.042469]
 Δ=+0.06912，95%区间[0.00275,0.16983]，但未建立超过更强logreg的证据，
 也未校正多重比较。三seed训练墙钟合计11.0992小时，不是GPU能耗。
 RQ5主表仍为run来源；共同携带且双标签的Kp21株在repeat_a子集核对后，
-三seed预测和观察的目标事件均为0，不能验证检出能力。family/time继续接续，
+三seed预测和观察的目标事件均为0，不能验证检出能力。family现行结果另列如下，
 不能据此重认证其他档位、clonal或独立外部验证。详见
 [FT03 random结果及来源限制](g4_ft03_random_results_2026-11-17.md)。
+
+**修复后FT03 family（2026-11-17）**：三seed完整权重和六次重载已验收，
+重载重复差异与run漂移均为0。17个主任务中8个可作三基线比较，共24比较；
+另9个不可评估任务保留。genome_id区间分类为4正向/0等价类/4负向/16不确定，
+ANI99为2/0/3/19，均不是正式TOST。两套口径保留的2项正向比较均为ampicillin
+对logreg/rf，但仅252R/1S，FT集成AUROC仅0.140873，不能据相对优势宣称可靠泛化。
+Ec/ceftazidime对xgb的主口径正向结果在ANI99下转为不确定。三seed训练墙钟
+合计1.5414小时。RQ5的Ec双标签仅5株、Kp为0，无法支持检出能力结论；
+面板内标签人数已另发勘误，不改变AUROC或事件计数。time在4070、clonal在M3继续运行。
+详见[family完整结果](g4_ft03_family_results_2026-11-17.md)与
+[RQ5分母勘误](g4_ft03_rq5_denominator_erratum_2026-11-17.md)。
+
 
 **旁路线关闭（2026-11-01/04）**：三条"绕过 presence 另立主线"的旁路均已收口，
 **存活者只有条件路由**。① **LoRA-6B 自适应路线**：2026-11-04 决策**终止**，产物
@@ -217,25 +229,28 @@ mean Δ −0.110**，pip-tazo 0.959 → **0.366**——E3/E2 自适应路线**�
 
 RQ5：多任务头预测 CAZ-AVI R ∧ meropenem S 达 **18.16%±2.42pp**（3-seed
 mean±std，s42-filtered/s43/s44、ddof=1，n_carrier=334；逐 seed 0.1856/0.2036/
-0.1557；s42 为 joint 口径复算、非重训），同折实测 **0/46**；全库 4,957 携带者
-仅 1 株（0.020%）。两个耐药维度被虚假绑定——直接采信的临床后果是把换药窗口
-误判放大数百倍。（历史双 seed 口径 17.96%±3.4pp 留档 `results/ft03/rq5_final.txt`。）
+0.1557；s42 为 joint 口径复算、非重训）。旧实测 **0/46**来自全测试双标签子集，
+不是334株携带者的配对观测。共同21株双标签携带者预测1/0/0、实测0/21；
+全46株预测2/0/0、实测0/46。缺标签部分的预测不能算假阳性，撤回虚假绑定和风险倍数推断。
+该诊断基于历史权重；修复后的random/family已在上文另列，time/clonal仍在进行。
+历史双seed口径17.96%±3.4pp仅留档。来源：
+`results/m4_continuation_20261109/rq5_matched/`。
 
-G4 as-executed 口径：五档均跑 random 切分，另 ft03 genome_clonal 救援折同判
-0/19；**family 折 2026-10-27 已收菜**（见下补记）；**time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 净化敏感性已完成）**——**已验收（2026-10-31）：四切分 as-executed 收口**（random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11）；TOST 为
-3-seed、等价界 ±0.01（预注册 10-seed、±0.02）。
+**以下为纠错前历史G4记录，不是现行验收结论。** 五档历史均跑 random 切分，另 ft03 genome_clonal 救援折同判
+0/19；**family 折 2026-10-27 已收菜**（见下补记）；**time 折已收齐（2026-10-31：39槽历史区间分类 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 净化敏感性已完成）**——**历史状态标记（2026-10-31，当前不作重新认证）**（random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11）；该历史流程为
+实际3-seed、区间分类边界±0.01；原方案10-seed、正式TOST±0.02未按此执行。
 
-**family 折补记（2026-10-27 收菜）**：39 格×3 模型分母齐，TOST ±0.01、
+**family 折历史补记（2026-10-27）**：原表分母39槽，研究边界±0.01、
 B=10,000、95%CI 保守口径——equiv 0 / inferior 8 / **superior 2** /
 uncertain 6 / not_eval 23（`g4_tost_summary_family.csv` sha256
 `0e5ac738…ca46de`）。两格 superior 均为 E. coli ceftazidime、logreg、
 n_test=275、3-seed：tier4 fullFT-600M Δ=**+0.183739** [0.112557, 0.256915]
 （AUROC_ft 0.845093 / presence 0.661354）；ft03 multitask Δ=**+0.162610**
-[0.084945, 0.239771]（0.823964 / 0.661354）。两格 CI 全正，是**真实的
-family 外推正向证据**（非异常、非 bug），不得淡化，也**不得外推成 family
-全面翻盘**。random 原 0/39 保留；**time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11）**——
+[0.084945, 0.239771]（0.823964 / 0.661354）。这些是旧权重、旧输入下的区间；
+受精确重复与日期修复影响，不能再称当前已验证的family外推正向证据。
+历史文件保留，不与上述新FT03结果合并，也不据此宣称family全面翻盘。random 原 0/39 保留；**time 折已收齐（2026-10-31：39槽历史区间分类 6/1/0/21/11）**——
 整体 = **random 全阴、
-family 两格正向、time 0 superior/6 equiv/1 inferior**，**已验收（2026-10-31）：四切分 as-executed 收口**（random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11；预注册 10-seed+TOST±0.02 vs as-executed 3-seed+TOST±0.01），**禁止把"所有切分都
+family 两格正向、time 0 superior/6 equiv/1 inferior**，**历史状态标记（2026-10-31，当前不作重新认证）**（random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11；预注册 10-seed+TOST±0.02 vs as-executed 3-seed区间分类±0.01），**禁止把"所有切分都
 基线更强"写成结论**。
 
 ### 4.4 机制解释：案例研究（KPC × CAZ-AVI）
@@ -551,7 +566,7 @@ logreg 仍 4/6 回退）。因此本项目的结论不是"pLM 胜出"，而是**
 | G2 嵌入增量 | **未过**（0/17，原切分）→ 主线切研究 B；**dedup95/ANI99 已收口（2026-10-28/30）**：等位 = `dedup95_balanced`；**全基因组最终 = `genome_ani99_grouped` ANI99 grouped bootstrap 零损失**（219 簇、22 格 logreg 2/6/14）——原 0/17 非完全稳健但不支持"pLM 全面胜出"，不改门判 |
 | G3a 零样本校准 | PASS（8/8；扩面后限定蛋白语境） |
 | G3b KPC-2 全扫描 | 6B 0.758；**未达完整预注册 PASS**（WT-LR 基线与 ΔCI 已跑 2026-10-31，阴性：vs WT-LR OOF 0.7372 Δ=+0.021 [−0.140, 0.167]，ΔCI_lo 全部 ≤0，`g3b_full_prereg_pass=False`——基线齐、判定不通过） |
-| G4 微调经济学 | **random 五档 0/39**（2026-10-24 收官；+ ft03 genome_clonal 救援）+ **family 两格 superior**（2026-10-27；E. coli ceftazidime logreg，CI 全正；39 格 TOST 0/8/2/6/23）；**time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 净化敏感性已完成）**——整体 random 全阴、family 两格正向、time 0 superior/6 equiv/1 inferior，**已验收（2026-10-31）：四切分 as-executed 收口（random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11；预注册 10-seed + TOST ±0.02 vs as-executed 3-seed + TOST ±0.01）**（`docs/rerun_plan_2026-10-26.md`） |
+| G4 微调经济学 | **现行：修复后FT03 random/family已验收，time/clonal在运行，全G4未完成。** 前两折分别51/24比较，少数类别和ANI99限制见§4.3。以下仅为旧记录：**random 五档 0/39**（2026-10-24 收官；+ ft03 genome_clonal 救援）+ **family 两格 superior**（2026-10-27；E. coli ceftazidime logreg，CI 全正；39槽历史区间分类 0/8/2/6/23）；**time 折已收齐（2026-10-31：39槽历史区间分类 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 净化敏感性已完成）**——整体 random 全阴、family 两格正向、time 0 superior/6 equiv/1 inferior，**历史状态（2026-10-31，不作现行重新认证；random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11；预注册 10-seed + TOST ±0.02 vs as-executed 3-seed区间分类±0.01）**（`docs/rerun_plan_2026-10-26.md`） |
 | G5 生成设计 | **双轨（2026-10-26）**：**GO for exploratory hypothesis generation**（生成线作为低成本探索工具正式保留）；**NO-GO for validated/adopted design**；S181T 仅 candidate, not validated，多模型打分不替代实验 |
 | SAE 可解释性 | 阴性（如实报告） |
 | 案例报告 | 成稿（`docs/case_report_kpc_cazavi.md`） |
