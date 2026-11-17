@@ -1,4 +1,4 @@
-# AMR-pLM: Clinically-Oriented Early Warning of β-Lactamase Resistance Variants with Protein Language Models
+# AMR-pLM: Protein Language Model Benchmarks and Evidence Limits
 
 ![CI](https://github.com/LessRAY3-3/amr-plm/actions/workflows/ci.yml/badge.svg)
 
@@ -12,18 +12,11 @@
 
 > **2026-11-09 exact-assembly correction:** Four exact assembly-content duplicate pairs were found; one crosses the historical random train/test split, and some pairs also cross inner validation folds. Corrected partitions and default rejection of affected legacy splits are implemented; 135 matched baseline and 135 A4.1 routing model-cell refits are complete, with some effect directions and interval classifications changing. The historical G2/G4/routing numbers below are **not automatically certified on exact-deduplicated data**. Affected fine-tuned checkpoints require separate retraining before making that claim; their prior figures remain historical results. See [scope, evidence, and current status](docs/exact_sequence_repair_results_2026-11-09.md). This correction does not establish external/patient independence.
 
-AMR-pLM asks whether contemporary protein language models can warn about
-resistance variants they have never seen, under genome/ST/family/time splits with explicitly disclosed residual
-homology sharing, and whether the evidence they rely on matches known resistance
-mechanisms. It is an honest-benchmark project by design: the AMR literature
-scores high on random splits, so headline comparisons distinguish the diagnostic random split from
-frozen ST-clone, family and time splits (MLST ST-clone / family-holdout / time), and negative
-results are published as results. The clinical anchor is KPC β-lactamase
-variants under ceftazidime-avibactam pressure — a model only counts as
-useful if it predicts the resistance/susceptibility trade-off (e.g. D179Y:
-CAZ-AVI resistance with carbapenem re-sensitization) rather than a single
-label. The deliverable is a calibrated answer to "how far is zero-shot
-screening from clinical early warning?", not a leaderboard win. Report drafts: [docs/report_draft.md](docs/report_draft.md) (中文) /
+AMR-pLM studies how protein language model results change across recorded antimicrobial-resistance
+phenotype tasks, model adaptations and evaluation splits. The project emphasizes data provenance,
+matched comparisons, failed and unevaluable tasks, and the limits of retrospective evidence.
+It does not establish clinical early-warning effectiveness or validate proposed biological designs.
+Report drafts: [docs/report_draft.md](docs/report_draft.md) (中文) /
 [docs/report_draft_en.md](docs/report_draft_en.md) (EN, submission-shaped); case
 study: [docs/case_report_kpc_cazavi.md](docs/case_report_kpc_cazavi.md);
 reproduction: [docs/reproduce.md](docs/reproduce.md); methodology:
@@ -40,6 +33,31 @@ Local audit archive and external-data readiness: [release record](docs/audit_rel
 
 ## Results
 
+**Current scope — November 18, 2026.** This is an unfinished benchmark and evidence audit.
+Training completion, artifact acceptance, statistical interpretation and independent validation
+are separate milestones. The bilingual reports now distinguish historical batches from repaired results.
+
+| Evidence | Current interpretation | Record |
+|---|---|---|
+| Repaired FT03 random | 17 tasks × 3 baselines = 51 comparisons; scoped reload and statistics accepted. Exploratory interval categories are not formal TOST. | [Random results](docs/g4_ft03_random_results_2026-11-17.md) |
+| Repaired FT03 family | 8 comparable tasks × 3 baselines = 24 comparisons; 9 additional main tasks unevaluable. Relative gains coexist with poor absolute discrimination and scarce minority-class support. | [Family results](docs/g4_ft03_family_results_2026-11-17.md) |
+| Remaining G4 work | Time/clonal were still running at this update. FT02/tier4 material review does not certify full checkpoints or completed experiments. Other tiers retain their own accepted scopes. | [Execution plan](docs/next_execution_plan_2026-11-15.md), [fullFT evidence](docs/g4_fullft_material_review_2026-11-17.md) |
+| Independent validation | Not established. Descriptive results and engineering replay do not establish external or clinical effectiveness. | [Report](docs/report_draft_en.md), [evidence limits](docs/external_completion_results_2026-11-09.md) |
+| Reporting and provenance | Joint-phenotype denominators corrected; learning-curve cohort composition and historical source versions audited. Remaining document and publication scopes stay open. | [RQ5 erratum](docs/g4_ft03_rq5_denominator_erratum_2026-11-17.md), [derived figures](docs/derived_curve_scope_audit_2026-11-17.md), [submission review](docs/workspace_submission_review_2026-11-18.md) |
+
+These observations do not establish universal model superiority or inferiority, a unique biological
+mechanism, or a deployable clinical workflow. Finite negative probes do not prove absence of
+functional information, and no significant regression does not establish non-inferiority.
+
+<details>
+<summary>Historical results table — retained for traceability, not current certification</summary>
+
+The table below records earlier execution batches and historical terminology. Its acceptance labels,
+“TOST” labels, causal interpretations and clinical recommendations are not renewed by keeping this
+record. Read the dated corrections and current fold-specific reports before citing any value.
+In particular, old G4 closure and unmatched-population RQ5 comparisons are superseded for current claims.
+
+
 Headline numbers (3-seed mean ± std + grouped paired bootstrap 95% CI; per
 `experiments/LOG.md` conventions; full draft report:
 [docs/report_draft.md](docs/report_draft.md)):
@@ -54,25 +72,13 @@ Headline numbers (3-seed mean ± std + grouped paired bootstrap 95% CI; per
 | Rescue law (H line) | extrapolation rescue is **real but conditional, not consistently reproduced by tested alternatives, and requiring per-cell validation** (second/third-wave + H line, 2026-11-04): the family fold flips **10/24** cells (pip-tazo presence 0.145 → embedding 0.959, Δ **+0.814 [0.636, 0.973]**), replicated **3/3** across held-out families (5 cells, no cell-level overlap, pip-tazo the only cross-arm cell); the double condition is **arm novelty ∧ ≥ 2 distinct test-set embeddings (V)** — `V == 1 ⇒ AUROC ≡ 0.500` holds **69/69 with no counterexample**, yet credible flips above the gate are only **6/49 = 12.2%** (non-bla arm-level dose-response ρ = 0.236, indistinguishable from zero); **not consistently reproduced within the tested scope**: the tested logreg curve with 845 co-carrier labels does not recover the lead (presence 0.348/0.452/0.100 against embed0 lines of 0.529/0.753/0.631) and a protocol-class leading oracle reaches **0.609 < 0.638**; the broader six-model test-selected scan reaches **0.739 > 0.638**, so neither scan establishes universal irreducibility. Artifacts: `results/rescue_law_generalization_v2/`, `results/early_warning/`, `results/rescue_lineage/`, `results/irreducibility/`, `results/prereg_confirm/`; narrative: report §4.7 / Appendix C |
 | Routing & deployment (H3) | **conditional routing A4.1 is the method of record**: `fusion_08` + zs-veto routing, canonical win4070 **fail-closed 7/10** (**CI-crosses-zero 10/10**; A4 comparison 6/10 / 9/10; 5/6 without rf), **zero significant regressions on the 17 random cells and the 39 time-fold model cells in the development data** — naive concatenation 3/16, A2 late fusion 3/10 and A3 hard routing 7/10 are rejected; **deployment needs per-cell validation**: a 2009-vantage replay matches canonical route AUROC on all 15 items (**max\|Δ\| = 0.00e+00**, tol 1e-9) and detects genome-level novelty **100% (392/392)**, yet logreg regresses on **4/6** evaluable cells (median Δ −0.2736; flagship Ec/cefotaxime 0.868 → 0.217) — **novelty is necessary, not sufficient**; structural-gap cells get no trusted score and time-type drift is not detectable. **Historical m4/lbfgs H3 replay** (new canonical accepted 2026-11-08 under a different tolerance/solver) (m4-local run; rf carries a known 5.97e-3 cross-machine drift). Artifacts: `results/router_deployment/`, `results/rf_canonical_v20261102/RECONCILE_REPORT.md` |
 
-Honest answer to "how far is zero-shot screening from clinical early
-warning?": the defensible pLM increment today is **zero-shot functional
-ranking plus per-cell-validated conditional routing**, not supervised
-fine-tuning; the recommended decision chain for KPC variants is presence rules +
-allele-combination annotation + ESMC-6B zero-shot ranking as mechanistic triage,
-with a **per-cell embedding-vs-presence baseline before any routed
-deployment**. The **D line is capped** (joint ProSST-tied 3/14, short of indep
-4/14; fused scorers are negative out of fold, so G3b's multi-scorer dimension
-stays at the 6B-only 0.7578), and the **E line and LoRA-6B are closed /
-terminated** (the latter's 1/15 artifact is retained without inference). None of
-this amounts to "pLM wins everywhere" or "the baseline is stronger on every
-split".
 
-**v4 口径声明**：监督标签仅来自 BV-BRC 来源三级分类中的 `confirmed_laboratory`
-实测行，`predicted`/`unverified` 已剔除并在 `audit_v3` 留痕；行数 ≠ 独立样本量，
-样本量一律按基因组/克隆分组口径报 `n_genomes` 与克隆去重后 n，评估亦按基因组/克隆
-分组，不做行级论证；时间切分（`collection_year` ≤2017 → 2018–2023，已签署）是
-回顾性边界模拟而非前瞻验证（BV-BRC 公开库 2024+ 为零，前瞻表述仅对预训练 cutoff
-早于边界的 ESM2 成立）。细节见 [docs/methodology.md](docs/methodology.md)。
+</details>
+
+**Evaluation scope:** recorded labels, sample identities and split versions must remain bound to
+results. Counts of label rows are not counts of independent genomes or patients. A retrospective
+time split is not prospective validation, and a model pretraining cutoff alone cannot establish
+that study design. See [methodology](docs/methodology.md) and the dated report corrections.
 
 ## Reproduce
 
