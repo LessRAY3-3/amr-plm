@@ -439,6 +439,21 @@
         "results/workspace_submission_audit_20261118/inventory.json": "d9cd93bbe73354e2f682872b018acff886ba8caeb4e7a3d15c6b3bcb0c6852dc"
       },
       "limitation": "256 current text files scanned with fixed known patterns; two skipped files and all other content remain uncleared. No publication approval or guarantee of absent secrets; no credential values retained."
+    },
+    {
+      "id": "M4_departure_readiness_and_local_handoff",
+      "artifact": "results/m4_departure_handoff_20261118/receipt.json",
+      "artifact_sha256": "706305b2a777fded4a727aeb73a9da0099698b74f5c0b5f410fd282adf3b6ad4",
+      "state": "DEPARTURE_READINESS_OBSERVATION_NOT_RUN_COMPLETION",
+      "supporting_artifacts": {
+        "results/m4_departure_handoff_20261118/tools/capture_ft03_clonal_seed42_stage.py": "e1d796ed2d19719805136e10335036bda0e11ff027dd65a70b1f6af1a77f485a",
+        "results/m4_departure_handoff_20261118/tools/collect_clonal_shell.py": "82e751ecba38f5e74b7c7b70fac3ae5c64e9947a8f201d79111c1dc227eb79b5",
+        "results/m4_departure_handoff_20261118/tools/collect_fold.py": "11ac69229d2cffe9f2e2ed96869421a14fd473df5aa37213f32a19f125d09587",
+        "results/m4_departure_handoff_20261118/tools/reconcile_ft03_fold.py": "3b273bc0d1ab32624d1d8207e34f3a0c0b04ed43ba3186cbbeed9e7bcc0e3b3e",
+        "results/m4_departure_handoff_20261118/tools/watch_ft03_emptyheads.py": "20ed00071ae86d153c360219e6f7ad57b750b359c5587a84a69e6ebe392eb781",
+        "results/m4_departure_handoff_20261118/tools/watch_m3_stage.py": "5368d94bddb4144b7dc13a3b878e59d2a6c23b9f947447553e1824dcec24f074"
+      },
+      "limitation": "Read-only process/power/filesystem/connectivity observations; not completion, external reachability or continuous agent monitoring. M3 collectors remain unexecuted; current source paths and stage guards must be checked on return."
     }
   ],
   "all_g4_complete": false,
