@@ -286,6 +286,17 @@
         "results/vocab_serialization_equivalence_20261118/receipt.json": "7fd1e83fe5d23acb6dc69c12a074b86705e83ee4ab915a5f59faaad5ee981784"
       },
       "limitation": "Current allow_pickle=False reader rejects old object strings; only NPZ/set/float64 conversion was exercised. No model replay or manifest adoption; both environments use NumPy 2.5.3."
+    },
+    {
+      "id": "Dedicated_environment_version_snapshot",
+      "artifact": "results/dedicated_environment_lock_review_20261118/receipt.json",
+      "artifact_sha256": "a8f76c549ee77b8b7e6af7ca5740b72e0919822ef277d90fc69252ce40b65127",
+      "state": "VERSION_METADATA_COMPARED_NOT_INSTALL_CERTIFICATION",
+      "supporting_artifacts": {
+        "requirements-prosst-m4.lock.txt": "b555f3d6b70065c6baa2642bb9c8f52245ec59644469201bd0c2a6aaf686c54f",
+        "results/dedicated_environment_lock_review_20261118/origin_metadata_summary.json": "6881dfa42ec10f9e851eaa731a08163a5bc8b0524b6b136f18eb65e921389587"
+      },
+      "limitation": "68 exact package versions match installed metadata; no clean install, wheel identity, external checkout, weights or dedicated smoke certification. Snapshot remains local and untracked."
     }
   ],
   "all_g4_complete": false,

@@ -1,5 +1,20 @@
 # Reproduction Guide（复现文档）
 
+## 2026-11-18 专用环境版本快照核对
+
+本机未跟踪的`requirements-prosst-m4.lock.txt`有68个精确版本条目，逐项与
+`.venv-prosst`的包metadata比对全部一致，无缺失、额外包或规范化名称重复。
+实际平台为macOS 27.0.1 arm64、Python 3.12.14，与文件注释一致。
+68个distribution均未声明direct_url metadata；这不证明下载源、wheel身份或供应链完整。
+
+这是当前安装版本盘点，没有导入重依赖、执行模型、安装依赖或在新环境重建。
+版本文件不包含wheel哈希；外部源码checkout、模型权重及缓存是另行核查的对象。
+文件注释中的历史smoke通过不升级成本轮实测，专用smoke本轮仍未复跑。
+因此该文件继续作为本地版本快照保留，不能称为已验证的跨平台或干净安装锁文件。
+本地回执：`results/dedicated_environment_lock_review_20261118/receipt.json`及
+`origin_metadata_summary.json`；快照SHA为
+`b555f3d6b70065c6baa2642bb9c8f52245ec59644469201bd0c2a6aaf686c54f`。
+
 > 本页保留历史运行入口；各阶段现行范围以日期更正和对应回执为准。
 > 尚未完成从干净依赖安装到全部现行结果的端到端复现认证。
 > GitHub 仅包含已审阅并跟踪的文件，多数 results、权重、原始数据及部分派生输入在本地。
