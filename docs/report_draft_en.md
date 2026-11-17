@@ -530,6 +530,19 @@ side by side. The embedding arm is ESMC-600M and the primary readout is
 
 #### 4.7.1 Existence (second wave: family fold and cross-family replication)
 
+
+**Current interpretation.** The historical family comparisons and retrospective windows below
+are not new independent confirmation or prospective early-warning validation. The windows
+also vary training era, cohort composition and available labels; their trend alone does not
+identify a causal effect of temporal distance. Weak comparator performance in selected tasks
+does not establish that comparator collapse is universally necessary for a gain. Learned
+presence baselines must remain distinct from rules tools. Adoption under corrected inputs
+follows the [current plan](next_execution_plan_2026-11-15.md); this edit neither revalidates the
+numbers below nor restores independence.
+
+<details>
+<summary>Original historical 4.7.1 record (numbers, independence and causal wording not re-certified)</summary>
+
 - The family fold flips **10 of 24 cells** (logreg), spanning three species and
   several drug cells; the two strongest are pip-tazo (presence 0.145 →
   embedding **0.959**, Δ **+0.814** [0.636, 0.973]) and ertapenem (0.271 →
@@ -557,6 +570,9 @@ side by side. The embedding arm is ESMC-600M and the primary readout is
   anchor of +0.544 is reached between the ≤2011 and ≤2013 windows (interpolated
   ≈ 2012.6) — **the effect is released monotonically with distance from the test
   era**.
+
+
+</details>
 
 #### 4.7.2 Descriptive lineage distributions and contributions
 
@@ -756,6 +772,21 @@ AMR-pLM has produced traceable scoped benchmark results and shown that data corr
 Selected historical tasks show conditional gains, but finite scans do not establish universal irreducibility, and negative SAE findings do not establish absence of functional information in representations. A4.1's historical 7/10 describes performance after development rather than independent confirmation. Cases, structures and workflows remain research demonstrations. The evidence does not establish universal model superiority or inferiority, clinical effectiveness or completion of the entire study.
 
 ## Appendix: decision gates
+
+**Current reading.** Each gate belongs to a specific batch and scope; old PASS, GO and closure
+records do not automatically become current completion. G3b did not achieve a full
+pre-registered PASS. Repaired FT03 random/family have scoped acceptance; time/clonal still
+await acceptance, and the other G4 tiers retain separate records. The historical generative
+GO is not a current design recommendation or task authorization. The H line is an additional
+analysis, not independent confirmation merely because it forms another analysis chain.
+Historical time-fold single-group intervals and change counts are superseded by the
+[single-group CI erratum](single_group_ci_erratum_2026-11-09.md). The original ledger remains
+below for traceability; no blanket gate re-certification occurs here. See the
+[current plan](next_execution_plan_2026-11-15.md) for the complete adopted scope.
+
+<details>
+<summary>Original historical gate ledger and notes (including dated updates, not current acceptance)</summary>
+
 G0' weights/license PASS (biohub MIT; ESM3-open license snapshotted) · G1 data
 card 17 PASS / 5 CASE_ONLY · G2 embedding increment FAILED (0/17 on the
 original splits; **dedup95/ANI99 final strategy 2026-10-28/30**: allele
@@ -785,6 +816,9 @@ changes none of the verdicts above.
 0.7628 is not a generalization result); the **D line is capped** (joint
 ProSST-tied 3/14, short of indep 4/14); the **E line and LoRA-6B are closed /
 terminated** (the latter's 1/15 artifact is retained without inference).
+
+
+</details>
 
 ## Appendix: historical conditional-gain evidence chain (seven stages)
 

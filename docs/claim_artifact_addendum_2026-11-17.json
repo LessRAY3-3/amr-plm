@@ -396,6 +396,19 @@
         "results/report_evidence_level_alignment_20261118/docs__report_draft_en.md.head_after.md": "be8fe6346a8bee43849e2b3d8e7c39d0d25b0e16d923030fc5807074c560c85f"
       },
       "limitation": "Corrected evidence taxonomy and supervision level only; original counts, assay truth and independence remain individually unvalidated by this edit."
+    },
+    {
+      "id": "Historical_Hline_and_gate_adoption_scope",
+      "artifact": "results/hline_gate_scope_alignment_20261118/receipt.json",
+      "artifact_sha256": "ea7d50278b9a383d21885a64d880d40cd1d08a30eeb11d66499f5f4d5f17013f",
+      "state": "HISTORICAL_HLINE_AND_GATE_ADOPTION_SCOPED_ORIGINAL_BYTES_PRESERVED",
+      "supporting_artifacts": {
+        "results/hline_gate_scope_alignment_20261118/docs__report_draft.md.head_before.md": "1abcdf2973efa5183a8ee7dab1cced5944318df0d1ced4b9043594c4c1240f1c",
+        "results/hline_gate_scope_alignment_20261118/docs__report_draft.md.head_after.md": "50e913d0d7fc982fe72667eac60f58c9d385b133df3e9cb8fdb995df57701210",
+        "results/hline_gate_scope_alignment_20261118/docs__report_draft_en.md.head_before.md": "be8fe6346a8bee43849e2b3d8e7c39d0d25b0e16d923030fc5807074c560c85f",
+        "results/hline_gate_scope_alignment_20261118/docs__report_draft_en.md.head_after.md": "be88f521acca846360cc08837939308f0e751fcc41b8748d528be781a672f1af"
+      },
+      "limitation": "Original 4.7.1 and gate-ledger text retained; historical replication, causal and GO/closure wording is not re-certified. Numerical/source gaps remain open."
     }
   ],
   "all_g4_complete": false,
