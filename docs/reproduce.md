@@ -25,6 +25,15 @@
 现行研究范围见[后续执行方案](next_execution_plan_2026-11-15.md)，
 待提交文件的处理原则见[提交边界核查](workspace_submission_review_2026-11-18.md)。
 
+## 2026-11-18 已发布命令入口的静态范围
+
+对提交`12bee0b`的本页、README及FT03汇总图说明，检查shell代码围栏内明确的
+Python/bash/sh脚本入口：21次引用、18个不同入口均已跟踪，无本地独有或缺失入口。
+其中3次命令含占位符/可选参数模板标记，不能原样视为可运行命令。
+本次没有执行这些命令，也未认证参数、传递导入、数据依赖或历史模型流程。
+行内文字、无脚本路径的命令不在本次扫描范围；结果不等于全部复现依赖已发布。
+来源快照及本地回执在`results/published_entrypoints_review_20261118/`。
+
 ## 0. 环境与权重
 
 - Python 3.12 + conda env `amr`；依赖链见 `docs/setup_m4air.md` /
@@ -78,7 +87,11 @@ python scripts/16_kmer_baseline.py --feature-mode presence --splits random,genom
 python scripts/21_g2_paired_delta.py --splits random,genome_clonal,family,time
 ```
 
-## 3. 研究 B（变异功能级）
+## 3. 历史模型实验入口
+
+以下历史块混合了零样本基准、G4监督适配和其它探索入口。**G4五档的监督对象是
+菌株药敏标签，不是独立的变异功能实验真值**；不能因旧标题或目录位置把两者合并。
+旧队列入口的存在不表示适用于当前纠错输入，现行采用范围须依对应日期的验收回执。
 
 ```bash
 # 零样本打分（四打分器；G3a TEM-1 / G3b KPC-2 全扫）

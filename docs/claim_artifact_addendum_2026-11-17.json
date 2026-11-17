@@ -297,6 +297,19 @@
         "results/dedicated_environment_lock_review_20261118/origin_metadata_summary.json": "6881dfa42ec10f9e851eaa731a08163a5bc8b0524b6b136f18eb65e921389587"
       },
       "limitation": "68 exact package versions match installed metadata; no clean install, wheel identity, external checkout, weights or dedicated smoke certification. Snapshot remains local and untracked."
+    },
+    {
+      "id": "Published_document_entrypoint_scope",
+      "artifact": "results/published_entrypoints_review_20261118/receipt.json",
+      "artifact_sha256": "0e806c976927be38a067f72c38a55fe2c6949c657b7a6220329c5371fbd28a63",
+      "state": "STATIC_ENTRYPOINT_PATHS_TRACKED_NOT_EXECUTION_CERTIFICATION",
+      "supporting_artifacts": {
+        "results/published_entrypoints_review_20261118/audit_script.py": "5ce39f3866e0f1c072090632122617c972f1237e58ed0b4310c63f7303f2d95b",
+        "results/published_entrypoints_review_20261118/sources/docs/reproduce.md": "299e297d581b8e1e720d5ba66def5f0833cf43445a5c5a95759fe857a4552b02",
+        "results/published_entrypoints_review_20261118/sources/README.md": "141f406b8ac24a97f64e7936d2bc705c228fa944cfce76509a1c7852171e4523",
+        "results/published_entrypoints_review_20261118/sources/docs/ft03_evidence_overview_2026-11-18.md": "3fcb4a08629c1b60122045d698ef26e32fadc13a27bcf2b18b45887ea81ab43f"
+      },
+      "limitation": "21 fenced command occurrences / 18 paths in three documents; no command execution, argument correctness, transitive dependency or end-to-end certification. Frozen source documents retained."
     }
   ],
   "all_g4_complete": false,
