@@ -409,6 +409,36 @@
         "results/hline_gate_scope_alignment_20261118/docs__report_draft_en.md.head_after.md": "be88f521acca846360cc08837939308f0e751fcc41b8748d528be781a672f1af"
       },
       "limitation": "Original 4.7.1 and gate-ledger text retained; historical replication, causal and GO/closure wording is not re-certified. Numerical/source gaps remain open."
+    },
+    {
+      "id": "FT03_time_seed43_training_stage_only",
+      "artifact": "results/ft03_time_seed43_stage_20261118/receipt.json",
+      "artifact_sha256": "cf8ff02000d1d3eba07f71e4a8477eacc3e64c08ea1cb396ee5e673a3461cc46",
+      "state": "TRAINING_EXIT_ZERO_OUTPUTS_PRESENT_RELOAD_PENDING",
+      "supporting_artifacts": {
+        "results/ft03_time_seed43_stage_20261118/audit_script.py": "aec09a51b674ccb82b22a2622dc707c62544749297e1b3cda75a00393844fe8b",
+        "results/ft03_time_seed43_stage_20261118/remote_sha256.txt": "4f2d419cf21c81e612ddbeb002f5675c3a4446a0713004921109cf99b8ff9ed4",
+        "results/ft03_time_seed43_stage_20261118/remote_output_sizes.tsv": "9b7311b271841e431fd5b413c2cb38bc408b164df3c521f61d487c77ac0ea0f1",
+        "results/ft03_time_seed43_stage_20261118/captured/results/g4_ft03_queue_20261117_singleclass_v2/queue_state.json": "e6541dd61ab04b6100db40a0e7c5daa0b79aee4c06ca6cc33300f8eb725ed696",
+        "results/ft03_time_seed43_stage_20261118/captured/results/g4_ft03_queue_20261117_singleclass_v2/seed_runs.tsv": "df545cd9c15cac10e58d16259f22b42ca33af838bb3ed30887bf5d37962e53a2",
+        "results/ft03_time_seed43_stage_20261118/captured/results/g4_ft03_queue_20261117_singleclass_v2/events.jsonl": "10c72489682855f3ec0dafa27da2954abbae0f1a116d630a9116a02b3db1803e",
+        "results/ft03_time_seed43_stage_20261118/captured/results/g4_ft03_queue_20261117_singleclass_v2/logs/train_time_s43.log": "738c75195b3152cffa551a479acce8e65e84e07682b95a08bf86f026c89dbee8",
+        "results/ft03_time_seed43_stage_20261118/captured/models/repair2_ft03_full/time/seed43/meta.json": "92472a54d631220c5885aab620731032b2d674e17b43203647c689e65fe2e30f",
+        "results/ft03_time_seed43_stage_20261118/captured/results/repair2_ft03_full/time/s43/provenance_time.json": "d290a8bf25826ea8eb03f3065378262489c0ecba4a64ba6eb338e5dd2a7a18dd",
+        "results/ft03_time_seed42_stage_20261118/receipt.json": "c6a6d552bee8effd1ffc32d8ec3628fe95029e1505a6a42c67b68c5ac85b7436"
+      },
+      "limitation": "Exit-zero training-stage metadata only: no checkpoint payload hash/load/reload, prediction scoring or fold acceptance. Seed44 was running at capture; wall time is not GPU-only time or energy."
+    },
+    {
+      "id": "Bounded_submission_sensitive_marker_scan",
+      "artifact": "results/submission_sensitive_marker_review_20261118/receipt.json",
+      "artifact_sha256": "02c472972fa56b1567bf5777e6b5205d5e00fad69991fd94072a2fb5c502c5ed",
+      "state": "BOUNDED_SENSITIVE_MARKER_SCAN_NOT_PUBLICATION_APPROVAL",
+      "supporting_artifacts": {
+        "results/submission_sensitive_marker_review_20261118/audit_script.py": "9a71db28a088b029426c4b89cc1119446ca183e26f06bad7d8898f41a92cedf0",
+        "results/workspace_submission_audit_20261118/inventory.json": "d9cd93bbe73354e2f682872b018acff886ba8caeb4e7a3d15c6b3bcb0c6852dc"
+      },
+      "limitation": "256 current text files scanned with fixed known patterns; two skipped files and all other content remain uncleared. No publication approval or guarantee of absent secrets; no credential values retained."
     }
   ],
   "all_g4_complete": false,
