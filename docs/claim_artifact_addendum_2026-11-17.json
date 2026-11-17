@@ -368,6 +368,21 @@
         "docs/ft03_descriptive_metrics_2026-11-18.md": "fe3d95f49b6512f7a5a8732e815915a53b0bb3f5096309af26ffd02bcf8196cd"
       },
       "limitation": "400 model/task/seed-or-ensemble descriptions on 25 comparable fold-tasks; 9 family tasks remain unevaluable. AP/Brier/ECE directions have no new CI, significance, threshold tuning or clinical calibration certification. Original predictions remain local."
+    },
+    {
+      "id": "Historical_G2_bilingual_adoption_boundaries",
+      "artifact": "results/historical_g2_report_scope_20261118_v2/receipt.json",
+      "artifact_sha256": "64c7e4ee0c4191f9abecf3205b6662165288d5f260d03f5042285404ea8e2288",
+      "state": "HISTORICAL_G2_ADOPTION_BOUNDARIES_ALIGNED_ORIGINAL_TEXT_PRESERVED",
+      "supporting_artifacts": {
+        "results/historical_g2_report_scope_20261118_v2/docs__report_draft.md.head_before.md": "9f651f81d08f5386689c46c5347f10c68e345862fe361c2000bb242b8e7505db",
+        "results/historical_g2_report_scope_20261118_v2/docs__report_draft.md.head_after.md": "64ef8ffb4f1ba5a547c7cf52d727a7e493cd8ab8541ee493166b5c64c5e7e533",
+        "results/historical_g2_report_scope_20261118_v2/docs__report_draft_en.md.head_before.md": "d6f7e9e884bbadc4dd6fa16fc66151e2db8eb94c9af32835278c932813fbdd07",
+        "results/historical_g2_report_scope_20261118_v2/docs__report_draft_en.md.head_after.md": "b39cb8359cc6eaaa3db03a5f6c101fec7b53a553c0f663ad6c92d03042515401",
+        "results/published_link_refresh_20261118/receipt.json": "7e6e13b39beb78dc1c3d1ac55d7b57c580ec9c0b8e84a189689edf6f4d14c176",
+        "results/published_link_refresh_20261118/audit_script.py": "af8307022492ad5911c093e6c277ec21a9a1033eb00256aa44776f65bb2b46c0"
+      },
+      "limitation": "Original sections preserved; no new numeric or causal certification. The companion pre-edit link inventory covers simple relative inline links in 13 committed documents, not external URLs, fragments or scientific content."
     }
   ],
   "all_g4_complete": false,

@@ -76,6 +76,22 @@ interpretability; ESM3-open generative design (license snapshotted).
 ## 4. Results
 
 ### 4.1 Historical G2 comparisons: presence baselines, rules tools and frozen embeddings
+
+**Current adoption boundary (November 18, 2026).** This section retains the historical G2
+comparisons, including their original numbers and interpretations, below. They are not pooled
+with repaired FT03 results as one execution batch. Associations with strain susceptibility,
+cross-task correlations and post-hoc strata do not by themselves identify causal drivers,
+a universal biological principle or a general model-scaling effect. A retrospective time split
+is not prospective early-warning validation. Historical per-cell selection, distribution-shift
+explanations and deployment suggestions are not re-certified here. See the
+[exact-duplicate repair](exact_sequence_repair_results_2026-11-09.md),
+[date repair](date_repair_results_2026-11-09.md), section 4.3 for accepted FT03 scopes, and the
+[current plan](next_execution_plan_2026-11-15.md). This edit changes adoption boundaries only;
+it does not recompute G2 numbers or supply new mechanistic evidence.
+
+<details>
+<summary>Original historical G2 paragraphs (numbers and interpretations preserved, not re-certified)</summary>
+
 Presence logreg reaches AUROC 0.96–0.98 on 17 cells (ECE 0.039); frozen ESMC-600M
 embeddings flip 0/17 on the pre-registered splits → G2 failed; main line moved
 to Study B. The pre-registered rules-tool comparison (RGI + AMRFinderPlus;
@@ -223,6 +239,9 @@ early warning), historical analyses show exploratory conditional gains.
 Affected cells require exact-duplicate/date-corrected verification. Fixed-bundle
 replay agreement does not establish external effectiveness or clinical deployment
 validity; see **4.7** and the current correction reports.
+
+
+</details>
 
 ### 4.2 Historical zero-shot benchmarks and task heterogeneity
 | Evidence | Number |
