@@ -1,7 +1,14 @@
 # Reproduction Guide（复现文档）
 
-> 目标：从干净机器到全部 headline 数字的最短路径。脚本按阶段编号，
-> 全部 CLI 自带 --help；每个产物带 sha256 sidecar（`results/**.sha256`）。
+> 本页保留历史运行入口；各阶段现行范围以日期更正和对应回执为准。
+> 尚未完成从干净依赖安装到全部现行结果的端到端复现认证。
+> GitHub 仅包含已审阅并跟踪的文件，多数 results、权重、原始数据及部分派生输入在本地。
+> 本地路径或 SHA 不代表文件已发布，也不代表每份产物都有独立 sidecar。
+
+2026-11-18 的 CI 修复已在隔离 Git 源码副本上通过双环境非 slow 检查，
+但复用了本机依赖环境；这不验证本页全部命令、历史模型环境或科学结论。
+现行研究范围见[后续执行方案](next_execution_plan_2026-11-15.md)，
+待提交文件的处理原则见[提交边界核查](workspace_submission_review_2026-11-18.md)。
 
 ## 0. 环境与权重
 
@@ -109,20 +116,20 @@ python scripts/27_design_check_prosst.py --phase score --out-suffix _tied --lega
 **两层是本地 pre-push 门**（m4 的 `git/hooks/pre-push` 自动双层拦截；m3/win4070
 push 前手动跑同样命令）。**GitHub Actions CI 只跑一层**：ruff + `pytest -m
 "not slow"`（钉版轻依赖含 biopython==1.88 / requests==2.34.2，`test_08` 6 条
-真跑；无 torch）——CI 绿 ≠ 本地全层绿，反向亦然。~290 测试，slow marker 已注册。
+真跑；无 torch）——CI 绿 ≠ 本地全层绿，反向亦然。测试数量随源码、依赖和本地产物变化；slow marker 已注册。
 本地第 2 层 `.venv` 已装 torch 2.14.1（torch 测试真跑）；ProSST smoke 因
 biotite 与 NumPy2 ABI 冲突在主套件**显式 skip**，需在 `.venv-prosst`
-（numpy 1.26.4）跑同一测试验证（已实测 1 passed）——**三层验证口径**
+（numpy 1.26.4）跑同一测试验证（历史记录为 1 passed；11月18日本轮未复跑）——**三层验证口径**
 （`.venv-ci` / `.venv` / `.venv-prosst`），单层不作全量宣称。
 
-## 6. 关键产物索引
+## 6. 历史产物索引（当前采用范围须另核）
 
 | 结果 | 路径 |
 |---|---|
-| G4 五档终版总表 | `experiments/g4_tiers_summary.md` |
+| G4 五档历史总表 | `experiments/g4_tiers_summary.md` |
 | 微调逐格判定 | `results/ft_paired_delta/paired_delta_*_vs_presence.csv` |
-| RQ5 三 seed 主口径 | `results/ft03/rq5_3seed/rq5_final_3seed.txt`（历史双 seed `results/ft03/rq5_final.txt`） |
-| 今晚补跑/补证 runbook | `docs/rerun_plan_2026-10-26.md` |
+| RQ5 历史三 seed 口径 | `results/ft03/rq5_3seed/rq5_final_3seed.txt`（历史双 seed `results/ft03/rq5_final.txt`） |
+| 2026-10-26 补跑/补证 runbook | `docs/rerun_plan_2026-10-26.md` |
 | 全库零样本 | `results/zero_shot_full_pgym/summary_full.csv` + `summary_6b_merged.csv` |
 | 家族折深挖 | `results/embed_baseline/`（family/time/LOFO/消融/机制） |
 | 案例卷宗 | `docs/case_report_numbers.md` |

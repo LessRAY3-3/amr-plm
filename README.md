@@ -86,20 +86,25 @@ that study design. See [methodology](docs/methodology.md) and the dated report c
 
 Environment per `docs/setup_*.md` (three-machine fleet: M4 Air orchestrator,
 M3 Max CPU/MPS heavy lifting, RTX 4070 GPU serial queue). Data per
-`data/README.md`; frozen splits are committed with contract checksums;
-all results carry sha256 manifests. Pipeline entry points: `scripts/`
+`data/README.md`; tracked frozen splits carry contract checksums.
+Result provenance must be checked against each batch receipt; this is not a complete
+clean-machine reproduction certificate. Pipeline entry points: `scripts/`
 (numbered by stage, e.g. `16_kmer_baseline.py`, `21_g2_paired_delta.py`,
 `23_prosst_score.py` — since erratum `prosst_untied_head_2026-11-02` it ties the LM
 head to the word embeddings and is fail-closed against untied (random) heads; ProSST
 headline numbers cite the `*_tied` artifacts, see `results/prosst_untied_erratum/erratum.md`,
-`24_ft_paired_delta.py`). Experiment log: [experiments/LOG.md](experiments/LOG.md). ~260 tests +
-dual-layer pre-push gate + CI (ruff + `pytest -m "not slow"`).
+`24_ft_paired_delta.py`). Experiment log: [experiments/LOG.md](experiments/LOG.md). Local checks use two environments;
+GitHub CI runs the lightweight dependency set (ruff + `pytest -m "not slow"`).
+Test counts depend on the source checkout, installed dependencies and available artifacts;
+passing workspace tests alone does not certify the selectively committed source.
 
 ## Data
 
 Data cards, provenance (source / download date / version) and the sha256
 manifest convention: [data/README.md](data/README.md). Raw files are not
-committed; processed files are.
+committed. Only explicitly tracked processed files are available in a fresh checkout;
+local arrays, checkpoints and most result receipts remain outside Git. A documented local
+path or hash is not a public download. The reproduction guide records these limits.
 
 ## Method
 
@@ -110,7 +115,7 @@ Splits, models, statistics, license notes: [docs/methodology.md](docs/methodolog
 - `scripts/` — data acquisition, featurization, training (stage 2+)
 - `experiments/LOG.md` — experiment log, newest first, machine-signed
 - `docs/` — proposal v4, methodology, literature audit, case report, draft report, handoff
-- `data/` — `raw/` (gitignored) + `processed/` (committed); see `data/README.md`
+- `data/` — `raw/` (gitignored) + selected tracked `processed/` files; see `data/README.md`
 - `tests/`, `.github/workflows/` — CI (ruff line-length 100, `pytest -m "not slow"`)
 - `figures/`, `results/`, `models/`, `logs/`, `notebooks/`, `release/` — outputs (mostly gitignored)
 

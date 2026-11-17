@@ -28,6 +28,11 @@
 验证：绘图定向19项通过；完整非slow轻环境1414 passed/21 skipped/7 deselected，
 开发环境1433 passed/2 skipped/7 deselected，ruff通过。专用ProSST环境本轮未跑，
 测试通过不代表统计假设或临床有效性成立。完整日志在同一核查目录。
+上述1414/1433是当时含未提交文件的工作树检查。首次选择性提交遗漏了测试产物清单项，
+GitHub run 44128298004 因此失败；`fe2014b`只补该登记，在隔离Git源码副本中
+通过轻环境933项、开发环境949项。依赖环境复用本机，未重建；失败与修复日志保留在
+`results/ci_source_inventory_repair_20261118/`。该提交的[GitHub CI](https://github.com/LessRAY3-3/amr-plm/actions/runs/44131549120)
+已通过：933 passed/22 skipped/1 deselected/9 warnings。
 
 这次修正不能替代统计方法全部假设的审查、其它档位验证或全项目发布。此前的
 [提交边界快照](workspace_submission_review_2026-11-18.md)保持历史身份；这里只审核并采用其中两份绘图相关源码/测试，未整体签收其它文件。

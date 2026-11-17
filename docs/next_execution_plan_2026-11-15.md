@@ -69,7 +69,7 @@ ECE 固定十个等宽箱；单类 AUROC/AP 留空，Brier/ECE 仍只是该样�
   现行v2按明确工件根重算；原始索引/结果/冻结包未更改。
 
 复现指标核查：`.venv/bin/python experiments/local_evidence_review.py --out <新的空目录>`。
-现行结果入口：[summary.json](../results/local_evidence_review_20261117_v2/summary.json)、
+现行结果入口（以下4项仅在本地，未随GitHub发布）：[summary.json](../results/local_evidence_review_20261117_v2/summary.json)、
 [任务表](../results/local_evidence_review_20261117_v2/task_register.csv)、
 [G4覆盖表](../results/local_evidence_review_20261117_v2/g4_stage_coverage.csv)、
 [描述指标](../results/local_evidence_review_20261117_v2/lora_descriptive_metrics.csv)。
