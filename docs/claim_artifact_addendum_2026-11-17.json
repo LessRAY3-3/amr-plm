@@ -163,6 +163,31 @@
         "results/fullft_metadata_review_20261117/audit_script.py": "659c054c5dad87533c852874ea6ceee2e0bc3194c06c15894098d175c4426d1e"
       },
       "limitation": "79 host-scoped captured metadata records, not unique fitted models. Counts match reconstruction; small captured weights alone do not certify a full backbone. No tensor reload."
+    },
+    {
+      "id": "WORKSPACE_submission_scope_20261118",
+      "observed_date": "2026-11-18",
+      "artifact": "results/workspace_submission_audit_20261118/inventory.json",
+      "artifact_sha256": "d9cd93bbe73354e2f682872b018acff886ba8caeb4e7a3d15c6b3bcb0c6852dc",
+      "state": "READ_ONLY_PROVENANCE_REVIEW",
+      "supporting_artifacts": {
+        "results/workspace_submission_audit_20261118/audit_script.py": "5456f5c965855343e9e3c780396d19ec8267698d2d098e088582ce2c6c7eaae0",
+        "results/workspace_submission_audit_20261118/status.porcelain.z": "76abcf8d2bac7597ac6a8c3bb1e0f359f85023534baa4680bf3698e7431f0919"
+      },
+      "limitation": "258 Git-visible paths classified for review; ignored directories excluded; no authorship or content approval inferred."
+    },
+    {
+      "id": "HISTORICAL_manifest_vocab_bytes_20261118",
+      "observed_date": "2026-11-18",
+      "artifact": "results/workspace_submission_audit_20261118/manifest_history/receipt.json",
+      "artifact_sha256": "1bca6feb5cf17a5322ff776a8a6c535a3323a6711985291f68b4980e44378268",
+      "state": "READ_ONLY_PROVENANCE_REVIEW",
+      "supporting_artifacts": {
+        "results/workspace_submission_audit_20261118/manifest_history/audit_script.py": "d0b88831955fb8b61b902aac19998132316c07faa738e079495fe983a71e65b4",
+        "results/workspace_submission_audit_20261118/manifest_history/vocab_dtype_str_20261108.md": "301fcea86c6e8203a28dec1f53dfac497b71450bca53e730362d168e7b5885b5",
+        "results/workspace_submission_audit_20261118/manifest_history/44_vocab_dtype_str_convert.py": "d87a3b7c82a1ab01d5c1717870d29d57ffe4899390744a7f4a3a33e464834f58"
+      },
+      "limitation": "42 historical backups and 42 current files match their respective manifest bytes and conversion record. No pickle loading, string-value equivalence certification, inference or re-signing."
     }
   ],
   "all_g4_complete": false,
