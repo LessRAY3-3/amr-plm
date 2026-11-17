@@ -327,14 +327,21 @@ ESMC-600M，主读数取 **logreg**。
 
 - 谱系归因已按字符串编号修复，详见[勘误](genome_id_read_repair_results_2026-11-09.md)：CTX-M-27/CTX-M-15正贡献份额0.458701/0.329694，后者全行平均贡献仍负；SHV-1/TEM-1份额0.488419/0.875568。TEM臂所有IRT注释等位的正归因行均值0.490536（176行），TEM-1为0.305544（3566行）。
 - **份额与行均值不是同一统计量**：同株可跨药物/half重复，对正贡献再筛选也会改变人群。这些结果描述承载分布，不能证明等位功能“决定救援兑现”，也不是独立机制验证。
-- **H2 v1 前瞻**（`results/rescue_law_generalization/`）：五臂仅 **1/5 复现**
+- **H2 v1 后续分析（历史）**（`results/rescue_law_generalization/`）：五臂仅 **1/5 复现**
   ——aac(3)-IIe（Kp × tobramycin，Δ +0.134 [0.020, 0.242]）；qnrS1 单序列 →
   常向量 **AUROC ≡ 0.500**；bla 对照三臂全 replicated（7/2/1、9/2/2、9/2/2），
   174 格中 35 可行、18 有符号。
 - **H2 v2 扩检**：14 个新臂 **14/14 not_replicated**（2 臂 NOT_EVALUABLE）——
   合计 22 臂 / 可评价 20 臂 / **69 个 OK 单元格**。
 
-#### 4.7.3 双条件（新颖 ∧ V ≥ 2：必要但不充分）
+#### 4.7.3 退化预测的逻辑边界与历史观察
+
+对固定、确定性、仅依赖该嵌入的预测器，双类测试集只有一种输入向量时，所有分数相同，AUROC=0.5。逆命题不成立。这个结论约束的是绝对判别能力，不是相对基线的Δ：若基线AUROC为0.3，常数预测的Δ仍可为+0.2。因此不能据此推出V≥2或新颖性是“优于任意基线”的普遍必要条件，也不能从小样本相关或不显著结果推出机制、平台或阶梯定律。
+
+<details>
+<summary>历史观察及已收紧的解释</summary>
+
+以下原数字和强解释只作历史追溯，不作为现行相关区间、普遍必要条件或机制结论；纠错/迁移状态须按[现行任务账](next_execution_plan_2026-11-15.md)核对。
 
 - **机制闸（必要条件）**：`n_vec_cell == 1 ⇒ AUROC_embedding == 0.500`，
   **69/69 零反例**——测试集只有一种嵌入向量时，嵌入臂在结构上不可能超过随机。
@@ -352,10 +359,12 @@ ESMC-600M，主读数取 **logreg**。
   唯一非 bla 救援 aac(3)-IIe 的 n_vec_cell = 2（阈上最低档），且 canonical 三模型
   对账后**仅 logreg 复现**（rf −0.087、xgb +0.064，均不 replicated）——**非 bla
   的唯一救援是 logreg 特有的**。
-- 特征塌缩是同一机制的另一面（H4 §2）：9 个救援格测试集只有 **3–21 个不同嵌入
+
+</details>
+
+- 历史H4的有效设计点有限（§2）：9 个救援格测试集只有 **3–21 个不同嵌入
   向量**（SHV 两格 100 行 → 3；family/CTX-M pip-tazo 302 行 → 11、阳性侧仅 2；
-  TEM aztreonam 377 行 → 10、阳性侧 1；TEM pip-tazo 1980 行 → 21）——**救援的
-  "机会"与"可辨识性"来自同一处：等位空间窄**。
+  TEM aztreonam 377 行 → 10、阳性侧 1；TEM pip-tazo 1980 行 → 21）。不同输入向量较少限制有效设计点，但不确定增益的唯一机制。
 
 #### 4.7.4 预注册确认（B4-2 盲态 + TEM 新轴）
 
@@ -477,7 +486,7 @@ AMR-pLM 已产生可追溯的分项基准结果，并揭示数据纠错、评估
 1. D179Y 锚点：Ambler 179 ≡ 序列 178；KPC-3 = KPC-2 + 仅 H272Y。
 2. CAZ-AVI 严格 lab-only（**Ec 107 / Kp 260 基因组，均 <300**）为设计内案例药，
    不进微调主表；旧"760 达标"与 "n=292/104" 口径均已废止。
-3. BV-BRC 2024+ 为零：前瞻表述仅对 ESM2（cutoff 早于边界）。
+3. 当前时间切分为回顾性分析；模型预训练时间不能单独把它变成前瞻验证，亦不设ESM2例外。
 4. Boltz-2 只报相对 Δ + ipTM。
 5. ESMC 官方榜单平庸与 6B 本项目反超分开标注。
 6. D179Y/Ω-loop 等位全程剔除出监督训练。
@@ -509,7 +518,7 @@ AMR-pLM 已产生可追溯的分项基准结果，并揭示数据纠错、评估
 |---|---|---|---|
 | ① 存在 | `results/multi_family_holdout/`、`results/early_warning/` | family 折 24 格中 10 格翻盘（pip-tazo 0.145→0.959，Δ +0.814 [0.636, 0.973]）；跨家族 3/3（5 格，格级不重合）；预警折 Δ +0.259 [0.190, 0.328]、reportable 0/3 | 嵌入臂 ESMC-600M、logreg 主读数；预警折两格退化、ertapenem UNAVAILABLE |
 | ② 受控 | `results/rescue_lineage/`、`results/rescue_law_generalization/` | CTX-M-27 n_mut=2/share 0.459、CTX-M-15 n_mut=60 但均值为负；IRT正归因行均值0.490536（同株可重复）；H2 v1 五臂 1/5 复现（aac(3)-IIe +0.134 [0.020, 0.242]） | 份额与行均值不同；承载分布是描述性结果，非功能因果证明 |
-| ③ 双条件 | `results/rescue_law_generalization_v2/` | `n_vec_cell==1 ⇒ AUROC==0.500` 69/69；阈上可信翻盘 6/49 = 12.2%（Wilson 5.7–24.2%）；cell 级 ρ=0.024 [−0.259, 0.299]（n=49）；臂级 ρ=0.641 [0.251, 0.840]（p=0.0023）；非 bla 同轴 17 臂 ρ=0.236 [0.000, 0.521] | 必要条件非充分；阈值 (1, 2]；14 新臂 14/14 not_replicated；非 bla 唯一救援仅 logreg |
+| ③ 历史双条件观察（强解释已收紧，见§4.7.3） | `results/rescue_law_generalization_v2/` | `n_vec_cell==1 ⇒ AUROC==0.500` 69/69；阈上可信翻盘 6/49 = 12.2%（Wilson 5.7–24.2%）；cell 级 ρ=0.024 [−0.259, 0.299]（n=49）；臂级 ρ=0.641 [0.251, 0.840]（p=0.0023）；非 bla 同轴 17 臂 ρ=0.236 [0.000, 0.521] | 旧相关区间不作现行证据；不能推出普遍必要条件，2个不可评价臂不计阴性 |
 | ④ 预注册确认 | `results/prereg_confirm/tem_newaxis_report.md`、`RECONCILE_H2H3.md` | B4-2 1/4 PASS（family/era/SHV FAIL_OPPOSITE：−0.0063/−0.0057/−0.0566；TEM +0.1603）；TEM 新轴 H1 β=−0.7964、H2 IRT +0.3367/ESBL +0.2231、H3 +0.1603（95.3% 零值）；canonical 90 格仅 2 格移动、翻转 0 | 计划+代码 sha 先冻结、零偏差；cell-level 非独立（基因组级重采样） |
 | ⑤ 已测范围内的边界 | `results/irreducibility/` | head-start k=845 时 presence 仍 0.348/0.452/0.100（embed0 0.529/0.753/0.631）、所测预算范围内未观察到追平点；C4 协议 oracle 0.609 < 0.638；C4.3 `coarse_only` 0.631、`coarse_pooled` 0.634、`gene_sequences` 0.439 | full/fullscan 在所述 leading 子集点估计越线但逐格 ΔCI 全含 0（与小样本排序不稳定相容，不证明无增益），须披露 ΔCI 不含 0 的胜出格 |
 | ⑥ 收割 | `results/rf_canonical_v20261102/RECONCILE_REPORT.md`、`results/router_deployment/` | A4.1 canonical **fail-closed 7/10**（CI 过零 10/10、剔 rf 5/6）；random 17 格、time 39 模型格 0 显著回退；Δ 中位 +0.000；A4 对照 6/10（CI 9/10） | 两口径差 = 3 个 DEFAULT_NO_OOF 单类回退格；缺口 time 3/family 6/全表 12 格；朴素拼接 3/16、A2 3/10、A3 7/10 |

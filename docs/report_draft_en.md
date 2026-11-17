@@ -494,7 +494,7 @@ side by side. The embedding arm is ESMC-600M and the primary readout is
 
 - Lineage attribution is corrected for string genome identity; see the [erratum](genome_id_read_repair_results_2026-11-09.md). CTX-M-27/CTX-M-15 positive contribution shares are 0.458701/0.329694; the latter retains a negative all-row mean. SHV-1/TEM-1 shares are 0.488419/0.875568. Across all IRT-annotated TEM alleles, the mean among positive attribution rows is 0.490536 (176 rows), versus 0.305544 (3,566 rows) for TEM-1.
 - **Contribution shares and row means are distinct statistics.** A genome can contribute rows across drugs/halves, and conditioning on positive contribution changes the population. These are descriptive carrier distributions; they do not establish that allele function determines rescue or independently validate a mechanism.
-- **H2 v1 prospective test** (`results/rescue_law_generalization/`): only **1 of
+- **H2 v1 follow-up analysis (historical)** (`results/rescue_law_generalization/`): only **1 of
   5 arms replicates** — aac(3)-IIe (Kp × tobramycin, Δ +0.134 [0.020, 0.242]);
   qnrS1 has a single sequence and becomes a constant vector, **AUROC ≡ 0.500**;
   all three bla control arms replicate (7/2/1, 9/2/2, 9/2/2). Of 174 cells, 35
@@ -502,7 +502,14 @@ side by side. The embedding arm is ESMC-600M and the primary readout is
 - **H2 v2 extension:** all **14/14 new arms are not_replicated** (2
   NOT_EVALUABLE), for 22 arms in total, 20 evaluable arms, and **69 OK cells**.
 
-#### 4.7.3 The double condition (novelty ∧ V ≥ 2: necessary, not sufficient)
+#### 4.7.3 Logical limits of degenerate predictions and historical observations
+
+For a fixed, deterministic predictor using only the embedding, one distinct input vector gives identical scores and AUROC=0.5 on a two-class test set. The converse is false. This limits absolute discrimination, not the difference from a comparator: against a baseline AUROC of 0.3, a constant predictor still has a +0.2 difference. Thus V≥2 or novelty is not a universal necessary condition for outperforming any baseline. Sparse correlations or non-significance do not establish a mechanism, plateau or step law.
+
+<details>
+<summary>Historical observations and superseded interpretations</summary>
+
+The original figures and strong interpretations below are retained as historical records, not current correlation intervals, universal necessary conditions or mechanism claims. Correction and migration status must follow the [current task register](next_execution_plan_2026-11-15.md).
 
 - **Mechanism gate (necessary):** `n_vec_cell == 1 ⇒ AUROC_embedding == 0.500`,
   **69/69 with no counterexample** — with one distinct embedding vector in the
@@ -525,12 +532,14 @@ side by side. The embedding arm is ESMC-600M and the primary readout is
   lowest rung above the gate), and after canonical three-model reconciliation it
   replicates **under logreg only** (rf −0.087, xgb +0.064, neither replicated) —
   **the only non-bla rescue is logreg-specific**.
-- Feature collapse is the other face of the same mechanism (H4 §2): the nine
+
+</details>
+
+- The historical H4 design has limited distinct inputs (§2): the nine
   rescue cells hold only **3–21 distinct embedding vectors** in their test sets
   (SHV cells 100 rows → 3; family/CTX-M pip-tazo 302 rows → 11 with 2 on the
   positive side; TEM aztreonam 377 rows → 10 with 1; TEM pip-tazo 1980 rows →
-  21) — **the rescue's "opportunity" and its identifiability come from the same
-  place: a narrow allele space**.
+  21). Few distinct inputs limit the design; they do not identify a unique mechanism for the gains.
 
 #### 4.7.4 Pre-registered confirmation (B4-2 blind test + TEM new axis)
 
@@ -708,7 +717,7 @@ terminated** (the latter's 1/15 artifact is retained without inference).
 |---|---|---|---|
 | ① Existence | `results/multi_family_holdout/`, `results/early_warning/` | the family fold flips 10 of 24 cells (pip-tazo 0.145→0.959, Δ +0.814 [0.636, 0.973]); cross-family 3/3 (5 cells, no cell-level overlap); early-warning fold Δ +0.259 [0.190, 0.328], reportable 0/3 | embedding arm ESMC-600M, logreg main read; two flip cells degenerate in the warning fold, ertapenem UNAVAILABLE |
 | ② Control | `results/rescue_lineage/`, `results/rescue_law_generalization/` | CTX-M-27 n_mut=2 / share 0.459, CTX-M-15 n_mut=60 but a negative mean; IRT positive-attribution row mean 0.490536 (genomes may repeat); H2 v1 five arms 1/5 replicated (aac(3)-IIe +0.134 [0.020, 0.242]) | shares differ from row means; descriptive carrier distributions do not establish functional causation |
-| ③ Double condition | `results/rescue_law_generalization_v2/` | `n_vec_cell == 1 ⇒ AUROC == 0.500` 69/69; credible flips above the gate 6/49 = 12.2% (Wilson 5.7–24.2%); cell-level ρ = 0.024 [−0.259, 0.299] (n = 49); arm-level ρ = 0.641 [0.251, 0.840] (p = 0.0023); non-bla, same axis, 17 arms ρ = 0.236 [0.000, 0.521] | necessary, not sufficient; gate V ≥ 2 (threshold interval (1, 2]); 14/14 new arms not replicated; the only non-bla rescue is logreg-specific |
+| ③ Historical double-condition observations (interpretation limited in §4.7.3) | `results/rescue_law_generalization_v2/` | `n_vec_cell == 1 ⇒ AUROC == 0.500` 69/69; credible flips above the gate 6/49 = 12.2% (Wilson 5.7–24.2%); cell-level ρ = 0.024 [−0.259, 0.299] (n = 49); arm-level ρ = 0.641 [0.251, 0.840] (p = 0.0023); non-bla, same axis, 17 arms ρ = 0.236 [0.000, 0.521] | Old correlation intervals are not current evidence; universal necessary conditions do not follow, and two unevaluable arms are not negative results |
 | ④ Pre-registered confirmation | `results/prereg_confirm/tem_newaxis_report.md`, `RECONCILE_H2H3.md` | B4-2 1/4 PASS (family / era-matched / SHV FAIL_OPPOSITE: −0.0063 / −0.0057 / −0.0566; TEM +0.1603); TEM new axis H1 β = −0.7964, H2 IRT +0.3367 / ESBL +0.2231, H3 +0.1603 (95.3% zeros); of the canonical 90 cells only 2 move, 0 flips | plan and code sha256 frozen first, zero deviation; cell-level non-independence (genome-level resampling) |
 | ⑤ Tested-scope limitation | `results/irreducibility/` | with a head start of k = 845 presence still reaches 0.348 / 0.452 / 0.100 (embed0 lines 0.529 / 0.753 / 0.631), no catching-up point observed within tested budgets; C4 protocol oracle 0.609 < 0.638; C4.3 `coarse_only` 0.631, `coarse_pooled` 0.634, `gene_sequences` 0.439 | full / fullscan point estimates cross the line in the stated leading subset, but those per-cell ΔCIs include 0 (compatible with small-sample ranking uncertainty, not proof of no gain); winning cells whose ΔCI excludes 0 must be disclosed |
 | ⑥ Harvesting | `results/rf_canonical_v20261102/RECONCILE_REPORT.md`, `results/router_deployment/` | A4.1 canonical **fail-closed 7/10** (CI-crosses-zero 10/10, without rf 5/6); 0 significant regressions on the 17 random development cells and the 39 time-fold model cells; median Δ +0.000; A4 comparison 6/10 (CI 9/10) | the two conventions differ by 3 DEFAULT_NO_OOF single-class regression cells; coverage gaps time 3 / family 6 / table 12; naive concat 3/16, A2 3/10, A3 7/10 |

@@ -340,6 +340,11 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 
 ## Models
 
+当前范围：修复后FT03 random/family分别已有51/24个配对比较，time/clonal在本次
+审校时仍未验收；ft02/tier4仅完成材料/身份核查，不作全权重或全G4完成认证。
+下表旧执行数字保留历史身份，现行范围以[执行方案](next_execution_plan_2026-11-15.md)
+及各折回执为准。原方案、实际执行与修复批次分别记录。
+
 ### 阵容与许可状态
 
 | 层 | 方法 | 角色 | 许可 / 状态（2026-10-10） |
@@ -348,8 +353,8 @@ R% = ≥1 R 基因组 / ≥1 S/I/R 基因组）：
 | 规则基线 | RGI 6.0.8 + CARD 4.0.2；AMRFinderPlus 4.2.7 + DB 2026-08-07.1 | 临床现状；只在已收录变异上强 | **已跑（2026-10-31，genome_clonal 17 格、B=10,000 paired vs presence logreg）**：rgi 中位 AUROC **0.500**（0 正/17 显著负、中位 Δ −0.4695）、amrfinderplus 中位 **0.804**（0 正/10 负/7 等效、中位 Δ −0.1665）——**规则工具不敌 presence logreg 基线**（引用带 as-executed + drug-class 映射注记；LOG 2026-10-31） |
 | 冻结嵌入 | ESMC-600M / ESM-2 650M 均值池化 + XGB/MLP | 主力工程方案 | **已跑**（G2 0/17 未过；family/time 补测见 LOG 10-24）；**biohub 三仓 = MIT（G0' 实测）** |
 | 零样本面板 | ESMC-600M ΔLLR、ESMC-6B 量化 ΔLLR、ESM-2 650M ΔLLR、ProSST-2048（结构 token 经 ESMFold2）；GEMME 富余期可选 | RQ2；不单点依赖 ESMC | **已跑**（G3a 8/8 PASS；G3b 6B 0.758；ProSST **0.709 [0.646, 0.770]**（tied LM head）——勘误 `prosst_untied_head_2026-11-02`：旧 0.461 [0.369, 0.551] 系 checkpoint 缺 LM head 被 transformers 5.x 随机初始化，不可复现、废止）；GEMME 只查未装 |
-| 微调五档 | frozen-600M+head / LoRA-600M / fullFT-300M / fullFT-600M / LoRA-6B（stretch） | RQ3 微调经济学曲线 | **已跑（LoRA-6B stretch 档：2026-11-04 决策终止，1/15 留档不作推断——G4 门判不依赖）**：random 五档 **0/39**（+ ft03 genome_clonal 救援）；**family 两格 superior**（2026-10-27，E. coli ceftazidime logreg）；time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 净化敏感性已完成）；as-executed 3-seed + TOST ±0.01 |
-| 多任务 | 共享酶表示 + 每药一个序数回归头（ft03，S/R 二值） | RQ5 trade-off | **已跑**（ft03 0/19；RQ5 = **18.16%±2.42pp** 3-seed 主口径，历史双 seed 17.96%±3.4pp） |
+| 微调比较范围 | frozen-head / LoRA / fullFT-300M / fullFT-600M / multitask；LoRA-6B另属已终止stretch | RQ3适配方式比较 | 历史random 0/39、family两格正向、time 6/1/0/21/11为旧权重结果；实际3-seed、±0.01区间位置分类，不是正式TOST。LoRA-6B的1/15仅留档，不作推断。修复后各档位按独立回执确认，不按旧“五档完成”自动认证。 |
+| 多任务 | ft03二分类输出 | RQ5联合表型 | 旧18.16%±2.42pp来自334携带者，不能与不同人群的0/46直接比较。现行FT03须分别列全测试/携带者/双标签/交集；[分母勘误](g4_ft03_rq5_denominator_erratum_2026-11-17.md)保留原封存表与独立修正，无真实目标事件时不能证明检出能力。 |
 | 可解释性 | ReLU SAE on esmc-600m 嵌入（1152 维，扩 32×、词典 ~40,960）+ integrated gradients 兜底 | RQ4；期望按 +0.005 量级管理 | **已跑（阴性）**：四档 gate 全未过；integrated gradients 兜底未跑；pooled BH 全局计数已再生（993/3099/230/218，2026-10-27），min-q 仅留历史 |
 | 结构 | ESMFold2（WT 与关键变异、ProSST 结构 token）；Boltz-2 复合物相对亲和力 | 案例/机制证据线 | ESMFold2 **MIT（G0' 实测）**，4070 加载即 OOM → **移交 m3max（已跑通）**；Boltz-2 **MIT**（m3max MPS 实测 ~294 aa 端到端） |
 | 生成设计 | ESM3-1.4B（`esm3-sm-open-v1`） | 阶段 9 复敏变异设计（探索性假设生成） | **G5 双轨**：探索 GO / 采纳 NO-GO；许可 = 非商用（快照 `licenses/ESM3-open.LICENSE`，衍生命名/标注限制，不作无限制商用断言），见 License notes |
@@ -399,7 +404,7 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
   塌方——"没有 presence 塌方就没有救援空间"，两折方向不矛盾。
 - **era-matched 家族/SHV/TEM 臂（B4-2）**：按测试期配平训练期的家族/年代/谱系
   组成，用于把"家族新颖"与"年代漂移"分离；另加 n_mut 轴作对照。
-- **非 bla 前瞻（H2）**：v1 五臂 + v2 十四臂 = **22 臂**（可评价 20 臂）；
+- **非 bla 后续分析（H2，历史）**：v1五个非bla臂 + 三个bla参照臂 + v2十四臂 = **22臂**（可评价 20 臂）；
   每臂 = 靶家族基因 × 药物格 × 非 bla 域；**重采样以 genome 为单位
   （`genome_id`，B=10,000）**——与主表 ANI99 簇级重采样不是同一口径，引用不得混用。
 - **谱系目录（B4b.2a/2b）**：按 BLDB 家族树 + 突变数 / 份额 / 均值贡献做**描述性
@@ -465,7 +470,7 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
 - 9 个救援格 × 8 档词典（dict 4096/32768 + LAST 空间）；**T1** = 家族/谱系列在
   词典轴上的显著性与 `q_within_arm`；**T2** = 探针跨档方向一致性；**T3** =
   权重×字典中心化 R² 与 top-10 latent 正贡献质量占比。
-- 四档 gate 沿用原 SAE 判据——**全 NOT MET**；退化档恒 0.500 作为管道正确性信号；
+- 四档 gate 沿用原 SAE 判据——**全 NOT MET**；退化档恒0.500与常数预测相容，但不能单独证明管道正确；
   同配方不 transfer 到 LAST 空间（cos 0.621/0.258 死字典；要扫 last-space 须按
   MSE 重标 l1）。
 
@@ -474,15 +479,8 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
 - **主结果一律 3-seed mean ± std**；**Δ 效应量 + paired bootstrap（B=10,000）
   95% CI**（[2.5, 97.5] 分位；测试单元配对重采样、索引对齐断言，不重训）。
 - **frozen splits 复现校验失败即 abort**，不许静默继续；失败记录进 LOG。
-- **每个主实验跑全套四切分**（random / genome_clonal / family / time）——
-  **as-executed deviation**：G4 五档实跑 random（+ ft03 genome_clonal 救援）
-  与 **family（2026-10-27 收菜，39 格 TOST 两格 superior、其余非正向）**，
-  **time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 净化敏感性已完成，
-  runbook §8.1b）**——**已验收（2026-10-31）：四切分 as-executed 收口
-  （random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time
-  6/1/0/21/11）**（预注册 10-seed+TOST±0.02 vs as-executed 3-seed+TOST±0.01
-  差异照旧标注）；**禁止把"所有切分都基线更强"写成结论**（random 全阴 ≠ 全切分
-  基线更强——family 有两格 CI 全正的正向证据）（LOG 2026-10-26/27/28/31）。
+- **原计划包含四切分**（random / genome_clonal / family / time），实际覆盖须逐档、逐任务、逐seed记账。历史G4以random为主并补family/time，不能称五档四切分全覆盖。历史random 0/39、clonal 0/19、family 0/8/2/6/23、time 6/1/0/21/11保留为原执行记录；它们不是修复批次的验收结果。
+- **检验方法与批次分开**：历史3-seed、±0.01区间位置分类未实现原计划10-seed、±0.02正式TOST。正式TOST另见修复后tier1九格的专属回执；FT03当前表是探索性分类，既不因标签含“equivalent”而成为等效检验，也不因“不显著”而证明等效。
 - **指标口径**：二分类 AUROC / AUPRC / 临床阈值下 MCC；MIC 与 DMS 用 Spearman；
   预警排序用 top-k recall；选择预测（拒判）用 **risk-coverage 曲线**；校准用
   **ECE**（10 bin equal-width，区间 [0,1]，逐 bin 权重 n_b/n、项 |校准率−均概率|，
@@ -511,12 +509,12 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
 | G2 | genome_clonal 上冻结嵌入 ΔAUROC vs 最强非 pLM 基线，CI_lo > 0 | **未过（0/17，原切分）**→ 主线切研究 B（as-executed 对照 = presence 头 + pooled_kmer；**规则工具已跑（2026-10-31）**：rgi 中位 AUROC 0.500（0 正/17 显著负）、amrfinderplus 中位 0.804（0 正/10 负/7 等效），**规则工具不敌 presence logreg 基线**——G2 判定在含规则工具的完整对照下成立，**不得写成"pLM 胜出"**；**95% 敏感性 2026-10-28 已收口**：正式 = `dedup95_balanced`（15 格，logreg 0/7/8），purged/_time 仅压力测试——0/17 在 balanced 下不完全稳健，不改门判） |
 | G3a | 4 个 TEM-1 assay per-assay ρ ≥ ESM2-650M 参考 − 0.02 | **PASS（8/8）**（TEM-1 四 assay，ΔSpearman +0.020~+0.056） |
 | G3b | KPC-2 有益集 AUROC 显著高于 one-hot **与 WT-LR** 基线（ΔCI_lo > 0） | **未达完整预注册 PASS**：6B AUROC 0.758；**WT-LR 基线与差值 CI 已跑（2026-10-31，阴性）**——vs WT-LR（OOF 0.7372）Δ=**+0.021 [−0.140, 0.167]**，对 one-hot 两口径 ΔCI_lo 亦 ≤0，`g3b_full_prereg_pass=False`——**仍不得称完整预注册 PASS**（基线齐、判定不通过） |
-| G4 | 五档经济学；预注册 = 10-seed + TOST ±0.02 | **random 五档 0/39 翻盘**（as-executed：3-seed + TOST ±0.01）+ **family 两格 superior**（2026-10-27：E. coli ceftazidime logreg，tier4 Δ=+0.1837、ft03 Δ=+0.1626，CI 全正；39 格 TOST 0/8/2/6/23）；**time 折已收齐（2026-10-31：39 格 TOST 6/1/0/21/11——0 superior/6 equiv/1 inferior；配套 dedup95_purged_time 已完成）**——整体 random 全阴、family 两格正向、time 0 superior/6 equiv/1 inferior，**已验收（2026-10-31）：四切分 as-executed 收口（random 0/39、genome_clonal 救援 0/19、family 0/8/2/6/23、time 6/1/0/21/11；预注册 10-seed+TOST±0.02 vs as-executed 3-seed+TOST±0.01）**，见 `docs/rerun_plan_2026-10-26.md`、LOG 2026-10-27/28/31 |
+| G4 | 原计划10-seed、正式TOST±0.02；实际批次与偏差另报 | 历史实际3-seed、±0.01区间分类不恢复原预注册身份。修复后FT03 random/family已范围内验收，time/clonal在本次审校时未验收；其它档位独立记账，全G4未完成。正式TOST目前仅另批tier1九格，见[已提交的范围与工件入口](next_execution_plan_2026-11-15.md)；新FT03为探索性区间分类。 |
 | G5 | ESM3 许可适配 + 资源允许 → 是否采信生成设计线 | **双轨：GO for exploratory hypothesis generation**（生成线作为低成本探索工具正式保留，可入展望/后续候选生成）；**NO-GO for validated/adopted design**（S181T 仅 `candidate, not validated`；多模型打分不替代实验） |
 
 ### 执行产物与残留待办（替代旧"待定 / 阶段 X 填写"占位）
 
-- 主表数字均已产出：主表 1 = `results/kmer_baseline/` + `results/embed_baseline/`；
+- 以下是历史主表产物索引，不代表修复后的主表全部完成：主表 1 = `results/kmer_baseline/` + `results/embed_baseline/`；
   主表 2 = `results/zero_shot_tem1_calibration/`、`results/g3b_kpc2/`、
   `results/zero_shot_full_pgym/`；主表 3 = `experiments/g4_tiers_summary.md` +
   `results/ft_paired_delta/`。报告见 `docs/report_draft.md` / `report_draft_en.md`。
