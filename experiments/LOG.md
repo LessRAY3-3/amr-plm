@@ -1,5 +1,12 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-18 — FT03 time seed42训练阶段结束，seed43已进入训练
+
+- 4070现有固定队列进入train_time_s43。只读核对time seed42：training END、events.jsonl和seed_runs.tsv三处一致，rc=0、子进程墙钟8780秒；19头元数据的model/mode/fold/seed与标签SHA匹配，四份固定训练/队列/验收/统计源码摘要均未变。
+- 4份CSV、provenance、meta和checkpoint共7项必需文件存在且非空；checkpoint大小734,335,627 bytes，仅为文件存在性记录。此次没有下载、hash或加载checkpoint payload，没有下载预测或重算分数；文件大小不证明完整主干已验收。
+- 状态为TRAINING_EXIT_ZERO_OUTPUTS_PRESENT_RELOAD_PENDING，不称time整折完成。候选阶段材料单独保存于results/ft03_time_seed42_stage_20261118，不混入已验收折目录；三seed均完成后仍需后续重载和统计封存。
+- 新科研指标、三seed均值/SD与CI为N/A；8780秒是子进程墙钟，不是GPU-only或能耗。仅更新方案及LOG，代码/数据/权重/既有清单不入本提交；沿用双环境943/959与最新源码CI943通过记录。commit：本提交；机器：win4070（已有训练）、m4air（只读核验/记录）。
+
 ## 2026-11-18 — G4登记细化到任务/seed并分开证据等级
 
 - U06/U07/U14：现有来源登记174条唯一tier/fold/task/seed身份：tier1 27、LoRA45、full300 45、full600 45、multitask12；这是混合证据账，不是成功训练数、全因子设计或新派工授权。24项U/L完整导出，四个单任务档位的clonal范围缺明细另列，不填造任务。
