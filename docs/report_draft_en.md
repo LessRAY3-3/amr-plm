@@ -309,6 +309,12 @@ is a descriptive category, not a formal equivalence result. The family minority-
 limitation and pending time/clonal acceptance remain explicit. See
 [the figure scope and reproducible aggregate source](ft03_evidence_overview_2026-11-18.md).
 
+The same sealed, pairwise-comparable subset also supports 400 seed/ensemble descriptions
+of AP, Brier score and ECE10, without repeating the common FT03 arm per baseline.
+Nine unevaluable family tasks remain explicit. High AP requires prevalence context;
+numerical directions establish neither significance nor clinical calibration. See
+[the supplementary probability metrics](ft03_descriptive_metrics_2026-11-18.md).
+
 
 **Adjacent lines closed (2026-11-01/04):** all three side routes that tried to
 found a separate main line instead of presence were closed in that historical programme.
