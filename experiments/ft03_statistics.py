@@ -12,7 +12,8 @@ turns it into the G4-grade numbers the queue needs, **without training anything*
   training rows, ``logreg`` / ``rf`` / ``xgb`` x seeds 42/43/44), always on the
   **ft model's own test population** so both arms score exactly the same genomes;
 * the paired delta carries a B=10,000 percentile interval computed twice:
-  resampling ``genome_id`` units (primary) and frozen ANI99 components
+  resampling the frozen split units (genome_id, or cluster_id for genome_clonal;
+  primary) and frozen ANI99 components
   (sensitivity). Both are reported with their effective replicate count;
 * cells whose metrics say ``SINGLE_CLASS_TEST`` / ``NO_DATA`` / ``UNAVAILABLE_TRAIN``
   / ``NO_ALLELES`` stay in the output as ``not_evaluable`` rows: the denominator is
@@ -64,6 +65,26 @@ FOLDS = acceptance.FOLDS
 N_BOOT = 10_000
 BOOT_SEED = 42
 MARGIN = 0.01
+
+
+def primary_bootstrap_unit(fold, group_key):
+    """Keep clones intact; never silently change a fold's frozen resampling unit."""
+    if fold not in FOLDS:
+        raise ValueError(f"unknown bootstrap fold: {fold}")
+    expected = "cluster_id" if fold == "genome_clonal" else "genome_id"
+    if group_key != expected:
+        raise ValueError(f"{fold}: primary bootstrap unit must stay {expected}, got {group_key}")
+    return expected
+
+
+def bootstrap_group_specs(fold, group_key, groups, ani99_groups):
+    """Return the actual frozen group arrays, with unambiguous unit names."""
+    unit = primary_bootstrap_unit(fold, group_key)
+    if not len(groups) or len(groups) != len(ani99_groups):
+        raise ValueError("bootstrap group arrays must cover the same nonempty population")
+    return ((unit, groups), ("ani99", ani99_groups))
+
+
 PREDICTION_SOURCES = ("run", "repeat_a")
 TASK_PAIR_RE = re.compile(r"(?P<species>.+)\|(?P<drug>.+)$")
 WALL_RE = re.compile(r"^=+\s*END\s+(?P<label>.*?)\s+rc=(?P<rc>-?\d+)\s+"
@@ -517,8 +538,7 @@ def main(argv=None) -> int:
     split, contract = m16.verified_split(split_path, labels, sha(args.labels))
     if contract["arrays_sha256"] != acceptance.fold_pin(fold)["split_arrays_sha256"]:
         raise ValueError("split contract arrays digest differs from the pinned one")
-    if contract.get("group_key") != "genome_id":
-        raise ValueError("primary bootstrap unit must stay genome_id")
+    primary_unit = primary_bootstrap_unit(fold, contract.get("group_key"))
 
     run_preds, repeat_preds, metrics, profiles = {}, {}, {}, {}
     for seed in SEEDS:
@@ -638,11 +658,13 @@ def main(argv=None) -> int:
             "n_presence_features": int(xtr.shape[1]),
             "n_R": int(y.sum()), "n_S": int(len(y) - y.sum()),
             "n_genome_groups": int(len(set(groups.tolist()))),
+            "primary_bootstrap_unit": primary_unit,
+            "n_primary_groups": int(len(set(groups.tolist()))),
             "n_ani99_clusters": int(len(set(ani99_groups.tolist()))),
             "n_ani99_R_clusters": int(len(set(ani99_groups[y == 1].tolist()))),
             "n_ani99_S_clusters": int(len(set(ani99_groups[y == 0].tolist()))),
             "prediction_source": args.prediction_source,
-            "bootstrap_units": ["genome_id (primary)", "frozen ANI99 components "
+            "bootstrap_units": [f"{primary_unit} (primary)", "frozen ANI99 components "
                                 "(sensitivity)"],
             "labels_sha256": sha(args.labels),
             "split_npz_sha256": sha(split_path),
@@ -704,13 +726,16 @@ def main(argv=None) -> int:
                    "cell_kind": kind, "graded": kind == "PASS", "model": model,
                    "n_test": int(len(ids)),
                    "n_genome_groups": populations[tag]["n_genome_groups"],
+                   "primary_bootstrap_unit": primary_unit,
+                   "n_primary_groups": populations[tag]["n_primary_groups"],
                    "n_ani99_clusters": populations[tag]["n_ani99_clusters"],
                    "auroc_ft_mean": ft_mean, "auroc_ft_std": ft_std,
                    "auroc_ft_ensemble": float(m16.auroc(y, mean_ft)),
                    "auroc_presence_mean": pr_mean, "auroc_presence_std": pr_std,
                    "auroc_presence_ensemble": float(m16.auroc(y, mean_presence)),
                    "margin": args.margin}
-            for unit, resample_groups in (("genome_id", groups), ("ani99", ani99_groups)):
+            for unit, resample_groups in bootstrap_group_specs(
+                    fold, contract["group_key"], groups, ani99_groups):
                 info = {}
                 delta, lo, hi = m16.paired_bootstrap_delta(
                     y, mean_ft, mean_presence, n_boot=args.n_boot, seed=args.boot_seed,
@@ -720,12 +745,12 @@ def main(argv=None) -> int:
                     "cell_kind": kind, "model": model, "unit": unit,
                     "n_boot": args.n_boot,
                     "n_resampling_units": populations[tag][
-                        "n_genome_groups" if unit == "genome_id" else "n_ani99_clusters"],
+                        "n_primary_groups" if unit == primary_unit else "n_ani99_clusters"],
                     "n_boot_valid": int(info.get("n_boot_valid", 0)),
                     "delta": float(delta), "ci_lo": float(lo), "ci_hi": float(hi),
                     "margin": args.margin, "verdict": interval_verdict(lo, hi, args.margin),
-                    "is_primary": unit == "genome_id"})
-                if unit == "genome_id":
+                    "is_primary": unit == primary_unit})
+                if unit == primary_unit:
                     row.update(delta=float(delta), ci_lo=float(lo), ci_hi=float(hi),
                                n_boot_valid=int(info.get("n_boot_valid", 0)),
                                verdict=interval_verdict(lo, hi, args.margin))
@@ -869,7 +894,7 @@ def main(argv=None) -> int:
         "prediction_source": args.prediction_source,
         "seeds": list(SEEDS), "models": list(models), "n_boot": args.n_boot,
         "bootstrap_seed": args.boot_seed,
-        "bootstrap_units": ["genome_id (primary)", "frozen ANI99 components (sensitivity)"],
+        "bootstrap_units": [f"{primary_unit} (primary)", "frozen ANI99 components (sensitivity)"],
         "margin_note": f"legacy +/-{args.margin} research margin for the interval "
                        "description only; 95% percentile intervals, not a formal TOST "
                        "equivalence test",
@@ -912,6 +937,7 @@ def main(argv=None) -> int:
         "fold": fold, "model": args.model, "seeds": list(SEEDS),
         "prediction_source": args.prediction_source,
         "n_registered_heads": len(tasks), "n_graded_cells": len(pass_tasks),
+        "primary_bootstrap_unit": primary_unit,
         "n_cells_emitted": len(cells), "n_cells_evaluated": len(graded),
         "n_comparisons": len(graded), "baseline_fits": len(fit_log),
         "unevaluable_cells": len(unevaluable_rows),

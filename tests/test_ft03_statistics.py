@@ -335,3 +335,37 @@ def test_cost_mixed_driver_log_filters_other_folds(tmp_path):
                     "==== END TRAIN family seed42 rc=0 wall=200s now\n"
                     "==== END train_time_s42 rc=0 wall=300s now\n")
     assert [r["wall_seconds"] for r in mod.parse_cost_records(path, "family")] == [200]
+
+
+@pytest.mark.parametrize('fold', ['random', 'family', 'time', 'genome_clonal'])
+def test_primary_bootstrap_keeps_the_frozen_split_groups(fold):
+    unit = 'cluster_id' if fold == 'genome_clonal' else 'genome_id'
+    # Four observations in two clones remain two primary units, not four genomes.
+    groups = ['clone_a', 'clone_a', 'clone_b', 'clone_b'] if unit == 'cluster_id' else ['a', 'b', 'c', 'd']
+    ani = ['near_a', 'near_a', 'near_a', 'near_b']
+    specs = mod.bootstrap_group_specs(fold, unit, groups, ani)
+    assert specs[0][0] == unit and specs[0][1] is groups
+    assert specs[1][0] == 'ani99' and specs[1][1] is ani
+    assert len(set(specs[0][1])) == (2 if unit == 'cluster_id' else 4)
+    wrong = 'genome_id' if unit == 'cluster_id' else 'cluster_id'
+    with pytest.raises(ValueError, match='primary bootstrap unit must stay'):
+        mod.bootstrap_group_specs(fold, wrong, groups, ani)
+
+
+def test_bootstrap_group_contract_rejects_unknown_or_unaligned_populations():
+    with pytest.raises(ValueError, match='unknown bootstrap fold'):
+        mod.primary_bootstrap_unit('other', 'genome_id')
+    for groups, ani in [([], []), (['a'], []), (['a'], ['a', 'b'])]:
+        with pytest.raises(ValueError, match='same nonempty population'):
+            mod.bootstrap_group_specs('genome_clonal', 'cluster_id', groups, ani)
+
+
+def test_clonal_statistics_cli_and_costs_keep_separate_fold(tmp_path):
+    args = mod.build_parser().parse_args([
+        '--fold', 'genome_clonal', '--acceptance', str(tmp_path / 'accepted'),
+        '--out', str(tmp_path / 'stats')])
+    assert args.fold == 'genome_clonal'
+    path = tmp_path / 'seed_runs.tsv'
+    path.write_text('genome_clonal\tall19\t42\t0\t200\nrandom\tall19\t42\t0\t300\n')
+    records = mod.parse_cost_records(path, args.fold)
+    assert len(records) == 1 and records[0]['wall_seconds'] == 200

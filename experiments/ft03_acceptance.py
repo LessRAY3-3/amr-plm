@@ -73,7 +73,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 
-FOLDS = ("random", "family", "time")
+FOLDS = ("random", "family", "time", "genome_clonal")
 SEEDS = (42, 43, 44)
 N_TASKS = 19
 N_PASS_TASKS = 17
@@ -116,6 +116,8 @@ SPLIT_PINS = {
                "3fb763c3d853843f13cff71140479a75b134ba6ce2925b5a409df1d054fc314b"),
     "time": ("31f8560807f63240f31d4b3b884963bcae7e50c4a8b0084f1420fa62a6f6f884",
              "7585d5a72db25fe31efb38dc234a8df75f38f755d5845044bd1e382ca93b6507"),
+    "genome_clonal": ("59404aade9adeb707c278e20ccb46619cb0b498ffe17661de88bc6ca5631260c",
+                      "6577ec7d91345b697e3fa94130a68247f420f6ab9e0ad91854d70c0b879e7d46"),
 }
 PROVENANCE_KEYS = (
     "labels_sha256", "split_arrays_sha256", "outer_fold", "seeds", "model", "mode",

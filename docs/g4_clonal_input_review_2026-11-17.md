@@ -48,5 +48,31 @@ seed42历史lane人数与其原meta一致，但这只是人数对照成功，**�
 后续仍须冻结完整任务、源码、模型与参数契约，以独立输出/检查点目录重训并验收。
 本轮没有据此提前调度clonal，也不将它混入正在运行的random/family/time队列。
 
+## 接续入口尚须补齐
+
+接续检查时，原FT03验收器只注册random/family/time，统计器还显式要求split的
+`group_key=genome_id`；此clonal输入的`group_key=cluster_id`，因此直接换fold参数
+会被拒绝。仅把clonal加入CLI选项不足以完成接续，不能放宽守卫让它静默通过。
+
+独立clonal执行前须同时注册已核实的split摘要、核对重载输入，并预先固定
+整克隆组的配对重采样及输出单位名称。不能把cluster_id抽样写成genome_id，
+也不能拆开克隆内样本来增加独立单位；ANI99另列敏感性。这些属于训练前的必要工作，不是等权重出来后再决定的口径。
+
 本机证据（含源SHA及执行脚本）分别为
 `results/clonal_input_review_20261117/` 与 `results/clonal_material_review_20261117/`。
+
+本轮随后补入上述clonal文件/数组SHA，验收和统计CLI可识别此折。统计器仅在
+`genome_clonal + cluster_id`配对下使用整克隆组主抽样；其他三折仍要求genome_id，
+错误配对直接拒绝。ANI99另列敏感性，不改变现有三折的抽样单位。
+新增`primary_bootstrap_unit`及`n_primary_groups`明确标识；历史兼容字段
+`n_genome_groups`计的仍是分组数，不能在clonal中读成独立基因组数。
+
+实际修复输入预检：6个文件摘要检查通过，数组摘要与已核实值一致；外层test
+有581个克隆组，具体每任务/有预测人群的单位数仍须分别计算。相关轻环境测试
+77 passed / 4 skipped（torch）；完整非slow轻环境1399 passed / 21 skipped /
+7 deselected，完整环境1417 passed / 3 skipped / 7 deselected，ruff通过。凭据：
+`results/clonal_acceptance_support_preflight_20261117/receipt.json`。
+这仍不是重载通过：没有新clonal权重、没有执行clonal统计；独立训练/队列契约
+仍待完成。当前FT03队列默认范围保持random/family/time，不自动添加clonal。
+
+此处是在修复后clonal训练前明确的执行口径，不恢复原方案10-seed等预注册身份。

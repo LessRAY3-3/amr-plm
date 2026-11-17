@@ -1,5 +1,18 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-17 · FT03 clonal验收注册与整克隆组统计支持
+
+- 发现原验收CLI不支持clonal，统计入口硬性要求genome_id；仅改fold会失败。现注册已核实的
+  genome_clonal文件/数组SHA，统计仅接受clonal+cluster_id，其余三折仍固定genome_id。
+- 配对bootstrap传入原冻结分组数组，不拆克隆；ANI99另列敏感性。输出新增明确主单位与组数，
+  旧兼容字段n_genome_groups在clonal中计组数而非独立基因组数；主区间字段按真实主单位取值。
+- 实际修复输入6个文件SHA通过、数组SHA一致，外层test581组。只有输入/口径预检，
+  没有clonal训练或重载结果；独立执行契约仍待冻结，现三折队列范围未扩大、远端源码未改。
+- 定向轻环境77 passed/4 skipped；全非slow轻环境1399 passed/21 skipped/7 deselected，
+  完整环境1417 passed/3 skipped/7 deselected，ruff与diff通过。AUROC/Δ/CI=N/A。
+- results/clonal_acceptance_support_preflight_20261117与docs/g4_clonal_input_review_2026-11-17.md。
+  pending(based5bfc0d)，m4air；不是恢复原预注册身份。
+
 ## 2026-11-17 · M3 tier4合成前向/反向资源预检
 
 - 独立新目录拷入当前FT02源码，不覆盖M3旧树；禁联网/CPU回退，MPS内存比例0.5。

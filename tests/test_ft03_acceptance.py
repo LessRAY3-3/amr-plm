@@ -501,8 +501,12 @@ def test_prepare_out_never_reuses_a_non_empty_directory(tmp_path):
 
 def test_fold_pin_and_drug_alias():
     assert mod.fold_pin("time")["split_npz_sha256"].startswith("31f856")
+    assert mod.fold_pin("genome_clonal") == {
+        "split_npz_sha256": "59404aade9adeb707c278e20ccb46619cb0b498ffe17661de88bc6ca5631260c",
+        "split_arrays_sha256": "6577ec7d91345b697e3fa94130a68247f420f6ab9e0ad91854d70c0b879e7d46",
+    }
     with pytest.raises(ValueError, match="unsupported fold"):
-        mod.fold_pin("genome_clonal")
+        mod.fold_pin("unregistered_fold")
     assert mod.canonical_drug("piperacillin-tazobactam") == "piperacillin/tazobactam"
     assert mod.canonical_drug("meropenem") == "meropenem"
 
