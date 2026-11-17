@@ -310,6 +310,17 @@
         "results/published_entrypoints_review_20261118/sources/docs/ft03_evidence_overview_2026-11-18.md": "3fcb4a08629c1b60122045d698ef26e32fadc13a27bcf2b18b45887ea81ab43f"
       },
       "limitation": "21 fenced command occurrences / 18 paths in three documents; no command execution, argument correctness, transitive dependency or end-to-end certification. Frozen source documents retained."
+    },
+    {
+      "id": "Historical_proposal_adoption_boundary",
+      "artifact": "results/proposal_scope_archive_20261118/receipt.json",
+      "artifact_sha256": "ffe44ef509a5900ba0d8fa82155a637f098940a16b8cc075f640517e43dc948b",
+      "state": "HISTORICAL_PROPOSAL_BYTES_PRESERVED_CURRENT_SCOPE_LINKED",
+      "supporting_artifacts": {
+        "results/proposal_scope_archive_20261118/proposal_before.md": "e9174e9ebaeec72d0cbd75d6d423429962d7142f4aea969a1e3e1e5d6179e862",
+        "results/proposal_scope_archive_20261118/proposal_after.md": "ccf5d4c7e3e65759df8deb59c128c19e833223270d581f7fac23b96d5fd5979e"
+      },
+      "limitation": "Added an adoption boundary and current-plan links; original proposal, title, numeric values and historical notes preserved byte-for-byte. No original protocol rewritten or task automatically authorized."
     }
   ],
   "all_g4_complete": false,
