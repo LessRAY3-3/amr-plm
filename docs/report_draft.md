@@ -167,8 +167,8 @@ logreg正/负/不确定/不可估计为**1/3/7/2**，rf **1/2/8/2**，xgb **1/0/
 **joint ProSST-tied 3/14**（与 `indep_prosst2048` 的 3 格完全一致，**未破 4/14**）、
 `indep_prosst2048` **3/14**。结构/机制三臂 `indep_ambloop` 2/14、
 `indep_ctxm14dms`/`indep_ambdist` 1/14——**没有新增格**（救援格全部落在 600m 已有的
-四格内），xgb 全臂 **0 救援**。结论：**结构信息已被 indep 通道吸收**，追加结构 token
-不产生新格。打分器融合（`results/scorer_fusion_validated/`）同向阴性：z-mean4
+四格内），xgb 全臂 **0 救援**。结论：在该批配置和数据上，追加结构/机制通道未产生新的救援格；
+这不能证明结构信息已被 indep 通道吸收，也不能排除其他配置下的增益。打分器融合（`results/scorer_fusion_validated/`）同向阴性：z-mean4
 0.746117（Δ −0.011644 [−0.032166, +0.007051]）、rank-mean4 0.746305、logreg-stack4
 0.737540、greedy 全流程 0.739722（greedy 9/10 折内层选 6B+ProSST，外折反而降）；
 in-sample 的 fixed 6B+ProSST 0.762881 仅 Δ +0.005119 [−0.031677, +0.042469]，且组合
@@ -227,7 +227,7 @@ family 两格正向、time 0 superior/6 equiv/1 inferior**，**已验收（2026-
 
 ### 4.4 机制解释：案例研究（KPC × CAZ-AVI）
 
-- **epistasis 实锤**：孤立 D178Y 在所有序列打分器与 ProSST 全扫描中居
+- **组合背景依赖的案例观察**（计算评分本身不构成功能上位性的实验检验）：孤立 D178Y 在所有序列打分器与 ProSST 全扫描中居
   偏低侧（6B 排名 4,840/5,567；ProSST tied 排名 1,800/5,567——旧 5,215/5,567
   系随机 LM head、废止，"垫底"叙述不成立但方向不变）；组合等位 KPC-31
   （D178Y+H272Y）在 ProSST 面板仅 −0.374/42.5 分位/rank 134（勘误
@@ -235,7 +235,8 @@ family 两格正向、time 0 superior/6 equiv/1 inferior**，**已验收（2026-
   −0.914/30.0 分位——KPC-31 仍高于 KPC-3，但面板"案例级判别"叙述废止；
   组合背景依赖的结论以临床文献（KPC-31 为 CAZ-AVI 逃逸等位）与 dllr 证据线
   支撑。**预警单位是等位组合，不是单突变**——该结论不变。
-- 规则工具在案例药格全胜（presence logreg 0.968 vs 微调头 0.912）。
+- 历史案例药格的 learned presence-logreg 为 0.968，微调头为 0.912；
+  这是学习式基线比较，不是 RGI/AMRFinderPlus 规则工具比较，也未由本轮重新认证。
 - Boltz-2：18/18 ipTM ≥0.91；D178Y 携带等位 Δ 全负但 KPC-3 对照同量级
   ——"方向相容、特异性不足"，且亲和力头对共价抑制剂 OOD。
 - 打分器路线分化：序列 masked-marginal 在 DMS 金标准上单调有序（6B > 600M >

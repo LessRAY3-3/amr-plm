@@ -309,9 +309,9 @@ of the embedding family no longer buys anything — the best of 14 edge cells is
 `indep_prosst2048`, **short of 4/14**), and `indep_prosst2048` is **3/14**. The
 structural/mechanistic arms `indep_ambloop` (2/14) and
 `indep_ctxm14dms`/`indep_ambdist` (1/14) add **no new cells** — every cell they
-rescue already sits inside the 600M four — and xgb rescues **0**. The reading is
-that **structural information is already absorbed by the indep
-channel.** Scorer fusion (`results/scorer_fusion_validated/`) is negative in the
+rescue already sits inside the 600M four — and xgb rescues **0**. These tested configurations add no new rescued cells. This does not establish
+that the indep channel has absorbed structural information, or rule out gains
+under other configurations. Scorer fusion (`results/scorer_fusion_validated/`) is negative in the
 same direction: z-mean4 0.746117 (Δ −0.011644 [−0.032166, +0.007051]),
 rank-mean4 0.746305, logreg-stack4 0.737540, greedy full procedure 0.739722
 (greedy selects 6B+ProSST in 9/10 inner folds and still loses in the outer
@@ -378,7 +378,8 @@ every split" must not be stated as a conclusion. TOST used 3 seeds and ±0.01
 bounds (pre-registered: 10 seeds, ±0.02).
 
 ### 4.4 Mechanistic interpretation — the KPC × CAZ-AVI case study
-- **Epistasis demonstrated:** isolated D178Y ranks low in every sequence scorer
+- **Combination-background case observation** (computational scores alone do not
+  establish functional epistasis experimentally): isolated D178Y ranks low in every sequence scorer
   and in tied ProSST (6B rank 4,840/5,567; ProSST tied rank 1,800/5,567 — the
   legacy 5,215/5,567 came from the random LM head and its "dead-last" wording is
   retired, the direction is unchanged), while combination allele KPC-31 (D178Y +
@@ -389,7 +390,9 @@ bounds (pre-registered: 10 seeds, ±0.02).
   combination-background reading rests on clinical literature, KPC-31 being a
   documented CAZ-AVI escape allele, and on the dllr evidence line). The unit of
   early warning is the allele combination, not the single mutation — unchanged.
-- Rules win the case cell (presence logreg 0.968 vs fine-tuned head 0.912).
+- The historical case cell gives learned presence-logreg 0.968 versus the
+  fine-tuned head 0.912. This is not an RGI/AMRFinderPlus rules-tool comparison
+  and has not been re-certified by the current local review.
 - Boltz-2: 18/18 ipTM ≥0.91; D178Y-carrying alleles show negative Δ, but the
   KPC-3 control is of the same magnitude — "direction-compatible, not
   mutation-specific".

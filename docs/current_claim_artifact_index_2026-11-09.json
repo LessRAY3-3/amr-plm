@@ -1,0 +1,670 @@
+{
+  "as_of": "2026-11-15",
+  "base_commit": "595c515",
+  "scope": "Cumulative continuation. 2026-11-15 additions (latest wave): secondary joint Mash replay (2392 genomes / 5,721,664-row matrix / 258,985 byte-identical near edges), SKESA remote originals re-read and re-derived (9/9 hashes, 154 regions, 18 BLAST tables byte-identical, adoption 0), CDC HAI-Seq 87-isolate sequence screen (0 exact / 87 of 87 near / strict candidates 0) with File S1+S2 recovery and row-level reconciliation (87/87 x 9 required fields identical, PTZ 32R/52S/3I), CUH/BSAC PRJEB4681 residual 65 screen (census not reproduced, 0 R/S, strict 0), CCRE conflict-isolate species compatibility (E. coli/Shigella, ANI 98.29%), and G4 repair2 Batch0 preflight PASS plus the tier1 random Ec|CAZ seed42 single-cell acceptance with a two-process deterministic reload (repeat_max_abs 0 / drift_max_abs 0 / 0 threshold flips / identical AUROC 0.9387713210498021, n=2379/420/738; state SINGLE_CELL_RELOAD_ACCEPTED_STATISTICS_PENDING, seed 43/44 queue RUNNING NOW COMPLETE: the tier1 random Ec|CAZ three-seed statistics (seeds 42/43/44) on the repaired cell - ft ensemble AUROC 0.9378524998778164, per-seed 0.9372855677 +/- 0.0030066041, presence logreg 0.9735887787, paired delta -0.0357362788 with genome_id 95% CI [-0.0592547119, -0.0153264805] (1 inferior + 2 uncertain; ANI99 all uncertain), B=10,000 with 10000/10000 valid draws, 9 fits / 3 comparisons / 738 tests / 31 ANI99 clusters, three-seed reload drift 0; state SINGLE_CELL_THREESEED_EXPLORATORY_COMPLETE, formal_tost=false, not an equivalence or batch conclusion; the tier1 family six-task queue (aztreonam/ceftazidime x seeds 42/43/44) was RUNNING at the time of that entry and is now complete - see the family entries below). Earlier 2026-11-15 additions kept: secondary intake v2 canonical (ACCEPTED_LIMITED_WITH_PROVENANCE_ANOMALIES), Oxford/Japan descriptive evaluation v4, G4 fold cost and per-seed diagnostics, CDC HAI-Seq preflight v3 (+ raw_manifest), CCRE read-only source gaps, Boltz-2 case original recovery. Older entries retained with explicit superseded pointers. NOW ALSO: the repaired tier1 FROZEN-HEAD family fold is measured for both E. coli cells (aztreonam n=47 / 6 ANI99 components, ceftazidime n=275 / 14): ft ensemble AUROC 0.3255 and 0.3306 - below chance - with presence 0.48-0.61; genome_id deltas 1 inferior + 2 uncertain (ATM) and 3 inferior (CAZ); ANI99 all uncertain on ATM (n_boot_valid 9988/10000) and only logreg inferior on CAZ; six two-process reloads accepted with drift 0; formal_tost=false, single fold, not an equivalence or a general 'pLM is worse' claim; time/genome_clonal and the other tiers remain unmeasured. ALSO COMPLETE (2026-11-15 remaining queue): the repaired tier1 frozen-head Kp cells - meropenem / piperacillin-tazobactam / ertapenem x random and time x seeds 42/43/44 (18 runs, ~11.53 h child-process wall clock). random: meropenem and pip/tazo 3/3 genome_id inferior with ANI99 all uncertain; ertapenem 3/3 uncertain (upper bounds inside +/-0.01). time: all three genome_id uncertain; ANI99 gives 2 equivalent + 1 superior on meropenem (rf; only 6493/10000 effective draws and all 13 R in one ANI99 component -> no cross-clone claim), 1 inferior + 2 uncertain on ertapenem, 3 uncertain on pip/tazo. All 18 two-process reloads accepted with repeat_a==repeat_b max_abs 0; three random cells drift 0.000475-0.003272 against the training predictions (deterministic_reload_verified=false) while the canonical statistics for those cells now use the repeat_a predictions (statistics_repeat/<drug>, --prediction-source repeat_a) and each run's own training predictions stay as the audit comparator, and the time cells drift 0. formal_tost=false, exploratory, no equivalence and no 'universally worse' claim; other tiers, genome_clonal, RQ5 and independent validation remain undone. FINAL PREDICTION SOURCE (2026-11-15): the three random Kp cells were recomputed with --prediction-source repeat_a into statistics_repeat/<drug> (ft ensemble 0.9572573490 / 0.8686920467 / 0.9643930288 vs 0.9572691784 / 0.8686543536 / 0.9642803486 before; delta shifts -1.18e-5 / +3.77e-5 / +1.13e-4 with verdicts unchanged after recomputation), and those directories are canonical while statistics/random/<drug> is kept as the superseded training-prediction comparator; the time cells are unchanged because their reload drift is 0. LOCAL-ONLY ADDITIONS (2026-11-15, no commit): the tier1 formal TOST layer is now an index entry (G4_tier1_formal_statistics_20261115, with its two-panel summary figure) and the rules-tool comparison has its own entry (rules_tool_comparison_20261031) whose drug-class->cell mapping is still NOT signed off; no local_freeze entry is indexed on purpose, because the freeze package hashes this very file and would otherwise reference itself.",
+  "entries": [
+    {
+      "id": "H2",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/h2_migrated_v2/summary.json",
+      "artifact_sha256": "139d6fa70a49d75e65e2e0832f1eadc394f579e12c46f79d272893ea859e3e3b",
+      "limit": "Exploratory; overlapping arms; 90 repaired cell replacements"
+    },
+    {
+      "id": "dose_lineage",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/dose_lineage/provenance.json",
+      "artifact_sha256": "f4e06eee6ec0f0c852a517abbf2b6b1581f160d14d1537ec1c79ec57d8fd6b14",
+      "limit": "99 cells; exposed halves; genome-block fixed-reference intervals are conditional"
+    },
+    {
+      "id": "dose_pair_reference",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/dose_pair_reference/provenance.json",
+      "artifact_sha256": "7cfa31f1c22ec22f0b4624f48f77c73c2f5a6517c4007978bbf9083333b20801",
+      "limit": "36 fits; primary CI withheld; undefined draws retained"
+    },
+    {
+      "id": "training_stability",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/router_stability/summary.json",
+      "artifact_sha256": "a61bc0432281c2df1c1abffd11090882cb814401c3f385c58c07800f756cd53d",
+      "limit": "10 fixed tasks; 1-2 resistant test samples; not independent confirmation"
+    },
+    {
+      "id": "calibration",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/calibration_final/summary.json",
+      "artifact_sha256": "bef7a202dd8213f55c3096aa65d23df62ae8e774db9afaadf448aecc8ad73cb4",
+      "limit": "201 usable of 300 repaired cells; descriptive probabilities only"
+    },
+    {
+      "id": "G4_material",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/g4_material_final/summary.json",
+      "artifact_sha256": "71f5e58d09186328f92b76da718911721ba27c43dfee1ea96891f60eea68caca",
+      "limit": "33 reconstructed path records; 158 original provenance files missing locally; no weights certified"
+    },
+    {
+      "id": "parent_and_precision",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/provenance_precision_final/summary.json",
+      "artifact_sha256": "3e72f7d0c161d3576c378c7f965e451fc9cf289f9a7da1980f2f60d99aa4ee0f",
+      "limit": "Metadata-only recovery verified against original SHA; CSV tie precision audit"
+    },
+    {
+      "id": "RQ5",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/rq5_matched/provenance.json",
+      "artifact_sha256": "fc47ea4ef02d59c589f2fcd8f32cb6c4ccfae28a6757226e84f4b58260323f55",
+      "limit": "Historical matched populations; systematic overprediction claim withdrawn"
+    },
+    {
+      "id": "RQ5_figure",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/rq5_figure_final/provenance.json",
+      "artifact_sha256": "0782d794f5c43eda0288ab69e8d8cac116162d7115652122a1f22d5b1d384a4f",
+      "limit": "Historical same 21 carriers; original unmatched figure retired"
+    },
+    {
+      "id": "F2_points",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/lineage_points/provenance.json",
+      "artifact_sha256": "7ef736063319a77180a960b9c86a46f8bd4873ae84186034d8734cd6fb42970a",
+      "limit": "6909 rows; distinct grouping definitions; no confirmatory intervals"
+    },
+    {
+      "id": "negative_controls",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/controls_reconciled/summary.json",
+      "artifact_sha256": "5f54adc2d0634c83b2128919241f1e57336e3cda080af6b3f64bb7af9ba4772b",
+      "limit": "600 maps/1800 fits; maps are not independent subjects"
+    },
+    {
+      "id": "boundary_deletions",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/representation_migrated_final/provenance.json",
+      "artifact_sha256": "8d7fc5dec86750c218b1e39bad457f938559667452c4a6c8a95a13ac7e18cc64",
+      "limit": "110 cells, 72 OK; fixed-prediction deletion is not retraining"
+    },
+    {
+      "id": "oracle_pool",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/oracle_reconciled/summary.json",
+      "artifact_sha256": "6a58b2fc53658f603fb0768dbacd01261c22dbc591891f4671d8e62ef4e9fa01",
+      "limit": "843 tasks/276 pairs; test selection; historical drift not fully explained"
+    },
+    {
+      "id": "oracle_knn",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/m4_continuation_20261109/oracle_knn_diagnostic/provenance.json",
+      "artifact_sha256": "0cb074a737664a556a9f802f8b26649f1d9617679d5afd7efaffcfc76d2675f7",
+      "limit": "Two discrepancy-selected cases; order sensitivity demonstrated, full historic cause not proven"
+    },
+    {
+      "id": "G4_random_LoRA_repaired_statistics",
+      "state": "COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/g4_repaired_statistics_20261112_v3/receipt.json",
+      "artifact_sha256": "493df303220bd9eda1d62a3db0afb7afd79e771a66ec22cb3216196aabc928b3",
+      "limit": "Five random LoRA cells only; legacy test-selected best baseline; conditional fixed-ensemble intervals; no global G4 closure"
+    },
+    {
+      "id": "G4_random_LoRA_ANI99_sensitivity",
+      "state": "COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/g4_statistics_sensitivity_20261112_v2/receipt.json",
+      "artifact_sha256": "03ccefaebb84eb9e9711de56d91184dd5a01438438763857071545658a3cdbaf",
+      "limit": "All five selected comparisons uncertain; correlation sensitivity, not homology isolation"
+    },
+    {
+      "id": "G4_random_LoRA_wall_cost",
+      "state": "COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/g4_statistics_sensitivity_20261112_v2/training_wall_cost.json",
+      "artifact_sha256": "170c02984082b02891e55dfe69fd0816a5d5180885d8314e246f384733793a28",
+      "limit": "15 child-process elapsed times only; not energy or pure GPU time"
+    },
+    {
+      "id": "SKESA_bounded_alternative_20261115",
+      "state": "SUPERSEDED_BY_V2",
+      "artifact": "results/continuation_acceptance_20261115/m3_skesa_remote.json",
+      "artifact_sha256": "f02313aa8df305c7f9130cbac2cbc524c10139c1af57dad273beaeccabf7e30c",
+      "limit": "9/9 merged ledger (1 bounded pilot + 8 serial); all 9 assemblies rehashed against receipts; technical QC 8 PASS/1 FAIL; 0 adopted (8 sequence/annotation loss, 1 QC failure); primary_unchanged=true; bounded state FAILED_RETAINED retained; no model evaluation | the remote ledger file is byte-identical in v2 (same SHA); only the summary wrapper changed",
+      "superseded_by": "secondary_acceptance_20261115_v2"
+    },
+    {
+      "id": "secondary_intake_20261115",
+      "state": "SUPERSEDED_BY_V2",
+      "artifact": "results/continuation_acceptance_20261115/summary.json",
+      "artifact_sha256": "60b35973e901d97bfc309901023e8ca28735c7c6ffc41500f72c25dc1b0d9a68",
+      "limit": "1669 inputs / 1630 quality pass (Oxford 1532, Japan 98); 1647 declared/annotation files rehashed, 20 remote contract inputs not rehashed; independent_validation_passed=false; no external model scores viewed | superseded 2026-11-15: v1 count of 1647 rehashed files became 1646 in v2; v1 kept as history only",
+      "superseded_by": "secondary_acceptance_20261115_v2"
+    },
+    {
+      "id": "secondary_joint_near_overlap_20261115",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/external_secondary_20261114/summary.json",
+      "artifact_sha256": "f2c692452d14940382df9fe4699296e3d861a20c60644aa00301662e598261d9",
+      "limit": "Joint 2392 genomes / 5,721,664 pairs / 258,985 near edges / 0 exact groups / 0 known accession overlap; near-overlap is not patient independence or clinical species confirmation | v2 adds semantics: joint_pairs 5721664 = ordered rows including self-pairs (2392**2); unordered distinct pairs = 2859636; near edges self-consistent with the same-run summary only (joint.msh and mash.log not retained)"
+    },
+    {
+      "id": "external_species_compatibility_20261115",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/external_species_compatibility_20261114/classification.json",
+      "artifact_sha256": "911f54e4800560c373d39ac987b0a8dd6fa4f4731c2afe8bacdcc5b30b767000",
+      "limit": "1623 compatible / 5 inconclusive / 2 conflict against a 12-reference panel (19,512 reported pairs); fixed ANI>=95% and both AF>=65% rule unchanged; the 5 inconclusive rows are the 0-6-pair fragmented queries (3 rows with a best hit at ANI about 83%), so inconclusive is not proof of a non-E. coli species; not clinical species identification"
+    },
+    {
+      "id": "secondary_embedding_coverage_20261115",
+      "state": "LOCAL_COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/external_secondary_20261114/features/embedding_coverage.csv",
+      "artifact_sha256": "54286da317130bc3b791ba216b2c75fc85f621a0e503bd9d0d3748d50bf1f340",
+      "limit": "1625 of 1630 quality-pass genomes have embeddings; 5 Oxford genomes missing MAL-1/MAL-2/TEM-54 left unimputed"
+    },
+    {
+      "id": "secondary_acceptance_20261115_v2",
+      "state": "ACCEPTED_LIMITED_WITH_PROVENANCE_ANOMALIES",
+      "artifact": "results/continuation_acceptance_20261115_v2/summary.json",
+      "artifact_sha256": "2010e5900528ddd707cfc784d8df2791109d7cca97f86be8d04b027c05b5e3f9",
+      "limit": "full_acceptance=false; SKESA 9 isolates adopted 0 (8 sequence/annotation loss, 1 QC failure); secondary 1669 inputs / 1630 quality pass; joint 2392 genomes, 258985 near edges, species 1623/5/2, embeddings 1625 (5 Oxford missing MAL-1/MAL-2/TEM-54); disclosed anomalies: document SHA drift on docs/external_species_compatibility_2026-11-14.md and freeze.json missing_alleles summary contradicting its per-genome rows (rows authoritative); 4070 retention BLAST/CheckM2 outputs not re-read; independent_validation_passed=false"
+    },
+    {
+      "id": "SKESA_remote_ledger_20261115_v2",
+      "state": "COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/continuation_acceptance_20261115_v2/m3_skesa_remote.json",
+      "artifact_sha256": "ce7cbef3034aa93de74f38a20dd3fe0b08412721a2588e0d7c1a2656e8026555",
+      "limit": "Byte-identical to the v1 remote ledger; 9/9 merged ledger, technical QC 8 PASS/1 FAIL, adoption 0, bounded pilot FAILED_RETAINED, primary_unchanged=true; retention comparisons are ledger-level only (reports not re-readable locally) | 2026-11-15 later state: the 4070 originals HAVE now been re-read and re-derived (results/skesa_retention_remote_acceptance_20261115/summary.json, f13de8a5...): 9/9 hashes, CheckM2 9x13 fields, 154 regions, 18/18 byte-identical BLAST reruns, adoption 0 recomputed. This closes the 'ledger-level only' limitation; adoption and primary_unchanged are unchanged."
+    },
+    {
+      "id": "external_secondary_descriptive_evaluation_20261115_v4",
+      "state": "COMPUTED_REQUIRES_REPORT",
+      "artifact": "results/external_secondary_evaluation_20261115_v4/evaluation.json",
+      "artifact_sha256": "88fc87b565c9ad58b3bd43fc82ead4002e08547cc99edb3189611b5b084f34ce",
+      "limit": "Frozen Liverpool logreg bundle, no refit, no threshold selection, Ec x pip-tazo only, seeds 42/43/44. Oxford 1254 scorable (66R/1188S, 37 joint near components): route-presence delta +0.0256287624 CI[-0.0209388,+0.1751014]; embedding-presence delta -0.3032726252 CI[-0.4189353,-0.0413549]. Japan 93 (9R/84S, 10 components): route delta -0.2010582011 CI[-0.4711538,0] (9719 valid replicates); embedding delta -0.3538359788 CI[-0.5324638,-0.0555556]. Secondary near-inclusive panels: sources and label classes known, per-seed AUROC identical (std 0), coarse component units; strict near-excluded panel stays 8S/0R; independent_validation_passed=false; no wider-than-two-cohort generalisation"
+    },
+    {
+      "id": "G4_fold_prediction_diagnostics_20261115",
+      "state": "COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/g4_fold_prediction_diagnostics_20261115/receipt.json",
+      "artifact_sha256": "2002631cc0599c72a980171a8049ee5affac00f35744fe2e8b4246790e69bb88",
+      "limit": "Read-only recomputation over 78 cells (39 cells x 2 arms); family Ec CAZ ensemble AUROC 0.856760 equals seed44 ordering (Spearman 1.0, 27085/27085 pairs) with seeds at 0.678054 +/- 0.296189, so it is not a robust 3-seed gain; family Ec ATM tie credit 0.143636 and non-tied AUROC 0.168367 (reversed), seed43 vs ensemble Spearman -0.722610; tie/near-constant causes undetermined (no retraining, no trace audit); 174 negative-ledger entries; presence arm 3-seed columns identical for logreg/xgb"
+    },
+    {
+      "id": "G4_fold_wall_cost_20261115",
+      "state": "COMPLETED_WITH_LIMITATIONS",
+      "artifact": "results/g4_fold_cost_20261115/receipt.json",
+      "artifact_sha256": "870b9a5422ce9df455a4a5aa808815a6e012e2199a10f9185c682cf2633ffe2f",
+      "limit": "39 fitted slots in 31.309752 h child-process wall clock (random 14.510180, family 2.059695, time 14.739878, family+time 16.799573); 6 family NO_DATA slots kept in the denominator and excluded from every total; not GPU-only time, not energy, no peak memory; genome_clonal has no seconds receipts"
+    },
+    {
+      "id": "HAI_seq_candidate_preflight_20261115_v2",
+      "state": "SUPERSEDED_BY_V3",
+      "artifact": "results/haiseq_candidate_preflight_20261115_v2/manifest.json",
+      "artifact_sha256": "2db841baab488659eebed3631443c9ba61870beffe2788c6f3e03ef55faab1a5",
+      "limit": "Historical intermediate. Products are complete (6 files) and byte-identical to v3 for roster_frozen.csv / identity_overlap.json / limits.json, BUT v2 ships **no raw/** and its manifest.json SHA is 2db841baab488659eebed3631443c9ba61870beffe2788c6f3e03ef55faab1a5. The v1 directory (results/haiseq_candidate_preflight_20261115/) must not be described as numerically equal to v2 or v3: an older background agent deleted and re-ran it, and as of the v3 cut it held only raw/ with no final roster. A further 04:51 re-run did produce 13 files (including 6 URLs and raw/epmc_fulltext_PMC10711308.xml), but that run is unaccepted, not canonical, has no raw_manifest.json, and its limits.json (eb55663b...), roster_verification.json (956f0380...) and supplementary negative ledger differ from v3 while only roster_frozen.csv and identity_overlap.json happen to match byte-for-byte. v2 kept for history only.",
+      "superseded_by": "HAI_seq_candidate_preflight_20261115_v3"
+    },
+    {
+      "id": "CCRE_source_gaps_readonly_20261115",
+      "state": "READ_ONLY_SOURCE_GAP",
+      "artifact": "results/external_validation_20261108/ccre_linkage/report.json",
+      "artifact_sha256": "f5b65a85c1d78bc8612844bb38dec0572a4040954a93ab6a483d86853d9ba248",
+      "limit": "548/548 runs linked to ENA; 492 metadata pass + 55 possible patient duplicates + 1 species conflict (TR26_S09/ERR8774719); no public per-isolate pip/tazo AST (primary_evaluable=0), aggregate 467 tested / 456 deduplicated upper bound cannot be used as per-isolate labels; ERT 506 with R/S overall (195R/311S) and 455/178R/277S in the 492 subset, but the frozen Ec/ERT bundle trains on 84 S / 0 R, so non-evaluability is a training-design block, not an absence of resistant labels; no sequence dedup or near screen; patient age/sex and patient-level dedup codes require an ECDC/ISS institutional request | 2026-11-15 later state: the single species-conflict isolate TR26_S09/ERR8774719 is now sequence-compatible with E. coli/Shigella (ANI 98.29%, Klebsiella all 81.79-83.06%; results/ccre_species_resolution_20261115/summary.json, bd6e2af3...), so the CONFLICT is resolved at the sequence level while taxonomy text is unchanged; CCRE per-isolate pip/tazo AST and the Ec/ERT 84S/0R training design remain blocking, independent_validation_passed stays false."
+    },
+    {
+      "id": "Boltz2_kpc_case_recovered_20261115",
+      "state": "RECOVERED_WITH_LIMITATIONS",
+      "artifact": "results/boltz2_kpc_case/recovered_20261115/verification_report.json",
+      "artifact_sha256": "e74040e57402c8ceeaefd7fedb87d1c67ffc6bc69f5bf1c0cc06bd6cb77ab004",
+      "limit": "116 small originals (484 KiB): summary.csv 18 rows = 9 alleles x 2 ligand sets, 54 confidence JSONs, 18 affinity JSONs, seed 42 and --diffusion_samples 3 closed by 19 run-log command blocks; docs/case_report_numbers.md section 5 rows match with 0 mismatches; affinity_median is a single-invocation value that equals the arithmetic mean of affinity_pred_value1/value2 (max diff 5.96e-8) whose component semantics are unconfirmed; Boltz weight-file SHA never recorded (version 2.10.12 only); structures/*.cif and pde/pae/plddt/pre_affinity npz (~77 MB) remain on m3 with hashes only; summary.csv not restored to the checkout top level"
+    },
+    {
+      "id": "HAI_seq_candidate_preflight_20261115_v3",
+      "state": "PREFLIGHT_ONLY_NOT_VALIDATION",
+      "artifact": "results/haiseq_candidate_preflight_20261115_v3/manifest.json",
+      "artifact_sha256": "883ef00d24223341f1154930062eb9ce9a403a467e9cc7b2e45a7c70bdcce897",
+      "limit": "Canonical. Same script at its current SHA 1115674dfad266265037bbbda27ecb1f667546d8260e6b3d36bf0b1179d286b4, re-run on the actual cached inputs; roster_frozen.csv / identity_overlap.json / limits.json are byte-identical to v2 and 87 isolates / PTZ 32R/52S/3I / 84 scorable are unchanged; raw/ (6 real inputs) + raw_manifest.json are new in v3; roster_verification.json last check is supplementary_attempts_recorded (observed 5 / expected 1 / pass) because the check name changed with the current script. Still preflight only: Mash/skani/ANI near screen and in-house assembly QC NOT_RUN, 54 same-project MUGSI genomes 54/54 inside training labels (50 with a PTZ label), CRE-enriched case-control panel, File S1/S2 not obtained (5 failed attempts, no successful or truncated package), provenance.json urls field still empty so URLs live only in the document, and the ENA read-run report is a dynamic endpoint whose SHA differs from v2 (ac42e800... bound here). | 2026-11-15 later state: the near-neighbour screen HAS been run (results/haiseq_sequence_screen_20261115/: 0 exact, 87/87 near, strict candidates 0) and File S1/S2 WERE obtained and reconciled (results/haiseq_supplement_reconciliation_20261115/: 87/87 x 9 required fields identical, PTZ 32R/52S/3I), so the 'near screen not run' and 'supplement not obtained' sub-items are RESOLVED while HAI-Seq strict independence STILL FAILS and in-house assembly QC is still NOT_RUN. Canonical limits.json was intentionally left unmodified; see docs/haiseq_candidate_preflight_2026-11-15.md section 14."
+    },
+    {
+      "id": "HAI_seq_raw_manifest_20261115_v3",
+      "state": "PREFLIGHT_ONLY_NOT_VALIDATION",
+      "artifact": "results/haiseq_candidate_preflight_20261115_v3/raw_manifest.json",
+      "artifact_sha256": "c433a4bf87cc179b072f573ee97a7950e6045f4bd3412d6992adc7c5cc3fa1bd",
+      "limit": "Binds the six real inputs actually used by --reuse-raw (ENA run report 7797038 B, three BV-BRC queries, PubMed XML, supplementary_attempts.json 1948 B); every bytes/sha256 pair equals provenance.json raw_files and the on-disk files. v2 has no equivalent: its products cannot be bound to specific input bytes. supplementary_attempts.json records obtained=false with exactly five failed attempts and contains no successful file and no PK/truncated package."
+    },
+    {
+      "id": "secondary_joint_replay_20261115",
+      "state": "REPLAY_COMPLETE_EDGES_IDENTICAL",
+      "artifact": "results/secondary_joint_replay_20261115/summary.json",
+      "artifact_sha256": "54f2a997e7eb8904785b53d865bb647bccc3daff119c443a111a50adb750fede",
+      "supporting_artifacts": {
+        "manifest.json": "29abc1d9284dc4df631bcfc35fe420db268a52cf00d0428927bc5cbdcc590092",
+        "joint.msh": "12e06ae5fcdb6c93c4f37b82f87c1677ddab240f2a1b4ec84b003e742712ab97",
+        "near_edges_replay.tsv": "8c4bbc8bb04a6de49376d5030a59eecd3a53d6044a5dfca0add0c4a70fb6bf26"
+      },
+      "limit": "Independent replay of the frozen 2392-genome joint Mash sketch/dist: 2392/2392 originals rehashed with 0 mismatches (12,708,511,459 bp), new joint.msh 19,785,408 B, complete dist 5,721,664 rows = 2392^2 including 2,392 self pairs, regenerated near-edge table 258,985 rows with the SAME SHA as history (8c4bbc8b...fb6bf26) and byte-identical size, edge-by-edge missing/extra/differing = 0/0/0, all historical edges found in the new matrix with identical values, historical untouched, and both near_edges/genomes SHAs match the v4 freeze. This closes the old 'no joint.msh, chain not replayable' limitation ONLY as replay evidence: it is not a new cohort, not independence, thresholds (d<=0.01, p<=1e-5) were only replayed and not re-justified, the full sorted matrix stays on the 4070, and independent_validation_passed remains false with the strict near-excluded panel still 8S/0R.",
+      "document": "docs/secondary_joint_replay_2026-11-15.md"
+    },
+    {
+      "id": "SKESA_remote_originals_20261115",
+      "state": "REMOTE_ORIGINALS_RE_READ_AND_REDERIVED",
+      "artifact": "results/skesa_retention_remote_acceptance_20261115/summary.json",
+      "artifact_sha256": "f13de8a5289271ad67afc35bc6fe1f03f13faa4befc93f89e300eb4cddbcc14b",
+      "supporting_artifacts": {
+        "manifest.json": "c34823be987800fe88851bb6c5ee9f3a181adb6929fc197e2914e99b5c81ac46"
+      },
+      "limit": "win4070 originals re-read: assemblies/AMRFinder/receipts 9/9, 9/9, 9/9 identical with 0 mismatches; CheckM2 9 rows x 13 fields identical (report b9926291...37614); 154 retention regions re-derived from panel source assemblies with 0 SHA/length/hit/nonexact mismatches (80 exactly retained); 18 BLAST tables re-run with the ledger argv give 18/18 byte-identical output; adoption recomputed and matching at 0 (8 sequence/annotation loss + 1 QC failure). Not in scope: per-region paired-read coverage, species confirmation, patient independence, any model evaluation, adoption into the primary cohort. 18 *_blast.log files are 0 bytes (provenance rests on recorded argv + this replay) and CheckM2 was NOT re-executed. This closes the 'retention evidence is ledger-level only' limitation; primary_unchanged stays true and the 7 fragmented failures were not rescued.",
+      "document": "docs/oxford_bounded_alternative_2026-11-14.md"
+    },
+    {
+      "id": "HAI_seq_sequence_screen_20261115",
+      "state": "SCREENED_NO_STRICT_CANDIDATES",
+      "artifact": "results/haiseq_sequence_screen_20261115/bvbrc_assembly/screen/screen_summary.json",
+      "artifact_sha256": "112ace823f89edf61e175c3dce99ebf106fa288579125fe27719ee7e94115b86",
+      "supporting_artifacts": {
+        "bvbrc_assembly/manifest.json": "d4267cfab197e30b3ae26c6aaa4e1813f4fcbb22ec75445ccd75b61cc2872096",
+        "manifest.json": "ada4073ae8ad9f34311b77794419eb1ca5060b2d24de1aee551bdff3e8ea0778"
+      },
+      "limit": "87/87 BV-BRC third-party assemblies fetched (452,398,191 B) with identity/contig/length/run verified 0 failures; 0 exact historical duplicates; 87/87 have a near neighbour (MUGSI 49, Oxford 85, Japan 69, Liverpool 85; historical 99,580 near pairs); strict candidates = 0; 453 within-cohort near pairs with 75 isolates having an intra-cohort neighbour (Mash 2.3 k21/s1000, d<=0.01 and p<=1e-5, unchanged). Because every isolate is near-inclusive, HAI-Seq strict independence STILL FAILS and the panel can only serve as a secondary near-inclusive panel. No raw reads were fetched and there is no in-house assembly QC (CheckM numbers are BV-BRC third-party); historical coverage is last-content-version only (22,866 ids); patient/institution independence not assessed; 54 same-project MUGSI genomes remain inside training labels. Script v2 only fixed n_contigs/bp field retention; the first-round failure log is kept.",
+      "document": "docs/haiseq_sequence_screen_2026-11-15.md"
+    },
+    {
+      "id": "HAI_seq_supplement_reconciliation_20261115",
+      "state": "IMPORT_FIDELITY_VERIFIED",
+      "artifact": "results/haiseq_supplement_reconciliation_20261115/reconciliation_summary.json",
+      "artifact_sha256": "47cf1a0af73cfa5ee3eaebcea184e3bd27dafe81459905d5bc8b32c44ad22c26",
+      "supporting_artifacts": {
+        "manifest.json": "2ffc273baf4712101f1141b1bab096e1b737e46104de88aef9fcf13f2e58f3f5"
+      },
+      "limit": "File S1 obtained (212,126 B, 680 data rows x 61 columns, OOXML CRC clean) and File S2 obtained (342,882 B, 9 pages, site legend only); 87/87 isolates match on all 9 required fields (name, species, PTZ MIC sign and value, SIR, platform, year, site) with 0 discrepancies; PTZ is 32 R / 52 S / 3 I on both sides with purely diagonal MIC 7x7 and SIR 3x3 tables; the only difference is isolate_source information loss for 18 isolates (Other vs empty, gating=False). This LIFTS the old 'File S1/S2 not obtained' and 'BV-BRC import chain unverified' limitations for PTZ and these 87 isolates on two conditions: agreement proves import fidelity only (BV-BRC curated this same paper, so a shared transcription error is undetectable), and the remaining 22 antibiotics plus MLST/carbapenemase/AmpC/ESBL/plasmid columns were not reconciled. Historical canonical limits.json is NOT rewritten; HAI-Seq strict independence still fails and independent_validation_passed stays false.",
+      "document": "docs/haiseq_supplement_recovery_2026-11-15.md"
+    },
+    {
+      "id": "CUH_BSAC_residual65_screen_20261115",
+      "state": "NO_STRICT_RS_RESIDUAL",
+      "artifact": "results/cuh_bsac_sequence_screen_20261115/residual65/screen/screen_summary.json",
+      "artifact_sha256": "7a0b5bb835af3160927da1139999b36658d380942057ab3d2e0a933df07e2ca9",
+      "supporting_artifacts": {
+        "residual65/manifest.json": "238663e30685499520f534a3e9f069188b48e378bc2644f7a6650aa5075ce580",
+        "manifest.json": "7dadaf8af35093f80c47af56c1c85335fcb85d92c996d7e2ce9b9ebcff2b7a9f"
+      },
+      "limit": "The census figure 'about 204 unused isolates including 10 R' is NOT reproduced: the residual sub-cohort is 65 isolates with 0 R / 0 S (60 Intermediate + 5 with no lab PTZ), so n_strict_candidates = 0 and no non-near R/S candidate can exist structurally. n_exact_pairs = 64 are all self-matches against historical panel records, n_exact_other_genome_pairs = 0, n_near_pairs = 96,828 and n_ineligible_with_near_hit = 65 (all 65 have a non-self near neighbour), 274 within-cohort unordered pairs. Identity filtering or the exact-duplicate count MUST NOT be presented as new independent samples. PRJEB4681 has 1,504/1,505 isolates already inside training labels/audit/crosswalk/four splits and 1,440/1,440 labelled R/S genomes are in the historical panel, so this is not independent external validation. No raw reads, no in-house QC, no model scoring. The top-level directory manifest.json is a point-in-time snapshot: the directory also holds a second, independently produced CUH implementation and was still being re-synced at 05:47-05:49 local, so it was regenerated after a 60 s quiet window (171 files); re-verify before citing top-level screen/ outputs.",
+      "document": "docs/cuh_bsac_sequence_screen_2026-11-15.md"
+    },
+    {
+      "id": "CCRE_species_resolution_20261115",
+      "state": "SINGLE_ISOLATE_SEQUENCE_COMPATIBLE_PTZ_STILL_BLOCKED",
+      "artifact": "results/ccre_species_resolution_20261115/summary.json",
+      "artifact_sha256": "bd6e2af38bc9f1507b577192169a1e1bc104975e4da5bb44738a5d1ac64f581f",
+      "supporting_artifacts": {
+        "verdict_minaf15.json": "84bc2fd2fc99bfc7c4efcd0efe6bb601bbe91a3b686cfbf27d185c35d267bc27",
+        "verdict_diag_minaf1.json": "2504173312b7327c1e65b4dc705f6d92928399f41229e7ef2b8ab52204d95bc5",
+        "manifest.json": "9aef8d4ebc1a53d5bb2e8903e24d2062b636fadfeba2f92853a90a4d5f8ee1a3"
+      },
+      "limit": "Conflict isolate TR26_S09 / ERR8774719 / SAMEA9455258: fixed SPAdes technical QC PASS; best E. coli ANI 98.29% with AF_ref 87.20 / AF_query 83.88, 6 of 7 E. coli/Shigella references passing 95% + dual 65% AF, while all 5 Klebsiella type-material references sit at 81.79-83.06% ANI with 5.6-7.2% AF (no qualifying match) -> ECOLI_SHIGELLA_COMPLEX_COMPATIBLE (diagnostic --min-af 1 agrees). Only the species half of the conflict is resolved at the sequence level: taxonomy/ENA/CCRE table text is unchanged, the verdict is written only into the separate result directory, and it does not extrapolate to the other 547 isolates. CCRE REMAINS UNSCORABLE: per-isolate pip/tazo AST is still absent and the frozen Ec/ERT training design still has 84S/0R, so independent_validation_passed stays false. CheckM2 was not run and the reads->contigs step is reproducible only in the isolated 4070 environment.",
+      "document": "docs/ccre_species_resolution_2026-11-15.md"
+    },
+    {
+      "id": "G4_repair2_preflight_20261115",
+      "state": "DRYRUN_PASS_PILOT_READY",
+      "artifact": "results/g4_repair2_preflight_20261115/verification.json",
+      "artifact_sha256": "d7b6ed53a8bc3ba8230814e3eaa5c7b729646a5fb0e1c00aab5f1405c14cedfb",
+      "supporting_artifacts": {
+        "receipt.json": "b8d6a39f0b380fd02b9559cb2cb8df64b4539147e4e6196ccbdf8a50629600c2",
+        "manifest.json": "fc48178e78675eba03e6eea020dfabbd2bc653e223f7c93dad68894fd890090b"
+      },
+      "limit": "Batch 0 dry-run PASS in two independent passes across tier1/frozen-head-600m, ft02/300m, tier4/600m+compile and ft03/3 heads: registries 181 entries (MATCH 174, EXPLAINED_FIX 2, BYTECODE_REGENERATED 4, BYTECODE_MISSING 1, MISSING 0, MISMATCH 0), 25/25 canonical inputs MATCH, repaired labels f94f322a... and three repaired splits accepted with no legacy escape hatch (both negative controls rejected as expected), old tree unchanged (0 files touched). Dry-run only: no forward pass, no training, no checkpoint, no AUROC. Scope note: random fold x one cell x seed 42 only; family/time folds, ft03 strict single cell and RQ5 joint tables are not covered, and historical G4 results are not re-certified.",
+      "document": "docs/g4_repair2_preflight_2026-11-15.md"
+    },
+    {
+      "id": "G4_repair2_tier1_pilot_20261115",
+      "state": "SINGLE_CELL_RELOAD_ACCEPTED_STATISTICS_PENDING",
+      "artifact": "results/g4_tier1_reload_20261115/acceptance.json",
+      "artifact_sha256": "0d741400419a858ce7633a4adc0d2771bc3b939e6d597d058aba080d3bec93b4",
+      "supporting_artifacts": {
+        "summary.json": "72e6695c4ae17bc85e1b24efbe1ab7c37cb0055b4a765b7fc35879892b6cd3db",
+        "state.json": "e54576859267b5bc7643cc5f82d2ef9b8208988f169f333c0139800c51699e7b",
+        "audit_original.json": "583452f3628149acd44cf4568f2860d76196ce28c9df52eb250fd9a8e334d501",
+        "contract.json": "c0c25eafc7ad7c851c0d62f088bf94b9e1de21a1e62af44641b7a030420f77ec",
+        "inputs.json": "42dd87a0bfea543d3299d996b934411b456a4bacb2817875324791137653dca0",
+        "material.json": "c9997e7230da5e11e368425c5a1b2331b18effe813b918d4d22cf9d901302cea",
+        "repeat_a/predictions.csv": "affb03d879ea588bfda506ddc0f8731531dd872bd9fba5898c27eeea9a976f57",
+        "repeat_b/predictions.csv": "affb03d879ea588bfda506ddc0f8731531dd872bd9fba5898c27eeea9a976f57",
+        "repeat_a/environment.json": "6d40254fa59630e9590369419691103b1a62166fe25be43b6945a1fc866320ae",
+        "repeat_b/environment.json": "6d40254fa59630e9590369419691103b1a62166fe25be43b6945a1fc866320ae",
+        "results/g4_tier1_pilot_20261115/pilot_tier1_ec_caz_s42.log": "5bde290416572bbe8fbfa55fdc1dd725c6fec3b5f8309e652c3919caccca57b9",
+        "results/g4_tier1_pilot_20261115/repair2_tier1/random/escherichia-coli-ceftazidime/s42/metrics_random.csv": "fd0c75abd2b1aafd947b83a8223f3a211853c4ae26a38be9fb0d8439ef2571e7",
+        "results/g4_tier1_pilot_20261115/repair2_tier1/random/escherichia-coli-ceftazidime/s42/preds_random.csv": "942095a6854eb062e7f85830504cd2fbd40eea4f6daa84cf75981d57ed94dff4",
+        "results/g4_tier1_pilot_20261115/repair2_tier1/random/escherichia-coli-ceftazidime/s42/provenance_random.json": "45187022fd4d1a5eef8d41f5ac30f64add28887ebfa63c5226d3fbcd14f44e01",
+        "results/g4_tier1_pilot_20261115/repair2_tier1/escherichia-coli-ceftazidime/seed42_meta.json": "29158d51489c6d2ba7d4fb826ebbfcf0505613d536808ab6fd4ce47e89e985a6",
+        "results/g4_tier1_pilot_20261115/repair2_tier1/escherichia-coli-ceftazidime/seed42.pt": "cc9b1a3029dc419fb71c3f561eba702c8bd91dcefb7a30ebbf10c7478e81b684"
+      },
+      "limit": "SINGLE CELL x SINGLE SEED (42): tier1 frozen-head ESMC-600M, random fold, Escherichia coli|ceftazidime. Acceptance done - original-artifact audit passed 101 checks (failed=[]), inputs rebuilt from the repaired labels/split give n_train/n_valid/n_test=2379/420/738, test AUROC=0.9387713210498021 (tie-credit; strict C/(C+D)=0.9426131713618032); two independent reload processes on the same platform give repeat max_abs=0.0, 0 rows above atol 1e-6, identical predictions.csv SHA, drift vs the original predictions max_abs=0.0, 0 threshold-0.5 flips, identical AUROC and 738/738 y_prob strings byte-identical -> TIER1_REPEAT_ACCEPTED_DRIFT_AUDITED. THIS IS NOT A GAIN CLAIM: no baseline contrast, no 3-seed mean/std, no paired bootstrap 95% CI (B=10,000), no TOST (as-executed +/-0.01, pre-registered +/-0.02), no RQ5/dose-law content, and no G2/G4 gate is claimed (provenance itself says NOT_EVALUATED). Statistics were still pending at that time, and the seed 43/44 queue was RUNNING with no artefact on m4air - its results must not be written in advance (superseded the same day: see the appended note and G4_tier1_cell_statistics_20261115). Determinism covers same-platform/same-environment reload only, not cross-hardware and not bit-level training replay (training still uses non-deterministic CUDA index_add_). The original pilot was launched with a bare nohup and carries no exit-code record; completion is inferred from the terminal log lines, the on-disk write order and six bit-identical SHAs on both machines. Effective-sample caveat: the 738 test genomes collapse to 84 distinct allele-sequence signatures (largest class 433 genomes, 3R/430S, identical scores; 11 of 84 classes label-mixed; only 888/102305=0.868% tied pairs), so genome_id bootstrap would overstate independent information and the 0.9388 mostly reflects between-class separability. Training wall time and peak VRAM were not measured; 12.93/12.99 s is reload inference only. The tier1 family/time/genome_clonal folds and the ft02/tier4/ft03 real training were not started at that time (family and time were completed later the same day; genome_clonal, ft02/tier4/ft03 remain unmeasured). | 2026-11-15 same day: the cell's three-seed statistics are now complete (see G4_tier1_cell_statistics_20261115); this entry's single-seed acceptance, the 0.9387713210498021 point estimate and the 84-signature caveat are unchanged",
+      "document": "docs/g4_tier1_pilot_2026-11-15.md",
+      "statistics_entry": "G4_tier1_cell_statistics_20261115"
+    },
+    {
+      "id": "G4_tier1_cell_statistics_20261115",
+      "state": "SINGLE_CELL_THREESEED_EXPLORATORY_COMPLETE",
+      "artifact": "results/g4_tier1_cell_20261115/statistics/receipt.json",
+      "artifact_sha256": "f22fc448438e2ef96b6f1fed79994e3e38fd481518050f17c9f0735e0e0ded31",
+      "supporting_artifacts": {
+        "ensemble.csv": "e137e4ea21c207a841144955ec0e13a3ff9d61f88998f41377dbc22397cfaf4c",
+        "per_seed.csv": "063f4bdfb63a00fd44596622f16640d8b16868fad8bf49b0cd0326b178de1d8c",
+        "resample_units.csv": "ea59ed2cba909387c5c095e9931201bf2ec6e627e4198ce52031b56bc9bb8bab",
+        "ani99_sensitivity.csv": "d96868a57d661089ef94e30cfe139404758782aaee42aff19e374b4eacb3b0ba",
+        "paired_predictions.csv": "6ee20919e2c6cb2b7fa737d38b717c7dc3dea7fe1590e9b82dcd2e302cfd85f7",
+        "presence_train.csv": "9cad9f0b2a4b846595b917259727fb5c43114edd1cca67ec33870ffe002423fe",
+        "fit_log.json": "ac3344473617c6c08bebe5fc7347a75bcecea2d45b0d7d34afef3ed09f7f1088",
+        "populations.json": "e6b003730fd0025680da0ad6904955f5bfb2884055ce9f69ef47a69c47505240",
+        "reload_audit.json": "5d2ad660aee847b6958b0bac63970bf3d7ccf0a689b687e1bed441d5c86326d5",
+        "legacy_best_test_baseline.csv": "cdc491b7c00fb205cae920bc16d806ce43c469e26f0119cb8d10d1fecbaefa66",
+        "provenance.json": "c1f1d364aa863a1694c56d02c47046e6a6e2edce2597a2e7ad7d2c3087c5ad0d",
+        "results/g4_tier1_cell_20261115/reload/s43/summary.json": "6e8761f66aff976d72179e5f6fa1bac6ec2d43295085a54bd23060a327dd0a85",
+        "results/g4_tier1_cell_20261115/reload/s44/summary.json": "95f10ef0e7066ecd9ec2c4249df4ea8a6cb267fc4448d65460a178f6d226c74d",
+        "experiments/g4_tier1_cell_statistics.py": "ef14fbd3a12b5f2bcd1c6078cb0f1af6d8bb4873549ea33aebb154412796f2f5"
+      },
+      "limit": "SINGLE CELL x SINGLE FOLD x THREE SEEDS (42/43/44): tier1 frozen-head ESMC-600M, random fold, Escherichia coli|ceftazidime, 738 test genomes (185R/553S, 738 genome groups, 31 frozen ANI99 components). ft three-seed mean-probability ensemble AUROC 0.9378524998778164; per-seed 0.9372855677 +/- 0.0030066041 (42 0.9387713210498021 / 43 0.9338253262303895 / 44 0.9392600557157519). Presence baselines trained on ALL repaired outer-train rows of the cell (5630 rows, 4542 with features, 534 features; logreg solver lbfgs; rf/xgb n_jobs=1), 9 fits / 3 comparisons / B=10,000 with n_boot_valid 10000/10000 on both units: logreg 0.9735887787, delta -0.03573627877425345, genome_id 95% CI [-0.0592547119181947, -0.015326480469762569] -> inferior_to_zero, ANI99 CI [-0.06455423916685141, 0.0002748762932532196] -> uncertain; rf 0.9688187283123992, delta -0.030966228434582854, genome_id CI [-0.05549919512086762, -0.007740538785158038] -> uncertain, ANI99 CI [-0.0593340914465835, 0.002542365814860403] -> uncertain; xgb 0.9668002541420263, delta -0.028947754264209924, genome_id CI [-0.05343519826903952, -0.006473125855086144] -> uncertain, ANI99 CI [-0.06214892750476186, 0.007572621720947567] -> uncertain. Genome_id tally 1 inferior + 2 uncertain, ANI99 3 uncertain, zero equivalent_to_zero. NOT A TOST and NOT equivalence: formal_tost=false, no p-values, the +/-0.01 band is a legacy research margin; the three models must not be merged into 'all significantly worse' (rf/xgb land inside the band), and this single cell must not be read as 'pLM is generally worse on tier1' or as G4 completion (all_g4_complete=false, batch_conclusion=false, independent_model_selection=false). The legacy strongest baseline (logreg) is the maximum seen after reading test scores and is descriptive only. Determinism: all three seeds carry TIER1_REPEAT_ACCEPTED_DRIFT_AUDITED with repeat max_abs 0.0 and drift max_abs 0.0 (seed 42 artefacts in results/g4_tier1_reload_20261115/, seeds 43/44 in results/g4_tier1_cell_20261115/reload/); same-platform/same-environment reload only, not cross-hardware and not bit-level training replay. Effective-sample caveat unchanged: the 738 genomes collapse to 84 distinct allele signatures (largest class 433, 3R/430S, identical scores; 11 of 84 label-mixed; 888/102305 = 0.868% tied pairs), so genome_id resampling overstates independent information and the 31-cluster ANI99 view is the sensitivity check, not homology isolation. Presence std is exactly 0 for logreg/xgb because those fits carry no seed randomness (real zero spread, not fabricated). The tier1 family six-task queue (aztreonam/ceftazidime x seeds 42/43/44, family fold) was RUNNING when this cell was written and is now complete (see the two family entries); time/genome_clonal folds and the ft02/tier4/ft03 tiers remain unmeasured, and a formal TOST exists only for the nine tier1 cells (docs/g4_tier1_formal_statistics_2026-11-15.md, results/g4_tier1_formal_statistics_20261115/ - not yet an index entry).",
+      "document": "docs/g4_tier1_cell_2026-11-15.md"
+    },
+    {
+      "id": "G4_tier1_family_aztreonam_20261115",
+      "state": "SINGLE_CELL_THREESEED_EXPLORATORY_COMPLETE",
+      "artifact": "results/g4_tier1_family_20261115/statistics/aztreonam/receipt.json",
+      "artifact_sha256": "b608a63ca7a77f423f034793c7b864736171dbda794e11f2641a2ffceae07fd8",
+      "supporting_artifacts": {
+        "results/g4_tier1_family_20261115/statistics/aztreonam/ensemble.csv": "8fef65b32853af422c06f3f821dd2c353c26fc8d8a3069ff148e80ad6044d77f",
+        "results/g4_tier1_family_20261115/statistics/aztreonam/per_seed.csv": "c98dad9d4f95ab2de9635fbdae0fc7f73041840a6b929d892a22349fdf537af8",
+        "results/g4_tier1_family_20261115/statistics/aztreonam/resample_units.csv": "0a59e924532245620e8e1babac98f86d227d8fec8bdf95204697a32cba605279",
+        "results/g4_tier1_family_20261115/statistics/aztreonam/ani99_sensitivity.csv": "a090af9eb0128e3c914b1df9c5cf3bc565ab4d7229f0ac48ed776d00cb52bed6",
+        "results/g4_tier1_family_20261115/statistics/aztreonam/reload_audit.json": "1ace1693db4e3b8283bf6e7ab83d9b721ba68f65a650d67060f1e4d0980ceea8",
+        "results/g4_tier1_family_20261115/statistics/aztreonam/provenance.json": "a11721fa718ac0d60ab54a10e12259085d04557bf1bf0614e319bc570f3c4326",
+        "results/g4_tier1_family_20261115/statistics/aztreonam/populations.json": "a1a09dff4ac367db31669d108e3fa4193b94be01a37e60dbd517e4141cd889e6",
+        "results/g4_tier1_family_20261115/reload_v5/aztreonam/s42/summary.json": "d461965108c54f4efdda9d072191a404574f22c2705a642f965f1b148b143c78",
+        "results/g4_tier1_family_20261115/reload_v5/aztreonam/s43/summary.json": "e2ae4501dbf67a5940651006bd27b645693853babe6b05333d341efade47f41e",
+        "results/g4_tier1_family_20261115/reload_v5/aztreonam/s44/summary.json": "dd28cde26f47692d4c50a943afb5cd4fc5d381553f89f585f01614e0596e71ee",
+        "experiments/g4_tier1_cell_statistics.py": "b4b821bbbecbce3a66f61b0aad8ddf92b9aafffc2cb048512b8e92eaa7f682da",
+        "experiments/g4_tier1_reload_acceptance.py": "fe43017668a4b79e8bc92ba96b040f917f7b48d45d048ae2c40330b2f9a672c3"
+      },
+      "limit": "SINGLE CELL x SINGLE FOLD (family) x THREE SEEDS: tier1 frozen-head ESMC-600M, family fold, Escherichia coli|aztreonam, 47 test genomes (25R/22S, 47 groups, 6 frozen ANI99 components). ft three-seed mean-probability ensemble AUROC 0.3254545454545454 - BELOW CHANCE, identical across seeds (std 0). Presence baselines trained on all 397 usable outer-train rows (399 raw, 2 genomes lose every allele to the D179Y exclusion set; reported skips 2/2/0 across seeds 42/43/44), 117 features, 9 fits / 3 comparisons / B=10,000. Delta (ft ensemble - presence ensemble) with genome_id units: logreg -0.1590909090909091 CI [-0.3463731278300244, 0.04042171400724019] uncertain; rf -0.1736363636363636 CI [-0.3481481481481481, 0.0200028735632184] uncertain; xgb -0.2345454545454546 CI [-0.3745454545454545, -0.0872722816399287] inferior_to_zero -> genome_id tally 1 inferior + 2 uncertain. ANI99 units: all three uncertain with only 6 components and n_boot_valid 9988/10000 (not full B), upper bounds reaching +0.75 - that interval cannot be used to judge direction. Zero equivalent_to_zero. Six-cell family reload campaign accepted (this cell's three seeds all TIER1_REPEAT_ACCEPTED_DRIFT_AUDITED, drift max_abs 0.0). NOT A TOST and NOT equivalence: formal_tost=false, no p-values, +/-0.01 is a legacy research margin. Because ft sits at 0.33 (< 0.5, i.e. inverted ranking) while presence also sits near 0.48-0.56, the negative delta must NOT be read as 'presence beats pLM' or as 'pLM is generally worse'. Validation AUROC 0.93 versus test 0.33 is an observation about family-holdout structure (inner validation comes from within training families); no diagnostic attribution was run. Do not merge the three models into 'all significantly worse' (rf/logreg upper bounds cross 0). The legacy strongest baseline (xgb) is the post-test maximum and is descriptive only. Do not confuse with the historical ft01/tier4/ft03 family positives (old weights, other tiers). time/genome_clonal folds and the other tiers are not covered.",
+      "document": "docs/g4_tier1_family_2026-11-15.md"
+    },
+    {
+      "id": "G4_tier1_family_ceftazidime_20261115",
+      "state": "SINGLE_CELL_THREESEED_EXPLORATORY_COMPLETE",
+      "artifact": "results/g4_tier1_family_20261115/statistics/ceftazidime/receipt.json",
+      "artifact_sha256": "6af20c17583842ddef5c0b2e666414c2a7727cae24c70a550078f999a476d35a",
+      "supporting_artifacts": {
+        "results/g4_tier1_family_20261115/statistics/ceftazidime/ensemble.csv": "0e104236231cf826b05f5a106936e9e1820292b25f800b085412811c97c4a4f8",
+        "results/g4_tier1_family_20261115/statistics/ceftazidime/per_seed.csv": "49f6459821ae0a1048a88a1cfda6a9bebf0f89c381686f323342d040e3d70dc5",
+        "results/g4_tier1_family_20261115/statistics/ceftazidime/resample_units.csv": "860cf7feed4726b71bcbcb477bc7200faff2d1000a59da1e7cf523d6d6c8821b",
+        "results/g4_tier1_family_20261115/statistics/ceftazidime/ani99_sensitivity.csv": "c8c714e52552a590b7bccf125078d479d3b8a656a14b3aadd1d8c035d32f0d8a",
+        "results/g4_tier1_family_20261115/statistics/ceftazidime/reload_audit.json": "55ca2337261d68fb18b8aa660ac0d6ede02e522f84c0f3831a65e493fd68e5ca",
+        "results/g4_tier1_family_20261115/statistics/ceftazidime/provenance.json": "063dc8627304ad0345055d028bf94151f88d1f52b357078d080e3a841a6240bc",
+        "results/g4_tier1_family_20261115/statistics/ceftazidime/populations.json": "44d0a42bcff5c7d410fcfa4bf8bb81cd9d100791c0393a83ea77823bf16605e1",
+        "results/g4_tier1_family_20261115/reload_v5/ceftazidime/s42/summary.json": "af55b2b404c4bbff5c385c9886516ccd059aab22e7975a483c9f175f2d4460e8",
+        "results/g4_tier1_family_20261115/reload_v5/ceftazidime/s43/summary.json": "5bc1d8b92a4d74b9a6d9dd47b5a3f96c847096e924b9df80e4b120fcfd73c3a1",
+        "results/g4_tier1_family_20261115/reload_v5/ceftazidime/s44/summary.json": "fc454700172301345100643a35f872e3fcd4dd0ae904a2a078294f9be68de884",
+        "experiments/g4_tier1_cell_statistics.py": "b4b821bbbecbce3a66f61b0aad8ddf92b9aafffc2cb048512b8e92eaa7f682da",
+        "experiments/g4_tier1_reload_acceptance.py": "fe43017668a4b79e8bc92ba96b040f917f7b48d45d048ae2c40330b2f9a672c3"
+      },
+      "limit": "SINGLE CELL x SINGLE FOLD (family) x THREE SEEDS: tier1 frozen-head ESMC-600M, family fold, Escherichia coli|ceftazidime, 275 test genomes (169R/106S, 275 groups, 14 frozen ANI99 components). ft three-seed mean-probability ensemble AUROC 0.3305794350787094 - BELOW CHANCE; per-seed 0.3311190502772506 +/- 0.0009346409404097 (0.3305794351 / 0.3305794351 / 0.3321982807). Presence baselines trained on all 2323 usable outer-train rows (2336 raw, 13 genomes lose every allele to the D179Y exclusion set; reported skips 10/12/12), 300 features, 9 fits / 3 comparisons / B=10,000: logreg 0.609718655799933, rf 0.5703081388857877, xgb 0.4976833761304008. Delta with genome_id units: logreg -0.2791392207212236 CI [-0.3663108249384587, -0.1895087235996327] inferior; rf -0.2397287038070783 CI [-0.3491790059607817, -0.125500296098897] inferior; xgb -0.1671039410516914 CI [-0.25097835705108, -0.0830000874241209] inferior -> 3/3 inferior. ANI99 units: logreg -0.2791392207212236 CI [-0.4510578434146272, -0.0249152573910116] inferior_to_zero, rf [-0.406542947209764, 0.2374681561376475] uncertain, xgb [-0.3809534789525567, 0.2746255826750330] uncertain -> only logreg survives the ANI99 view. Zero equivalent_to_zero. This cell's three seeds all passed the two-process deterministic reload (drift max_abs 0.0). NOT A TOST and NOT equivalence: formal_tost=false, no p-values. ft at 0.33 (< 0.5) means the pLM ranking is inverted on held-out families while presence is near chance (0.50-0.61); the negative delta is therefore not evidence that presence wins, and it must not be generalised to other tiers, to time/genome_clonal folds, or to the historical ft01/tier4/ft03 family cells (old weights, separate protocol). Validation AUROC 0.51-0.81 versus test 0.33 is recorded as an observation, not a diagnosed cause. The legacy strongest baseline (logreg) is the post-test maximum, descriptive only.",
+      "document": "docs/g4_tier1_family_2026-11-15.md"
+    },
+    {
+      "id": "G4_tier1_remaining_random_meropenem_20261115",
+      "state": "SUPERSEDED_BY_REPEAT_A",
+      "artifact": "results/g4_tier1_remaining_20261115/statistics/random/meropenem/receipt.json",
+      "artifact_sha256": "3f5484f9fee131cc30158b72c34275cbbecafc2694f27bcedaa1155cf9fe8055",
+      "supporting_artifacts": {
+        "results/g4_tier1_remaining_20261115/statistics/random/meropenem/ensemble.csv": "75c8a1b60494515d17f02c9ddbf15024fc4554e34cf9692b43b56260aaebafec",
+        "results/g4_tier1_remaining_20261115/statistics/random/meropenem/per_seed.csv": "c9ef41f3c3f20733d380738856a9653b973483d36173c72b7d45fb1013a6e326",
+        "results/g4_tier1_remaining_20261115/statistics/random/meropenem/resample_units.csv": "f2dc9abbf69956c07ab8467441f2abca4e4b4037e9ae7e94d4bf48db02cd6419",
+        "results/g4_tier1_remaining_20261115/statistics/random/meropenem/reload_audit.json": "5ac0b6b946453b7423f262b9a6bd2bbae0c418177175296ec5923902f7e476b0",
+        "results/g4_tier1_remaining_20261115/statistics/random/meropenem/provenance.json": "6e6b6eaedbaac451a5e1768f80b4022828cec4655f7abb41d10886a9f8dd55e4",
+        "results/g4_tier1_remaining_20261115/statistics/random/meropenem/populations.json": "454b9f8386430a4d0f85e857a2f63e4beeecbfd3f0e0c46ec34c141e52dc5b0d",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/meropenem/s42/summary.json": "f353a309d4de578eef2a5be8d6c89eede07d11f3e96beef47c8a73de9716ed6c",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/meropenem/s43/summary.json": "a06c39e0e13ecb9dfa3ca81b4ba65c9e867303d049b9a36ba43d397bed23be98",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/meropenem/s44/summary.json": "e81d40d0fc4dc1485ef16d0b67cba8937eeb16e7255c9a1c431cbe8c55b731c5"
+      },
+      "limit": "tier1 frozen-head ESMC-600M, random fold, Klebsiella pneumoniae|meropenem, 849 test genomes (319R/530S), 17 (7R/12S) frozen ANI99 components, seeds 42/43/44. ft three-seed mean-probability ensemble AUROC 0.9572691784 (per-seed 0.9570010449 +/- 0.0018326090); 9 presence fits, 3 comparisons, B=10,000, ANI99 effective draws 9997/10000. Delta (ft - presence, logreg/rf/xgb) -0.0267758916 / -0.0247087005 / -0.0238214941 with genome_id 95% CI [-0.0412920112, -0.0128573476] / [-0.0370914766, -0.0135936320] / [-0.0368425596, -0.0119966399] -> 3/3 inferior; ANI99 CI [-0.0750000000, +0.0511509324] / [-0.0714285714, +0.0687500000] / [-0.0802579365, +0.0347222222] -> 3/3 uncertain. Two-process reload gate: repeat_a == repeat_b (max_abs 0.0, identical SHA, 10/10 post-run checks) for all three seeds; drift against the run's own training predictions 0.0016591251 / 0.0032716990 / 0.0032310486, hence deterministic_reload_verified=false. The statistics consume each run's own preds_random.csv (byte-for-byte equal to the training predictions and to the test_auroc in metrics_random.csv); the deterministic repeats are the reload proof and the drift contrast, not the statistics input. formal_tost=false, all_g4_complete=false, batch_conclusion=false, independent_model_selection=false; the time fold's contract is DATE_CORRECTION_SENSITIVITY_NOT_NEW_VALIDATION, not new validation. Single cell, single fold, exploratory: no generalisation to other tiers, genome_clonal, TOST or RQ5. | SUPERSEDED 2026-11-15 by the repeat_a-source rerun (statistics_repeat/meropenem): the statistics above used each run's own training predictions; the canonical random numbers now come from the first deterministic reload process. Kept as the training-prediction comparator.",
+      "document": "docs/g4_tier1_remaining_2026-11-15.md",
+      "superseded_by": "G4_tier1_remaining_random_meropenem_repeat_a_20261115"
+    },
+    {
+      "id": "G4_tier1_remaining_random_piperacillin-tazobactam_20261115",
+      "state": "SUPERSEDED_BY_REPEAT_A",
+      "artifact": "results/g4_tier1_remaining_20261115/statistics/random/piperacillin-tazobactam/receipt.json",
+      "artifact_sha256": "d17b1765ee2554b2a190cb7172cc45f25b1ddf6645b17b5ae3bf0dd9de7c5216",
+      "supporting_artifacts": {
+        "results/g4_tier1_remaining_20261115/statistics/random/piperacillin-tazobactam/ensemble.csv": "0bda15fe56a5f002377d10785f5e1e3073c17322e37d04bc9841bf341243d1e2",
+        "results/g4_tier1_remaining_20261115/statistics/random/piperacillin-tazobactam/per_seed.csv": "e5a3e529f6531a25cd580cd66cfe27d25d8f2800405f4d77b558ae1818bb9c4d",
+        "results/g4_tier1_remaining_20261115/statistics/random/piperacillin-tazobactam/resample_units.csv": "e517734dbd408ea43776fd32fa583aa708fa07d84d9f17942a4176fbf7a633cf",
+        "results/g4_tier1_remaining_20261115/statistics/random/piperacillin-tazobactam/reload_audit.json": "91bdc652c817c5f47f09299148ef9a3a31b1752aeafdb14a2e265f6f6b27df07",
+        "results/g4_tier1_remaining_20261115/statistics/random/piperacillin-tazobactam/provenance.json": "58ac67abeecaf35cc76ba6b38786dc709ff064b11dab8b06ae71baad08a2f636",
+        "results/g4_tier1_remaining_20261115/statistics/random/piperacillin-tazobactam/populations.json": "c193c116a9ef8bb8415ed1856c177c954fef54c648cd117a33e999ca20e1988d",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/piperacillin-tazobactam/s42/summary.json": "6352b1f43138728c3d45160b2292dee543099fff6ae5e549ac7a1778747fd52b",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/piperacillin-tazobactam/s43/summary.json": "f45617273cfe1f7a4942d7cf1605b48fb45207d4ac8c6593ade0a83421b89592",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/piperacillin-tazobactam/s44/summary.json": "ddbef22b3702188778ab4f17198fb6d2b0f6a0baf7f275b4e5c6828604dbb9a2"
+      },
+      "limit": "tier1 frozen-head ESMC-600M, random fold, Klebsiella pneumoniae|piperacillin-tazobactam, 554 test genomes (379R/175S), 15 (11R/8S) frozen ANI99 components, seeds 42/43/44. ft three-seed mean-probability ensemble AUROC 0.8686543536 (per-seed 0.8648749843 +/- 0.0071887494); 9 presence fits, 3 comparisons, B=10,000, ANI99 effective draws 10000/10000. Delta (ft - presence, logreg/rf/xgb) -0.0769770072 / -0.0759065209 / -0.0832189974 with genome_id 95% CI [-0.1045391134, -0.0514123950] / [-0.1057932128, -0.0463303082] / [-0.1120236330, -0.0553346247] -> 3/3 inferior; ANI99 CI [-0.0860626144, +0.0555555556] / [-0.0847316462, +0.0750000000] / [-0.0922294748, +0.0666666667] -> 3/3 uncertain. Two-process reload gate: repeat_a == repeat_b (max_abs 0.0, identical SHA, 10/10 post-run checks) for all three seeds; drift against the run's own training predictions 0.0004750490 / 0.0008246899 / 0.0007494688, hence deterministic_reload_verified=false. The statistics consume each run's own preds_random.csv (byte-for-byte equal to the training predictions and to the test_auroc in metrics_random.csv); the deterministic repeats are the reload proof and the drift contrast, not the statistics input. formal_tost=false, all_g4_complete=false, batch_conclusion=false, independent_model_selection=false; the time fold's contract is DATE_CORRECTION_SENSITIVITY_NOT_NEW_VALIDATION, not new validation. Single cell, single fold, exploratory: no generalisation to other tiers, genome_clonal, TOST or RQ5. | SUPERSEDED 2026-11-15 by the repeat_a-source rerun (statistics_repeat/piperacillin-tazobactam): the statistics above used each run's own training predictions; the canonical random numbers now come from the first deterministic reload process. Kept as the training-prediction comparator.",
+      "document": "docs/g4_tier1_remaining_2026-11-15.md",
+      "superseded_by": "G4_tier1_remaining_random_piperacillin-tazobactam_repeat_a_20261115"
+    },
+    {
+      "id": "G4_tier1_remaining_random_ertapenem_20261115",
+      "state": "SUPERSEDED_BY_REPEAT_A",
+      "artifact": "results/g4_tier1_remaining_20261115/statistics/random/ertapenem/receipt.json",
+      "artifact_sha256": "bb1438ac63e502ce1c2d2ba75208e8bfe4838361a13a740f5a6eed6edb4e9ea4",
+      "supporting_artifacts": {
+        "results/g4_tier1_remaining_20261115/statistics/random/ertapenem/ensemble.csv": "1b7f36b43bc3a6df083194415040ed5b22e782bf135a38c64eeda2244698edc3",
+        "results/g4_tier1_remaining_20261115/statistics/random/ertapenem/per_seed.csv": "aa7ac72c5b983da65c82e06b95e6d6da49a43913d87795dd9500f4b41b5096b0",
+        "results/g4_tier1_remaining_20261115/statistics/random/ertapenem/resample_units.csv": "6326722d12930d489838dbb9f931629202c72c6e8b424691ee927b6f476c0f4a",
+        "results/g4_tier1_remaining_20261115/statistics/random/ertapenem/reload_audit.json": "9d179ef31a0a631950550eb066f06effeb64b2da76c08e8c2c74d610d2cc96de",
+        "results/g4_tier1_remaining_20261115/statistics/random/ertapenem/provenance.json": "01532ed66ebf3322a87886d5c64f78251d7506d779acacdb8ece9725a19797bd",
+        "results/g4_tier1_remaining_20261115/statistics/random/ertapenem/populations.json": "55e9db4f89678aea3620b07312d53f00eef60aa7e000859026313ab576892383",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/ertapenem/s42/summary.json": "8aed08a02dc6cd45336007b65c20c8f44e5927e3a495308f07010b5ffbc0e405",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/ertapenem/s43/summary.json": "034619242b078ce30a6f03cc04f15372bf78abfa441cf8df388ecc48f577f0a6",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/ertapenem/s44/summary.json": "6455a37b0e5a0db935a3a55dbf57ffeb1072f65f62e2cde1a7efa3d52afd9458"
+      },
+      "limit": "tier1 frozen-head ESMC-600M, random fold, Klebsiella pneumoniae|ertapenem, 360 test genomes (256R/104S), 11 (8R/5S) frozen ANI99 components, seeds 42/43/44. ft three-seed mean-probability ensemble AUROC 0.9642803486 (per-seed 0.9635792268 +/- 0.0018543178); 9 presence fits, 3 comparisons, B=10,000, ANI99 effective draws 9983/10000. Delta (ft - presence, logreg/rf/xgb) -0.0247896635 / -0.0204702524 / -0.0183293269 with genome_id 95% CI [-0.0440398177, -0.0092959322] / [-0.0401710290, -0.0046415904] / [-0.0393492695, -0.0011013205] -> 3/3 uncertain; ANI99 CI [-0.0269218025, 0.0] / [-0.0222085682, 0.0] / [-0.0202356305, 0.0] -> 3/3 uncertain. Two-process reload gate: repeat_a == repeat_b (max_abs 0.0, identical SHA, 10/10 post-run checks) for all three seeds; drift against the run's own training predictions 0.0023019016 / 0.0016651750 / 0.0022846460, hence deterministic_reload_verified=false. The statistics consume each run's own preds_random.csv (byte-for-byte equal to the training predictions and to the test_auroc in metrics_random.csv); the deterministic repeats are the reload proof and the drift contrast, not the statistics input. random-fold cells are all below the ±0.01 rule on the upper bound for ertapenem, so its three models are 'uncertain' even though every point estimate is negative; they must not be merged into 'all significantly worse'. formal_tost=false, all_g4_complete=false, batch_conclusion=false, independent_model_selection=false; the time fold's contract is DATE_CORRECTION_SENSITIVITY_NOT_NEW_VALIDATION, not new validation. Single cell, single fold, exploratory: no generalisation to other tiers, genome_clonal, TOST or RQ5. | SUPERSEDED 2026-11-15 by the repeat_a-source rerun (statistics_repeat/ertapenem): the statistics above used each run's own training predictions; the canonical random numbers now come from the first deterministic reload process. Kept as the training-prediction comparator.",
+      "document": "docs/g4_tier1_remaining_2026-11-15.md",
+      "superseded_by": "G4_tier1_remaining_random_ertapenem_repeat_a_20261115"
+    },
+    {
+      "id": "G4_tier1_remaining_time_meropenem_20261115",
+      "state": "SINGLE_CELL_THREESEED_EXPLORATORY_COMPLETE",
+      "artifact": "results/g4_tier1_remaining_20261115/statistics/time/meropenem/receipt.json",
+      "artifact_sha256": "fa613c66f702a10b7127a48de0c20b8166b792c000c9794856b7b082479883f7",
+      "supporting_artifacts": {
+        "results/g4_tier1_remaining_20261115/statistics/time/meropenem/ensemble.csv": "b2611b6cd50443309d09414c78d41381a2ea6632990f16d23a44b0e086e03ec8",
+        "results/g4_tier1_remaining_20261115/statistics/time/meropenem/per_seed.csv": "05771fbf7d3cea06b84462f0f35184d6b0ca9a9378af184776bda73d4211dede",
+        "results/g4_tier1_remaining_20261115/statistics/time/meropenem/resample_units.csv": "ddef7eeac589a4b2fa8b69c2f469ea718d1cca1a77e941950de5aba8ccee7dbe",
+        "results/g4_tier1_remaining_20261115/statistics/time/meropenem/reload_audit.json": "3f67bc315ebd766b2334af0bde177152f6c7f27ff07ede366ab6d5a09fff53a3",
+        "results/g4_tier1_remaining_20261115/statistics/time/meropenem/provenance.json": "8fbb3cd36829f0312fc779ab5be163aa6f4b88308747d2bd0568ed01b9de1efe",
+        "results/g4_tier1_remaining_20261115/statistics/time/meropenem/populations.json": "fc8501c8d319e2ff36a280a1bd30969ac5947c0b20f770c8c5210e421244d7a6",
+        "results/g4_tier1_remaining_20261115/reload_v5/time/meropenem/s42/summary.json": "4cec63eb43922f0b59d6051ae0246c9a1a57d908896047f9000025ca3fcffd49",
+        "results/g4_tier1_remaining_20261115/reload_v5/time/meropenem/s43/summary.json": "7364e2750e16be01ac0844e80527dbf5b8513a42e342cc31d5c4e5c78302a4cf",
+        "results/g4_tier1_remaining_20261115/reload_v5/time/meropenem/s44/summary.json": "af9e1a573d3a2e8af143052baf89bad0513a32465a39a63bb3e36384bac177b5"
+      },
+      "limit": "tier1 frozen-head ESMC-600M, time fold, Klebsiella pneumoniae|meropenem, 259 test genomes (13R/246S), 11 (1R/11S) frozen ANI99 components, seeds 42/43/44. ft three-seed mean-probability ensemble AUROC 0.9887429644 (per-seed 0.9880133417 +/- 0.0009553003); 9 presence fits, 3 comparisons, B=10,000, ANI99 effective draws 6493/10000. Delta (ft - presence, logreg/rf/xgb) -0.0073483427 / +0.0519074422 / +0.0007817386 with genome_id 95% CI [-0.0281127275, +0.0021994135] / [0.0, +0.1592497834] / [-0.0208836680, +0.0223046444] -> 3/3 uncertain; ANI99 CI [-0.0087495443, -0.0059857361] / [+0.0461719884, +0.0580096471] / [+0.0001398601, +0.0020408163] -> 2 equivalent + 1 superior. Two-process reload gate: repeat_a == repeat_b (max_abs 0.0, identical SHA, 10/10 post-run checks) for all three seeds; drift against the run's own training predictions 0 / 0 / 0, hence deterministic_reload_verified=true. The statistics consume each run's own preds_time.csv (byte-for-byte equal to the training predictions and to the test_auroc in metrics_time.csv); the deterministic repeats are the reload proof and the drift contrast, not the statistics input. TIME FOLD CAVEAT: the test set has only 13 R / 246 S for meropenem and ertapenem and those 13 R sit in a single ANI99 component, so grouped resampling keeps only 6493/10000 effective draws; the 'equivalent' and 'superior' labels are descriptive percentile classifications on a degenerate component structure, NOT TOST and NOT evidence of a cross-clone advantage. formal_tost=false, all_g4_complete=false, batch_conclusion=false, independent_model_selection=false; the time fold's contract is DATE_CORRECTION_SENSITIVITY_NOT_NEW_VALIDATION, not new validation. Single cell, single fold, exploratory: no generalisation to other tiers, genome_clonal, TOST or RQ5.",
+      "document": "docs/g4_tier1_remaining_2026-11-15.md"
+    },
+    {
+      "id": "G4_tier1_remaining_time_piperacillin-tazobactam_20261115",
+      "state": "SINGLE_CELL_THREESEED_EXPLORATORY_COMPLETE",
+      "artifact": "results/g4_tier1_remaining_20261115/statistics/time/piperacillin-tazobactam/receipt.json",
+      "artifact_sha256": "215e1242bd3540f09be52eb64cfc3c2d345c7a254ee439653a983fd9ff8e10f3",
+      "supporting_artifacts": {
+        "results/g4_tier1_remaining_20261115/statistics/time/piperacillin-tazobactam/ensemble.csv": "140d41a6a4597c326c17e714fac10debe103b30ab42d84d4b1e1f75ffc2d0a27",
+        "results/g4_tier1_remaining_20261115/statistics/time/piperacillin-tazobactam/per_seed.csv": "b1d5b7877df2bda2ac3b8962af35f9b93eca79524c9ef3243394e44bc781c072",
+        "results/g4_tier1_remaining_20261115/statistics/time/piperacillin-tazobactam/resample_units.csv": "73b1c1431014f444b73ff46c964974eb5f7e982d7cc00f50ce50f74bef81b1c7",
+        "results/g4_tier1_remaining_20261115/statistics/time/piperacillin-tazobactam/reload_audit.json": "3928550d049e5fbb52b60a803d23f83e87981c0dd4169545e015830655634cec",
+        "results/g4_tier1_remaining_20261115/statistics/time/piperacillin-tazobactam/provenance.json": "58f460635bec7ecb9e90251b5fa60b809b38d97e2948487a78c74dda2ca5a5b2",
+        "results/g4_tier1_remaining_20261115/statistics/time/piperacillin-tazobactam/populations.json": "6a76b17a80f28a0a60064a0e4be190677ef8d2ba7b1f0f61e89904a73b9dfe65",
+        "results/g4_tier1_remaining_20261115/reload_v5/time/piperacillin-tazobactam/s42/summary.json": "e921a33ddce4947b46ad35e80a9cb68e2c795f7a15e2aef20381541552e3ed3b",
+        "results/g4_tier1_remaining_20261115/reload_v5/time/piperacillin-tazobactam/s43/summary.json": "121f2d29839e2874d40089280fac43ac45983748ca7d826401903302b6720fca",
+        "results/g4_tier1_remaining_20261115/reload_v5/time/piperacillin-tazobactam/s44/summary.json": "c38f36baaa67fae3ebe8261ffd8eebccb8de5e0f3a8700082412819f94bc4637"
+      },
+      "limit": "tier1 frozen-head ESMC-600M, time fold, Klebsiella pneumoniae|piperacillin-tazobactam, 234 test genomes (38R/196S), 11 (2R/10S) frozen ANI99 components, seeds 42/43/44. ft three-seed mean-probability ensemble AUROC 0.8982948443 (per-seed 0.8912235947 +/- 0.0089326926); 9 presence fits, 3 comparisons, B=10,000, ANI99 effective draws 8910/10000. Delta (ft - presence, logreg/rf/xgb) +0.0043635875 / -0.0249731472 / -0.0301423201 with genome_id 95% CI [-0.0515461296, +0.0652868491] / [-0.0778791575, +0.0234418248] / [-0.0812799043, +0.0175666350] -> 3/3 uncertain; ANI99 CI [-0.0054616534, +0.0167919399] / [-0.0342141644, 0.0] / [-0.0395112290, +0.2727272727] -> 3/3 uncertain. Two-process reload gate: repeat_a == repeat_b (max_abs 0.0, identical SHA, 10/10 post-run checks) for all three seeds; drift against the run's own training predictions 0 / 0 / 0, hence deterministic_reload_verified=true. The statistics consume each run's own preds_time.csv (byte-for-byte equal to the training predictions and to the test_auroc in metrics_time.csv); the deterministic repeats are the reload proof and the drift contrast, not the statistics input. TIME FOLD CAVEAT: the test set has only 13 R / 246 S for meropenem and ertapenem and those 13 R sit in a single ANI99 component, so grouped resampling keeps only 6493/10000 effective draws; the 'equivalent' and 'superior' labels are descriptive percentile classifications on a degenerate component structure, NOT TOST and NOT evidence of a cross-clone advantage. formal_tost=false, all_g4_complete=false, batch_conclusion=false, independent_model_selection=false; the time fold's contract is DATE_CORRECTION_SENSITIVITY_NOT_NEW_VALIDATION, not new validation. Single cell, single fold, exploratory: no generalisation to other tiers, genome_clonal, TOST or RQ5.",
+      "document": "docs/g4_tier1_remaining_2026-11-15.md"
+    },
+    {
+      "id": "G4_tier1_remaining_time_ertapenem_20261115",
+      "state": "SINGLE_CELL_THREESEED_EXPLORATORY_COMPLETE",
+      "artifact": "results/g4_tier1_remaining_20261115/statistics/time/ertapenem/receipt.json",
+      "artifact_sha256": "bcb708016fbc5533ec93e5fb03d2be6a93bd37a36e6763670dd9a1d62604cc22",
+      "supporting_artifacts": {
+        "results/g4_tier1_remaining_20261115/statistics/time/ertapenem/ensemble.csv": "db39fa2fb8823a7302113531ed2fbe63bb6fb31983a5af070c0174228e965269",
+        "results/g4_tier1_remaining_20261115/statistics/time/ertapenem/per_seed.csv": "d53cd2d7c8e3a41964d3cac77ee626f8f19957a179109d10ea6ba7956588a09d",
+        "results/g4_tier1_remaining_20261115/statistics/time/ertapenem/resample_units.csv": "ded7c3e72da63c96b0bd86267fe2849306a05a97f07b3ed7de4192721caa0641",
+        "results/g4_tier1_remaining_20261115/statistics/time/ertapenem/reload_audit.json": "21ba6b03fdd5df31a44b9ef7929d3d7ceb59a7d3fc3157ae076a7d9aeb35c73b",
+        "results/g4_tier1_remaining_20261115/statistics/time/ertapenem/provenance.json": "c30c3d8847a951e0fc80eba7d511ca3b551fe40d120297e10907341410105d2c",
+        "results/g4_tier1_remaining_20261115/statistics/time/ertapenem/populations.json": "e19906ad3a11670b5bc7331c9994bf2ce881cd1998f5cbe7a0960dd5b0be5e2d",
+        "results/g4_tier1_remaining_20261115/reload_v5/time/ertapenem/s42/summary.json": "05bac91f38f80553892ef1cc6bba53e885ed9f0b06809eb5cc9bbbb0e5827c11",
+        "results/g4_tier1_remaining_20261115/reload_v5/time/ertapenem/s43/summary.json": "343e9def2501222e960e1226e3f4449156a10151bbaf545e060619c922f7589e",
+        "results/g4_tier1_remaining_20261115/reload_v5/time/ertapenem/s44/summary.json": "f6edc8626e979c43553b23c643f051ecd368a66cb230d1bbf9645c601b71ab75"
+      },
+      "limit": "tier1 frozen-head ESMC-600M, time fold, Klebsiella pneumoniae|ertapenem, 259 test genomes (13R/246S), 11 (1R/11S) frozen ANI99 components, seeds 42/43/44. ft three-seed mean-probability ensemble AUROC 0.9412132583 (per-seed 0.9041067334 +/- 0.0613794403); 9 presence fits, 3 comparisons, B=10,000, ANI99 effective draws 6493/10000. Delta (ft - presence, logreg/rf/xgb) -0.0511257036 / -0.0182926829 / -0.0261100688 with genome_id 95% CI [-0.1457859149, +0.0013495277] / [-0.0493978285, 0.0] / [-0.0714481579, +0.0048192771] -> 3/3 uncertain; ANI99 CI [-0.0701732043, -0.0339850174] / [-0.0307947866, -0.0075210958] / [-0.0497962303, -0.0068198575] -> 1 inferior + 2 uncertain. Two-process reload gate: repeat_a == repeat_b (max_abs 0.0, identical SHA, 10/10 post-run checks) for all three seeds; drift against the run's own training predictions 0 / 0 / 0, hence deterministic_reload_verified=true. The statistics consume each run's own preds_time.csv (byte-for-byte equal to the training predictions and to the test_auroc in metrics_time.csv); the deterministic repeats are the reload proof and the drift contrast, not the statistics input. TIME FOLD CAVEAT: the test set has only 13 R / 246 S for meropenem and ertapenem and those 13 R sit in a single ANI99 component, so grouped resampling keeps only 6493/10000 effective draws; the 'equivalent' and 'superior' labels are descriptive percentile classifications on a degenerate component structure, NOT TOST and NOT evidence of a cross-clone advantage. random-fold cells are all below the ±0.01 rule on the upper bound for ertapenem, so its three models are 'uncertain' even though every point estimate is negative; they must not be merged into 'all significantly worse'. formal_tost=false, all_g4_complete=false, batch_conclusion=false, independent_model_selection=false; the time fold's contract is DATE_CORRECTION_SENSITIVITY_NOT_NEW_VALIDATION, not new validation. Single cell, single fold, exploratory: no generalisation to other tiers, genome_clonal, TOST or RQ5.",
+      "document": "docs/g4_tier1_remaining_2026-11-15.md"
+    },
+    {
+      "id": "G4_tier1_remaining_random_meropenem_repeat_a_20261115",
+      "state": "SINGLE_CELL_THREESEED_EXPLORATORY_COMPLETE",
+      "artifact": "results/g4_tier1_remaining_20261115/statistics_repeat/meropenem/receipt.json",
+      "artifact_sha256": "22c617a8e91bdd3b6a651cb61c3dde61d96ac47dc4e8380c55481b6e9659e5b4",
+      "supporting_artifacts": {
+        "results/g4_tier1_remaining_20261115/statistics_repeat/meropenem/ensemble.csv": "78b41e489cf6aeacc777147be3920f8fc0a36622171ed8f951a0a24907a47d42",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/meropenem/per_seed.csv": "169c686680f8f6b099cc0194c75485cb89714faff48ec3f5dc0540603de55b90",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/meropenem/resample_units.csv": "e58b902f88710817b6597a5c80047dd929fedb2b0442e6c63e6b5be541af0ff7",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/meropenem/ani99_sensitivity.csv": "32b1885aebdab1083a125593db96be434ca79164620c723cf693fb151e76e584",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/meropenem/reload_audit.json": "5ac0b6b946453b7423f262b9a6bd2bbae0c418177175296ec5923902f7e476b0",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/meropenem/provenance.json": "9316b11900f109a4b0004c0299525385a7c644fc8153f57412eab8c625df2ed4",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/meropenem/populations.json": "454b9f8386430a4d0f85e857a2f63e4beeecbfd3f0e0c46ec34c141e52dc5b0d",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/meropenem/prediction_source.json": "b108aec90c43b92dc18749842dcb7e185482412f12e6aeec5ea4dca191be6fdf",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/meropenem/s42/summary.json": "f353a309d4de578eef2a5be8d6c89eede07d11f3e96beef47c8a73de9716ed6c",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/meropenem/s43/summary.json": "a06c39e0e13ecb9dfa3ca81b4ba65c9e867303d049b9a36ba43d397bed23be98",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/meropenem/s44/summary.json": "e81d40d0fc4dc1485ef16d0b67cba8937eeb16e7255c9a1c431cbe8c55b731c5",
+        "experiments/g4_tier1_cell_statistics.py": "fad342c5e3192cdb85ae659e784d5188b31d55fc0856cc915fbd484c97fcf2ce"
+      },
+      "limit": "FINAL CANONICAL for the random meropenem cell (2026-11-15): pLM probabilities come from each seed's repeat_a/predictions.csv (prediction-source repeat_a), matching the ft01 deterministic-reload convention. ft three-seed mean-probability ensemble AUROC 0.9572573490 (per-seed 0.9570109028 +/- 0.0018465866); 9 presence fits, 3 comparisons, B=10,000; presence side and effective draws are unchanged from the training-prediction run (presence_train.csv / fit_log.json / populations.json / reload_audit.json are byte-identical between the two directories). Delta shifts by -1.18e-05; verdicts recomputed from the repeat_a numbers: 3/3 genome_id inferior (logreg -0.0267877211 CI [-0.0413113861,-0.0128757930]; rf -0.0247205300 [-0.0371169637,-0.0135872788]; xgb -0.0238333235 [-0.0368486439,-0.0120176215]) and ANI99 all uncertain with 9997/10000 effective draws. prediction_source.json records metrics_test_auroc, run_preds_auroc and repeat_a_auroc per seed: metrics.test_auroc describes the run's own predictions and is NOT the repeat AUROC. deterministic_reload_verified=false only means run-vs-repeat drift (4.75e-04-3.27e-03); repeat_a vs repeat_b is 0.0 with identical SHAs and 10/10 post-run checks. formal_tost=false, exploratory: no equivalence, no 'universally worse' claim, no independent validation; other tiers, genome_clonal, RQ5 stay open.",
+      "document": "docs/g4_tier1_remaining_2026-11-15.md"
+    },
+    {
+      "id": "G4_tier1_remaining_random_piperacillin-tazobactam_repeat_a_20261115",
+      "state": "SINGLE_CELL_THREESEED_EXPLORATORY_COMPLETE",
+      "artifact": "results/g4_tier1_remaining_20261115/statistics_repeat/piperacillin-tazobactam/receipt.json",
+      "artifact_sha256": "a157b99d052fe9698b8a28af425067940642744a354989e6691d4bedd4a8b22d",
+      "supporting_artifacts": {
+        "results/g4_tier1_remaining_20261115/statistics_repeat/piperacillin-tazobactam/ensemble.csv": "fe61e378933a0a113614c19186245dacf4d3a42ab38cf543fa020d604a041e2b",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/piperacillin-tazobactam/per_seed.csv": "da0cd774dc80c2f42c8e01a886e63b8dfae2292cc9234f89a119f1eb7aa1f75c",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/piperacillin-tazobactam/resample_units.csv": "e5836196edd3a3b4614c8f2853c0974a2819066b64e71bb7a1e7e9d9870c9d6b",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/piperacillin-tazobactam/ani99_sensitivity.csv": "d7f09d471f048ecbfa06af56c5f96ebea0a7f22511c9c65a891827a345c7efd4",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/piperacillin-tazobactam/reload_audit.json": "91bdc652c817c5f47f09299148ef9a3a31b1752aeafdb14a2e265f6f6b27df07",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/piperacillin-tazobactam/provenance.json": "983c851823f8cc123e6c4cbe55c4e1af8f47572ae350665f5a242ca3df856125",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/piperacillin-tazobactam/populations.json": "c193c116a9ef8bb8415ed1856c177c954fef54c648cd117a33e999ca20e1988d",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/piperacillin-tazobactam/prediction_source.json": "584236155d34352371a069846452f36856e09792dce897736e43f68c26ec87e0",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/piperacillin-tazobactam/s42/summary.json": "6352b1f43138728c3d45160b2292dee543099fff6ae5e549ac7a1778747fd52b",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/piperacillin-tazobactam/s43/summary.json": "f45617273cfe1f7a4942d7cf1605b48fb45207d4ac8c6593ade0a83421b89592",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/piperacillin-tazobactam/s44/summary.json": "ddbef22b3702188778ab4f17198fb6d2b0f6a0baf7f275b4e5c6828604dbb9a2",
+        "experiments/g4_tier1_cell_statistics.py": "fad342c5e3192cdb85ae659e784d5188b31d55fc0856cc915fbd484c97fcf2ce"
+      },
+      "limit": "FINAL CANONICAL for the random piperacillin-tazobactam cell (2026-11-15): pLM probabilities come from each seed's repeat_a/predictions.csv (prediction-source repeat_a), matching the ft01 deterministic-reload convention. ft three-seed mean-probability ensemble AUROC 0.8686920467 (per-seed 0.8649780123 +/- 0.0070619648); 9 presence fits, 3 comparisons, B=10,000; presence side and effective draws are unchanged from the training-prediction run (presence_train.csv / fit_log.json / populations.json / reload_audit.json are byte-identical between the two directories). Delta shifts by +3.77e-05; verdicts recomputed: 3/3 genome_id inferior (logreg -0.0769393140 CI [-0.1044756377,-0.0514121336]; rf -0.0758688277 [-0.1057229534,-0.0463040498]; xgb -0.0831813042 [-0.1119905163,-0.0553148765]) and ANI99 all uncertain with 10000/10000 effective draws. prediction_source.json records metrics_test_auroc, run_preds_auroc and repeat_a_auroc per seed: metrics.test_auroc describes the run's own predictions and is NOT the repeat AUROC. deterministic_reload_verified=false only means run-vs-repeat drift (4.75e-04-3.27e-03); repeat_a vs repeat_b is 0.0 with identical SHAs and 10/10 post-run checks. formal_tost=false, exploratory: no equivalence, no 'universally worse' claim, no independent validation; other tiers, genome_clonal, RQ5 stay open.",
+      "document": "docs/g4_tier1_remaining_2026-11-15.md"
+    },
+    {
+      "id": "G4_tier1_remaining_random_ertapenem_repeat_a_20261115",
+      "state": "SINGLE_CELL_THREESEED_EXPLORATORY_COMPLETE",
+      "artifact": "results/g4_tier1_remaining_20261115/statistics_repeat/ertapenem/receipt.json",
+      "artifact_sha256": "fd5ae9b29d21d2b9c3134096b20c179d3c9a75e2080e704d161c2d88151c3a63",
+      "supporting_artifacts": {
+        "results/g4_tier1_remaining_20261115/statistics_repeat/ertapenem/ensemble.csv": "39b180effa3fb3440fac4b6c51b1598c816f26842369696fec60134a818d1dec",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/ertapenem/per_seed.csv": "037c965106f1836222f67dd84a6badf2c8b159d23a88dd27fd5ea7c8e6e97cb9",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/ertapenem/resample_units.csv": "371a517737661c7f354dacfdf875bba3e76b1ba3ab35dfc731bc3910fbef2c4e",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/ertapenem/ani99_sensitivity.csv": "d164610eb80fca3bb5379444fc189a3c394fea81f6e4c8648ef396720e8846a6",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/ertapenem/reload_audit.json": "9d179ef31a0a631950550eb066f06effeb64b2da76c08e8c2c74d610d2cc96de",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/ertapenem/provenance.json": "2d759e747de2e612ca68a1382247ba31122b984b05d906db1ff76ed576b1addc",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/ertapenem/populations.json": "55e9db4f89678aea3620b07312d53f00eef60aa7e000859026313ab576892383",
+        "results/g4_tier1_remaining_20261115/statistics_repeat/ertapenem/prediction_source.json": "9735e13155475c5ed1489843519393c26be6124bf884854e26dabb854c4a6481",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/ertapenem/s42/summary.json": "8aed08a02dc6cd45336007b65c20c8f44e5927e3a495308f07010b5ffbc0e405",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/ertapenem/s43/summary.json": "034619242b078ce30a6f03cc04f15372bf78abfa441cf8df388ecc48f577f0a6",
+        "results/g4_tier1_remaining_20261115/reload_v5/random/ertapenem/s44/summary.json": "6455a37b0e5a0db935a3a55dbf57ffeb1072f65f62e2cde1a7efa3d52afd9458",
+        "experiments/g4_tier1_cell_statistics.py": "fad342c5e3192cdb85ae659e784d5188b31d55fc0856cc915fbd484c97fcf2ce"
+      },
+      "limit": "FINAL CANONICAL for the random ertapenem cell (2026-11-15): pLM probabilities come from each seed's repeat_a/predictions.csv (prediction-source repeat_a), matching the ft01 deterministic-reload convention. ft three-seed mean-probability ensemble AUROC 0.9643930288 (per-seed 0.9635416667 +/- 0.0018344304); 9 presence fits, 3 comparisons, B=10,000; presence side and effective draws are unchanged from the training-prediction run (presence_train.csv / fit_log.json / populations.json / reload_audit.json are byte-identical between the two directories). Delta shifts by +1.13e-04; verdicts recomputed: 3/3 genome_id uncertain (logreg -0.0246770 CI [-0.0439506406,-0.0091626410]; rf -0.0203576 [-0.0401003537,-0.0044191919]; xgb -0.0182166 [-0.0392383300,-0.0009898079], all upper bounds inside +/-0.01) and ANI99 all uncertain with 9983/10000 effective draws. prediction_source.json records metrics_test_auroc, run_preds_auroc and repeat_a_auroc per seed: metrics.test_auroc describes the run's own predictions and is NOT the repeat AUROC. deterministic_reload_verified=false only means run-vs-repeat drift (4.75e-04-3.27e-03); repeat_a vs repeat_b is 0.0 with identical SHAs and 10/10 post-run checks. formal_tost=false, exploratory: no equivalence, no 'universally worse' claim, no independent validation; other tiers, genome_clonal, RQ5 stay open.",
+      "document": "docs/g4_tier1_remaining_2026-11-15.md"
+    },
+  {
+    "id": "G4_tier1_formal_statistics_20261115",
+    "state": "TIER1_FORMAL_STATISTICS_COMPLETE",
+    "artifact": "results/g4_tier1_formal_statistics_20261115/receipt.json",
+    "artifact_sha256": "5714192e3c0dd5b9a69c3315951494e0e99a9cf610bcb11b0dd714f89c001193",
+    "supporting_artifacts": {
+      "results/g4_tier1_formal_statistics_20261115/summary.json": "fe9bb566d43e4d37ea2bc4f5cfec41f97b4687483efe3ed2bfd562228924543d",
+      "results/g4_tier1_formal_statistics_20261115/tier1_master.csv": "0f2856ee00c2b4efbfe13137740bf0e1658cd46e9c665dce44b50156dce33ab0",
+      "results/g4_tier1_formal_statistics_20261115/formal_tost.csv": "6dfce13ab472214a1bec3b70f618a126fa3f58dee8df6a289eef68aebfe766a8",
+      "results/g4_tier1_formal_statistics_20261115/tost_summary.csv": "bf4f845c7ff6ef33f8e84439f6a33f8bb6037abfa6f084e338ebc2e60bcd436f",
+      "results/g4_tier1_formal_statistics_20261115/cells.csv": "e505bb5afab3bb303e5bb256237f22fdb3f1f3bf630bb327fb78743fc16e4281",
+      "results/g4_tier1_formal_statistics_20261115/checks.json": "1732ba8a0b5cd7580285e0a750269d270d9684c6b5566459329bced36ac4bdeb",
+      "results/g4_tier1_formal_statistics_20261115/cost_summary.csv": "500f7d5019d00639b964dfa223c02eadb5b8357b6f1d319cad853f668106f4e7",
+      "results/g4_tier1_formal_statistics_20261115/provenance.json": "9da1f21063a50ef8fc803ca08397b14da5bd090ccd54fdbd21ef7d0f5dae3131",
+      "figures/g4_tier1_formal_statistics_20261115.png": "90ceeba19dad34b358b43e1532aa0e20bdb1dc1ebf0266a061f24e7526ec08da",
+      "experiments/g4_tier1_formal_statistics.py": "94008d4a1a02ee77833bba5690db943303459d5367d076098a87eb945b952fa7",
+      "experiments/g4_tier1_formal_figure.py": "7a8a8c2c360d8cbe81c5e11fbd5aebac101cf3d9aacb59cef7427a8d509d1d2d",
+      "tests/test_g4_tier1_formal_figure.py": "4d679dfc8c73120959bf1bfc6537e7162e7d781a749dbf13ebd797691cd5115e"
+    },
+    "limit": "FORMAL TOST / NON-INFERIORITY LAYER for tier1 only: nine canonical cells / 27 runs / 54 unit rows. Delta = AUROC(three-seed mean pLM probability) - AUROC(three-seed mean presence), B=10,000 paired percentile bootstrap (seed 42), one-sided alpha=0.05, research margin 0.01, PRIMARY p = normal approximation with bootstrap SE. genome_id (primary units) 0 equivalent / 13 inferior / 0 superior / 14 uncertain; ANI99 (sensitivity units) 2 equivalent / 2 inferior / 1 superior / 22 uncertain, but 4 of the 5 non-uncertain ANI99 rows sit in se_ratio_collapse (bootstrap SD / DeLong SE < 0.5: time/meropenem logreg + xgb equivalent and rf superior, time/ertapenem logreg inferior) and are structure artifacts, NOT precision - only family|E. coli|ceftazidime|logreg is a non-uncertain ANI99 row without that flag. Non-rejection is neither equivalence nor non-inferiority; equivalence here means |Delta| < 0.01 at alpha=0.05 against a research margin, not clinical equivalence. 27 comparisons x 2 units are unadjusted (multiplicity_adjustment=false), seed variance is not inside the intervals, and no G2/G4 gate is passed or reopened (formal_tost=true only at this layer; batch_conclusion=false, all_g4_complete=false, independent_model_selection=false). legacy 95%-interval classification changes 2/54 rows (uncertain -> inferior) only because the legacy rule equals alpha=0.025 two-sided, so the 13 must not be quoted as p<0.025 significant. The plan's '10th cell' has no receipt and is not counted; the three superseded statistics/random/<drug> directories are excluded rather than counted. Figure figures/g4_tier1_formal_statistics_20261115.png draws both units side by side and marks collapsed-unit rows as grey crosses so the degenerate ANI99 labels cannot be read as reliable positives.",
+    "document": "docs/g4_tier1_formal_statistics_2026-11-15.md"
+  },
+  {
+    "id": "rules_tool_comparison_20261031",
+    "state": "RULES_BASELINE_DESCRIPTIVE_COMPLETE_MAPPING_UNSIGNED",
+    "artifact": "results/rules_baseline/headline_summary.json",
+    "artifact_sha256": "8f6c2d24a277a9e5555e2a42fc19a0c8ad07f9cabee532e3b129ffa9c1421e72",
+    "supporting_artifacts": {
+      "results/rules_baseline/metrics_rules.csv": "e5d4ab5991e80bed3b00a699d9d3fdaf27617c9633410f70c802d452eea8fff9",
+      "results/rules_baseline/paired_delta_rules_vs_presence.csv": "ed362a0c509175c024c64577262f0ca5a5a5befb5bdae5164e3e209811ccb0da",
+      "results/rules_baseline/drug_class_mapping.csv": "feb91d78982a980d009d786984cce3232a6203282d9526c72e1be4343bc95d35",
+      "results/rules_baseline/provenance.json": "d8f12139569a7b1c799480b160c51e52214a53bc8539e854defdf5f9b43fcfc5",
+      "results/m4_local_followup_20261109/rules_mapping/summary.json": "ee7b1172806f63c712d720ea0becfe9ac27da6192a9454478aeec7feab722591",
+      "results/m4_local_followup_20261109/rules_mapping/mapping_edges.csv": "31d0d4afa6ae8ad4172365fbfe3dee383954d7ed0f19e8415028be0702712672"
+    },
+    "limit": "Descriptive rules-tool comparison on the 17 G1 genome_clonal cells (2,676 test genomes, 11 panel drugs, 37 mapping rows): RGI median AUROC 0.500 (min 0.500 / max 0.503) and AMRFinderPlus median 0.804 (0.500-0.994) against the paired presence-logreg baseline with B=10,000 paired bootstrap - RGI 0 positive / 17 significantly negative / 0 equivalent, AMRFinderPlus 0 positive / 10 negative / 7 equivalent. Rules tools do NOT beat the learned presence-logreg baseline on these cells, and this is NOT a pLM win (frozen ESMC-600M embeddings also flipped 0/17 cells in the same G2 comparison). THE DRUG-CLASS -> CELL MAPPING IS NOT SIGNED OFF: status MAPPING_ASSUMPTION_AUDIT_NOT_CLINICAL_VALIDATION, 37 rows = 16 class-to-drug + 20 cross-drug/combination assumptions (sens1 18 + 20), so these are as-executed assumption-audited comparisons, not drug-specific clinical validation. Absent rows in the sparse hit tables mean 'not measured S', not 'measured S'; AMRFinderPlus does not itself predict phenotype; the 'equivalent' labels are historical 95%-interval classifications, not TOST p-values. This entry replaces the earlier statement that neither index carried a dedicated rules-tool entry - it does NOT make the mapping signed off, and neither this entry nor the index file SHA may be cited as if it did.",
+    "document": "docs/m4_followup_results_2026-11-09.md"
+  }
+  ],
+  "unclosed": [
+    "G4 tier1 three-seed statistics COMPLETE for random Ec|CAZ, both family Ec cells and the six Kp random/time cells, but exploratory only: a formal TOST now exists ONLY for these nine tier1 cells (docs/g4_tier1_formal_statistics_2026-11-15.md, results/g4_tier1_formal_statistics_20261115/, index entry G4_tier1_formal_statistics_20261115; genome_id 0 equivalent / 13 inferior / 0 superior / 14 uncertain at one-sided alpha=0.05, margin 0.01, no multiplicity correction), while the per-cell receipts keep formal_tost=false; the time-fold Kp cells have 13 R concentrated in one ANI99 component (6493/10000 effective draws), three random Kp cells carry 4.75e-4-3.27e-3 reload drift against their training predictions; the other G4 tiers (ft02/tier4/ft03), genome_clonal, interval classification, RQ5 and independent validation stay open",
+    "G4 actual checkpoint/input equivalence; affected-weight refits beyond random fold",
+    "Genome_clonal G4 cost (no seconds receipts anywhere in the repo)",
+    "Family/time per-seed divergence cause (ties, near-constant outputs, seed43 anti-correlation) undetermined",
+    "CDC HAI-Seq in-house assembly QC (no raw reads), patient independence, and the 54 same-project MUGSI genomes inside training labels; strict independence still fails (87/87 near, strict candidates 0)",
+    "HAI-Seq remaining 22 antibiotics and MLST/carbapenemase/AmpC/ESBL/plasmid columns not reconciled against File S1",
+    "CCRE per-isolate pip/tazo AST, patient-level dedup codes and the 140 historical BioSample mappings (ECDC/ISS request only, not yet sent); species conflict resolved for one isolate only",
+    "Patient independence and clinical species confirmation for the secondary cohorts; strict near-excluded panel still 8S/0R and independent_validation_passed=false",
+    "Historical oracle execution-environment and row-order reconciliation",
+    "ProteinGym raw per-variant files, 3 translation failures",
+      "Rules-tool comparison (RGI median 0.500 / AMRFinderPlus 0.804 vs presence logreg): bound by file SHA only - results/rules_baseline/metrics_rules.csv (e5d4ab59...) and paired_delta_rules_vs_presence.csv (ed362a0c...); both indexes now carry a dedicated rules-tool entry (rules_tool_comparison_20261031) bound to results/rules_baseline/headline_summary.json and the two comparison tables; the drug-class-to-cell mapping (results/m4_local_followup_20261109/rules_mapping/summary.json ee7b1172..., status MAPPING_ASSUMPTION_AUDIT_NOT_CLINICAL_VALIDATION, 37 rows = 16 class-to-drug + 20 cross-drug/combination assumptions) is NOT signed off and is not drug-specific validation",
+    "Final whole-project semantic review and publication/resume convergence after upstream results"
+  ],
+  "unclosed_groups": {
+    "intake_qc_completed": [
+      "Oxford 1563 and Japan 106 intake: 1669 inputs received, 1630 quality pass; v2 canonical acceptance 2026-11-15 (ACCEPTED_LIMITED_WITH_PROVENANCE_ANOMALIES)",
+      "Secondary exact/near-overlap screening on the joint 2392 genomes completed AND independently replayed (5,721,664-row matrix, 258,985 near edges byte-identical, edge diff 0/0/0)",
+      "SKESA fixed 9-isolate merged ledger 9/9 and the 4070 originals re-read (9/9 hashes, 154 regions, 18/18 BLAST byte-identical); technical QC 8 PASS/1 FAIL, adoption 0, primary unchanged",
+      "CDC HAI-Seq 87 isolates: third-party assemblies fetched 87/87 (452,398,191 B), sequence screen run (0 exact, 87/87 near, strict 0), File S1/S2 obtained and reconciled (87/87 x 9 required fields identical)",
+      "CUH/BSAC PRJEB4681 residual 65 isolates screened (0 R/S, strict 0; census 204/10R not reproduced)"
+    ],
+    "evaluation_completed_not_validation": [
+      "Oxford/Japan descriptive evaluation v4 computed from the frozen bundle (not independent validation; strict panel 8S/0R)",
+      "G4 fold wall cost and per-seed diagnostics complete for the 39 fitted random/family/time slots",
+      "G4 repair2 Batch0 dry-run preflight PASS (four tiers, two passes); tier1 three-seed statistics complete for random Ec|CAZ, family Ec x2 and Kp random/time x6 (Kp random: 2 cells 3/3 inferior, 1 cell 3/3 uncertain; Kp time: 3/3 uncertain on genome_id, ANI99 2 equivalent + 1 superior on meropenem with 6493 effective draws; all 18 reloads repeat-stable, 3 random cells audited drift up to 3.27e-3; formal_tost=false)",
+      "CCRE conflict isolate species compatibility computed (E. coli/Shigella, ANI 98.29%); CCRE still unscorable",
+      "Boltz-2 case originals recovered and re-verified; weight SHA and value1/value2 semantics still missing"
+    ],
+    "preflight_and_gaps": [
+      "CDC HAI-Seq 87 isolates: near screen and File S1 reconciliation done; in-house assembly QC, patient independence and MUGSI contamination still open",
+      "CCRE 548: identity linked, per-isolate pip/tazo AST absent, ERT non-evaluability caused by 84S/0R training design",
+      "Patient independence, clinical species confirmation and independent validation remain open"
+    ]
+  },
+  "plan": "docs/evening_execution_plan_2026-11-09.md"
+}
