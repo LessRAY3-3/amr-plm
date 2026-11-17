@@ -1,5 +1,13 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-18 — FT03图示实际提交检查、正文接入与NPZ读取边界
+
+- U12/U13/U14：05247b1已发布聚合图及复绘来源；将其接入中英文现行FT03段，并把“只有条件路由存活”改为历史项目取舍，不作唯一可行路线或独立验证结论。方案新增六段证据闭合判断，24项U/L唯一且齐全；没有把time/clonal训练结束当作全项目结项。
+- 图示复绘：仅从05247b1取脚本及聚合JSON，独立于results目录复绘PNG，SHA与提交图逐字节相同；重复目标被拒绝，原图未覆盖。这是展示复绘，不是模型实验端到端复现。
+- L10：AST核当前读取表达式，双环境各检查42对NPZ：84个新版Unicode数组禁用pickle可读、84个旧object数组按契约拒绝，42对float64数值成员相同。未调用完整_cell、加载模型pickle或预测；两环境NumPy均2.5.3。86份输入SHA及检查前后暂存区未变，14份既有清单改动仍不暂存。工件results/vocab_reader_boundary_20261118；补充索引21主工件/93支撑绑定匹配。
+- 验证：05247b1隔离源码ruff通过；轻环境943 passed/22 skipped/1 deselected/9 warnings（228.98秒），完整环境959 passed/6 skipped/1 deselected/10 warnings（254.26秒）。[GitHub CI](https://github.com/LessRAY3-3/amr-plm/actions/runs/44147269057)完成success，943 passed/22 skipped/1 deselected；ProSST专用smoke未复跑，不以通用测试替代其认证。回执results/committed_source_ft03_figure_20261118。
+- 本次后续提交仅6份文档，无代码再改；现行图示文稿的新增相对链接均可解析到已跟踪目标，保留工作树原有未审差异。新科学估计/CI N/A；commit：本提交；机器：m4air。
+
 ## 2026-11-18 — FT03已验收折的聚合图及分母说明
 
 - U12/U13：从既有random/family统计回执提取聚合计数并核SHA及provenance，发布独立日期图；两种重采样对应同一批51/24比较，另列17/8可比较任务与family9个不可比较任务。分类采用95%区间相对±0.01研究边界的位置，不改称正式TOST或等效通过。

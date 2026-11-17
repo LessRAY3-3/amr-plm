@@ -273,6 +273,19 @@
         "docs/g4_ft03_family_results_2026-11-17.md": "5a42dc822e90dc4d3d84180017aafcb24a9c6b107885f0b09de661f2d930e30f"
       },
       "limitation": "No new fit, prediction, bootstrap or scientific acceptance. Dated aggregate presentation only."
+    },
+    {
+      "id": "Vocab_NPZ_reader_boundary",
+      "artifact": "results/vocab_reader_boundary_20261118/full/receipt.json",
+      "artifact_sha256": "c83950152d871ab107a640e39ffda01d48e3e6ab9e19d03cd6aef424d135044d",
+      "state": "NUMPY_READER_BOUNDARY_CHECKED_NOT_MODEL_REPLAY",
+      "supporting_artifacts": {
+        "results/vocab_reader_boundary_20261118/ci/receipt.json": "c684a682cb8a46096e3596867c4ad222198961f4e62aa62611d2607dfb3fd58d",
+        "results/vocab_reader_boundary_20261118/audit_script.py": "fe106eb0733a4610e4f325ceda8f9ab77ac6044e23a9c6d4d93ec4ff931f0077",
+        "scripts/36_rescue_router_predict.py": "ff1755f4e546c8f8910bc046121d4873395924c429ece19117b99526fb598d17",
+        "results/vocab_serialization_equivalence_20261118/receipt.json": "7fd1e83fe5d23acb6dc69c12a074b86705e83ee4ab915a5f59faaad5ee981784"
+      },
+      "limitation": "Current allow_pickle=False reader rejects old object strings; only NPZ/set/float64 conversion was exercised. No model replay or manifest adoption; both environments use NumPy 2.5.3."
     }
   ],
   "all_g4_complete": false,

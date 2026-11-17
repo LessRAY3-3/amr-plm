@@ -301,10 +301,19 @@ and event counts unchanged. Time continues on 4070 and clonal on M3.
 See [family results](g4_ft03_family_results_2026-11-17.md) and
 [the RQ5 denominator erratum](g4_ft03_rq5_denominator_erratum_2026-11-17.md).
 
+![FT03 accepted-fold interval categories](../figures/ft03_evidence_overview_20261118.png)
+
+Figure: comparison counts within random and family. The two resampling units reuse the
+same comparisons and must not be added. An interval inside the ±0.01 research margin
+is a descriptive category, not a formal equivalence result. The family minority-class
+limitation and pending time/clonal acceptance remain explicit. See
+[the figure scope and reproducible aggregate source](ft03_evidence_overview_2026-11-18.md).
+
 
 **Adjacent lines closed (2026-11-01/04):** all three side routes that tried to
-found a separate main line instead of presence are now closed; **only
-conditional routing survives.** (i) **LoRA-6B adaptive line**: terminated by
+found a separate main line instead of presence were closed in that historical programme.
+Conditional routing was retained for further exploration; this decision does not establish
+that it is the only viable approach or provide independent validation. (i) **LoRA-6B adaptive line**: terminated by
 decision on 2026-11-04; its **1/15 artifact is retained for the record only, no
 inference is drawn**, and the G4 verdict does not depend on it. (ii) **E-line
 (LoRA-MLM self-supervised adaptation)**: E3 ran LoRA-MLM on 78 train-side
