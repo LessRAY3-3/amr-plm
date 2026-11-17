@@ -334,6 +334,19 @@
         "results/historical_g4_entry_scope_20261118/docs__rerun_plan_2026-10-26.md.staged_after.md": "c642422c40650e7a382dcd23b62c545079800ee1c5902ddad4e53b8bc7306631"
       },
       "limitation": "Adoption boundaries only; all original bodies retained. Worktree-only historical annotations remain unstaged. No training/statistics rerun or scientific re-certification."
+    },
+    {
+      "id": "Case_interpretation_scope_alignment",
+      "artifact": "results/case_interpretation_scope_20261118/receipt.json",
+      "artifact_sha256": "034de20d1714e55c6f3e1af68dd264f10944b4f8aad1307a77f9c58171ed718c",
+      "state": "CASE_INTERPRETATION_LIMITS_ALIGNED_HISTORICAL_TEXT_PRESERVED",
+      "supporting_artifacts": {
+        "results/case_interpretation_scope_20261118/docs__report_draft.md.head_before.md": "c0ddf1c030efcbab5c02e1919182db3732df14d1f691b95a6d8ca4bd4246644b",
+        "results/case_interpretation_scope_20261118/docs__report_draft.md.head_after.md": "543ddde89377d0adeaf67055b0f19cb17c9a9fa4958ea3a75f15af2f191e5143",
+        "results/case_interpretation_scope_20261118/docs__report_draft_en.md.head_before.md": "e38b3155b8bebe34d201533e5131d3600b986a58d243a8653b8118dabc6c7def",
+        "results/case_interpretation_scope_20261118/docs__report_draft_en.md.head_final.md": "660cede9c2a83f48a744c7d9ca485ea86c2de81d40b04231d458fd854896f12d"
+      },
+      "limitation": "Reporting-scope changes only; no new candidate selection, scoring, experimental protocol or validation."
     }
   ],
   "all_g4_complete": false,

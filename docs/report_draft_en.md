@@ -379,15 +379,27 @@ not supersede the repaired-input results and their explicit certification scope.
 - Boltz-2: 18/18 ipTM ≥0.91; D178Y-carrying alleles show negative Δ, but the
   KPC-3 control is of the same magnitude — "direction-compatible, not
   mutation-specific".
-- Scorer routes measure different things: masked-marginal scores rank
-  monotonically on DMS gold standards (6B > 600M > ESM2); the structural-token
-  route (ProSST) reaches AUROC 0.709 on the tied definition — mid-upper, above
+- The listed historical sequence-model comparison has the numerical ordering
+  6B > 600M > ESM2; this local ordering does not establish a monotonic scaling
+  law across tasks. The KPC discrimination background is not an experimentally
+  confirmed negative set. The structural-token route (ProSST) reaches AUROC 0.709 on the tied definition — mid-upper, above
   ESM2 0.706 and below 600M/6B, no longer "near-random" (erratum
   `prosst_untied_head_2026-11-02`; the legacy clause "yet discriminative on the
   clinical allele panel" is retired along with the KPC-31 top-tier claim) —
   reported side by side, not reconciled.
 
 ### 4.5 Historical workflows and computational case demonstrations
+
+This section retains historical demonstrations and the decisions made at that time.
+Agreement between scores, predicted structures or retrospective matches does not
+replace independent experimental or clinical evidence. The old candidate selections
+and experimental suggestions are not adopted as new tasks or current design recommendations.
+The present conclusion is limited to the lack of the required validation; these cases
+do not establish clinical utility or a functional mechanism.
+
+<details>
+<summary>Historical demonstrations and original suggestions (not adopted as current recommendations)</summary>
+
 **Novel-allele triage demo** (`results/novel_allele_triage/`): 11 bla alleles
 outside the rule library / training set, ranked within-family; all RED alerts
 land on known resistance determinants (CTX-M-178/255, the same G239S in two
@@ -426,6 +438,9 @@ thresholds (none done; no experimental results are fabricated). License is
 stated per the `licenses/ESM3-open.LICENSE` snapshot: non-commercial terms with
 "ESM" naming + "Built with ESM" attribution for derivatives; commercial use
 requires a separate agreement — no unrestricted-commercial claim is made.
+
+
+</details>
 
 ### 4.6 Representation-level boundary (SAE, negative cross-check)
 Four SAE configurations on 342 natural alleles all fail the sparsity gate
