@@ -1,5 +1,7 @@
 # Zero-Shot Early Warning of Novel β-Lactamase Resistance Variants: the Usable Form and the Boundary of Protein Language Models
 
+> **2026-11-18 conclusion alignment:** The abstract, discussion and conclusion distinguish historical batches from accepted scopes. For FT03 random/family, use the November 17 fold receipts and denominator erratum; historical status labels do not certify completion of all tiers.
+
 > **2026-11-09 lineage identity correction:** Numeric parsing of genome IDs dropped trailing zeros, losing 1,350 eligible gene-inventory joins. Corrected CTX-M-27/CTX-M-15/SHV-1/TEM-1 positive contribution shares are 0.458701/0.329694/0.488419/0.875568. Historical lineage intensity prose below is superseded; these are repeated genome–drug/half attribution rows, not independent per-genome causal effects. See the [correction](genome_id_read_repair_results_2026-11-09.md).
 
 
@@ -21,86 +23,15 @@ and sha256-manifested `results/`.
 
 ## Abstract
 
-We ask whether contemporary protein language models (pLM) can warn about
-β-lactamase resistance variants held out from task training, under genome, ST-clone,
-family and time splits with disclosed residual homology sharing, and whether the evidence they rely on matches known resistance
-mechanisms. Using pre-registered decision gates and frozen four-way splits, we
-arrive at a layered answer. **(1) The original G2 comparison did not establish a supervised increment, while selected extrapolation tasks showed gains:** gene-presence rules reach AUROC 0.96–0.98 on 17 drug-species
-cells (random/clonal folds; ECE 0.039); frozen ESMC embeddings flip 0/17 cells
-on the pre-registered splits (G2 failed); yet on the **family-extrapolation
-fold, embeddings flip 10/24 cells** (ΔCI_lo>0), rescuing exactly the cells
-where presence collapses on out-of-vocabulary genes (pip-tazo 0.145→0.959,
-Δ+0.81; ertapenem 0.271→0.753) while losing where rules still work
-(ceftazidime −0.31) — a conditional increment that appears precisely in the
-extrapolation regime, corroborating the novel-allele zero-shot story; and a complete five-tier
-fine-tuning economics curve ends at **0/39 strict flips**, with the largest
-model (fullFT-600M) significantly *worse* than the rule baseline in all five
-cells in that random-fold comparison; this does not establish a general scaling law. **(2) Zero-shot functional ranking is
-the defensible pLM increment, and it is protein-dependent:** ESMC-6B
-significantly outperforms ESM2-650M on four TEM-1 DMS assays (ΔSpearman
-+0.020~+0.056, CI lower bounds > 0) and scores 0.758 on the KPC-2 full scan;
-a subset scan (12 assays) shows dramatic splits (MTH3 +0.234 vs HRAS −0.136),
-but the full-library scan including ESMC-6B (189 assays) shows **no consistent library-wide dominance was observed among the three
-models**: 6B vs ESM2 median −0.001 (49% win rate), 6B
-vs 600M +0.010 with human-group reversal (−0.020, 32%), 600M vs ESM2 +0.006 —
-subset findings should not be generalized to all proteins. Near-zero aggregate
-medians do not invalidate individual protein or subgroup differences and do
-not establish equivalence; the 189-assay table was checked against the official
-ProteinGym leaderboard; the full-library scan (189
-ProteinGym assays) shows ESMC-600M and ESM2-650M are **near-tied with a
-slightly positive median** (Δ +0.006, TOST equivalence not established,
-IQR −0.04~+0.04, range −0.49~+0.45) — per-assay selection is mandatory and
-no universal winner exists.
-**(3) Mechanistic interpretation is a real deliverable:** the case effect is
-combination-background dependent (isolated D178Y is scored non-beneficial by
-every scorer; erratum `prosst_untied_head_2026-11-02`: the legacy claim "KPC-31 =
-D178Y+H272Y tops the ProSST panel at +0.205" is retired — it came from the
-random-LM-head run, tied ProSST scores KPC-31 at −0.374 / 42.5 pct / rank 134, so
-the combination-background reading now rests on the dllr and clinical-evidence
-lines, not on ProSST panel "top tier");
-multitask heads systematically over-predict the "CAZ-AVI-R ∧ meropenem-S"
-trade-off (18.16%±2.42pp predicted, 3-seed mean±std, vs 0/46 observed); sparse autoencoders on 342
-alleles learn family-level, not functional, features. **(4) Clinical-facing
-workflow demonstrated:** zero-shot triage of rule-library-outside bla alleles
-places RED alerts on known resistance determinants (CTX-M-178/255, the same
-G239S in two genetic backgrounds, family percentile 0.98); and ESM3-generated
-candidate **S181T now rests on two independent axes** (score recomputation to
-1e-5, top-0.5% on the 6B full scan, no counter-evidence in the literature): the
-third axis has **flipped** — the legacy structural score "ProSST p97.4 /
-+0.764249" was a random-LM-head artifact, and the tied rerun on m3 gives S181T
-**−1.168691**, below the WT anchor (0) and only 25.8 pct (rank 174/233) in the
-tied clinical panel, the lowest of the four folded variants (erratum
-`prosst_untied_head_2026-11-02`) — G5 dual verdict: the generative line is
-formally retained for **exploratory hypothesis generation**, while
-**validated/adopted design is NO-GO** (S181T stays the sole wet-lab candidate,
-`candidate, not validated`; multi-model scoring does not replace experiments).
-The honest decision chain for KPC variants is: presence rules for
-known alleles, zero-shot functional ranking for novel alleles (6B for AMR
-enzymes, ESM2-650M for human targets), allele-combination annotation, and
-structure evidence as interpretive support — not supervised fine-tuning.
+This study evaluates protein language models on existing antimicrobial-resistance phenotype benchmarks while disclosing execution deviations, sample dependence and residual sharing. The evidence has five components:
 
-**(5) The rescue law — real under extrapolation, conditional, not consistently reproduced by tested alternatives, and
-deployable only after per-cell re-validation (second/third-wave + H-line
-closure):** the family-fold rescue replicates **3/3 across held-out families**
-(CTX-M one credible flip, SHV two, TEM two — five cells, no cell-level overlap,
-pip-tazo the only cross-arm cell). Control: the effect needs **arm novelty w.r.t.
-the target family AND at least two distinct test-set embedding vectors (V)**;
-`V == 1 ⇒ AUROC ≡ 0.500` holds **69/69 with no counterexample**, but the
-condition is **not sufficient** — credible flips above the gate are **6/49 =
-12.2%**, and within the non-bla domain the dose-response (ρ = 0.236) is
-indistinguishable from zero. Tested-budget limitation: the 845-label co-carrier injection
-does not recover the lead (presence still 0.348/0.452/0.100 against an embedding
-line at 0.529/0.753/0.631 for the same three cells), and a protocol-class leading oracle reaches **0.609 <
-0.638** for full embeddings. Harvesting: conditional routing A4.1 is the method
-of record — canonical win4070 gives **fail-closed 7/10** (**10/10** under the
-CI-crosses-zero caliber), with **zero significant regressions on the 17 random cells and 39
-time-fold model cells**. Deployment boundary: a 2009-vantage replay matches
-**canonical route AUROC on all 15 items, max|Δ| = 0.00e+00**, and detects
-genome-level novelty **100% (392/392)** — yet logreg **regresses on 4 of 6
-evaluable cells** (median Δ −0.2736; flagship Ec/cefotaxime 0.868 → 0.217).
-**Novelty is necessary, not sufficient:** every cell needs its own
-embedding-vs-presence comparison (a B4a-type baseline) before production. The
-rescue is a harvestable but conditional increment, not a general advantage.
+1. **Historical comparisons and repaired results are distinct.** The original G2 comparison did not establish an increment on its 17 main tasks. The historical five-tier G4 random result of 0/39 does not establish universal failure of supervised fine-tuning. Repaired FT03 random and family have completed their scoped acceptance: 17 tasks × 3 baselines = 51 comparisons and 8 tasks × 3 baselines = 24 comparisons, respectively. Nine additional family main tasks remain unevaluable. Other tiers and splits require their own receipts; two completed folds do not close G4.
+2. **Relative gains do not establish useful discrimination.** FT03 random has positive/equivalence-category/negative/uncertain interval counts of 0/1/8/42. Family has 4/0/4/16 under the primary grouping and 2/0/3/19 under ANI99 sensitivity. These are exploratory interval-position categories, not formal TOST, and are not multiplicity-adjusted. The two family positive comparisons retained under both groupings come from one task with only one minority-class test sample and ensemble AUROC 0.140873. They do not establish reliable extrapolation. See the [random](g4_ft03_random_results_2026-11-17.md) and [family](g4_ft03_family_results_2026-11-17.md) results.
+3. **Mechanistic and cross-task interpretations remain limited.** Existing scoring benchmarks show task heterogeneity without consistent library-wide dominance; near-zero aggregate differences do not establish statistical equivalence. The tested SAE configurations did not establish stable functional attribution, which does not show that representations lack functional information. Joint-phenotype comparisons require matched populations and label coverage; denominator corrections are recorded in the [RQ5 erratum](g4_ft03_rq5_denominator_erratum_2026-11-17.md).
+4. **Cases and workflows are research demonstrations.** Computational scoring, annotations, structures and historical candidates do not establish experimental confirmation or clinical effectiveness. Historical details and corrections remain in the body, without a deployment or candidate-adoption recommendation.
+5. **Conditional gains require independent confirmation.** A4.1 was developed using feedback from inspected test sets, so its historical 7/10 is descriptive after development. Zero significant regression does not establish non-inferiority, and failure of finite model and budget scans to reproduce a gain does not prove universal irreducibility. Small samples, dependent resampling units, abstention scope and test feedback limit generalization.
+
+**Current conclusion:** traceable scoped results and negative evidence exist, but they do not establish project-wide completion, universal model superiority, successful independent validation or clinical effectiveness.
 
 ## 1. Background
 
@@ -299,7 +230,7 @@ validity; see **4.7** and the current correction reports.
 | KPC-2 full-scan AUROC (37 beneficial) | 6B **0.758** > 600M 0.734 > ProSST **0.709 [0.646, 0.770]** (tied) > ESM2 0.706 — erratum `prosst_untied_head_2026-11-02`: legacy ProSST 0.461 [0.369, 0.551] came from a randomly initialized LM head and is retired; ProSST moves from "weakest / near-random" to **mid-upper** |
 | Cross-protein subset (12 assays, incl. 6B) | AMR enzymes: 6B dominant; human: reversal (HRAS 0.500→0.364→0.276) — "bigger=universal" falsified |
 | Full-library scan (189 assays, 600M vs ESM2) | **Near-tie, slightly positive**: median Δ +0.006 (TOST equivalence not established, 90% CI [−0.001,+0.011] marginally crosses the bound), win rate 53–58%, range −0.49~+0.45; the human_viral group CI leans positive — the subset's "human reversal" is a heavy-tail artifact, not the library-wide pattern |
-| Pipeline external validation | 189/189 assays matched to the official ProteinGym v1.3 leaderboard: Spearman 0.88 (ESM2) / 0.81 (600M), median bias ≈0.0005, 65% of assays within \|Δρ\|≤0.01; the library-wide tie holds on official numbers (Δ correlation 0.84, sign agreement 90.5%); official library mean for ESMC is 0.405 — identical to our pipeline |
+| Pipeline external validation | 189/189 assays matched to the official ProteinGym v1.3 leaderboard: Spearman 0.88 (ESM2) / 0.81 (600M), median bias ≈0.0005, 65% of assays within \|Δρ\|≤0.01; small aggregate differences also occur in the official comparison, without establishing statistical equivalence (Δ correlation 0.84, sign agreement 90.5%); official library mean for ESMC is 0.405 — identical to our pipeline |
 | Verdict | capability = model prior × protein family; "bigger = universal" **falsified**; on VIM-2 (the only non-TEM β-lactamase) 6B merely ties ESM2 |
 
 **D-line cap (2026-11-02/04):** adding structural or mechanistic channels on top
@@ -490,20 +421,21 @@ requires a separate agreement — no unrestricted-commercial claim is made.
 Four SAE configurations on 342 natural alleles all fail the sparsity gate
 (L0 exceeds threshold 5–17×); significant latents encode family/clade signal;
 KPC beneficial discrimination yields one marginal hit (q=0.018, not
-replicated). Functional signal lives in the zero-shot conditional likelihood,
-not in post-hoc representation probes.
+replicated; historical statistic). These failures limit the tested probes and configurations. They do not establish that functional information is absent from representations or restricted to conditional likelihood.
 
 **H4: SAE load-bearing attribution on the rescue cells (negative, 2026-11-04):**
 across the nine rescue cells, T1's primary test finds **0 significant columns for
 CTX-M/TEM at all eight dictionary sizes** (min q = 1.0); SHV is broadly
 significant (810/3229/155/145 and LAST 536/3060/11/0), but **within E. coli the
 last eight sizes are all 0** (min q = 1.0), and genome de-duplication leaves only
-52/6/4/2 and 0/1/0/0 — a **species-composition artifact**. The family fold yields
+52/6/4/2 and 0/1/0/0. This sensitivity is compatible with composition and
+reduced sample-size effects; it does not by itself identify their causal contribution. The family fold yields
 two columns at dict4096 only, with q_within_arm = 1.0 and an effect size of
 0.0774, and the hit latents point toward MBL/OKP directions. T2 probes **flip
 direction across dictionary sizes** (SHV cefotaxime 0.0238 vs 0.9762; family
 ampicillin 0.871 vs stored 0.129) and cannot support a load-bearing claim;
-degenerate sizes sit at exactly 0.500 (a pipeline-correctness signal). T3's
+degenerate sizes sit at exactly 0.500, which is compatible with constant predictions
+and is not sufficient to certify pipeline correctness. T3's
 weight × dictionary-centered R² reaches 0.78–0.94 on 4/9 cells, but the
 **headline anchor cell, family pip-tazo, is negative** (−2.13/−3.09), and the
 top-10 latents carry only 2.5%–18.7% of the positive-contribution mass
@@ -514,10 +446,9 @@ the "near-WT enrichment" does not hold (n_mut ≤ 3 share 0.587 < 0.676
 library-wide; median 3 vs 2). **All four SAE gates remain NOT MET; nothing is
 overturned**, and the recipe does not transfer to the LAST space (cos 0.621 /
 0.258, dead dictionaries; scanning last-space would require re-scaling l1 by
-MSE). Mechanism attribution stays with the conditional likelihood and the allele
-lineage (4.7.2), not with the representation layer.
+MSE). Conditional-likelihood scores, lineage associations and representation probes address different questions; these observations do not establish a unique causal mechanism.
 
-### 4.7 The rescue law — from existence to deployment boundary (H-line closure)
+### 4.7 Conditional gains — conditional observations and limits to generalization (H-line record)
 
 **Definitions** (used throughout this section): Δ = AUROC(embedding arm) −
 AUROC(presence arm) within a cell and model class; **flip** = positive point
@@ -666,7 +597,7 @@ side by side. The embedding arm is ESMC-600M and the primary readout is
   marginal xgb regressions on random — none is the method of record. Known
   boundary: under A4.1, pip-tazo/logreg stays at 0.724 (see 4.3, adjacent lines).
 
-#### 4.7.7 Deployment boundary (H3 replay: content novelty is necessary, not sufficient)
+#### 4.7.7 Replay boundary (H3: novelty detection does not guarantee a gain)
 
 - **Replay setup:** a late-2009 vantage — train ≤2009 = 1223 genomes (pure
   TEM/SHV), test 2010–2017 = 392 genomes (pure CTX-M); 12,936 warning rows
@@ -674,7 +605,7 @@ side by side. The embedding arm is ESMC-600M and the primary readout is
 - **Artifact fidelity:** **artifact vs canonical route AUROC on all 15 items,
   max|Δ| = 0.00e+00** (tol 1e-9); of 72 six-tier drift probes, the worst
   non-cross-machine deviation is 5.55e-17.
-- **Detection is perfect:** routing tiers NOVEL_DETECTED 5,422 / STRUCTURAL_GAP
+- **Novelty detection in this replay:** routing tiers NOVEL_DETECTED 5,422 / STRUCTURAL_GAP
   7,056 / IN_DISTRIBUTION 458; **genome-level novelty detection 100%
   (392/392)**.
 - **Detected ≠ trustworthy:** logreg **regresses on 4 of 6 evaluable cells and
@@ -683,11 +614,7 @@ side by side. The embedding arm is ESMC-600M and the primary readout is
   2/improves 3 (median +0.0920), xgb 2/2 (−0.0222). For xgb's
   reportable_trusted set the rank-budget operating point gives recall 0.124 /
   precision 0.948 / FPR 0.023 (presence 0.106 / 0.086).
-- **Deployment precondition:** before production, run a **per-cell
-  embedding-vs-presence comparison** (a B4a-type baseline) and choose the arm per
-  cell; **time-type drift is not detectable**; structural-gap cells **get no
-  trusted score** (scores are still emitted and listed, but excluded from
-  hit-rate aggregation and from decisions).
+- **Replay limits:** per-cell comparisons remain research evaluations and do not independently establish deployment effectiveness. This detector did not identify time-type drift, which does not establish that such drift is universally undetectable. Structural-gap cells were excluded from hit-rate aggregation under the recorded protocol, and this abstention scope must be disclosed.
 - **Two real bugs (fixed, retained in the record):** (i) CSV parsing of `t=1/7`
   lost 1 ULP and the strict inequality `novelty > t` then **silently routed 17
   genomes to the wrong arm** (a 7.5e-2 single-cell AUROC gap) — thresholds now
@@ -699,15 +626,7 @@ side by side. The embedding arm is ESMC-600M and the primary readout is
   two arms of the same cell and capacity.
 - **Canonical accepted (2026-11-08):** win4070_stat uses liblinear_dual and a post-hoc statistical-granularity tolerance; the m4/lbfgs replay numbers above remain historical. Acceptance is not a pre-specified equivalence test; do not mix versions.
 
-**The seven stages in one sentence:** the rescue **exists** (10/24 under family
-extrapolation, 3/3 across families) → is **controllable** (novelty opens the
-space, lineage sets the location) → obeys a **double condition** (novelty ∧ V ≥
-2, necessary but not sufficient) → received **partial pre-registered
-confirmation** (B4-2 1/4, TEM new axis arm-level SIGNAL) → is **not consistently reproduced within the tested scope**
-(the tested co-carrier injection and protocol scan do not consistently recover it) → is **harvestable**
-(A4.1 canonical fail-closed 7/10; zero random/time regressions) → and is
-**deployable only per cell** (100% novelty detection but logreg 4/6
-regressions).
+**Conclusion of the seven-stage record:** historical analyses found selected conditional gains while controls and replay exposed limits across data scopes. Novelty, lineage associations and finite probe results do not establish a universal mechanism. A4.1's 7/10 and zero significant regressions are post-development descriptions, not evidence of non-inferiority or deployment effectiveness. Each result must retain its historical batch and correction status.
 
 **Citation discipline for this section:** every number carries its caliber —
 fail-closed vs CI-crosses-zero, canonical source, logreg as primary readout
@@ -718,38 +637,13 @@ split."**
 
 ## 5. Discussion
 
-The boundary of pLM increment is now data-defined: supervised forms add nothing
-on this task (presence features are near-sufficient statistics for the
-phenotype), while zero-shot functional ranking is a real, protein-dependent
-increment. The falsification of "bigger = more universal" (6B amplifying the ESMC edge on
-bacterial enzymes while degrading on human proteins, subset-level) together with
-the library-wide tie between ESMC-600M and ESM2-650M (median Δ ≈ 0 across 189
-assays, per-assay range ≈ 0.5) explains apparently contradictory zero-shot
-scoring reports across the literature: heterogeneity is the norm, ties are the
-baseline, and model choice must be made per protein.
-The earlier subset-derived guidance (6B for enzymes, ESM2 for human targets)
-is therefore retracted: model choice must be made per assay, and no
-scale-based prescription survives the full library.
+**Conclusions must match their evidence scope.** Original G2, historical G4 and repaired tier-specific runs are different execution batches. They cannot be combined into a claim that all supervised approaches failed, nor can finite comparisons establish that presence features are sufficient statistics. Completed FT03 random and family results require separate citations; time and clonal had not completed acceptance at this review. Historical details remain in the results section, and unfinished scopes are not assigned success or failure.
 
-**What the rescue law changes at project level:** the question moves from "does
-the pLM help" to "in which cell does it help, and is that cell deployable".
-Three consequences follow. (i) **The unit of evaluation is the cell, not the
-model** — the same model lifts pip-tazo from 0.145 to 0.959 under family
-extrapolation and returns **+0.259** in the early-warning fold, where **0/3
-reportable cells** flip because both flips land on degenerate cells; any "pLM
-wins or loses" ledger is a caliber error under every split. (ii) **The
-deployment threshold is a per-cell comparison, not a global metric** — the H3
-replay detects novelty on 100% of genomes and still regresses on 4/6 logreg
-cells, so production requires a per-cell presence-arm baseline (B4a-type)
-first. (iii) **"Novelty" is a measurable precondition, not a promise** — the
-V ≥ 2 gate is good for *screening out* unsalvageable arms (saving compute,
-avoiding a misread 0.500) and useless for *promising* a gain (a 12.2% credible
-hit rate above the gate). The defensible chain is therefore: presence rules for
-known alleles → per-cell-validated conditional routing under extrapolation →
-zero-shot functional ranking for novel alleles → combination and structure
-annotation. Positive evidence in this project is confined to conditional
-subsets of the extrapolation regime; "pLM wins everywhere" and "the baseline is
-stronger on every split" remain prohibited statements.
+**Near-zero aggregates do not establish model equivalence.** Cross-task scores are heterogeneous. Subset observations do not establish a universal scaling rule or an out-of-task model-selection recommendation. Individual differences, aggregate distributions and equivalence tests answer different questions; a small median difference is not a library-wide tie without the corresponding evidence.
+
+**Evaluation completeness limits interpretation.** Task denominators, evaluability, class support, dependent group counts, abstention coverage, comparators and cost definitions must accompany results. Relative improvement in one task need not imply useful absolute performance. Routing replay after test feedback does not replace independent validation. Changes in interval classifications across resampling units must be disclosed together rather than selecting the favorable grouping.
+
+**Research demonstrations do not establish deployment effectiveness.** Workflows, cases and interpretive analyses do not validate clinical use, and a per-task baseline comparison is not a sufficient deployment condition. Negative SAE findings limit the tested probes and configurations; associations do not identify a unique mechanism, and an absence of significant regression does not establish non-inferiority.
 
 ## 6. Limitations
 
@@ -773,22 +667,9 @@ fusion lines closed.
 
 ## 7. Conclusion
 
-The original G2 comparison did not establish an embedding increment on its 17
-main cells. Five-tier fine-tuning gave 0/39 strict flips on the random fold,
-while two family-fold cells were superior; these results do not establish a
-universal failure of supervised learning. Zero-shot functional ranking shows
-protein-dependent gains. The KPC case combines scoring, allele annotation and
-structural evidence as a research illustration; S181T remains unvalidated.
+AMR-pLM has produced traceable scoped benchmark results and shown that data corrections, evaluation denominators, class scarcity and resampling units affect interpretation. The original G2 comparison did not establish an increment. Historical G4 random 0/39 and two positive family cells do not represent the repaired project as a whole. FT03 random and family have completed scoped acceptance, with mixed directions and sample limitations documented in their fold reports. Time and clonal had not completed acceptance at this review; other tiers are recorded against their own receipts.
 
-Selected family-extrapolation tasks show conditional embedding gains, with
-important sample-size and distribution limits. The flagship pip-tazo gain
-reproduces on two resistant test genomes, but weakens after era matching and
-is not explained by an unavoidable collision in the fixed presence representation.
-Finite model scans and mapping controls do not prove universal irreducibility.
-A4.1 is an exploratory router developed with feedback from inspected test sets;
-its fail-closed 7/10 is descriptive, and zero significant regression does not
-establish non-inferiority. Engineering parity of fixed bundles is demonstrated,
-while independent external validation and deployment effectiveness remain unestablished.
+Selected historical tasks show conditional gains, but finite scans do not establish universal irreducibility, and negative SAE findings do not establish absence of functional information in representations. A4.1's historical 7/10 describes performance after development rather than independent confirmation. Cases, structures and workflows remain research demonstrations. The evidence does not establish universal model superiority or inferiority, clinical effectiveness or completion of the entire study.
 
 ## Appendix: decision gates
 G0' weights/license PASS (biohub MIT; ESM3-open license snapshotted) · G1 data
