@@ -1,6 +1,6 @@
 {
   "date": "2026-11-17",
-  "scope": "Evening addendum; preserves the existing 54-entry index and its historical source gaps.",
+  "scope": "Evening addendum; preserves the existing 54-entry index. Historical tier1 source bytes recovered separately; original paths and digests retained.",
   "entries": [
     {
       "id": "FT03_random_reload",
@@ -56,6 +56,18 @@
       "state": "CURRENT_FILES_ONLY",
       "supporting_artifacts": {},
       "limitation": "Current file SHA agrees with current download metadata; historical run binding unproven."
+    },
+    {
+      "id": "Tier1_historical_source_bytes_recovered",
+      "artifact": "results/tier1_historical_source_recovery_20261117/receipt.json",
+      "artifact_sha256": "667233a9e6230028bda2533a4af87429b7cdf32349a1ff5b113e6b42862c30a8",
+      "state": "SOURCE_BYTES_RECOVERED_NOT_NEW_SCIENTIFIC_ACCEPTANCE",
+      "supporting_artifacts": {
+        "results/tier1_historical_source_recovery_20261117/sources/ef14fbd3a12b5f2bcd1c6078cb0f1af6d8bb4873549ea33aebb154412796f2f5/g4_tier1_cell_statistics.py": "ef14fbd3a12b5f2bcd1c6078cb0f1af6d8bb4873549ea33aebb154412796f2f5",
+        "results/tier1_historical_source_recovery_20261117/sources/b4b821bbbecbce3a66f61b0aad8ddf92b9aafffc2cb048512b8e92eaa7f682da/g4_tier1_cell_statistics.py": "b4b821bbbecbce3a66f61b0aad8ddf92b9aafffc2cb048512b8e92eaa7f682da",
+        "results/tier1_historical_source_recovery_20261117/sources/fe43017668a4b79e8bc92ba96b040f917f7b48d45d048ae2c40330b2f9a672c3/g4_tier1_reload_acceptance.py": "fe43017668a4b79e8bc92ba96b040f917f7b48d45d048ae2c40330b2f9a672c3"
+      },
+      "limitation": "Resolves 5 historical source-byte bindings (3 unique versions), not the complete historical environment or new scientific acceptance."
     }
   ],
   "all_g4_complete": false,
