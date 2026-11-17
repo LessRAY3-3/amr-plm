@@ -1,5 +1,20 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-17 · clonal 外层守卫与三seed内层材料核查（只读）
+
+- repaired clonal通过verified_split且无legacy放宽；49553/14098标签行，2326/581克隆组，
+  train/test组交集0。精确重复修复删除36行；日期修复未再改此折分区。
+- M3历史seed42 checkpoint摘要9e3f150a…与11月9日记录一致，meta仍为旧labels/split；
+  不能与4070同名路径合并，也不据文件存在重认证历史结果。
+- 当前生成器按inner_val_fraction=0.15重建原/修复材料：seed42训练6064→6061、验证1110不变；
+  seed43训练5173→5171、验证2001→2000；seed44训练6073→6070、验证1101不变；
+  测试三seed均2146→2145。各lane三分区克隆组无交集；旧seed42人数与meta一致。
+- 三seed训练/测试有序材料摘要均变化，应另树重训验收；旧人数匹配不证明历史源码/行序等价。
+  仅历史对照读取启用legacy，不用于训练。未新跑前向、未启动clonal，AUROC/Δ/CI=N/A。
+- 证据：results/clonal_input_review_20261117与results/clonal_material_review_20261117；
+  详见docs/g4_clonal_input_review_2026-11-17.md。pending(base74842c7)，m4air核查、m3max原件。
+
+
 ## 2026-11-17 · FT03 random统计验收、RQ5来源核查与ProteinGym原件恢复
 
 - random FT03的76份封存工件已收回且全部SHA一致。17主任务×3基线=51比较，
