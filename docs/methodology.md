@@ -523,8 +523,11 @@ docstring 与 `results/**/provenance*.json`）；零样本 ΔLLR 为未标定加
 - ECE 已实测（presence logreg mean ECE 0.039，`results/ft_paired_delta/`）；
   risk-coverage 曲线已于 2026-11-05 补做 descriptive 版
   （`results/risk_coverage/`：knee k=7/45.7% 覆盖、7/7 格 CI 全正、0 显著回退、
-  中位 +0.270；全开 −0.042/8 回退；OOF 选格 ρ=−0.107 无排序力，兑现需
-  目标域 pilot），仍不入主表。
+  中位 +0.270；全开 −0.042/8 回退；OOF选格历史相关ρ=−0.107）。这是旧回放的
+  揭盲后格级选择，覆盖分母为重复的基因组×药物×模型记录，不是患者覆盖；不据此
+  宣称已验证的工作点、临床风险或独立迁移。父来源字节已恢复，不等于全链科学认证，
+  仍不入主表。学习曲线还存在跨训练比例任务组成变化，已修复聚合器并另存历史重算；
+  修复输入下未重训前不作现行样本效率证据。见[派生曲线范围核查](derived_curve_scope_audit_2026-11-17.md)。
 - SAE 富集检验显著计数已切换为 pooled family×latent BH 全局 FDR 口径
   （**已再生**，2026-10-27：全局显著 latent 唯一计数 993/3099/230/218，
   runbook §6 与 LOG 2026-10-27）；旧跨家族 min-q 口径仅留历史。**四档原

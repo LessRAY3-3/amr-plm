@@ -38,7 +38,7 @@ def _run(argv):
         capture_output=True, text=True, cwd=str(REPO))
 
 
-def _world(tmp_path: Path) -> dict:
+def _world(tmp_path: Path, rare_second_drug=False) -> dict:
     rows = []
     for i in range(N_GENOMES):
         genome = f"G{i:03d}"
@@ -48,7 +48,8 @@ def _world(tmp_path: Path) -> dict:
             rows.append({
                 "genome_id": genome, "species": SPECIES, "families": families,
                 "collection_year": year, "holdout_reason": "", "drug": drug,
-                "sir": "R" if (i + d) % 2 == 0 else "S",
+                "sir": ("R" if i in (1, 21) else "S") if rare_second_drug and d == 1
+                       else ("R" if (i + d) % 2 == 0 else "S"),
             })
     labels = tmp_path / "labels_genome_drug.csv"
     pd.DataFrame(rows).to_csv(labels, index=False)
@@ -156,6 +157,26 @@ def test_cli_deterministic_across_reruns(tmp_path):
     assert _run(_base_argv(world)).returncode == 0
     second = (world["out"] / "curves.csv").read_bytes()
     assert first == second
+
+
+def test_learning_curve_holds_task_composition_fixed_across_fractions(tmp_path):
+    world = _world(tmp_path, rare_second_drug=True)
+    argv = _base_argv(world)
+    argv[argv.index("--splits") + 1] = "family"
+    result = _run(argv)
+    assert result.returncode == 0, result.stderr
+    curves = pd.read_csv(world["out"] / "curves.csv")
+    rare = curves[curves.drug.eq(DRUGS[1])]
+    assert set(rare[rare.fraction.eq(0.25)].status) == {"UNAVAILABLE_SUBSAMPLE"}
+    assert set(rare[rare.fraction.eq(1.0)].status) == {"OK"}
+    summary = pd.read_csv(world["out"] / "summary.csv")
+    assert list(summary.n_cells) == [1, 1]
+    retained = curves[curves.drug.eq(DRUGS[0])]
+    for row in summary.itertuples():
+        group = retained[retained.fraction.eq(row.fraction)]
+        expected = (group[group.feature_mode.eq("allele_embedding")].auroc.mean()
+                    - group[group.feature_mode.eq("presence")].auroc.mean())
+        assert row.delta_mean == pytest.approx(expected)
 
 
 def test_cli_fails_closed_on_stale_feature_cache(tmp_path):

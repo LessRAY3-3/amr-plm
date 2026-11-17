@@ -122,6 +122,23 @@
         "results/ft03_family_reconciliation_20261117/audit_script.py": "267aa3472752fa02199cd739f4535f6b71c368a3012445473dd9c4e600b46748"
       },
       "limitation": "Preserves original sealed tables. Corrects panel-local observed-label counts and fills ensemble counts; existing event counts/proportions unchanged. Repeat-source audit covers both-labelled subsets only. CIs not recomputed."
+    },
+    {
+      "id": "Derived_learning_and_risk_curve_scope",
+      "artifact": "results/derived_curve_scope_audit_20261117/receipt.json",
+      "artifact_sha256": "046d9f130caa09286d5c0a3c33fc5d282abbec7abebf1c7ac7eea8d1411566dd",
+      "state": "HISTORICAL_DERIVED_SCOPE_AUDITED_NOT_REPAIRED_INFERENCE",
+      "supporting_artifacts": {
+        "results/derived_curve_scope_audit_20261117/historical_fixed_cohort_summary.csv": "cd7667ef72016db5b2af253d8fcec2bfdf7bb92c5cbe34ad8e4d232204856ca0",
+        "results/derived_curve_scope_audit_20261117/historical_summary_comparison.csv": "5c39c30c954ec9bf00886b27912f2e2fe8cfc77abfd120e818358f6532afee69",
+        "results/derived_curve_scope_audit_20261117/fixed_cohort_tasks.csv": "c74eb37d44f4e99e7c787f297f096dea8f67291ab36f0f71424319d57c4400a6",
+        "results/derived_curve_scope_audit_20261117/risk_direct_bindings.json": "1d2da0ee2e9062fe20847feef1ef2fde8acfa79bbd8549e43de8d1c944004029",
+        "results/derived_curve_scope_audit_20261117/split_lineages.json": "c8f119a97ece707d0f1b7828a634bcc4055ed38ee4aabcf2efa8313d0b3fe96e",
+        "results/derived_curve_scope_audit_20261117/historical_source.py": "a50a2960ce0750f953a57bc325a2e45ba4d6e126cee0432104b70e0a2398ffc8",
+        "results/derived_curve_scope_audit_20261117/current_source.py": "ac05c61a9586839d33d6643a3a73eac1e47461e4301fedf1a733be6ee726abb5",
+        "results/derived_curve_scope_audit_20261117/audit_script.py": "c9aa36c6fa0a4b5242fdd63f154d0e2f1454c2d7e8f22820273694230a9c3381"
+      },
+      "limitation": "Fixed-cohort aggregation of historical predictions only; no repaired-input fitting or new CI. Risk-coverage is post-hoc model-cell selection, not patient coverage or independent deployment validation."
     }
   ],
   "all_g4_complete": false,

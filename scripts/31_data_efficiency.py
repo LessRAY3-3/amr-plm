@@ -227,47 +227,54 @@ def paired_delta_rows(curves: pd.DataFrame) -> pd.DataFrame:
 
 
 def summarise(curves: pd.DataFrame, seeds: tuple[int, ...]) -> pd.DataFrame:
-    """3-seed mean ± std of the cell-macro AUROC and macro paired Δ.
+    """Macro means on tasks evaluable for every fraction, seed and feature mode.
 
-    Cell set per (split, model, fraction): cells with both feature modes OK on
-    every seed (complete-case, so the Δ trend across fractions is not confounded
-    by changing cell composition).
+    The same task set is used across the entire curve within each split/model.
+    Raw rows, including unavailable tasks, remain in curves.csv and delta_curves.csv.
     """
+    if not seeds or len(set(seeds)) != len(seeds):
+        raise ValueError("summary seeds must be nonempty and unique")
+    keys = ["split", "model", "fraction", "seed", "species", "drug", "feature_mode"]
+    if curves.duplicated(keys).any():
+        raise ValueError("duplicate learning-curve observations")
     rows = []
-    ok = curves[curves.status.eq(STATUS_OK)]
-    for (split, model, fraction), grp in ok.groupby(["split", "model", "fraction"], sort=True):
+    for (split, model), model_rows in curves.groupby(["split", "model"], sort=True):
+        fractions = sorted(model_rows.fraction.unique())
+        ok = model_rows[model_rows.status.eq(STATUS_OK)]
+        if not np.isfinite(ok.auroc).all():
+            raise ValueError("non-finite AUROC in an OK learning-curve row")
         cell_sets = []
-        for seed in seeds:
-            g = grp[grp.seed.eq(seed)]
-            if g.empty:
-                continue
-            p_cells = set(map(tuple, g[g.feature_mode.eq("presence")][["species", "drug"]].to_numpy()))
-            e_cells = set(map(tuple, g[g.feature_mode.eq("allele_embedding")][["species", "drug"]].to_numpy()))
-            cell_sets.append(p_cells & e_cells)
+        for fraction in fractions:
+            for seed in seeds:
+                for feature in ("presence", "allele_embedding"):
+                    selected = ok[ok.fraction.eq(fraction) & ok.seed.eq(seed)
+                                  & ok.feature_mode.eq(feature)]
+                    cell_sets.append(set(map(tuple, selected[["species", "drug"]].to_numpy())))
         common = set.intersection(*cell_sets) if cell_sets else set()
         if not common:
             continue
-        per_seed_cc = []
-        for seed in seeds:
-            g = grp[grp.seed.eq(seed)]
-            p = g[g.feature_mode.eq("presence")].set_index(["species", "drug"])
-            e = g[g.feature_mode.eq("allele_embedding")].set_index(["species", "drug"])
-            cells = sorted(common)
-            p_vals = p.loc[cells, "auroc"]
-            e_vals = e.loc[cells, "auroc"]
-            per_seed_cc.append((float(p_vals.mean()), float(e_vals.mean()),
-                                float((e_vals - p_vals).mean())))
-        arr = np.asarray(per_seed_cc, dtype=float)
-        rows.append({
-            "split": split, "model": model, "fraction": fraction,
-            "n_cells": len(common),
-            "auroc_presence_mean": float(arr[:, 0].mean()),
-            "auroc_presence_std": float(arr[:, 0].std(ddof=1)) if len(arr) > 1 else math_nan(),
-            "auroc_embedding_mean": float(arr[:, 1].mean()),
-            "auroc_embedding_std": float(arr[:, 1].std(ddof=1)) if len(arr) > 1 else math_nan(),
-            "delta_mean": float(arr[:, 2].mean()),
-            "delta_std": float(arr[:, 2].std(ddof=1)) if len(arr) > 1 else math_nan(),
-        })
+        cells = sorted(common)
+        for fraction in fractions:
+            per_seed_cc = []
+            for seed in seeds:
+                group = ok[ok.fraction.eq(fraction) & ok.seed.eq(seed)]
+                presence = group[group.feature_mode.eq("presence")].set_index(["species", "drug"])
+                embedding = group[group.feature_mode.eq("allele_embedding")].set_index(["species", "drug"])
+                p_vals = presence.loc[cells, "auroc"]
+                e_vals = embedding.loc[cells, "auroc"]
+                per_seed_cc.append((float(p_vals.mean()), float(e_vals.mean()),
+                                    float((e_vals - p_vals).mean())))
+            arr = np.asarray(per_seed_cc, dtype=float)
+            rows.append({
+                "split": split, "model": model, "fraction": fraction,
+                "n_cells": len(common),
+                "auroc_presence_mean": float(arr[:, 0].mean()),
+                "auroc_presence_std": float(arr[:, 0].std(ddof=1)) if len(arr) > 1 else math_nan(),
+                "auroc_embedding_mean": float(arr[:, 1].mean()),
+                "auroc_embedding_std": float(arr[:, 1].std(ddof=1)) if len(arr) > 1 else math_nan(),
+                "delta_mean": float(arr[:, 2].mean()),
+                "delta_std": float(arr[:, 2].std(ddof=1)) if len(arr) > 1 else math_nan(),
+            })
     return pd.DataFrame(rows, columns=list(SUMMARY_COLUMNS)).sort_values(
         ["split", "model", "fraction"]).reset_index(drop=True)
 
@@ -402,8 +409,9 @@ def render_markdown(summary: pd.DataFrame, trends: list[dict], provenance: dict,
         "original order); per-cell paired bootstrap CIs at 100% live in "
         "`results/embed_baseline/paired_delta_vs_presence_*.csv`.",
         "- Cells whose subsample loses a class are UNAVAILABLE_SUBSAMPLE and "
-        "excluded from that (fraction, seed) macro; the complete-case cell set "
-        "keeps cell composition constant across fractions within each row.",
+        "retained in the raw tables. Within each split/model, the macro curve uses only "
+        "tasks evaluable for every requested fraction, seed and feature mode; "
+        "this fixed cohort is selected by availability and is not all registered tasks.",
     ]
     if figure_ok:
         lines += ["", "![learning curves](learning_curve.png)"]
@@ -513,6 +521,7 @@ def main(argv: list[str] | None = None) -> int:
         "embedding_fill": "zero vector for genomes absent from the cache (20_embed_baseline)",
         "test_policy": "frozen split test_idx, never subsampled",
         "bootstrap": "none; uncertainty = 3-seed mean±std of complete-case cell-macro values",
+        "summary_cohort": "fixed per split/model across every requested fraction, seed and both feature modes",
         "delta_definition": "auroc_embedding - auroc_presence, paired on identical subsample",
         "G2_binding_split": "genome_clonal (not evaluated here)",
     }
