@@ -327,14 +327,32 @@ G3b stays at the 6B-only 0.7578** (WT-LR reference 0.737176); the in-sample
 | frozen-600M+head | 0/5 | frozen backbone also non-positive |
 | LoRA-600M | 0/5 | 3/5 significantly worse |
 | fullFT-300M | 0/5 | all 5 significantly worse |
-| **fullFT-600M** | **0/5** | **all 5 significantly worse (Δ −0.016~−0.078) — the largest model degrades most consistently** |
+| **fullFT-600M** | **0/5** | **all 5 significantly worse in the original random-fold comparison (Δ −0.016~−0.078); no general scaling conclusion, and affected weights require repaired-input acceptance** |
 | multitask ordinal | 0/19 | 13/19 significantly worse (31/39 across all tiers, best-baseline口径) |
 | **Total** | **0/39** | paired bootstrap B=10,000; presence re-fit on each ft test population |
 
-TOST equivalence testing (bounds ΔAUROC=±0.01, conservative 95% CI decision):
-**0/39 cells achieve a credible gain ≥+0.01, 17 are significantly inferior, 1
-equivalent, 21 undetermined** (all undetermined point estimates ≤+0.002) —
-"0/39 flips" upgrades to a formal equivalence/inferiority statement.
+The historical 39-cell table classifies 95% intervals relative to the ±0.01 research
+margin: **0 achieve a credible gain ≥+0.01, 17 are classified inferior, 1 falls
+within the near-zero bounds, and 21 remain uncertain**. These are interval
+classifications for historical weights, not completed formal TOST. They do not
+rule out inadequate power, and near-zero point estimates do not establish equivalence.
+Formal TOST currently covers only the separate nine repaired tier1 cells; see
+[the documented scope and method](next_execution_plan_2026-11-15.md).
+
+**Repaired FT03 random (2026-11-17; separate from the historical table):** complete
+ESMC-300M full multitask checkpoints passed two-process deterministic reloads for
+all three seeds. There are 17 graded tasks × 3 presence baselines = 51 comparisons;
+the two CASE_ONLY heads do not enlarge that denominator. Using repeat_a predictions,
+genome_id interval classifications are 0 superior / 1 equivalent_to_zero / 8 inferior /
+42 uncertain; ANI99 gives 0/7/0/44. Neither is formal TOST. Zero superior classifications
+does not mean no positive interval: Ec/imipenem versus xgb has Δ=+0.06912,
+95% CI [0.00275,0.16983], but no advantage over the stronger logreg baseline was
+established; multiplicity remains uncorrected. Training wall time totals 11.0992 hours,
+not GPU energy. The main RQ5 table still uses run predictions. Among 21 Kp carriers
+with both labels, the repeat_a subset audit finds zero predicted and observed target
+events for each seed, which cannot establish detection ability. Family/time continue;
+other tiers, clonal and independent external validation are not certified by these results.
+See [FT03 random results and provenance limits](g4_ft03_random_results_2026-11-17.md).
 
 **Adjacent lines closed (2026-11-01/04):** all three side routes that tried to
 found a separate main line instead of presence are now closed; **only
