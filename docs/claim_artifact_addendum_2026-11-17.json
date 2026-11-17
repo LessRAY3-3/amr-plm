@@ -347,6 +347,27 @@
         "results/case_interpretation_scope_20261118/docs__report_draft_en.md.head_final.md": "660cede9c2a83f48a744c7d9ca485ea86c2de81d40b04231d458fd854896f12d"
       },
       "limitation": "Reporting-scope changes only; no new candidate selection, scoring, experimental protocol or validation."
+    },
+    {
+      "id": "FT03_accepted_prediction_descriptive_metrics",
+      "artifact": "results/ft03_descriptive_review_20261118/receipt.json",
+      "artifact_sha256": "163823dc8f167b8b96afb515f92a06ac2d65975e39525e92896bde1203685687",
+      "state": "ACCEPTED_PREDICTIONS_DESCRIBED_NO_NEW_INFERENCE",
+      "supporting_artifacts": {
+        "results/ft03_descriptive_review_20261118/descriptive_metrics.csv": "845184cc3f5f68ac1c24951c706dca6678c514a60000a58ed68e88c797145c05",
+        "results/ft03_descriptive_review_20261118/unevaluable_tasks.csv": "eaa69bf5cb7a5ed44d1277e9b8dd025cfa908e2cd64c8bdb01b84ee8bd0a331b",
+        "results/ft03_descriptive_review_20261118/fold_scope.csv": "f53227ff476254d217d1806e819bfcd9cf08e1d91c81cfea0d86f931ef9c297f",
+        "results/ft03_descriptive_review_20261118/audit_script.py": "23d10337a631b89b036bfc1c21086ca4cf1199890f2e5880525f8dbfb4391380",
+        "results/ft03_descriptive_review_20261118/source_addendum.json": "380347bbd871771d186920d0392a54834f3ea13fa322bbc5122004ba80a9d326",
+        "results/ft03_descriptive_review_20261118/direction_receipt.json": "18f9d7f59ccaab3e20b5dc447b9975a4a91bfc59268cec09b594601a7fef50d8",
+        "results/ft03_descriptive_review_20261118/ensemble_metric_directions.csv": "2ccd39a514568afd8b686210b83b826f1df3c8b2b6326c83046e5f607ead717a",
+        "results/ft03_descriptive_review_20261118/ensemble_metric_deltas.csv": "ce7b632d2f2e938fc1cf541bd0ec7c6305c7ba2aac199b67fba76dd3993055f4",
+        "results/ft03_descriptive_review_20261118/direction_audit.py": "9d41d540044d2f24864426f991df8933aae7be7ec74ff9072b8b458c70d0cfeb",
+        "results/ft03_descriptive_review_20261118/direction_replay_check.json": "de6d031e186376e25de74a089b86b6875d3b39fb0e5353b7c24a319cec257066",
+        "experiments/local_evidence_review.py": "e2e1c8bd11965b91ada9ae18261efcc43de3e7a111fc5e8581f7c1dbab746436",
+        "docs/ft03_descriptive_metrics_2026-11-18.md": "fe3d95f49b6512f7a5a8732e815915a53b0bb3f5096309af26ffd02bcf8196cd"
+      },
+      "limitation": "400 model/task/seed-or-ensemble descriptions on 25 comparable fold-tasks; 9 family tasks remain unevaluable. AP/Brier/ECE directions have no new CI, significance, threshold tuning or clinical calibration certification. Original predictions remain local."
     }
   ],
   "all_g4_complete": false,
