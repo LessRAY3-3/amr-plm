@@ -1,8 +1,7 @@
-"""Pure-logic tests for the ft03 multitask acceptance/reload script.
+"""Artifact checks and synthetic pooling tests for ft03 acceptance/reload.
 
-No torch, no GPU: the deterministic reload itself runs on the training host, so
-everything testable without weights (19-head gate, artifact cross-checks,
-checkpoint layout, provenance/meta pins, prediction comparison) is covered here.
+Artifact checks need no torch or GPU. Synthetic CPU pooling tests use torch when
+available; actual checkpoint reloads still run on the training host.
 """
 import argparse
 import json
@@ -20,6 +19,35 @@ import ft03_acceptance as mod  # noqa: E402
 G1 = REPO / "data/processed/audit_v3/g1_counts_with_clones.csv"
 TASKS, PASS_TASKS = mod.expected_tasks(G1)
 PASS_SET = set(PASS_TASKS)
+
+
+@pytest.mark.parametrize("counts", [[2, 1, 3], [1, 1, 1], [4], [1, 3]])
+def test_deterministic_pooling_matches_explicit_segment_means(counts):
+    torch = pytest.importorskip("torch")
+    from types import SimpleNamespace
+
+    n = sum(counts)
+    hidden = torch.arange(n * 3 * 2, dtype=torch.float32).reshape(n, 3, 2)
+    mask = torch.ones(n, 3, dtype=torch.long)
+    mask[::2, -1] = 0  # Padding must not contribute to allele means.
+    head = torch.nn.Linear(2, 1, bias=False)
+    with torch.no_grad():
+        head.weight.copy_(torch.tensor([[0.25, -0.5]]))
+    net = SimpleNamespace(
+        backbone=lambda **kwargs: SimpleNamespace(last_hidden_state=hidden),
+        heads=[torch.nn.Identity(), head],
+    )
+    ft03 = SimpleNamespace(_load_torch=lambda: (torch, None))
+    actual = mod.deterministic_forward(ft03, net)(torch.zeros_like(mask), mask, counts)
+    allele = (hidden * mask.unsqueeze(-1)).sum(1) / mask.sum(1).unsqueeze(-1)
+    expected_genomes = []
+    start = 0
+    for count in counts:
+        expected_genomes.append(allele[start:start + count].mean(0))
+        start += count
+    expected_genomes = torch.stack(expected_genomes)
+    expected = torch.cat([expected_genomes, head(expected_genomes)], dim=1)
+    torch.testing.assert_close(actual, expected)
 
 
 class LabelRow(NamedTuple):

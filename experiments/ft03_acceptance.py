@@ -813,7 +813,8 @@ def deterministic_forward(ft03, net):
             torch.arange(len(counts), device=allele.device),
             torch.as_tensor(list(counts), device=allele.device),
         )
-        weights[torch.arange(n, device=allele.device), idx] = 1.0
+        # Rows are genomes; columns are the flattened allele sequences.
+        weights[idx, torch.arange(n, device=allele.device)] = 1.0
         genome = weights @ allele
         genome = genome / torch.as_tensor(list(counts), dtype=genome.dtype,
                                           device=genome.device).unsqueeze(1)

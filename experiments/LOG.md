@@ -1,5 +1,22 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-17 · FT03 重载索引修复与现场接续
+
+- 4070 random 三 seed 训练 rc=0；旧验收360项原件检查通过后在汇总索引处CUDA越界，
+  原shell还将rc=4错记为最终rc=0。38份轻量原件已收回验SHA，大检查点仅登记SHA。
+- 修复 acceptance 的 genome/allele 矩阵下标；合成回归旧版3失败/1通过，修复后全通过。
+  完整非slow套件：轻环境1375 passed/21 skipped/7 deselected；完整环境
+  1393 passed/3 skipped/7 deselected；ruff通过。训练脚本、权重和旧预测不改。
+- 远端备份旧源码，补齐固定SHA的统计输入/依赖，新root
+  `g4_ft03_queue_20261117_poolfix_v2`复用已有训练。六次重载均成功，repeat最大差0，
+  run→repeat最大差0.0008328259单列；验收状态FT03_REPEAT_ACCEPTED_DRIFT_AUDITED。
+  当前进入stats_random；未宣告统计/family/time/全G4完成。mean±SD/Δ/CI=N/A（此条为工程验收）。
+- M3现有Boltz两份权重SHA与下载元数据相符，但不追溯证明历史run绑定；
+  ProteinGym尾部39原始CSV全部收回并验SHA，历史normalized/score和偏差成因仍未闭合。
+- 详见`docs/g4_ft03_pooling_repair_2026-11-17.md`。pending(base b8cb18f)，
+  m4air修复/核查，win4070重载，m3max提供已有来源原件。
+
+
 ## 2026-11-17 · 本地完整方案、证据绑定与LoRA点指标（不连接远端）
 
 - 范围：五RQ及U01–U14/L01–L10全24项，五档×四切分覆盖表20行；不是全部训练完成。
