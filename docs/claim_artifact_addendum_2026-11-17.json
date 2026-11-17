@@ -139,6 +139,30 @@
         "results/derived_curve_scope_audit_20261117/audit_script.py": "c9aa36c6fa0a4b5242fdd63f154d0e2f1454c2d7e8f22820273694230a9c3381"
       },
       "limitation": "Fixed-cohort aggregation of historical predictions only; no repaired-input fitting or new CI. Risk-coverage is post-hoc model-cell selection, not patient coverage or independent deployment validation."
+    },
+    {
+      "id": "FullFT_registered_material_review",
+      "artifact": "results/fullft_material_review_20261117/receipt.json",
+      "artifact_sha256": "6b2aefe44f6640857717c0f6aabe4e0f3d3339ade9b18bbec0e547278f5fd5a8",
+      "state": "REGISTERED_FULLFT_MATERIAL_RECONSTRUCTED_NO_MODEL_EXECUTION",
+      "supporting_artifacts": {
+        "results/fullft_material_review_20261117/material_records.json": "2a8d9b0faa532c8875b39ac7792f22a2181e78c2a4835a78516c0156b47a26e5",
+        "results/fullft_material_review_20261117/material_comparison.csv": "2014690fc653bd346b243b0c6376add61fb93338ce1891a00983b1bc42360538",
+        "results/fullft_material_review_20261117/ft02_source.py": "ded2362c74e4f686e44bc3244cb42d6386efa167f5b73f4209b8b3f6dd648697",
+        "results/fullft_material_review_20261117/audit_script.py": "b1bc8753672d8f1ed3dbef45728b739e5f43f2bd1b26aac1612eeeb338cda02d"
+      },
+      "limitation": "Current-code reconstruction of old/repaired inputs; not checkpoint acceptance or historical code identity. 45 shared slots per model, 33 two-class, 6 single-class, 6 no-data."
+    },
+    {
+      "id": "FullFT_historical_host_metadata_review",
+      "artifact": "results/fullft_metadata_review_20261117/receipt.json",
+      "artifact_sha256": "b286946a838c10f5f183f4e2c430da3f457a3932362310d2f23bffd08f04f02c",
+      "state": "HISTORICAL_HOST_SCOPED_METADATA_AUDIT_NOT_CHECKPOINT_ACCEPTANCE",
+      "supporting_artifacts": {
+        "results/fullft_metadata_review_20261117/meta_count_comparison.csv": "e7d14c0798cd54ace3d25c14a3ef1c689a75923e208fa5b67cd8c0e0bf37e8d0",
+        "results/fullft_metadata_review_20261117/audit_script.py": "659c054c5dad87533c852874ea6ceee2e0bc3194c06c15894098d175c4426d1e"
+      },
+      "limitation": "79 host-scoped captured metadata records, not unique fitted models. Counts match reconstruction; small captured weights alone do not certify a full backbone. No tensor reload."
     }
   ],
   "all_g4_complete": false,

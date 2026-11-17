@@ -1,5 +1,13 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-17 — FT02/tier4历史范围与材料预检，未启动新模型任务
+
+- G4/RQ3：核90份登记provenance，原五任务×random/family/time×三seed，每模型45槽；现行FT02函数构建历史/修复双lane。修复槽33测试双类/6单类/6无数据；39非空中train/valid各30槽材料改变，test全部相同。分组交集0；相同测试材料不等于旧权重可复用。
+- 来源：79份捕获meta逐SHA匹配，train/valid/test人数与历史lane均0处不符；4070 300M39份+600M6份、M3 600M34份，跨机复制不当独立任务。M3与4070同名ft02目录分别指向600M和300M，识别须带主机/model/fold/cell/seed。
+- 权重限制：捕获相关.pt仅3,697,171–5,320,787 bytes，不足以认证完整主干；未载入tensor，不排除其他目录另有主干。当前重建不证明历史源码/行序一致。新fullFT双进程验收入口及真实pilot仍待完成。
+- 验证/结果：无forward、无训练、无新AUROC/CI（N/A）；receipt绑定来源与执行脚本。生产代码未变，沿用刚完成的ruff与双环境非slow1414/1432通过记录，已知skip如前。
+- 工件：results/fullft_material_review_20261117、results/fullft_metadata_review_20261117；addendum现13主工件+46支撑绑定一致。commit：本提交；机器：m4air核查，M3/4070原FT03任务继续。
+
 ## 2026-11-17 — 学习曲线固定任务集合修复与派生图引用范围核查
 
 - U08/U12/U13：旧聚合只在fraction内取共同任务，跨fraction任务数family4/6/6/8/8、random20/21/22/22/22，不能将宏均值变化全归因于样本量。现跨全部比例×seed×双特征固定任务集合，仍保留所有原始不可用行。
