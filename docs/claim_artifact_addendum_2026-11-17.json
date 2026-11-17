@@ -238,6 +238,23 @@
         "results/workspace_submission_audit_20261118/manifest_history/receipt.json": "1bca6feb5cf17a5322ff776a8a6c535a3323a6711985291f68b4980e44378268"
       },
       "limitation": "84 string arrays in 42 NPZ pairs reproduce historical member bytes from current Unicode values; 5775 positions include repeated bundle entries. No old pickle loading, inference, runtime equivalence certification or manifest replacement."
+    },
+    {
+      "id": "G4_captured_task_seed_scope_register",
+      "artifact": "results/g4_run_scope_register_20261118/receipt.json",
+      "artifact_sha256": "1fe82d9d05554950457cf93ed6b34619cbfde4c51d7d5490f00820a814e351d5",
+      "state": "SCOPE_REGISTER_NOT_RUN_COMPLETION_OR_TRAINING_AUTHORIZATION",
+      "supporting_artifacts": {
+        "results/g4_run_scope_register_20261118/registered_scope_slots.csv": "7b856c8bb93500134de03f7b1ecf41dfdb28f086301a687949cf853c882a89f8",
+        "results/g4_run_scope_register_20261118/unregistered_tier_fold_scopes.csv": "f8e74889dd4e9ae54c8db4be8f2e285c8c7eec5d4ac94665ca10c20acb587e34",
+        "results/g4_run_scope_register_20261118/tier1_cost_records.csv": "0947c98e38a2a06b4c60c44f6ec700e2831f7bf0e8319c984b9f76684db26ce9",
+        "results/g4_run_scope_register_20261118/task_register.csv": "2432ab376aa53eeeb1065e870aa6d396fb10b06a084ee25e5ab57a31621cb51e",
+        "results/g4_run_scope_register_20261118/audit_script.py": "f9b11c2216aef1edeaef6b78d7d364b2637afd1fd7b3dda8731335a04737c8ea",
+        "results/g4_run_scope_register_20261118/input_source_snapshots.json": "e0c1476a96e151bc59567d828f87d053aad2b2af0929927691d1aa9d8062fe1e",
+        "results/g4_run_scope_register_20261118/source_snapshots/docs/next_execution_plan_2026-11-15.md": "1478e02e2d20c8c9f071aa9c2cdcb6ed77c881c069bca13264632116209c2615",
+        "results/g4_run_scope_register_20261118/source_snapshots/docs/claim_artifact_addendum_2026-11-17.json": "d10ec08f7cd72f7793dbcc0f2b99eac5c690058814545d136d497e9aa18bf980"
+      },
+      "limitation": "174 heterogeneous scope entries, not successful runs or a complete factorial design; four single-task clonal scopes remain unregistered. FT03 heads are not independent runs; active stages are timestamped observations. Existing cost-stage names and missing/failure records retained."
     }
   ],
   "all_g4_complete": false,
