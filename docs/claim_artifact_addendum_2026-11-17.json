@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-17",
+  "scope": "Evening addendum; preserves the existing 54-entry index and its historical source gaps.",
+  "entries": [
+    {
+      "id": "FT03_random_reload",
+      "artifact": "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/acceptance_random/summary.json",
+      "artifact_sha256": "67c5b20af39bda41d1ea5d4ce4b5aca286e00edcf8618a068d41ff5e7c94d67a",
+      "state": "FT03_REPEAT_ACCEPTED_DRIFT_AUDITED",
+      "supporting_artifacts": {
+        "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/acceptance_random/contract.json": "0bb0fc28c7d537b389d0c3ca1970c3591695d89952be74fe5c1aadf849fc5692",
+        "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/seals/accept_random.json": "13ec9211dac601b901c9fc81cc28ba4078ebca125304ff5273ed1665cca5657b"
+      },
+      "limitation": "Same-environment deterministic reload; run-to-repeat drift separately disclosed."
+    },
+    {
+      "id": "FT03_random_statistics",
+      "artifact": "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/receipt.json",
+      "artifact_sha256": "39df221ba89efacd3c893d618d82e5795b74cc679dba7d50f97ed8c30c77ebd7",
+      "state": "FT03_MULTITASK_THREESEED_EXPLORATORY_COMPLETE",
+      "supporting_artifacts": {
+        "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/ensemble.csv": "4119ed51ef6c42444708a9614b5063c3f330db618c6756cbe39dd5f6afdd81a7",
+        "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/per_seed.csv": "df06a6ab65d334d84b8fb20d80bd5351993a16ac710b607ad72cdc2e42275c84",
+        "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/rq5.json": "b9758f5c96cf5fdbe810102361fd2f0cc6498bc640b70ae4c2f06ca3fd8c6fbf",
+        "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/cost_summary.json": "12d890cc6621875c71b2dd784182d3befecb8a13afa1ca9248033986e39c6466",
+        "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/seals/stats_random.json": "94a8e52bd6b332035c2e8ec2d56c81093aa14c963d280a95f87d1922a4195b48"
+      },
+      "limitation": "17 tasks, 51 comparisons; exploratory intervals, not formal TOST. RQ5 joint table uses run predictions."
+    },
+    {
+      "id": "FT03_random_rq5_repeat_labelled_only",
+      "artifact": "results/ft03_rq5_repeat_subset_20261117/receipt.json",
+      "artifact_sha256": "19b1d5b7fb92914a7d5f292469ba26a9faf5de52302e1765a9ea64be526de35b",
+      "state": "LABELLED_SUBSETS_ONLY_RECONCILED",
+      "supporting_artifacts": {
+        "results/ft03_rq5_repeat_subset_20261117/panels.csv": "e9aa3bb8bb4d45bd4a167832b9a68652ae3878be64fcad8b1a51c7e5dfe4bc05",
+        "results/ft03_rq5_repeat_subset_20261117/audit_script.py": "153889457e6e6effb1ea599145653260a14a1fab15963a330c0b1c1a58035e08"
+      },
+      "limitation": "Only both-labelled subsets; not all unlabelled joint predictions."
+    },
+    {
+      "id": "ProteinGym_tail39_recovery",
+      "artifact": "results/proteingym_tail_recovery_20261117_v2/receipt.json",
+      "artifact_sha256": "11b088139df2c51ce0bfdc4979679ca5bfaba45384e75b4824758df0276ae8a5",
+      "state": "RECOVERED_TAIL_AGGREGATE_AUDIT",
+      "supporting_artifacts": {
+        "results/proteingym_tail_recovery_20261117_v2/aggregate_reproduction.csv": "c6c8229ae57adb39723174f3d1fa3ed3f400de5f5f46385d910eb2856df51aec",
+        "experiments/proteingym_tail_recovery_audit.py": "fdf5f5aabacc3660a6b9e0880cb5be504e6b9da6e3edda776fb34988cbd4e440"
+      },
+      "limitation": "78 local correlations reproduced; no attribution of the official/local gap."
+    },
+    {
+      "id": "Boltz_current_weight_inventory",
+      "artifact": "results/remote_harvest_20261117_evening/m3_current_source_inventory.json",
+      "artifact_sha256": "a8b5a7e658deb3bdc2f8d929aedddeb5a871db4cb14ef63936a6488109618a3f",
+      "state": "CURRENT_FILES_ONLY",
+      "supporting_artifacts": {},
+      "limitation": "Current file SHA agrees with current download metadata; historical run binding unproven."
+    }
+  ],
+  "all_g4_complete": false,
+  "family_time_complete": false
+}

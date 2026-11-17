@@ -1,5 +1,26 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-17 · FT03 random统计验收、RQ5来源核查与ProteinGym原件恢复
+
+- random FT03的76份封存工件已收回且全部SHA一致。17主任务×3基线=51比较，
+  presence共153拟合。genome_id区间分类0 superior/1 equivalent_to_zero/8 inferior/42 uncertain；
+  ANI99为0/7/0/44，均非正式TOST。训练三seed墙钟合计39957秒。
+- 不能把0 superior写成无正向区间：Ec/imipenem相对xgb Δ+0.06911994，
+  genome_id CI[0.00275229,0.16982639]，ANI99[0.00200152,0.10074256]；
+  FT逐seed0.98740914±0.00464578，仍无超过更强logreg的证据，未校正多重比较。
+- AUROC来源repeat_a；RQ5原主表仍是run联合预测，已明确分开。补查Ec19/Kp46双标签株，
+  三seed共195条联合判断run→repeat翻转0；共同carrier为Ec1/Kp21，预测和真实计数全0。
+  无标签全test/carrier预测不在补查范围，不据无阳性面板声称检出能力。
+- ProteinGym39尾部原始CSV、两机normalized、650M/600M/6B历史评分已回收验SHA。
+  normalized两机逐字节一致，保留样本标签/序列与raw不符均0；78/78原两模型Spearman
+  复现，最大误差1.6653e-16。原因仍未确定，不据39项raw/normalized行数不同归因。
+- 追加5条主证据和11条支撑摘要到独立addendum，保留原54项索引与历史源码差异。
+  实现与4项archive守卫测试见proteingym_tail_recovery_audit.py；两个环境定向各4 passed。
+- 当前family训练按既定队列继续，time未完成；本条不宣布全G4/项目完成。
+  详见`docs/g4_ft03_random_results_2026-11-17.md`及`docs/proteingym_tail_recovery_2026-11-17.md`。
+  pending(base c4cb892)，m4air核查/统计复现、win4070训练/统计、m3max提供原件。
+
+
 ## 2026-11-17 · FT03 重载索引修复与现场接续
 
 - 4070 random 三 seed 训练 rc=0；旧验收360项原件检查通过后在汇总索引处CUDA越界，
