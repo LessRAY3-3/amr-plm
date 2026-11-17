@@ -187,6 +187,10 @@ RULE6_ARTIFACT_LOADS = {
         "artifacts": ["results/bla_site_novelty_de_novo/census"],
         "regen": "experiments/bla_denovo_census.py",
     },
+    ("test_g4_tier1_formal_figure.py", "test_published_tables_still_hold_the_documented_tallies"): {
+        "artifacts": ["results/g4_tier1_formal_statistics_20261115"],
+        "regen": "experiments/g4_tier1_formal_statistics.py --out results/g4_tier1_formal_statistics_20261115",
+    },
 }
 
 # Touches a REPO-rooted gitignored path but cannot crash when the artifact is
