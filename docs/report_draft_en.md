@@ -1,4 +1,4 @@
-# Zero-Shot Early Warning of Novel β-Lactamase Resistance Variants: the Usable Form and the Boundary of Protein Language Models
+# Protein Language Models on Antimicrobial-Resistance Phenotype Benchmarks: Data Corrections, Generalization and Evidence Limits
 
 > **2026-11-18 conclusion alignment:** The abstract, discussion and conclusion distinguish historical batches from accepted scopes. For FT03 random/family, use the November 17 fold receipts and denominator erratum; historical status labels do not certify completion of all tiers.
 
@@ -17,9 +17,10 @@
 
 > **2026-11-08 interpretation correction:** A4.1 is an exploratory prototype developed using feedback from already inspected test sets; 7/10 is a post-development description, not independent confirmation. No significant regression does not establish non-inferiority. ANI99 grouped bootstrap accounts for dependence but does not remove train/test homology sharing. V=1 implies AUC=0.5 only for a deterministic embedding-only predictor on a two-class test set; the converse is false. “Irreducibility” is limited to the tested representations, model classes and label budgets. G3b compares known beneficial variants with an unlabelled scan background, not experimentally confirmed negatives or clinical outcomes. H3 `win4070_stat` was accepted on November 8 under a post-hoc statistical-granularity tolerance and liblinear_dual (see LOG); older m4/lbfgs replay numbers below remain historical and must not be mixed with that run. See the [execution protocol](audit_followup_2026-11-08.md).
 
-**AMR-pLM: an honest-benchmark study (working draft 2026-10-24; G4 acceptance caliber aligned 2026-10-31; second/third-wave and H-line closure 2026-11-04)**
-All numbers traceable to `experiments/LOG.md`, `experiments/g4_tiers_summary.md`,
-and sha256-manifested `results/`.
+**AMR-pLM: a working draft under continuing review; historical batches and current scopes are separate.**
+Numbers and status labels require the corresponding batch receipts, experiment log and corrections.
+The full evidence-chain review remains incomplete. Most results, source artifacts and weights
+remain local; a path or hash does not mean a file has been published on GitHub.
 
 ## Abstract
 
@@ -74,7 +75,7 @@ interpretability; ESM3-open generative design (license snapshotted).
 
 ## 4. Results
 
-### 4.1 Study A — rules are strong in-distribution; embeddings partially rescue family extrapolation
+### 4.1 Historical G2 comparisons: presence baselines, rules tools and frozen embeddings
 Presence logreg reaches AUROC 0.96–0.98 on 17 cells (ECE 0.039); frozen ESMC-600M
 embeddings flip 0/17 on the pre-registered splits → G2 failed; main line moved
 to Study B. The pre-registered rules-tool comparison (RGI + AMRFinderPlus;
@@ -223,18 +224,18 @@ Affected cells require exact-duplicate/date-corrected verification. Fixed-bundle
 replay agreement does not establish external effectiveness or clinical deployment
 validity; see **4.7** and the current correction reports.
 
-### 4.2 Study B zero-shot — real but protein-dependent
+### 4.2 Historical zero-shot benchmarks and task heterogeneity
 | Evidence | Number |
 |---|---|
 | TEM-1 assays (ΔSpearman, 6B−ESM2) | +0.020/+0.020/+0.056/+0.026, all CI_lo > 0 (G3a 8/8) |
 | KPC-2 full-scan AUROC (37 beneficial) | 6B **0.758** > 600M 0.734 > ProSST **0.709 [0.646, 0.770]** (tied) > ESM2 0.706 — erratum `prosst_untied_head_2026-11-02`: legacy ProSST 0.461 [0.369, 0.551] came from a randomly initialized LM head and is retired; ProSST moves from "weakest / near-random" to **mid-upper** |
-| Cross-protein subset (12 assays, incl. 6B) | AMR enzymes: 6B dominant; human: reversal (HRAS 0.500→0.364→0.276) — "bigger=universal" falsified |
-| Full-library scan (189 assays, 600M vs ESM2) | **Near-tie, slightly positive**: median Δ +0.006 (TOST equivalence not established, 90% CI [−0.001,+0.011] marginally crosses the bound), win rate 53–58%, range −0.49~+0.45; the human_viral group CI leans positive — the subset's "human reversal" is a heavy-tail artifact, not the library-wide pattern |
-| Pipeline external validation | 189/189 assays matched to the official ProteinGym v1.3 leaderboard: Spearman 0.88 (ESM2) / 0.81 (600M), median bias ≈0.0005, 65% of assays within \|Δρ\|≤0.01; small aggregate differences also occur in the official comparison, without establishing statistical equivalence (Δ correlation 0.84, sign agreement 90.5%); official library mean for ESMC is 0.405 — identical to our pipeline |
-| Verdict | capability = model prior × protein family; "bigger = universal" **falsified**; on VIM-2 (the only non-TEM β-lactamase) 6B merely ties ESM2 |
+| Cross-protein subset (12 assays, incl. 6B) | AMR enzymes: 6B dominant; human: reversal (HRAS 0.500→0.364→0.276) — this subset does not establish a general size–performance relationship |
+| Full-library scan (189 assays, 600M vs ESM2) | **Small descriptive median difference, slightly positive**: median Δ +0.006 (TOST equivalence not established, 90% CI [−0.001,+0.011] marginally crosses the bound), win rate 53–58%, range −0.49~+0.45; the human_viral group CI leans positive — the subset and full-library descriptions differ; this alone does not attribute the difference to distribution tails or establish a species interaction |
+| Comparison with official summaries (not independent validation) | 189/189 assays matched to the official ProteinGym v1.3 leaderboard: Spearman 0.88 (ESM2) / 0.81 (600M), median bias ≈0.0005, 65% of assays within \|Δρ\|≤0.01; small aggregate differences also occur in the official comparison, without establishing statistical equivalence (Δ correlation 0.84, sign agreement 90.5%); official library mean for ESMC is 0.405 — identical to our pipeline |
+| Interpretation | Results vary across the tested tasks; they do not establish a causal factorization of capability or an out-of-task scaling rule. For VIM-2 in the stated subset, 6B and ESM2 had similar observed scores; this does not establish equivalence. |
 
-**D-line cap (2026-11-02/04):** adding structural or mechanistic channels on top
-of the embedding family no longer buys anything — the best of 14 edge cells is
+**Historical D-line configuration comparison (2026-11-02/04):** the tested additional
+channels produce no newly rescued cells; the best of 14 edge cells is
 **4/14** (`indep_esmc-600m`, canonical same-denominator); `joint_esmc-6b` is
 **3/14**, **joint ProSST-tied is 3/14** (the same three cells as
 `indep_prosst2048`, **short of 4/14**), and `indep_prosst2048` is **3/14**. The
@@ -252,7 +253,7 @@ is **not evidence of a generalization gain**. **The multi-scorer dimension of
 G3b stays at the 6B-only 0.7578** (WT-LR reference 0.737176); the in-sample
 0.7628 must not be cited as a generalization result.
 
-### 4.3 Fine-tuning economics — five tiers, 0/39 flips (G4 final)
+### 4.3 Historical G4 comparisons and scoped repaired results
 | Tier | Flips | Note |
 |---|---|---|
 | frozen-600M+head | 0/5 | frozen backbone also non-positive |
@@ -377,7 +378,7 @@ not supersede the repaired-input results and their explicit certification scope.
   clinical allele panel" is retired along with the KPC-31 top-tier claim) —
   reported side by side, not reconciled.
 
-### 4.5 Clinical-facing workflow and design outlook
+### 4.5 Historical workflows and computational case demonstrations
 **Novel-allele triage demo** (`results/novel_allele_triage/`): 11 bla alleles
 outside the rule library / training set, ranked within-family; all RED alerts
 land on known resistance determinants (CTX-M-178/255, the same G239S in two
@@ -490,7 +491,7 @@ side by side. The embedding arm is ESMC-600M and the primary readout is
   ≈ 2012.6) — **the effect is released monotonically with distance from the test
   era**.
 
-#### 4.7.2 Control (novelty opens the space, allele lineage sets the location)
+#### 4.7.2 Descriptive lineage distributions and contributions
 
 - Lineage attribution is corrected for string genome identity; see the [erratum](genome_id_read_repair_results_2026-11-09.md). CTX-M-27/CTX-M-15 positive contribution shares are 0.458701/0.329694; the latter retains a negative all-row mean. SHV-1/TEM-1 shares are 0.488419/0.875568. Across all IRT-annotated TEM alleles, the mean among positive attribution rows is 0.490536 (176 rows), versus 0.305544 (3,566 rows) for TEM-1.
 - **Contribution shares and row means are distinct statistics.** A genome can contribute rows across drugs/halves, and conditioning on positive contribution changes the population. These are descriptive carrier distributions; they do not establish that allele function determines rescue or independently validate a mechanism.
@@ -541,7 +542,12 @@ The original figures and strong interpretations below are retained as historical
   positive side; TEM aztreonam 377 rows → 10 with 1; TEM pip-tazo 1980 rows →
   21). Few distinct inputs limit the design; they do not identify a unique mechanism for the gains.
 
-#### 4.7.4 Pre-registered confirmation (B4-2 blind test + TEM new axis)
+#### 4.7.4 Historical confirmation designs and current adoption limits
+
+Core migration does not renew the confirmatory status of the old new-axis/half analyses. The old half has been inspected; primary intervals for 36 later composite-estimator analyses were withheld under the recorded protocol, with conditional intervals retained only as sensitivity analyses. Frozen hashes and cross-machine agreement do not establish blinding, an adequate sampling design or acceptance under repaired inputs. See the [migration scope and limitations](next_execution_plan_2026-11-15.md).
+
+<details>
+<summary>Original B4-2/TEM new-axis execution record (historical; old significance not renewed)</summary>
 
 - **B4-2 blind confirmation: 1/4 PASS.** The family, era and SHV arms are
   **FAIL_OPPOSITE** (−0.0063 / −0.0057 / −0.0566, CI entirely negative); TEM
@@ -562,6 +568,8 @@ The original figures and strong interpretations below are retained as historical
   (both rf, max 0.5269, both ns→ns); logreg/xgb show **zero drift**, 0 flips, and
   all 8 arm-level primaries plus 15 verdicts are identical; the headline cell is
   byte-identical across the three models.
+
+</details>
 
 #### 4.7.5 Boundaries of the tested label budgets, models and channels
 
@@ -711,17 +719,17 @@ changes none of the verdicts above.
 ProSST-tied 3/14, short of indep 4/14); the **E line and LoRA-6B are closed /
 terminated** (the latter's 1/15 artifact is retained without inference).
 
-## Appendix: the rescue-law evidence chain (seven stages)
+## Appendix: historical conditional-gain evidence chain (seven stages)
 
 | Stage | Primary artifacts | Key numbers | Caliber and limits |
 |---|---|---|---|
 | ① Existence | `results/multi_family_holdout/`, `results/early_warning/` | the family fold flips 10 of 24 cells (pip-tazo 0.145→0.959, Δ +0.814 [0.636, 0.973]); cross-family 3/3 (5 cells, no cell-level overlap); early-warning fold Δ +0.259 [0.190, 0.328], reportable 0/3 | embedding arm ESMC-600M, logreg main read; two flip cells degenerate in the warning fold, ertapenem UNAVAILABLE |
 | ② Control | `results/rescue_lineage/`, `results/rescue_law_generalization/` | CTX-M-27 n_mut=2 / share 0.459, CTX-M-15 n_mut=60 but a negative mean; IRT positive-attribution row mean 0.490536 (genomes may repeat); H2 v1 five arms 1/5 replicated (aac(3)-IIe +0.134 [0.020, 0.242]) | shares differ from row means; descriptive carrier distributions do not establish functional causation |
 | ③ Historical double-condition observations (interpretation limited in §4.7.3) | `results/rescue_law_generalization_v2/` | `n_vec_cell == 1 ⇒ AUROC == 0.500` 69/69; credible flips above the gate 6/49 = 12.2% (Wilson 5.7–24.2%); cell-level ρ = 0.024 [−0.259, 0.299] (n = 49); arm-level ρ = 0.641 [0.251, 0.840] (p = 0.0023); non-bla, same axis, 17 arms ρ = 0.236 [0.000, 0.521] | Old correlation intervals are not current evidence; universal necessary conditions do not follow, and two unevaluable arms are not negative results |
-| ④ Pre-registered confirmation | `results/prereg_confirm/tem_newaxis_report.md`, `RECONCILE_H2H3.md` | B4-2 1/4 PASS (family / era-matched / SHV FAIL_OPPOSITE: −0.0063 / −0.0057 / −0.0566; TEM +0.1603); TEM new axis H1 β = −0.7964, H2 IRT +0.3367 / ESBL +0.2231, H3 +0.1603 (95.3% zeros); of the canonical 90 cells only 2 move, 0 flips | plan and code sha256 frozen first, zero deviation; cell-level non-independence (genome-level resampling) |
+| ④ Historical confirmation design (limits in §4.7.4) | `results/prereg_confirm/tem_newaxis_report.md`, `RECONCILE_H2H3.md` | B4-2 1/4 PASS (family / era-matched / SHV FAIL_OPPOSITE: −0.0063 / −0.0057 / −0.0566; TEM +0.1603); TEM new axis H1 β = −0.7964, H2 IRT +0.3367 / ESBL +0.2231, H3 +0.1603 (95.3% zeros); of the canonical 90 cells only 2 move, 0 flips | the original record reports frozen plan/code and zero deviation; cell-level non-independence (genome-level resampling); core migration does not renew old significance |
 | ⑤ Tested-scope limitation | `results/irreducibility/` | with a head start of k = 845 presence still reaches 0.348 / 0.452 / 0.100 (embed0 lines 0.529 / 0.753 / 0.631), no catching-up point observed within tested budgets; C4 protocol oracle 0.609 < 0.638; C4.3 `coarse_only` 0.631, `coarse_pooled` 0.634, `gene_sequences` 0.439 | full / fullscan point estimates cross the line in the stated leading subset, but those per-cell ΔCIs include 0 (compatible with small-sample ranking uncertainty, not proof of no gain); winning cells whose ΔCI excludes 0 must be disclosed |
 | ⑥ Harvesting | `results/rf_canonical_v20261102/RECONCILE_REPORT.md`, `results/router_deployment/` | A4.1 canonical **fail-closed 7/10** (CI-crosses-zero 10/10, without rf 5/6); 0 significant regressions on the 17 random development cells and the 39 time-fold model cells; median Δ +0.000; A4 comparison 6/10 (CI 9/10) | the two conventions differ by 3 DEFAULT_NO_OOF single-class regression cells; coverage gaps time 3 / family 6 / table 12; naive concat 3/16, A2 3/10, A3 7/10 |
-| ⑦ Deployment boundary | `results/router_deployment/deploy_report.md` | artifact vs canonical route AUROC over 15 items: max\|Δ\| = **0.00e+00**; novelty hit 100% (392/392); logreg 4 regressions / 2 improvements, median −0.2736 (flagship 0.868→0.217); xgb recall 0.124 / precision 0.948 | **Historical m4/lbfgs H3 replay** (new canonical accepted 2026-11-08 under a different tolerance/solver) (m4-local run, rf carries a 5.97e-3 cross-machine drift); time-type drift is not detectable; structural-gap cells get no trusted score |
+| ⑦ Historical replay scope | `results/router_deployment/deploy_report.md` | artifact vs canonical route AUROC over 15 items: max\|Δ\| = **0.00e+00**; novelty hit 100% (392/392); logreg 4 regressions / 2 improvements, median −0.2736 (flagship 0.868→0.217); xgb recall 0.124 / precision 0.948 | **Historical m4/lbfgs H3 replay** (new canonical accepted 2026-11-08 under a different tolerance/solver) (m4-local run, rf carries a 5.97e-3 cross-machine drift); this detector did not identify time-type drift in the recorded replay; structural-gap cells get no trusted score |
 
 **Reading discipline for this appendix.** Any number leaving this table must
 carry its source (canonical / m4-local), its convention (fail-closed or
@@ -734,14 +742,10 @@ split".**
 
 ## Data and code availability
 
-- Code: github.com/LessRAY3-3/amr-plm (MIT; to be made public upon acceptance).
-- Processed data, frozen splits (with contract checksums), license snapshots
-  and the experiment log are in the repository. Raw files are not committed;
-  their sha256 manifest (`data/raw/sha256sums.txt`) and the reproduction
-  pipeline (`docs/reproduce.md`) allow full regeneration from public sources
-  (BV-BRC, AMRFinderPlus, ProteinGym v1.3, BLDB).
-- All headline numbers are traceable to sha256-manifested CSVs under
-  `results/` and to machine-signed entries in `experiments/LOG.md`.
+- Code repository: [AMR-pLM](https://github.com/LessRAY3-3/amr-plm). Only reviewed, tracked files are included in Git.
+- Selected processed files, frozen splits, license snapshots and the experiment log are tracked. Most results, raw inputs, arrays and weights remain local; their paths and hashes are provenance references, not public download links.
+- A clean checkout does not reproduce all historical or current results. Versioned inputs, compatible dependencies and batch-specific receipts are still required. See the [reproduction scope](reproduce.md) and [submission review](workspace_submission_review_2026-11-18.md).
+- Full headline-to-artifact review and final release remain incomplete. Existing historical identities are retained rather than reassigned to newer files.
 
 ## Figures
 
