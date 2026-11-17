@@ -1,5 +1,12 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-18 — FT03已验收折的聚合图及分母说明
+
+- U12/U13：从既有random/family统计回执提取聚合计数并核SHA及provenance，发布独立日期图；两种重采样对应同一批51/24比较，另列17/8可比较任务与family9个不可比较任务。分类采用95%区间相对±0.01研究边界的位置，不改称正式TOST或等效通过。
+- 图内保留family两口径均正的2比较共用1个任务且少数类别只有1个测试样本的限制；time/clonal仍未整折验收，不画成零结果。新图不替换旧图；原始预测、权重、日志和历史manifest不提交。
+- 交付：可复绘的聚合JSON、仅展示用绘图脚本、PNG和说明；原回执与provenance SHA逐一匹配，渲染后目视检查标签及边界说明。本地回执results/ft03_evidence_overview_20261118/receipt.json；本轮无新科研指标或新CI，统计量沿用原回执。
+- 提交前需对本提交隔离源码运行ruff及双环境非slow套件，结果在后续记录；本项不新增训练或重算统计。commit：本提交；机器：m4air。
+
 ## 2026-11-18 — FT03 time seed42训练阶段结束，seed43已进入训练
 
 - 4070现有固定队列进入train_time_s43。只读核对time seed42：training END、events.jsonl和seed_runs.tsv三处一致，rc=0、子进程墙钟8780秒；19头元数据的model/mode/fold/seed与标签SHA匹配，四份固定训练/队列/验收/统计源码摘要均未变。

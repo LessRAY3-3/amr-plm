@@ -1,5 +1,9 @@
 # AMR-pLM: Protein Language Model Benchmarks and Evidence Limits
 
+> **2026-11-18 FT03 snapshot:** Random and family have scoped reload/statistics acceptance; time and genome_clonal remain pending. The [aggregate figure and denominator notes](docs/ft03_evidence_overview_2026-11-18.md) show 51 and 24 comparisons, respectively, with exploratory interval categories and the family minority-class limitation. These are not independent tasks or a complete G4 conclusion.
+
+![FT03 accepted-fold interval counts](figures/ft03_evidence_overview_20261118.png)
+
 ![CI](https://github.com/LessRAY3-3/amr-plm/actions/workflows/ci.yml/badge.svg)
 
 > **2026-11-09 lineage identity correction:** Numeric genome-ID parsing lost 1,350 eligible gene-inventory joins and changed allele attribution shares. The corrected catalog preserves string IDs and replaces stale hardcoded mechanism prose; frozen model scores are unchanged by this identity-only repair. See the [result and scope](docs/genome_id_read_repair_results_2026-11-09.md).

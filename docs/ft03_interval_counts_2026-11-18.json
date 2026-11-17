@@ -1,0 +1,70 @@
+{
+  "snapshot_date": "2026-11-18",
+  "scope": "Published aggregate counts only; no predictions, identifiers, new scoring or resampling.",
+  "model": "esmc-300m",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "baselines": [
+    "logreg",
+    "rf",
+    "xgb"
+  ],
+  "prediction_source": "repeat_a",
+  "primary_unit": "genome_id",
+  "sensitivity_unit": "ANI99",
+  "margin": 0.01,
+  "interval": "95% percentile",
+  "formal_tost": false,
+  "multiplicity_corrected": false,
+  "unaccepted_folds": [
+    "time",
+    "genome_clonal"
+  ],
+  "rows": [
+    {
+      "fold": "random",
+      "graded_tasks": 17,
+      "comparable_tasks": 17,
+      "unevaluable_tasks": 0,
+      "comparisons": 51,
+      "primary": {
+        "equivalent_to_zero": 1,
+        "inferior_to_zero": 8,
+        "uncertain": 42
+      },
+      "ani99": {
+        "equivalent_to_zero": 7,
+        "uncertain": 44
+      },
+      "receipt_path": "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/receipt.json",
+      "receipt_sha256": "39df221ba89efacd3c893d618d82e5795b74cc679dba7d50f97ed8c30c77ebd7",
+      "provenance_sha256": "36101c807afa4a48cec4e456acd4d5c78757dfc324eefdc4db26ad72c9dfacf5"
+    },
+    {
+      "fold": "family",
+      "graded_tasks": 17,
+      "comparable_tasks": 8,
+      "unevaluable_tasks": 9,
+      "comparisons": 24,
+      "primary": {
+        "inferior_to_zero": 4,
+        "superior_to_zero": 4,
+        "uncertain": 16
+      },
+      "ani99": {
+        "inferior_to_zero": 3,
+        "superior_to_zero": 2,
+        "uncertain": 19
+      },
+      "receipt_path": "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/receipt.json",
+      "receipt_sha256": "ab9dde94e5ffb465faa3164a9695a5af3f1d43ba73545309ea33163a17df3461",
+      "provenance_sha256": "830bd8528e7c5bdb0c71099b4448e537588cb8cb04c671ada6728a8922faad73"
+    }
+  ],
+  "family_caution": "Family: the two positives retained under both units share one task with one minority-class test sample.",
+  "family_caution_source": "docs/g4_ft03_family_results_2026-11-17.md",
+  "family_caution_source_sha256": "5a42dc822e90dc4d3d84180017aafcb24a9c6b107885f0b09de661f2d930e30f"
+}

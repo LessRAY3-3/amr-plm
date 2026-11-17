@@ -255,6 +255,24 @@
         "results/g4_run_scope_register_20261118/source_snapshots/docs/claim_artifact_addendum_2026-11-17.json": "d10ec08f7cd72f7793dbcc0f2b99eac5c690058814545d136d497e9aa18bf980"
       },
       "limitation": "174 heterogeneous scope entries, not successful runs or a complete factorial design; four single-task clonal scopes remain unregistered. FT03 heads are not independent runs; active stages are timestamped observations. Existing cost-stage names and missing/failure records retained."
+    },
+    {
+      "id": "FT03_accepted_fold_aggregate_figure",
+      "artifact": "results/ft03_evidence_overview_20261118/receipt.json",
+      "artifact_sha256": "77cb7cf5812c91b9e0cdb29cbedf096db8dcc7aca1fa9ce48e6e191940918c3e",
+      "state": "AGGREGATE_COUNTS_VERIFIED_FIGURE_REVIEWED",
+      "supporting_artifacts": {
+        "experiments/ft03_evidence_overview.py": "571350aa6d76c80eabe3aed3c3bc439b5d35a88bc5ec169e5e10ed3ec8115f1c",
+        "docs/ft03_interval_counts_2026-11-18.json": "b8182f373d5cf3f50e16c71e62c77afa0697ce6b31eecf5c955f783ece2888ab",
+        "figures/ft03_evidence_overview_20261118.png": "8574a88bc6f327a5c8b483c86fb35a3dfb655641b3d3a9bd5277a162afb95eca",
+        "docs/ft03_evidence_overview_2026-11-18.md": "3fcb4a08629c1b60122045d698ef26e32fadc13a27bcf2b18b45887ea81ab43f",
+        "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/receipt.json": "39df221ba89efacd3c893d618d82e5795b74cc679dba7d50f97ed8c30c77ebd7",
+        "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/provenance.json": "36101c807afa4a48cec4e456acd4d5c78757dfc324eefdc4db26ad72c9dfacf5",
+        "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/receipt.json": "ab9dde94e5ffb465faa3164a9695a5af3f1d43ba73545309ea33163a17df3461",
+        "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/provenance.json": "830bd8528e7c5bdb0c71099b4448e537588cb8cb04c671ada6728a8922faad73",
+        "docs/g4_ft03_family_results_2026-11-17.md": "5a42dc822e90dc4d3d84180017aafcb24a9c6b107885f0b09de661f2d930e30f"
+      },
+      "limitation": "No new fit, prediction, bootstrap or scientific acceptance. Dated aggregate presentation only."
     }
   ],
   "all_g4_complete": false,
