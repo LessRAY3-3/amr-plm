@@ -1,3 +1,18 @@
+# G4 历史五档汇总与当前采用边界
+
+2026-11-18说明：下方是历史权重及当时输入的汇总，原“终版”仅保留为历史标题。
+它不是纠错后的全G4结果，也不替代当前各档位的独立验收。
+旧表的任务/基线选择口径与修复后FT03逐基线51/24个比较不同，不得直接合并分母。
+旧family/time栏中的“TOST”按实际执行属于95%区间位置分类，不能当作正式等效检验。
+修复后tier1九格的正式统计是另一批证据；本页旧表不会因此获得重新认证。
+现行范围见[执行方案](../docs/next_execution_plan_2026-11-15.md)及
+[FT03汇总与限制](../docs/ft03_evidence_overview_2026-11-18.md)。
+
+原表、数字、注释及历史来源逐字保留：
+
+<details>
+<summary>历史G4汇总全文（不是当前验收结果）</summary>
+
 # G4 微调经济学五档总表（终版）
 
 口径：presence 基线在 ft 测试人群重拟合，grouped paired bootstrap B=10,000，ΔCI_lo>0 为严格翻盘；每格取 presence 三模型中最优行。
@@ -138,3 +153,5 @@ strict flip**（上节）保留。整体 = **random 全阴、family 两格正向
 署名：tier2/3/5 = win4070，tier1/4 = m3max（ceftazidime×3、ertapenem
 s43/s44 由 win4070 分担）。
 
+
+</details>

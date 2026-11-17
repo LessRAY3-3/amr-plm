@@ -321,6 +321,19 @@
         "results/proposal_scope_archive_20261118/proposal_after.md": "ccf5d4c7e3e65759df8deb59c128c19e833223270d581f7fac23b96d5fd5979e"
       },
       "limitation": "Added an adoption boundary and current-plan links; original proposal, title, numeric values and historical notes preserved byte-for-byte. No original protocol rewritten or task automatically authorized."
+    },
+    {
+      "id": "Historical_G4_entry_adoption_boundaries",
+      "artifact": "results/historical_g4_entry_scope_20261118/receipt.json",
+      "artifact_sha256": "dd694aac8de77a5e6accbd949a03501bc03e0575b1b7764f98052787057d4141",
+      "state": "HISTORICAL_G4_ENTRIES_SCOPED_ORIGINAL_BYTES_PRESERVED",
+      "supporting_artifacts": {
+        "results/historical_g4_entry_scope_20261118/experiments__g4_tiers_summary.md.head_before.md": "29cdef16302c54124fc877003a2d458fa2033f0de7531efb550e78d60e429da3",
+        "results/historical_g4_entry_scope_20261118/experiments__g4_tiers_summary.md.staged_after.md": "36fbf1bef64c5757d7ef96c58c79002fad4a9fa6a90db62f9ec9133eb2e1bd0d",
+        "results/historical_g4_entry_scope_20261118/docs__rerun_plan_2026-10-26.md.head_before.md": "e04ec5ef04f01c5438e77a859f4c93ed692fe767e1d3d5133fa36580bc75ae11",
+        "results/historical_g4_entry_scope_20261118/docs__rerun_plan_2026-10-26.md.staged_after.md": "c642422c40650e7a382dcd23b62c545079800ee1c5902ddad4e53b8bc7306631"
+      },
+      "limitation": "Adoption boundaries only; all original bodies retained. Worktree-only historical annotations remain unstaged. No training/statistics rerun or scientific re-certification."
     }
   ],
   "all_g4_complete": false,
