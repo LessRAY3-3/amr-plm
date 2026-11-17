@@ -227,6 +227,17 @@
         "figures/fig_rq5_tradeoff.png": "f6a81923a88884b5ee25502405b721271b2c42873518c0871621bcc079eaa471"
       },
       "limitation": "All nine original figure-list entries retained; byte/file inventory only. No generator execution or current scientific adoption. New tier1 annotation review is a separate scope."
+    },
+    {
+      "id": "Vocab_object_unicode_serialization_equivalence",
+      "artifact": "results/vocab_serialization_equivalence_20261118/receipt.json",
+      "artifact_sha256": "7fd1e83fe5d23acb6dc69c12a074b86705e83ee4ab915a5f59faaad5ee981784",
+      "state": "STRING_VALUES_AND_ORDER_VERIFIED_NOT_RUNTIME_BEHAVIOR",
+      "supporting_artifacts": {
+        "results/vocab_serialization_equivalence_20261118/audit_script.py": "e8211a0675670214ec11680c12cf92b617c5678b3b7a464c1e2b810a9663df74",
+        "results/workspace_submission_audit_20261118/manifest_history/receipt.json": "1bca6feb5cf17a5322ff776a8a6c535a3323a6711985291f68b4980e44378268"
+      },
+      "limitation": "84 string arrays in 42 NPZ pairs reproduce historical member bytes from current Unicode values; 5775 positions include repeated bundle entries. No old pickle loading, inference, runtime equivalence certification or manifest replacement."
     }
   ],
   "all_g4_complete": false,
