@@ -1,5 +1,12 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-18 — Tier1图注的四分类/非劣效判据与计数勘误
+
+- 图示审查：原uncertain图注错误排除单独非劣效拒绝的可能；原表ANI99确有1行uncertain且p_noninf=0.00920934，但该行有collapse标志，不采纳为可靠非劣效。标记为正态近似检验分类，误差线为95%percentile区间，二者不可互换；7个退化标志是比较行，不是7个独立单位。
+- 保留：9任务×3基线=27比较，双口径54行，分类/区间/预测未改；原回执11份发布文件SHA一致。只改render措辞/布局与新版默认输出路径，旧图90ceeba1…保留；新图ca367258…另存、已目视检查。已有绘图源码和19项测试逐文件审阅后纳入明确提交范围，未把其余未跟踪代码一起入库。
+- 验证：定向19 passed；本轮全量非slow轻环境1414 passed/21 skipped/7 deselected/9 warnings，开发环境1433 passed/2 skipped/7 deselected/10 warnings；ruff/diff通过。未跑专用ProSST环境，未重训或重抽bootstrap（新指标/CI N/A）。
+- 工件：results/tier1_figure_review_20261118；说明docs/tier1_figure_interpretation_review_2026-11-18.md。addendum现16主工件/61支撑绑定均核验。commit：本提交；机器：m4air；两机已有任务继续，未更改其源码。
+
 ## 2026-11-18 — 方法说明的检验类型、任务范围与逻辑边界对齐
 
 - U12/U13：方法表明确五个实际比较档位，LoRA-6B是另行终止的stretch；历史3-seed/±0.01区间分类不称正式TOST，修复后tier1九格与FT03探索统计分开，旧四切分收口不作现行认证。

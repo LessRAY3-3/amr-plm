@@ -45,6 +45,8 @@ are separate milestones. The bilingual reports now distinguish historical batche
 | Independent validation | Not established. Descriptive results and engineering replay do not establish external or clinical effectiveness. | [Report](docs/report_draft_en.md), [evidence limits](docs/external_completion_results_2026-11-09.md) |
 | Reporting and provenance | Joint-phenotype denominators corrected; learning-curve cohort composition and historical source versions audited. Remaining document and publication scopes stay open. | [RQ5 erratum](docs/g4_ft03_rq5_denominator_erratum_2026-11-17.md), [derived figures](docs/derived_curve_scope_audit_2026-11-17.md), [submission review](docs/workspace_submission_review_2026-11-18.md) |
 
+Tier1 visualization: [reviewed figure](figures/g4_tier1_formal_statistics_reviewed_20261118.png) and [interpretation limits](docs/tier1_figure_interpretation_review_2026-11-18.md). Its test categories and percentile confidence intervals use different methods; flagged comparisons do not establish reliable non-inferiority.
+
 These observations do not establish universal model superiority or inferiority, a unique biological
 mechanism, or a deployable clinical workflow. Finite negative probes do not prove absence of
 functional information, and no significant regression does not establish non-inferiority.

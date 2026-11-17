@@ -188,6 +188,26 @@
         "results/workspace_submission_audit_20261118/manifest_history/44_vocab_dtype_str_convert.py": "d87a3b7c82a1ab01d5c1717870d29d57ffe4899390744a7f4a3a33e464834f58"
       },
       "limitation": "42 historical backups and 42 current files match their respective manifest bytes and conversion record. No pickle loading, string-value equivalence certification, inference or re-signing."
+    },
+    {
+      "id": "TIER1_figure_interpretation_20261118",
+      "observed_date": "2026-11-18",
+      "artifact": "results/tier1_figure_review_20261118/receipt.json",
+      "artifact_sha256": "71d098091039ae28a0940dddc272c8c73b4b2fb2352b632fb0eb1ea73db91393",
+      "state": "FIGURE_ANNOTATION_REVIEW_NO_STATISTICAL_RECOMPUTATION",
+      "supporting_artifacts": {
+        "results/tier1_figure_review_20261118/audit_script.py": "2bed25180f6a9a319c9ec451d62913e47a5a8f261b6c8107867c0d53718a0f62",
+        "results/tier1_figure_review_20261118/before/experiments/g4_tier1_formal_figure.py": "7a8a8c2c360d8cbe81c5e11fbd5aebac101cf3d9aacb59cef7427a8d509d1d2d",
+        "results/tier1_figure_review_20261118/before/figures/g4_tier1_formal_statistics_20261115.png": "90ceeba19dad34b358b43e1532aa0e20bdb1dc1ebf0266a061f24e7526ec08da",
+        "results/tier1_figure_review_20261118/after/experiments/g4_tier1_formal_figure.py": "b6f62d3fdddce59c82c207e6d4ae9c7bb2a03aed328c1334fb787201258150ad",
+        "results/tier1_figure_review_20261118/after/tests/test_g4_tier1_formal_figure.py": "88841f573bdc6be0def71a047e59909c9a02b7aad77481a5e8fe9bfda52d638b",
+        "figures/g4_tier1_formal_statistics_reviewed_20261118.png": "ca367258269fa3ef724a6b17e2f05d148589821414d4f4e499b784fd427c25cf",
+        "results/g4_tier1_formal_statistics_20261115/receipt.json": "5714192e3c0dd5b9a69c3315951494e0e99a9cf610bcb11b0dd714f89c001193",
+        "results/g4_tier1_formal_statistics_20261115/tier1_master.csv": "0f2856ee00c2b4efbfe13137740bf0e1658cd46e9c665dce44b50156dce33ab0",
+        "results/g4_tier1_formal_statistics_20261115/formal_tost.csv": "6dfce13ab472214a1bec3b70f618a126fa3f58dee8df6a289eef68aebfe766a8",
+        "results/tier1_figure_review_20261118/verification.json": "97c4f33121bb26d2ac73e6f911c5425fbc7dc31f7f9b10c8c30059bbb864faf2"
+      },
+      "limitation": "27 comparisons shown under two resampling units, not 54 independent comparisons. Uncertain four-way categories do not encode the separate non-inferiority test; the observed exception is flagged for collapsed resampling and is not adopted as reliable evidence. Input tables unchanged."
     }
   ],
   "all_g4_complete": false,
