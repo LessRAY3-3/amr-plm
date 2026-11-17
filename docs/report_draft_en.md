@@ -48,27 +48,45 @@ pressure; Ambler D179Y ≡ sequential D178Y (offset empirically anchored).
 
 ## 2. Data
 
+The counts below retain the historical asset inventory; they are not a common denominator
+for corrected tasks. Current comparisons require their batch-specific receipts.
+
 BV-BRC: 22,866 genomes / 388,106 AST rows after three-level source auditing
 (17 G1 PASS + 5 CASE_ONLY cells). AMRFinderPlus: 102,625 variant rows; MLST
-clone coverage 98.3%. Study-B gold standards (independent of whole-genome
-phenotypes): KPC-2 directed evolution (5,567 single mutants, 37 beneficial),
+clone coverage 98.3%. Study-B assay evidence and reference resources, with distinct evidence levels:
+KPC-2 directed evolution (5,567 single mutants, 37 beneficial),
 four TEM-1 DMS assays, eight ProteinGym extension assays (VIM-2, AAC, APH,
 DHFR, MTH3, TPMT, CYP2C9, HRAS), BLDB 879 enzymes, a 354/355-allele bla
-sequence library. Structures: ESMFold2 monomers for 235 KPC variants
+sequence library. Assay measurements, database annotations and sequence resources are
+not interchangeable independent functional gold standards; predicted structures do not
+provide experimental functional labels. Known-positive versus unlabelled-background
+comparisons are not positive-versus-experimentally-confirmed-negative comparisons.
+This edit corrects evidence classification without revalidating all sources, historical
+counts or assay labels.
+
+Structures: ESMFold2 monomers for 235 KPC variants
 (median plDDT 0.969); Boltz-2 complexes 18/18. Red line: 50 D179Y/Ω-loop
 alleles excluded from supervised training by allele-subset stripping.
 
-## 3. Methods (three lines)
+## 3. Methods and supervision levels
 
 **Study A (genome × drug):** presence features (DictVectorizer) + logreg/rf/xgb;
 frozen ESMC-600M allele embeddings + identical-protocol heads; 3-seed mean ± std
 with grouped paired bootstrap (B=10,000).
 
-**Study B (variant function level):** zero-shot scorer panel (ESM2-650M,
-ESMC-600M, ESMC-6B masked-marginal ΔLLR; ProSST-2048 structural-token ΔLLR);
-five-tier fine-tuning economics (frozen-600M+head, LoRA-600M, fullFT-300M,
-fullFT-600M, multitask ordinal heads) all with allelic exclusion; SAE
-interpretability; ESM3-open generative design (license snapshotted).
+**Study B (variant-level evaluation):** historical zero-shot scorer panel (ESM2-650M,
+ESMC-600M, ESMC-6B masked-marginal ΔLLR; ProSST-2048 structural-token ΔLLR).
+Labels, backgrounds and independence must be specified for each evaluation.
+
+**G4 adaptation comparisons (strain-susceptibility supervision):** frozen-600M+head,
+LoRA-600M, fullFT-300M, fullFT-600M and multitask ordinal heads, retaining each
+batch's allele-exclusion contract. Protein-sequence inputs do not turn the supervised
+labels into independent variant-functional ground truth. Section 4.3 records current
+acceptance scopes; completion of one tier does not certify the others.
+
+**Historical interpretation and case work:** SAE analyses are probes. ESM3-open
+generative cases and their licensing record remain in the historical archive in 4.5;
+they are not new design recommendations or validated functional results.
 
 **Structure line:** Boltz-2 complexes (caz_avi / mero ligand settings; relative
 Δ + ipTM only, OOD declaration); ESMFold2 + ProSST panel scoring.

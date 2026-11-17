@@ -45,25 +45,36 @@ AMR-ML 文献的系统性问题：随机切分虚高、基因组级泄漏（实�
 
 ## 2. 数据资产
 
+以下数量保留历史资产登记，不是本轮纠错后各任务的统一样本分母；现行比较须读取对应批次回执。
+
 - BV-BRC：22,866 株 / 388,106 行 AST；三级来源分类 → G1 终版 17 PASS +
   5 CASE_ONLY 药格；时间边界已签署。
 - AMRFinderPlus：102,625 行变异长表；MLST 克隆覆盖 98.3%。
-- 研究 B 金标准（独立于整株药敏）：KPC-2 定向进化 5,567 单突变（37
+- 研究 B 的实验测量与参考资源（按各自证据层级使用）：KPC-2 定向进化 5,567 单突变（37
   beneficial）、TEM-1 四组 DMS、ProteinGym 扩面 8 集（VIM-2/AAC/APH/
   DHFR/MTH3/TPMT/CYP2C9/HRAS）、BLDB 879 酶、bla 等位 354/355 序列库。
 - 结构：ESMFold2 单体 235 个 KPC 变异（plDDT 0.969）；Boltz-2 复合物 18/18。
 - 红线：D179Y/Ω-loop 50 等位全程等位子集剔除出监督训练。
 
-## 3. 方法三线
+实验测量、数据库注释与序列资源不能统称独立功能金标准；结构预测也不提供实验功能标签。
+已知阳性与未标注扫描背景的比较不等于阳性与实验证实阴性的比较。
+本次只纠正证据分类，没有重验全部来源、历史数量或实验标签。
+
+## 3. 方法与监督层级
 
 **研究 A（菌株级）**：presence 特征（DictVectorizer）+ logreg/rf/xgb；冻结
 ESMC-600M 等位嵌入 + 同协议头。3-seed mean±std + grouped paired
 bootstrap B=10,000。
 
-**研究 B（变异功能级）**：零样本四打分器面板（ESM2-650M / ESMC-600M / 6B /
-ProSST-2048，masked-marginal ΔLLR + 结构 token ΔLLR）；微调经济学五档
-（frozen-600M+head / LoRA-600M / fullFT-300M / fullFT-600M / 多任务序数头），
-allelic exclusion ON；SAE 可解释性；ESM3-open 生成设计（许可快照入档）。
+**研究 B（变异层面评估）**：历史零样本四打分器面板（ESM2-650M / ESMC-600M / 6B /
+ProSST-2048，masked-marginal ΔLLR + 结构 token ΔLLR）。每个评估的标签、背景与独立性须分别说明。
+
+**G4 适配比较（菌株药敏监督）**：五档为frozen-600M+head / LoRA-600M / fullFT-300M /
+fullFT-600M / 多任务序数头；保留各批次的等位排除契约。蛋白序列作为输入不使监督标签
+变成独立变异功能真值；当前验收范围见4.3，各档不能共享完成状态。
+
+**历史解释与案例工作**：SAE属于探针分析；ESM3-open生成案例及许可记录保留在4.5历史归档，
+不作为本轮新增设计建议或已验证功能结果。
 
 **结构线**：Boltz-2 复合物（caz_avi / mero 两配体，相对 Δ + ipTM，OOD
 声明）；ESMFold2 + ProSST 面板。

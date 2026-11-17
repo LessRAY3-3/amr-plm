@@ -383,6 +383,19 @@
         "results/published_link_refresh_20261118/audit_script.py": "af8307022492ad5911c093e6c277ec21a9a1033eb00256aa44776f65bb2b46c0"
       },
       "limitation": "Original sections preserved; no new numeric or causal certification. The companion pre-edit link inventory covers simple relative inline links in 13 committed documents, not external URLs, fragments or scientific content."
+    },
+    {
+      "id": "Report_evidence_level_and_supervision_alignment",
+      "artifact": "results/report_evidence_level_alignment_20261118/receipt.json",
+      "artifact_sha256": "09d366aa520b58e9f8c2fa4d3eaa1cf502470a99517ae8ac9b7569cf08bce03e",
+      "state": "EVIDENCE_LEVEL_AND_SUPERVISION_CLASSIFICATION_ALIGNED",
+      "supporting_artifacts": {
+        "results/report_evidence_level_alignment_20261118/docs__report_draft.md.head_before.md": "64ef8ffb4f1ba5a547c7cf52d727a7e493cd8ab8541ee493166b5c64c5e7e533",
+        "results/report_evidence_level_alignment_20261118/docs__report_draft.md.head_after.md": "1abcdf2973efa5183a8ee7dab1cced5944318df0d1ced4b9043594c4c1240f1c",
+        "results/report_evidence_level_alignment_20261118/docs__report_draft_en.md.head_before.md": "b39cb8359cc6eaaa3db03a5f6c101fec7b53a553c0f663ad6c92d03042515401",
+        "results/report_evidence_level_alignment_20261118/docs__report_draft_en.md.head_after.md": "be8fe6346a8bee43849e2b3d8e7c39d0d25b0e16d923030fc5807074c560c85f"
+      },
+      "limitation": "Corrected evidence taxonomy and supervision level only; original counts, assay truth and independence remain individually unvalidated by this edit."
     }
   ],
   "all_g4_complete": false,
