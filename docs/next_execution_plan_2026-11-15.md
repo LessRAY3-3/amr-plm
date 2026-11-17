@@ -4,8 +4,10 @@
 
 当前用户安排：**M3 与 4070 已连接，继续收回结果、核验并接续已授权工作；GitHub 仅提交逐项审查的代码和文档。**
 此前“只做 M4、不连远端”属于连接前阶段，已被用户后续指令替代。
-11 月 17 日接续：ft03 random 三 seed 双进程重载与统计已完成，family 正在运行；
+11 月 17 日接续：ft03 random 三 seed 双进程重载与统计已完成；family 三 seed 训练完成，
+单类/空标签头验收问题已修复，正在准备新root重验，time尚未开始；
 M3 的 ProteinGym 尾部原件已恢复并复核，clonal 旧权重不能复用为修复输入下的新结果。
+M3独立clonal输入与源码已部署，真实输入dry-run通过；训练与科学验收仍待实际完成。
 具体收据和限制见 [random 结果](g4_ft03_random_results_2026-11-17.md)、
 [来源恢复](proteingym_tail_recovery_2026-11-17.md)、
 [clonal 核查](g4_clonal_input_review_2026-11-17.md)。

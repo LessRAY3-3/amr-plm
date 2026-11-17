@@ -117,11 +117,12 @@ def test_main_preserves_child_exit_code(tmp_path, monkeypatch):
     assert mod.read("queue/queue_state.json")["status"] == "FAILED_RETAINED"
 
 
-@pytest.mark.parametrize("folds", [mod.FOLDS, ("family", "time")])
-def test_queue_requested_runs_then_resume_and_reject_tamper(tmp_path, monkeypatch, folds):
+@pytest.mark.parametrize("folds,device", [(mod.FOLDS, "cuda"), (("family", "time"), "cuda"),
+                                          (("genome_clonal",), "mps")])
+def test_queue_requested_runs_then_resume_and_reject_tamper(tmp_path, monkeypatch, folds, device):
     import ft03_acceptance as acceptance
     monkeypatch.chdir(tmp_path)
-    queue = mod.Queue("queue", sys.executable, "legacy")
+    queue = mod.Queue("queue", sys.executable, "legacy", device)
     for name in (
         "repair_inputs/labels_genome_drug.csv",
         "data/processed/amrfinder_variants.csv", "data/processed/allele_seqs.fa",
@@ -143,6 +144,8 @@ def test_queue_requested_runs_then_resume_and_reject_tamper(tmp_path, monkeypatc
     calls = []
     def fake_run(name, argv, gpu=False):
         calls.append(name)
+        if gpu:
+            assert argv[argv.index("--device") + 1] == device
         out = Path(argv[argv.index("--out-dir" if name.startswith("train") else "--out") + 1])
         out.mkdir(parents=True)
         if name.startswith("train"):
@@ -183,6 +186,7 @@ def test_queue_requested_runs_then_resume_and_reject_tamper(tmp_path, monkeypatc
     assert mod.read(queue.root / "queue_complete.json")["all_g4_complete"] is False
     assert mod.read(queue.root / "queue_complete.json")["folds"] == list(folds)
     assert mod.read(queue.root / "queue_scope.json")["folds"] == list(folds)
+    assert mod.read(queue.root / "queue_scope.json")["device"] == device
     cost_before = (queue.root / "seed_runs.tsv").read_text()
     queue.execute(folds)
     assert len(calls) == 5 * len(folds)  # no training, acceptance, or statistics rerun
@@ -190,12 +194,12 @@ def test_queue_requested_runs_then_resume_and_reject_tamper(tmp_path, monkeypatc
     for fold in folds:
         lines = (queue.root / f"cost_{fold}.tsv").read_text().splitlines()
         assert len(lines) == 3 and all(line.startswith(fold + "\t") for line in lines)
-    (queue.root / "statistics_time_repeat_a/receipt.json").write_text("{}")
+    (queue.root / f"statistics_{folds[-1]}_repeat_a/receipt.json").write_text("{}")
     with pytest.raises(RuntimeError, match="changed"):
         queue.execute(folds)
 
 
-@pytest.mark.parametrize("folds", [(), ("family", "family"), ("clonal",)])
+@pytest.mark.parametrize("folds", [(), ("family", "family"), ("unregistered",)])
 def test_invalid_scope_stops_before_scientific_work(tmp_path, folds):
     queue = mod.Queue(tmp_path / "queue", sys.executable, tmp_path / "legacy")
     with pytest.raises(ValueError, match="nonempty unique subset"):
@@ -213,3 +217,38 @@ def test_existing_scope_cannot_be_narrowed(tmp_path, legacy):
                         {"folds": list(mod.FOLDS), "seeds": list(mod.SEEDS)})
     with pytest.raises(RuntimeError, match="scope"):
         queue.execute(("family", "time"))
+
+
+def test_mps_guard_rejects_other_python_jobs_before_child(tmp_path, monkeypatch):
+    queue = mod.Queue(tmp_path / 'queue', sys.executable, tmp_path / 'old', 'mps')
+    monkeypatch.setattr(mod.os, 'getpid', lambda: 100)
+    monkeypatch.setattr(mod.os, 'getppid', lambda: 99)
+    calls = []
+    def snapshot(argv, **kwargs):
+        calls.append(argv)
+        return subprocess.CompletedProcess(argv, 0, stdout='100 /env/python\n101 /env/python3.12\n')
+    monkeypatch.setattr(mod.subprocess, 'run', snapshot)
+    with pytest.raises(RuntimeError, match='Other Python jobs'):
+        queue.run('blocked', ['must-not-start'], gpu=True)
+    assert calls == [['ps', '-axo', 'pid=,comm=']]
+    assert not (queue.root / 'events.jsonl').exists()
+
+
+def test_mps_guard_allows_own_launcher_and_desktop_processes(monkeypatch):
+    monkeypatch.setattr(mod.os, 'getpid', lambda: 100)
+    monkeypatch.setattr(mod.os, 'getppid', lambda: 99)
+    def snapshot(argv, **kwargs):
+        return subprocess.CompletedProcess(argv, 0, stdout='99 /env/python\n100 /env/python\n102 /System/WindowServer\n')
+    monkeypatch.setattr(mod.subprocess, 'run', snapshot)
+    mod.mps_free()
+
+
+@pytest.mark.parametrize('legacy_scope', [False, True])
+def test_device_switch_cannot_reuse_a_queue_root(tmp_path, legacy_scope):
+    queue = mod.Queue(tmp_path / 'queue', sys.executable, tmp_path / 'old', 'mps')
+    scope = {'folds': list(mod.FOLDS), 'seeds': list(mod.SEEDS)}
+    if not legacy_scope:
+        scope['device'] = 'cuda'
+    mod.atomic_json(queue.root / 'queue_scope.json', scope)
+    with pytest.raises(RuntimeError, match='scope/device'):
+        queue.execute()

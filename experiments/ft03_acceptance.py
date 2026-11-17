@@ -1268,6 +1268,34 @@ def run_driver(args) -> int:
 # ---------------------------------------------------------------------------
 
 
+def repeat_prediction_rows(fold, seed, tasks, samples, y, probabilities, mask, carriers):
+    """Export observed rows; empty/single-class heads have no estimable AUROC."""
+    n, width = len(samples), len(tasks)
+    for matrix in (y, probabilities, mask):
+        if len(matrix) != n or any(len(row) != width for row in matrix):
+            raise ValueError("reload matrices differ from the sample/task dimensions")
+    rows, per_task_auroc = [], {}
+    for j, cell in enumerate(tasks):
+        labels, scores = [], []
+        for i, sample in enumerate(samples):
+            if mask[i][j] not in (0, 1):
+                raise ValueError("reload observation mask must be binary")
+            if not mask[i][j]:
+                continue
+            label, prob = y[i][j], float(probabilities[i][j])
+            if label not in (0, 1) or not math.isfinite(prob) or not 0 <= prob <= 1:
+                raise ValueError("invalid observed reload label/probability")
+            labels.append(int(label))
+            scores.append(prob)
+            rows.append({"outer_fold": fold, "seed": seed, "species": cell[0],
+                         "drug": cell[1], "genome_id": sample["genome_id"],
+                         "group_id": sample["group_id"],
+                         "carries_excluded_allele": str(sample["genome_id"]) in carriers,
+                         "y_true": int(label), "y_prob": prob})
+        per_task_auroc[cell_label(cell)] = auc(labels, scores) if len(set(labels)) == 2 else None
+    return rows, per_task_auroc
+
+
 def run_repeat(args) -> int:
     import importlib
     seed = int(args.seed)
@@ -1355,22 +1383,8 @@ def run_repeat(args) -> int:
     carriers = {row["genome_id"] for row in built["rows"] if row["carries_excluded_allele"]}
     fields = ["outer_fold", "seed", "species", "drug", "genome_id", "group_id",
               "carries_excluded_allele", "y_true", "y_prob"]
-    rows = []
-    per_task_auroc = {}
-    for j, (species, drug) in enumerate(resolved):
-        observed = m[:, j] > 0
-        per_task_auroc[cell_label((species, drug))] = auc(
-            [int(v) for v in y[observed, j]], [float(v) for v in p[observed, j]])
-        for i in range(len(built["samples"])):
-            if not observed[i]:
-                continue
-            sample = built["samples"][i]
-            rows.append({"outer_fold": args.fold, "seed": seed, "species": species,
-                         "drug": drug, "genome_id": sample["genome_id"],
-                         "group_id": sample["group_id"],
-                         "carries_excluded_allele":
-                             str(sample["genome_id"]) in carriers,
-                         "y_true": int(y[i, j]), "y_prob": float(p[i, j])})
+    rows, per_task_auroc = repeat_prediction_rows(
+        args.fold, seed, resolved, built["samples"], y, p, m, carriers)
     predictions = target / "predictions.csv"
     with predictions.open("x", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
@@ -1382,7 +1396,7 @@ def run_repeat(args) -> int:
                       if k.startswith("heads.")}
     environment = {
         "torch": torch.__version__, "cuda": torch.version.cuda,
-        "device": torch.cuda.get_device_name(device) if device.type == "cuda" else "cpu",
+        "device": torch.cuda.get_device_name(device) if device.type == "cuda" else device.type,
         "python": platform.python_version(),
         "numpy": importlib.import_module("numpy").__version__,
         "pandas": importlib.import_module("pandas").__version__,

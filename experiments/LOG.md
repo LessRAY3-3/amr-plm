@@ -1,5 +1,14 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-17 — FT03 空标签重载修复与独立MPS队列准备
+
+- 问题/RQ：G4 family训练完成后，前置审计330项通过，重载导出因空标签AUROC失败；失败root及三seed原权重保留。
+- 方法：空/单类任务AUROC写null且保留合法预测；维度/掩码/概率守卫。新增显式MPS设备与clonal队列范围冻结，默认CUDA三折不变。
+- 验证：ruff通过；非slow轻环境1409 passed/21 skipped/7 deselected，完整环境1427 passed/3 skipped/7 deselected；ProSST专用环境本轮未跑。
+- M3：23文件SHA核对，真实输入dry-run通过；首轮水位配置失败留证，第二轮高/低水位0.5/0.4。两机当前300M缓存9文件一致。尚无新clonal训练结果。
+- 科学headline：N/A；不把软件修复、dry-run或缓存一致性写成科学验收。详见单类验收与clonal输入核查文档。
+- commit：本提交；机器：m4air编排/测试，win4070失败证据，m3max预检。
+
 ## 2026-11-17 · FT03 clonal验收注册与整克隆组统计支持
 
 - 发现原验收CLI不支持clonal，统计入口硬性要求genome_id；仅改fold会失败。现注册已核实的

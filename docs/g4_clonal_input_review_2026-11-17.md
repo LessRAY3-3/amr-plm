@@ -76,3 +76,22 @@ seed42历史lane人数与其原meta一致，但这只是人数对照成功，**�
 仍待完成。当前FT03队列默认范围保持random/family/time，不自动添加clonal。
 
 此处是在修复后clonal训练前明确的执行口径，不恢复原方案10-seed等预注册身份。
+
+## M3 独立队列准备完成
+
+已在新目录 `ft03_clonal_20261117` 部署23个明确列出的输入/源码文件
+（71,663,877 bytes），逐文件SHA一致；未复用历史clonal权重。完整清单与记录在
+`results/m3_clonal_setup_20261117_v2/`。训练源码SHA保持
+`674f61df33db3e645731c5cc6c3108f71dacbd23863b70f58de2cb3cc1aab98c`；
+每个依赖按payload清单绑定，不能将整个运行树笼统称为干净Git检出。
+
+真实输入dry-run核对19任务、seed42 train/valid/test为6061/1110/2145，
+模型在MPS加载并完成首批张量构建，停在首次forward之前。首轮因为高水位0.5低于
+默认下水位1.4而拒绝初始化；日志保留。显式设置高水位0.5、下水位0.4后dry-run通过，
+未写训练输出。保持 `HF_HUB_OFFLINE=1`、`PYTORCH_ENABLE_MPS_FALLBACK=0`；
+两台机器当前ESMC-300M缓存9个文件逐项一致，不据此推定过去运行的缓存身份。
+
+新队列显式只跑genome_clonal，设备MPS、seed42/43/44；默认三折范围不变。
+其训练/双进程重载/整克隆组主bootstrap与ANI99敏感性均有独立输出与失败保留。
+此处记录部署与dry-run完成，尚不代表训练或重载通过。不同设备须在方法和成本比较中
+注明；clonal重训仍属于现有数据的内部验证，不构成独立外部队列验证。

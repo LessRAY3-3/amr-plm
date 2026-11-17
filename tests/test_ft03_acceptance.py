@@ -571,3 +571,33 @@ def test_write_json_is_deterministic(tmp_path):
     mod.write_json(target, {"b": 1, "a": [1, 2]})
     assert target.read_text() == first
     assert json.loads(first) == {"b": 1, "a": [1, 2]}
+
+
+def test_reload_export_keeps_single_class_rows_and_empty_head_metadata():
+    tasks = [('species', 'two_classes'), ('species', 'single_class'), ('species', 'empty')]
+    samples = [{'genome_id': 'a', 'group_id': 'g1'}, {'genome_id': 'b', 'group_id': 'g2'}]
+    y = [[0, 1, 0], [1, 1, 0]]
+    p = [[0.1, 0.2, 0.9], [0.8, 0.7, 0.3]]
+    mask = [[1, 1, 0], [1, 0, 0]]
+    rows, aurocs = mod.repeat_prediction_rows('family', 42, tasks, samples, y, p, mask, {'a'})
+    assert [(r['drug'], r['genome_id']) for r in rows] == [
+        ('two_classes', 'a'), ('two_classes', 'b'), ('single_class', 'a')]
+    assert aurocs == {'species|two_classes': 1.0, 'species|single_class': None, 'species|empty': None}
+    assert rows[-1]['y_true'] == 1 and rows[-1]['carries_excluded_allele'] is True
+    assert json.loads(json.dumps(aurocs, allow_nan=False)) == aurocs
+
+
+@pytest.mark.parametrize('problem', ['shape', 'mask', 'label', 'probability'])
+def test_reload_export_rejects_malformed_observed_arrays(problem):
+    y, p, mask = [[1]], [[0.8]], [[1]]
+    if problem == 'shape':
+        p = [[]]
+    elif problem == 'mask':
+        mask = [[0.5]]
+    elif problem == 'label':
+        y = [[2]]
+    else:
+        p = [[float('nan')]]
+    with pytest.raises(ValueError):
+        mod.repeat_prediction_rows('family', 42, [('s', 'd')],
+                                   [{'genome_id': 'a', 'group_id': 'g'}], y, p, mask, set())

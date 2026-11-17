@@ -15,6 +15,7 @@ import time
 
 SEEDS = (42, 43, 44)
 FOLDS = ("random", "family", "time")
+SUPPORTED_FOLDS = FOLDS + ("genome_clonal",)
 ACCEPTED = "FT03_REPEAT_ACCEPTED_DRIFT_AUDITED"
 STATS_COMPLETE = "FT03_MULTITASK_THREESEED_EXPLORATORY_COMPLETE"
 
@@ -61,9 +62,29 @@ def gpu_free():
         raise RuntimeError("GPU busy; no new GPU stage started")
 
 
+def mps_free():
+    """Conservative Python-job guard; ordinary desktop graphics are not excluded."""
+    result = subprocess.run(["ps", "-axo", "pid=,comm="], capture_output=True,
+                            text=True, check=True)
+    busy = []
+    for line in result.stdout.splitlines():
+        parts = line.strip().split(None, 1)
+        if len(parts) != 2:
+            continue
+        pid, executable = int(parts[0]), parts[1]
+        if (pid not in (os.getpid(), os.getppid())
+                and Path(executable).name.lower().startswith("python")):
+            busy.append(pid)
+    if busy:
+        raise RuntimeError(f"Other Python jobs on MPS host: {busy}; no stage started")
+
+
 class Queue:
-    def __init__(self, root, python, legacy):
+    def __init__(self, root, python, legacy, device="cuda"):
+        if device not in ("cuda", "mps"):
+            raise ValueError("queue device must be cuda or mps")
         self.root, self.python, self.legacy = Path(root), python, Path(legacy)
+        self.device = device
         self.logs = self.root / "logs"
         self.logs.mkdir(parents=True, exist_ok=True)
         self.stage = "preflight"
@@ -75,7 +96,10 @@ class Queue:
     def run(self, name, argv, gpu=False):
         self.stage = name
         if gpu:
-            gpu_free()
+            if self.device == "cuda":
+                gpu_free()
+            else:
+                mps_free()
         self.state("RUNNING", name)
         started = time.monotonic()
         with (self.logs / f"{name}.log").open("a") as output:
@@ -142,7 +166,7 @@ class Queue:
                 "--outer-fold", fold, "--exclude-alleles",
                 "data/processed/study_b_d179y_exclusion.csv", "--full-finetune", "--model",
                 "esmc-300m", "--out-dir", str(out), "--ckpt-dir", str(checkpoint_dir(fold)),
-                "--device", "cuda"]
+                "--device", self.device]
         rc, seconds = self.run(self.stage, argv, gpu=True)
         with (self.root / "seed_runs.tsv").open("a") as stream:
             stream.write(f"{fold}\tall19\t{seed}\t{rc}\t{seconds}\n")
@@ -155,16 +179,20 @@ class Queue:
     def execute(self, folds=FOLDS):
         folds = tuple(folds)
         if (not folds or len(set(folds)) != len(folds)
-                or any(fold not in FOLDS for fold in folds)):
-            raise ValueError("folds must be a nonempty unique subset of random/family/time")
-        folds = tuple(fold for fold in FOLDS if fold in folds)
-        scope = {"folds": list(folds), "seeds": list(SEEDS)}
+                or any(fold not in SUPPORTED_FOLDS for fold in folds)):
+            raise ValueError(f"folds must be a nonempty unique subset of {SUPPORTED_FOLDS}")
+        folds = tuple(fold for fold in SUPPORTED_FOLDS if fold in folds)
+        scope = {"folds": list(folds), "seeds": list(SEEDS), "device": self.device}
         scope_path = self.root / "queue_scope.json"
-        if scope_path.exists() and read(scope_path) != scope:
-            raise RuntimeError("queue scope changed; use a new queue root")
+        if scope_path.exists():
+            previous = read(scope_path)
+            previous.setdefault("device", "cuda")  # Earlier queues were CUDA-only.
+            if previous != scope:
+                raise RuntimeError("queue scope/device changed; use a new queue root")
         if not scope_path.exists():
             # Pre-scope roots always requested all three folds.
-            if (self.root / "queue_inputs.json").exists() and folds != FOLDS:
+            if ((self.root / "queue_inputs.json").exists()
+                    and (folds != FOLDS or self.device != "cuda")):
                 raise RuntimeError("legacy queue scope is all folds; use a new queue root")
             atomic_json(scope_path, scope)
         import ft03_acceptance as acceptance
@@ -204,7 +232,7 @@ class Queue:
             accept = self.root / f"acceptance_{fold}"
             argv = [self.python, "experiments/ft03_acceptance.py", "--fold", fold,
                     "--labels", "repair_inputs/labels_genome_drug.csv", "--splits-dir",
-                    "repair_inputs/splits", "--out", str(accept)]
+                    "repair_inputs/splits", "--device", self.device, "--out", str(accept)]
             artifacts = []
             for seed, (out, ckpt, log, required) in zip(SEEDS, entries):
                 argv += ["--seed-artifacts", f"{seed}={out}", "--checkpoint",
@@ -259,8 +287,9 @@ def main():
     parser.add_argument("--root", default="results/g4_ft03_queue_20261117")
     parser.add_argument("--legacy-root", default="results/g4_ft03_full_resume_20261116")
     parser.add_argument("--python", default=sys.executable)
-    parser.add_argument("--folds", nargs="+", choices=FOLDS, default=FOLDS,
+    parser.add_argument("--folds", nargs="+", choices=SUPPORTED_FOLDS, default=FOLDS,
                         help="Frozen queue scope; use a new root to change the requested folds")
+    parser.add_argument("--device", choices=("cuda", "mps"), default="cuda")
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     if not args.execute:
@@ -276,7 +305,7 @@ def main():
         except BlockingIOError:
             print("Another ft03 queue holds the lock", file=sys.stderr)
             return 1
-        queue = Queue(args.root, args.python, args.legacy_root)
+        queue = Queue(args.root, args.python, args.legacy_root, args.device)
         try:
             queue.execute(args.folds)
         except (Exception, KeyboardInterrupt) as exc:

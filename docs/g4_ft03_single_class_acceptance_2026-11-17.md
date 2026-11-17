@@ -47,3 +47,27 @@ random 已封存的验收与统计保留在 `g4_ft03_queue_20261117_poolfix_v2`�
 21 skipped / 7 deselected；完整环境1411 passed / 3 skipped / 7 deselected。
 ruff通过；ProSST专用环境未因本次验收修复重跑，不冒充全部重依赖已认证。
 本次不产生新科学效应量或置信区间。
+
+## 实际接续与空标签头修复
+
+family 三seed原训练均已正常结束：seed42/43/44 wall分别988/3131/1430秒，
+原权重与日志保留在原训练目录及 `g4_ft03_queue_20261117_poolfix_v2`。
+旧验收共误拒12处单类任务。随后以2a6076b部署至独立root
+`g4_ft03_queue_20261117_singleclass`；330项前置审计通过，但首个重载进程在
+导出阶段把零标签任务送入AUROC函数，触发空数组异常。该root按失败保留，
+不能因推理已经完成就宣称重载验收通过。
+
+本次导出器逐任务检查样本/任务维度、二元观测掩码、标签及概率范围；仅输出有标签行。
+有两类标签才计算AUROC，空标签与单类任务明确写JSON null，保留所有19个任务的元数据。
+单类合法预测行继续保留。复用三份训练权重，在新的
+`g4_ft03_queue_20261117_singleclass_v2` 重新执行family验收，再接time；训练成本
+必须从原poolfix_v2日志读取，不能误用没有训练记录的失败root。
+
+同时队列支持显式 `--device mps --folds genome_clonal`。默认仍为CUDA三折，
+不自动新增折。scope冻结设备；历史未记录设备的scope仅按CUDA解释。
+MPS阶段开始前拒绝其它Python作业；这是保守的Python进程守卫，不是全系统GPU独占证明。
+
+验证：新增空标签、单类与非法输入导出回归，MPS参数传播、设备切换拒绝与进程守卫测试。
+全量非slow轻环境1409 passed / 21 skipped / 7 deselected，完整环境1427 passed /
+3 skipped / 7 deselected；ruff通过。ProSST主套件的已知skip保留，本轮未复跑专用环境。
+这些是软件验证结果，不能代替尚待完成的远端重载与科学统计。
