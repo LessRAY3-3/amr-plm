@@ -208,6 +208,25 @@
         "results/tier1_figure_review_20261118/verification.json": "97c4f33121bb26d2ac73e6f911c5425fbc7dc31f7f9b10c8c30059bbb864faf2"
       },
       "limitation": "27 comparisons shown under two resampling units, not 54 independent comparisons. Uncertain four-way categories do not encode the separate non-inferiority test; the observed exception is flagged for collapsed resampling and is not adopted as reliable evidence. Input tables unchanged."
+    },
+    {
+      "id": "REPORT_nine_figure_inventory_20261118",
+      "observed_date": "2026-11-18",
+      "artifact": "results/report_figure_inventory_20261118/receipt.json",
+      "artifact_sha256": "cad3b79cc05d71c7e91e002e48414c890d537e8b7760848aab8fc864358f8987",
+      "state": "FILE_INVENTORY_NOT_SCIENTIFIC_RECERTIFICATION",
+      "supporting_artifacts": {
+        "figures/fig_g4_forest.png": "7486277867758c4a708ae256ed07fe604a1230ba8910ea80c8f7184d6208c58b",
+        "figures/fig_crossprotein.png": "c12ed3597785e7fba2e11ec814c5705d598b565bb7e8821904e43ce4703a094f",
+        "figures/fig_g3b_scorers.png": "31b2d5d2e2a450382f3abda414fa2b61e1420a3c8e14e258b426dbd399838cd9",
+        "figures/fig_kpc2_scan_d178y.png": "b39d0a2a3f8d9b5da75056f090cfdfbc15ab462158530b363fe0d9ac81ed7148",
+        "figures/fig_extrapolation_dumbbell.png": "b61c7086e0b2d58a058a5ddc3736e7f294dcd8f202e22e0e744f7fdce89c97ba",
+        "figures/fig_allele_embedding_space.png": "c69aaabc8298490c4152b9268cb9a5834baf88fa4bced8797501499aa09fa51e",
+        "figures/fig_s181t.png": "08763c16cad21cb380fff8fec36e511e5881bf7899dc0f265446976fcbe5ab83",
+        "figures/fig_imipenem_era.png": "a77247a456975b0474d52dcd31519602def96b17e8344599e1f6b2a5ddc4d951",
+        "figures/fig_rq5_tradeoff.png": "f6a81923a88884b5ee25502405b721271b2c42873518c0871621bcc079eaa471"
+      },
+      "limitation": "All nine original figure-list entries retained; byte/file inventory only. No generator execution or current scientific adoption. New tier1 annotation review is a separate scope."
     }
   ],
   "all_g4_complete": false,

@@ -745,17 +745,26 @@ split".**
 
 ## Figures
 
-| # | File | Content |
-|---|---|---|
-| 1 | fig_g4_forest.png | Random-fold five-tier comparison: 39 paired ΔAUROC entries with 95% CI; see family/time tables separately |
-| 2 | fig_crossprotein.png | 12-assay subset scan: ESM2-650M / ESMC-600M / ESMC-6B Spearman |
-| 3 | fig_g3b_scorers.png | KPC-2 full-scan scorer comparison (AUROC + CI, four scorers) |
-| 4 | fig_kpc2_scan_d178y.png | D178Y in the KPC-2 full-scan distributions (6B + ProSST panels) |
-| 5 | fig_extrapolation_dumbbell.png | Family-fold winning cells: presence vs 600M vs 6B, with the presence-strength mechanism panel |
-| 6 | fig_allele_embedding_space.png | Allele embedding geometry: family clustering and the CTX-M gap |
-| 7 | fig_s181t.png | S181T across three computational evidence axes; candidate remains unvalidated |
-| 8 | fig_imipenem_era.png | The imipenem era-switch case (KPC-era train vs NDM-era test) |
-| 9 | fig_rq5_tradeoff.png | RQ5: predicted vs observed trade-off rates |
+The nine original entries are retained below as a completeness register. All nine files exist and
+are tracked, but file existence does not certify corrected inputs or current conclusions. None is
+newly adopted as a current main-result figure by this inventory; no generator was run and no image
+was changed. The read-only filename/SHA inventory is recorded separately in the claim addendum.
+
+| # | File | Historical content | Current-use limit |
+|---|---|---|---|
+| 1 | fig_g4_forest.png | Random-fold five-tier comparison: 39 paired ΔAUROC entries with 95% CI; see family/time tables separately | Historical 39-comparison batch; does not represent the repaired FT03 51/24 comparisons or full G4 completion. |
+| 2 | fig_crossprotein.png | 12-assay subset scan: ESM2-650M / ESMC-600M / ESMC-6B Spearman | Subset-only evidence; cannot substitute for the 189-assay library or establish a universal scaling rule. |
+| 3 | fig_g3b_scorers.png | KPC-2 full-scan scorer comparison (AUROC + CI, four scorers) | Historical scorer figure; confirm exact input/head version before reuse. It does not establish a full G3b PASS. |
+| 4 | fig_kpc2_scan_d178y.png | D178Y in the KPC-2 full-scan distributions (6B + ProSST panels) | Historical case illustration; score distributions do not establish experimental or clinical validation. |
+| 5 | fig_extrapolation_dumbbell.png | Family-fold winning cells: presence vs 600M vs 6B, with the presence-strength mechanism panel | Selected winning cells; selection and all non-winning/unevaluable tasks must accompany interpretation. Not an unbiased task-wide summary. |
+| 6 | fig_allele_embedding_space.png | Allele embedding geometry: family clustering and the CTX-M gap | Descriptive geometry; clustering does not establish functional attribution or a causal mechanism. |
+| 7 | fig_s181t.png | S181T across three computational evidence axes; candidate remains unvalidated | Historical, unvalidated computational case; not adopted as evidence supporting a biological design. |
+| 8 | fig_imipenem_era.png | The imipenem era-switch case (KPC-era train vs NDM-era test) | Retrospective case; calendar and lineage associations do not isolate a causal era effect. |
+| 9 | fig_rq5_tradeoff.png | RQ5: predicted vs observed trade-off rates | Do not adopt the old unmatched-population comparison. Current claims require the same population and label coverage; see the RQ5 erratum. |
+
+The separately reviewed [tier1 figure](../figures/g4_tier1_formal_statistics_reviewed_20261118.png)
+and its [interpretation audit](tier1_figure_interpretation_review_2026-11-18.md) retain the original
+statistics while correcting annotation semantics. This review does not certify the nine figures above.
 
 ## Author information
 
