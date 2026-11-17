@@ -122,6 +122,24 @@ biotite 与 NumPy2 ABI 冲突在主套件**显式 skip**，需在 `.venv-prosst`
 （numpy 1.26.4）跑同一测试验证（历史记录为 1 passed；11月18日本轮未复跑）——**三层验证口径**
 （`.venv-ci` / `.venv` / `.venv-prosst`），单层不作全量宣称。
 
+### 选择性提交后的源码隔离检查
+
+先逐项审阅并创建本地提交，再检查该提交：
+
+```bash
+.venv-ci/bin/python scripts/check_committed_source.py --ref HEAD --out results/committed_source_check_NEW
+```
+
+工具先将ref解析为固定commit，在临时Git副本中运行轻环境ruff、轻环境非slow测试、
+开发环境非slow测试；复用仓库的两套依赖环境，源码取自该commit。工作树中的暂存、
+未暂存、未跟踪文件及被忽略的本地产物不会带入副本。它不会重装依赖，因此专用环境、
+慢测试和科学结果验收仍需各自记录。
+
+输出目录必须是新路径。`receipt.json`保存commit、每项命令、退出码和日志SHA；
+首项失败后停止后续检查，失败日志保留，临时副本清理。执行期间的新提交不改变已解析的身份，
+推送前应核对回执commit与待推源码。工具不修改原仓库index、已有hook或远端，也不执行push。
+GitHub CI仍须在推送后单独确认。
+
 ## 6. 历史产物索引（当前采用范围须另核）
 
 | 结果 | 路径 |

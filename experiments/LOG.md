@@ -1,5 +1,13 @@
 # 实验日志（Experiment Log）
 
+## 2026-11-18 — 固化提交版本隔离检查，防止工作树掩盖遗漏
+
+- 工程问题：选择性提交必须验证真正提交的源码。新增scripts/check_committed_source.py，固定ref为commit后在临时Git副本运行两环境非slow与轻环境ruff；清理Git/Python路径环境变量，排除原工作树暂存/未暂存/未跟踪/忽略文件。每步保存退出码和日志SHA，失败即停止后续检查，已有输出拒绝覆盖；工具不改原index/hook、不安装依赖、不推送。
+- 定向验证：10项新工具测试加7项现有hygiene检查，共17 passed；覆盖源码隔离、移动分支、Git环境干扰、缺环境、非法ref、四种检查终态、保留旧日志。导入清单仅新增对应一行，其他未审工作树清单变更未入库。
+- 真正执行：工具检查提交2b68b987793f9f5be3ba1e820d0fc0d1034a03e9，轻环境943 passed/22 skipped/1 deselected/9 warnings（224.63s），开发环境959 passed/6 skipped/1 deselected/10 warnings（249.57s），ruff通过；回执和完整日志在results/committed_source_validation_20261118。依赖复用本机，专用环境/slow未跑，不等同全项目科学验收。
+- 来源欠账并行核查：13份本地归档manifest和附件4392个成员名未直接匹配U09早版本目标；限定搜索未恢复原字节，未遍历全部压缩成员内容或远端磁盘，U09继续保留。回执results/historical_version_local_search_20261118/receipt.json。
+- 本提交补使用说明和日志；科研算法、运行中的两机源码和原件未变，新科研指标/CI N/A。commit：本提交（工具源码2b68b98）；机器：m4air。推送后另核GitHub CI。
+
 ## 2026-11-18 — 已发布源码与本地证据的可访问范围
 
 - U13/U14：对fe2014b的10份主要文档检查围栏外行内Markdown相对链接，共102项：98个目标已跟踪，4个只存在于本地，0个本地缺失。4个均是执行方案引用的本地结果，现明确标记未随GitHub发布，不为修链接批量上传证据。
