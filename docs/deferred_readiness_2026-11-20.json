@@ -1,0 +1,210 @@
+{
+  "date": "2026-11-20",
+  "baseline_commit": "59299c33e35ff8e885f678b56a7769ef9c4b9066",
+  "scope": "D01-D15 readiness and existing evidence audit; not completion of deferred experiments",
+  "new_scientific_experiments": 0,
+  "new_model_execution": false,
+  "new_external_validation": false,
+  "capability_boundary": "No operational expansion of resistance-related model training, scoring, sequence design or mechanistic optimization; this boundary is separate from scientific eligibility.",
+  "hash_checks": {
+    "bindings": 450,
+    "unique_files": 426,
+    "status_counts": {
+      "match": 450
+    },
+    "group_counts": {
+      "claim_primary": 37,
+      "claim_support": 172,
+      "results/fullft_material_review_20261117/receipt.json:input": 117,
+      "results/fullft_material_review_20261117/receipt.json:output": 4,
+      "results/fullft_metadata_review_20261117/receipt.json:input": 82,
+      "results/fullft_metadata_review_20261117/receipt.json:output": 2,
+      "results/derived_curve_scope_audit_20261117/receipt.json:input": 14,
+      "results/derived_curve_scope_audit_20261117/receipt.json:output": 8,
+      "results/proteingym_tail_recovery_20261117_v2/receipt.json:input": 6,
+      "results/m4_local_followup_20261109/rules_mapping/summary.json:input": 5,
+      "recovered_source": 3
+    }
+  },
+  "aggregate_export": {
+    "files": {
+      "experiments/ft03_fourfold_overview.py": "b9b7b57f3ba70c667a909123dd0acad2bc53b2674757b97503de18217e43e898",
+      "tests/test_ft03_fourfold_overview.py": "b6680ae46cb83669276b10541ff3d4ec5aba5d6d33c13cc41296f8e26119244d",
+      "docs/ft03_interval_counts_2026-11-19.json": "56fefd05f4193a7a713bb85738da8aab7c981bf26357c105e866bcfabce6592b",
+      "figures/ft03_fourfold_overview_20261119.png": "6e858683f21ec3ad34b5655f2fe4e45407a32fa6e692f06180bae0c7020aa1dd"
+    },
+    "cli_passed": true,
+    "tests_passed": 5,
+    "figure_byte_identical": true,
+    "existing_environments": true,
+    "clean_dependency_install": false,
+    "full_model_reproduction": false
+  },
+  "remote": [
+    {
+      "host": "m3",
+      "reachable": true,
+      "directories_checked": 4,
+      "directories_present": 3,
+      "scan_capped": false,
+      "saved_queue_status": "QUEUE_COMPLETE_FT03_ONLY",
+      "live_process_status_checked": false,
+      "remote_writes": false,
+      "model_payloads_loaded": false
+    },
+    {
+      "host": "win4070",
+      "reachable": true,
+      "directories_checked": 4,
+      "directories_present": 3,
+      "scan_capped": false,
+      "saved_queue_status": "QUEUE_COMPLETE_FT03_ONLY",
+      "live_process_status_checked": false,
+      "remote_writes": false,
+      "model_payloads_loaded": false
+    }
+  ],
+  "items": [
+    {
+      "id": "D01",
+      "topic": "新增适配比较",
+      "need_for_retained_scope": "当前限定主线不要求",
+      "material_readiness": "历史材料部分可核；完整权重及历史复用条件未认证",
+      "checked_now": "材料与元数据回执的输入/输出身份复核；两机指定目录元数据盘点",
+      "remaining_and_experiment_status": "未启动；不能由文件尺寸认证完整性，也不能将本次有界搜索当作权重丢失证明",
+      "source_doc": "g4_fullft_material_review_2026-11-17.md"
+    },
+    {
+      "id": "D02",
+      "topic": "其他档位clonal比较",
+      "need_for_retained_scope": "扩展跨档位主张才需要",
+      "material_readiness": "FT03已完成；其他档位没有被FT03结果覆盖，未认证可执行就绪",
+      "checked_now": "核对原范围与当前四折已验收范围；检查原封存绑定",
+      "remaining_and_experiment_status": "未启动；不把既有FT03补做结果计作其他档位完成",
+      "source_doc": "minimum_closeout_scope_2026-11-18.md"
+    },
+    {
+      "id": "D03",
+      "topic": "独立外部确认",
+      "need_for_retained_scope": "升级外部有效性结论才需要",
+      "material_readiness": "既有六来源及另六历史线索尚未形成新增合格确认队列",
+      "checked_now": "核对前两轮资格审查登记的身份与停止条件；本轮未新增网络检索或取数",
+      "remaining_and_experiment_status": "未启动；独立性、逐株真值及可估计性未全部满足，不以机器在线替代",
+      "source_doc": "external_availability_review_2026-11-19.md"
+    },
+    {
+      "id": "D04",
+      "topic": "缺失元数据补证",
+      "need_for_retained_scope": "资料出现时可关闭相应缺口",
+      "material_readiness": "有界续查中5条未决、1条设计不适用；未决不等于永久不可用",
+      "checked_now": "保留原资格账；没有新来源方资料，未填造缺失字段",
+      "remaining_and_experiment_status": "资料核查已有记录；缺失字段补齐未完成，也未对外联系",
+      "source_doc": "followup_evidence_audit_2026-11-19.md"
+    },
+    {
+      "id": "D05",
+      "topic": "纠错后效率曲线",
+      "need_for_retained_scope": "保留样本效率主张才需要",
+      "material_readiness": "旧30行汇总中24行受固定任务集合口径影响；不是纠错输入的新结果",
+      "checked_now": "旧曲线审计14输入/8输出绑定复核，与D06共享该回执",
+      "remaining_and_experiment_status": "未启动新曲线；旧曲线仅历史描述，不能移用为纠错后的效率证据",
+      "source_doc": "derived_curve_scope_audit_2026-11-17.md"
+    },
+    {
+      "id": "D06",
+      "topic": "校准及工作点独立评估",
+      "need_for_retained_scope": "升级应用结论才需要",
+      "material_readiness": "历史风险曲线为18模型格、4146标签行、392基因组；独立选择/评价未成立",
+      "checked_now": "旧回执及直接绑定保持原身份，不重定阈值、不重算新性能",
+      "remaining_and_experiment_status": "未完成独立校准；不能把重复标签行作为独立病例或把高AP作为校准有效性",
+      "source_doc": "derived_curve_scope_audit_2026-11-17.md"
+    },
+    {
+      "id": "D07",
+      "topic": "正式等效/非劣效等统计",
+      "need_for_retained_scope": "当前探索性主张不要求",
+      "material_readiness": "159项既有区间为探索性；揭盲事实不变，未有确认性设计认证",
+      "checked_now": "现行聚合JSON与图重建；前轮117一致/42改变的分类整理保持原引用范围",
+      "remaining_and_experiment_status": "未实施正式TOST或多重比较确认；区间落在界限内不改名为正式等效",
+      "source_doc": "followup_evidence_audit_2026-11-19.md"
+    },
+    {
+      "id": "D08",
+      "topic": "表示与匹配对照扩展",
+      "need_for_retained_scope": "归因于模型本身才需要",
+      "material_readiness": "基线outer-train与FT03 inner-fit口径不同；等训练预算未认证",
+      "checked_now": "审阅已有比较条件补证与限制；没有重建新对照",
+      "remaining_and_experiment_status": "未启动；只能保留已执行流程的条件性比较，不解释为纯模型效应",
+      "source_doc": "mainline_review_and_deferred_decisions_2026-11-19.md"
+    },
+    {
+      "id": "D09",
+      "topic": "SAE/归因稳健性",
+      "need_for_retained_scope": "升级机制解释才需要",
+      "material_readiness": "既有配置阴性及探索性归因边界保留；独立功能证据未建立",
+      "checked_now": "读取既有provenance的描述性定位并登记文件身份；没有加载潜变量或候选排序",
+      "remaining_and_experiment_status": "未启动稳健性扩展；未把阴性配置外推为不存在功能信息",
+      "source_doc": "mainline_review_and_deferred_decisions_2026-11-19.md"
+    },
+    {
+      "id": "D10",
+      "topic": "结构历史来源",
+      "need_for_retained_scope": "保留更强结构主张才需要",
+      "material_readiness": "当前来源盘点明确historical_run_binding_established=false",
+      "checked_now": "读取并登记既有盘点身份；未重新生成结构或重签历史来源",
+      "remaining_and_experiment_status": "历史运行绑定仍未建立；当前文件可用不等于过去用过该版本",
+      "source_doc": "claim_artifact_addendum_2026-11-17.json"
+    },
+    {
+      "id": "D11",
+      "topic": "官方同范围汇总",
+      "need_for_retained_scope": "解释官方差异才需要",
+      "material_readiness": "已恢复39 assay/78比较的本地汇总；官方同范围处理尚未对齐",
+      "checked_now": "旧回执6条输入绑定全匹配；既有78/78复算记录可追溯，本轮未重算相关系数",
+      "remaining_and_experiment_status": "本地证据身份复核完成；官方差异归因未完成，不以行数不同直接定因",
+      "source_doc": "proteingym_tail_recovery_2026-11-17.md"
+    },
+    {
+      "id": "D12",
+      "topic": "历史源码与环境",
+      "need_for_retained_scope": "复刻旧批次才需要",
+      "material_readiness": "3个恢复源码版本及5条历史绑定已恢复；不代表全部环境或oracle问题关闭",
+      "checked_now": "3份恢复源码摘要与恢复回执逐一匹配；不执行归档中的命令",
+      "remaining_and_experiment_status": "源码身份复核完成；完整历史运行环境未复现",
+      "source_doc": "tier1_historical_source_recovery_2026-11-17.md"
+    },
+    {
+      "id": "D13",
+      "topic": "DA/TTA/模型/seed扩展",
+      "need_for_retained_scope": "独立新问题才需要",
+      "material_readiness": "原登记未形成新的固定问题及验收范围；资源在线不补足研究设计",
+      "checked_now": "复核登记状态，没有追加扫描、模型或seed",
+      "remaining_and_experiment_status": "未启动；属于新的研究范围，不自动纳入当前结果收尾",
+      "source_doc": "deferred_followups_2026-11-18.md"
+    },
+    {
+      "id": "D14",
+      "topic": "发布与环境复现",
+      "need_for_retained_scope": "本次实际发布范围的核查必需",
+      "material_readiness": "聚合图源码/JSON/测试/原图4文件均可从基线提交独立导出",
+      "checked_now": "隔离源码导出后CLI通过、5测试通过、重绘PNG逐字节一致；提交内容另做链接核查",
+      "remaining_and_experiment_status": "本批聚合图核查完成；沿用现有环境，非干净依赖安装、跨平台或完整bundle认证",
+      "source_doc": "workspace_submission_review_2026-11-18.md"
+    },
+    {
+      "id": "D15",
+      "topic": "规则映射与工具比较",
+      "need_for_retained_scope": "主张映射准确性或工具优劣才需要",
+      "material_readiness": "37映射行的原审计只支持假设边界；稀疏命中缺失不等于S",
+      "checked_now": "映射审计5条输入绑定匹配；不修改映射、不补造药物表型、不新增预测",
+      "remaining_and_experiment_status": "既有假设审计身份复核完成；映射准确性与同范围工具优劣未验证",
+      "source_doc": "mainline_review_and_deferred_decisions_2026-11-19.md"
+    }
+  ],
+  "local_audit": {
+    "receipt": "results/deferred_readiness_20261120/receipt.json",
+    "receipt_sha256": "ef28f0b39f4b50d8d9ba14996f9df18f715e012265bfe3856e1274b5c3f1c1f4",
+    "audit_script_sha256": "5fedf177c18df86da22d3fb8efbd65098ad0b150d05dd22e8b51a10c869bb09b",
+    "remote_inventory_sha256": "b4fb243413bb535e8221d81239e8b42961a388a185ed9a9149f7b8b25ce5040c"
+  }
+}
