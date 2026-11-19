@@ -1,5 +1,7 @@
 # Protein Language Models on Antimicrobial-Resistance Phenotype Benchmarks: Data Corrections, Generalization and Evidence Limits
 
+> **2026-11-19 evidence alignment:** Comparison conditions, 159 interval classifications and eligibility of six existing external sources are incorporated below. No new training or independent validation was started. See the [evidence audit](followup_evidence_audit_2026-11-19.md).
+
 > **2026-11-19 mainline review:** All four FT03 folds have scoped checks. No additional deferred experiment is restarted. See the [claim, deferred-item and release review](mainline_review_and_deferred_decisions_2026-11-19.md).
 
 
@@ -35,14 +37,13 @@ This study evaluates protein language models on existing antimicrobial-resistanc
 4. **Cases and workflows are research demonstrations.** Computational scoring, annotations, structures and historical candidates do not establish experimental confirmation or clinical effectiveness. Historical details and corrections remain in the body, without a deployment or candidate-adoption recommendation.
 5. **Conditional gains require independent confirmation.** A4.1 was developed using feedback from inspected test sets, so its historical 7/10 is descriptive after development. Zero significant regression does not establish non-inferiority, and failure of finite model and budget scans to reproduce a gain does not prove universal irreducibility. Small samples, dependent resampling units, abstention scope and test feedback limit generalization.
 
+The evidence audit additionally finds interval-category changes under the two resampling units in 42 of 159 comparisons, while none of the six existing external sources establishes eligibility for new independent confirmation. Category changes are not effect-sign reversals; see the [evidence audit](followup_evidence_audit_2026-11-19.md).
+
 **Current conclusion:** traceable scoped results and negative evidence exist, but they do not establish project-wide completion, universal model superiority, successful independent validation or clinical effectiveness.
 
 ## 1. Background
 
-AMR-ML literature over-reports on random splits; genome-level split leakage
-(replicated here at 91.9%), empty prospective windows (BV-BRC has zero public
-records for 2024+), and contaminated labels (11,074 predicted rows removed in
-this work) are systemic. AMR-pLM is an honest-benchmark project by design:
+This project has documented label-source, cross-split sharing and date-processing issues; see the [data repair](exact_sequence_repair_results_2026-11-09.md) and [date repair](date_repair_results_2026-11-09.md). These findings concern project data and execution records, rather than the entire AMR-ML literature or the current contents of BV-BRC. Evaluation conventions include
 frozen four-way splits (random / genome_clonal — an **MLST ST-clone split**,
 not 40%-identity isolation / family / time ≤2017|2018–2023),
 contract checks, grouped bootstrap, and negative results published as results.
@@ -52,7 +53,7 @@ pressure; Ambler D179Y ≡ sequential D178Y (offset empirically anchored).
 ## 2. Data
 
 The counts below retain the historical asset inventory; they are not a common denominator
-for corrected tasks. Current comparisons require their batch-specific receipts.
+for corrected tasks. Current comparisons require their batch-specific receipts. Resource attribution is to BV-BRC (Olson et al., 2023), AMRFinderPlus (Feldgarden et al., 2021) and ProteinGym (Notin et al., 2023); see [references R06–R08 and version limits](reference_register_2026-11-19.md).
 
 BV-BRC: 22,866 genomes / 388,106 AST rows after three-level source auditing
 (17 G1 PASS + 5 CASE_ONLY cells). AMRFinderPlus: 102,625 variant rows; MLST
@@ -72,6 +73,10 @@ Structures: ESMFold2 monomers for 235 KPC variants
 alleles excluded from supervised training by allele-subset stripping.
 
 ## 3. Methods and supervision levels
+
+Model attribution follows the [reference register](reference_register_2026-11-19.md): ESMC (R01/R11), ESM-2 and original ESMFold (R02), and ProSST (R04); historical ESM3, Boltz-2 and ESMFold2 use R03, R05 and R11, respectively. Original ESMFold and ESMFold2 are distinct. Bibliographic attribution does not replace execution-version provenance.
+
+**Batch-specific labels:** Main training labels retain source-reported S/I/R with MIC conversion disabled; historical external candidates have separate research-endpoint conversion records. This is not a claim that no breakpoint was ever used anywhere in the project, nor a signed CLSI/EUCAST edition for the main training labels. See the [batch boundary](followup_evidence_audit_2026-11-19.md).
 
 **FT03 comparison scope:** All four provenance records state that presence baselines use all outer-training rows whereas FT03 uses inner-fit rows. Pairing on the same test set does not equalize training populations or compute budgets. These are executed-pipeline comparisons, not isolated effects of model or representation choice. Bootstrap conditions on fitted three-seed ensembles without resampling training seeds; ANI99 resampling does not remove cross-split sharing.
 
@@ -352,8 +357,19 @@ See [family results](g4_ft03_family_results_2026-11-17.md) and
 
 Figure: the four folds have 51/24/33/51 comparisons. Clonal uses cluster_id as its primary unit; the others use genome_id. Time retains six unevaluable tasks and three unestimable ANI99 comparisons. Resampling views must not be added; interval-inside-margin is not formal equivalence. See [the four-fold summary and audit limits](ft03_fourfold_overview_2026-11-19.md).
 
-The same sealed, pairwise-comparable subset also supports 400 seed/ensemble descriptions
-of AP, Brier score and ECE10, without repeating the common FT03 arm per baseline.
+**Comparison-level resampling audit (November 19, 2026):** The table compares categories of existing sealed intervals; no models were run and no intervals were recomputed.
+
+| Fold | Comparisons | Same category | Changed category |
+|---|---:|---:|---:|
+| random | 51 | 37 | 14 |
+| family | 24 | 19 | 5 |
+| time | 33 | 21 | 12 |
+| genome_clonal | 51 | 40 | 11 |
+
+Categories agree in 117/159 comparisons and change in 42/159. Category changes are not effect-sign reversals, and comparison rows are not independent studies to pool into a confirmatory test. Three rows are positive under both units; they are not three independent tasks. See the [evidence audit](followup_evidence_audit_2026-11-19.md) for the full category transitions and limits.
+
+Only the sealed, pairwise-comparable random/family subsets support the 400 seed/ensemble descriptions
+of AP, Brier score and ECE10 reported here; time/clonal are not covered. The common FT03 arm is not repeated per baseline.
 Nine unevaluable family tasks remain explicit. High AP requires prevalence context;
 numerical directions establish neither significance nor clinical calibration. See
 [the supplementary probability metrics](ft03_descriptive_metrics_2026-11-18.md).
@@ -750,10 +766,11 @@ split."**
 
 **Research demonstrations do not establish deployment effectiveness.** Workflows, cases and interpretive analyses do not validate clinical use, and a per-task baseline comparison is not a sufficient deployment condition. Negative SAE findings limit the tested probes and configurations; associations do not identify a unique mechanism, and an absence of significant regression does not establish non-inferiority.
 
+**Eligibility limits of existing external evidence.** The review of Oxford, Japan, Liverpool, HAI-Seq, CUH/BSAC and CCRE did not establish a panel eligible for new independent confirmation: the strict Oxford panel contains 8 S and 0 R; HAI-Seq and CUH/BSAC have zero strict candidates; CCRE lacks per-isolate primary-endpoint labels. Japan has an already disclosed related secondary evaluation, while Liverpool remains a post-hoc sensitivity analysis. Technical completion, an external institutional source or another evaluation of the same data does not establish independent confirmation. This conclusion concerns these six sources only, not the feasibility of other sources. See the [eligibility record and stopping conditions](followup_evidence_audit_2026-11-19.md).
+
 ## 6. Limitations
 
-No prospective window exists (BV-BRC 2024+ empty); time split is a retrospective
-boundary simulation. ESMC homologs may occur in pretraining corpora (G3a read as
+This study has not established an independent prospective validation window; the time split is retrospective. This does not assert that the current BV-BRC lacks records from 2024 onward. ESMC homologs may occur in pretraining corpora (G3a read as
 upper bound). CAZ-AVI case cell n=49, excluded from the fine-tuning main table
 by design. ProSST G3b CI is reported at B=10,000 on the tied LM head (0.709
 [0.646, 0.770]; erratum `prosst_untied_head_2026-11-02` retires the legacy
