@@ -1,0 +1,210 @@
+{
+  "date": "2026-11-20",
+  "baseline_commit": "501f5e7b635e2fbd5777d17d08895c04128373d2",
+  "experiment": "D14 fresh dependency installation and aggregate figure reproduction",
+  "priority_order": [
+    {
+      "priority": 1,
+      "scope": "比较条件与统计有效性",
+      "ids": [
+        "D01",
+        "D02",
+        "D05",
+        "D07",
+        "D08"
+      ],
+      "status": "既有条件与探索性统计已审计；匹配训练条件、纠错后效率及正式确认性结论仍未验证。",
+      "next_condition": "只有保留相应更强主张时才构成科学必需；本次不追加耐药变体筛选或优化训练。"
+    },
+    {
+      "priority": 2,
+      "scope": "外部独立性、标签与校准资格",
+      "ids": [
+        "D03",
+        "D04",
+        "D06"
+      ],
+      "status": "新增独立确认队列尚未合格，未开展独立验证。",
+      "next_condition": "需要新的可核独立性、逐株真值及评价资格证据；硬件上线不能代替。"
+    },
+    {
+      "priority": 3,
+      "scope": "实际发布范围复现",
+      "ids": [
+        "D14"
+      ],
+      "status": "本轮完成全新依赖安装下的聚合图复现实验。",
+      "next_condition": "完整模型、OS隔离、跨平台和专用环境仍不在本次认证范围。"
+    },
+    {
+      "priority": 4,
+      "scope": "其他解释、历史来源和方法扩展",
+      "ids": [
+        "D09",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D15"
+      ],
+      "status": "保留既有补证及缺口；未开展新机制或性能扩展。",
+      "next_condition": "先有影响保留主张的明确问题与合格材料；不以追加试验追求阳性。"
+    }
+  ],
+  "requirements": [
+    "contourpy==1.4.0",
+    "cycler==0.12.1",
+    "fonttools==4.66.1",
+    "iniconfig==2.3.1",
+    "kiwisolver==1.5.1",
+    "matplotlib==3.11.2",
+    "numpy==2.5.3",
+    "packaging==26.3",
+    "pillow==12.3.0",
+    "pluggy==1.6.0",
+    "pygments==2.21.0",
+    "pyparsing==3.3.3",
+    "pytest==9.1.1",
+    "python-dateutil==2.9.0.post0",
+    "six==1.17.0"
+  ],
+  "source_sha256": {
+    "experiments/ft03_fourfold_overview.py": "b9b7b57f3ba70c667a909123dd0acad2bc53b2674757b97503de18217e43e898",
+    "tests/test_ft03_fourfold_overview.py": "b6680ae46cb83669276b10541ff3d4ec5aba5d6d33c13cc41296f8e26119244d",
+    "docs/ft03_interval_counts_2026-11-19.json": "56fefd05f4193a7a713bb85738da8aab7c981bf26357c105e866bcfabce6592b",
+    "figures/ft03_fourfold_overview_20261119.png": "6e858683f21ec3ad34b5655f2fe4e45407a32fa6e692f06180bae0c7020aa1dd"
+  },
+  "installed_wheels": [
+    {
+      "name": "contourpy",
+      "version": "1.4.0",
+      "sha256": "c76f3a5318164db7d9401132fc1b5364b784c613c93fa506e3b5e6d1bf353ec8",
+      "url": "https://files.pythonhosted.org/packages/dd/f5/c5bf67522d49a2222f3154fe46879451d26f0e35ece41770758a64ea78cb/contourpy-1.4.0-cp312-cp312-macosx_11_0_arm64.whl"
+    },
+    {
+      "name": "cycler",
+      "version": "0.12.1",
+      "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+      "url": "https://files.pythonhosted.org/packages/e7/05/c19819d5e3d95294a6f5947fb9b9629efb316b96de511b418c53d245aae6/cycler-0.12.1-py3-none-any.whl"
+    },
+    {
+      "name": "fonttools",
+      "version": "4.66.1",
+      "sha256": "8526b2b7ec4db6b81efb83438be52b1264eda9a4994d867163cfe8c65581ce8d",
+      "url": "https://files.pythonhosted.org/packages/06/1b/fcb22638f2f5918c855abfbab203701e4b03739953d26a59f3e6e59b8f30/fonttools-4.66.1-cp312-cp312-macosx_10_13_universal2.whl"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+      "url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl"
+    },
+    {
+      "name": "kiwisolver",
+      "version": "1.5.1",
+      "sha256": "1798e83840c3f627246104c4d8a9639c60fa068adf9ce92b61791781fa8a68c1",
+      "url": "https://files.pythonhosted.org/packages/84/e5/bdb34e21523e01dceda064d63713f3bdec91388af24fba1eca7ea5e85864/kiwisolver-1.5.1-cp312-cp312-macosx_11_0_arm64.whl"
+    },
+    {
+      "name": "matplotlib",
+      "version": "3.11.2",
+      "sha256": "ef31985c4dedb5f1424e1aec6849a47dd37689cb7fa3c20b1b82187f26806261",
+      "url": "https://files.pythonhosted.org/packages/a6/c4/7f5f3601ee69baf072c0c7d3ce60c03e0618621c5a56c34a62a460e29d11/matplotlib-3.11.2-cp312-cp312-macosx_11_0_arm64.whl"
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.3",
+      "sha256": "a72f874bc9e10e4b8f80426fb49716d5141f64442a0c8418065093ec8017fbb0",
+      "url": "https://files.pythonhosted.org/packages/9c/59/a312e95696e5f601914dd8b6dd844692ba61670807417e24b68e337b5c70/numpy-2.5.3-cp312-cp312-macosx_14_0_arm64.whl"
+    },
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "url": "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl"
+    },
+    {
+      "name": "pillow",
+      "version": "12.3.0",
+      "sha256": "ffd0c5368496f41b0944be820fcb7a838aa6e623d250b01acf2643939c3f99d7",
+      "url": "https://files.pythonhosted.org/packages/d8/66/9a386a92561f402389a4fc70c18838bf6d35eb5eb5c6850b4b2dc64f5048/pillow-12.3.0-cp312-cp312-macosx_11_0_arm64.whl"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.6.0",
+      "sha256": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746",
+      "url": "https://files.pythonhosted.org/packages/54/20/4d324d65cc6d9205fabedc306948156824eb9f0ee1633355a8f7ec5c66bf/pluggy-1.6.0-py3-none-any.whl"
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.0",
+      "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl"
+    },
+    {
+      "name": "pyparsing",
+      "version": "3.3.3",
+      "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+      "url": "https://files.pythonhosted.org/packages/38/bb/d215ee7c73b61497b28a5503f9f53523f294fcc936762b7caf90e0c1c2b5/pyparsing-3.3.3-py3-none-any.whl"
+    },
+    {
+      "name": "pytest",
+      "version": "9.1.1",
+      "sha256": "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c",
+      "url": "https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "2.9.0.post0",
+      "sha256": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427",
+      "url": "https://files.pythonhosted.org/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl"
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+      "url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl"
+    }
+  ],
+  "python": "3.12.14 (main, Aug 12 2026, 13:57:54) [Clang 21.0.0 (clang-2100.1.1.101)]",
+  "pip_version": "26.2.1",
+  "new_venv": true,
+  "system_site_packages": false,
+  "external_site_packages_on_sys_path": false,
+  "external_pytest_plugin_autoload": false,
+  "download_cache_used": false,
+  "pip_check_passed": true,
+  "cli_passed": true,
+  "tests": {
+    "passed": 5,
+    "skipped": 0,
+    "seconds": 0.16
+  },
+  "png_byte_identical": true,
+  "pixels_identical": true,
+  "image_size": [
+    2340,
+    1800
+  ],
+  "reference_png_sha256": "6e858683f21ec3ad34b5655f2fe4e45407a32fa6e692f06180bae0c7020aa1dd",
+  "output_png_sha256": "6e858683f21ec3ad34b5655f2fe4e45407a32fa6e692f06180bae0c7020aa1dd",
+  "engineering_reproduction_experiments": 1,
+  "biological_scientific_experiments": 0,
+  "new_model_execution": false,
+  "independent_external_validation": false,
+  "cross_platform": false,
+  "clean_os_install": false,
+  "full_model_reproduction": false,
+  "limitations": [
+    "same host and base Python, not OS-clean or cross-platform",
+    "not full-model reproduction",
+    "does not resolve D01/D03/D06/D07 scientific deficiencies"
+  ],
+  "local_evidence": {
+    "protocol.json": "7401b7075824ca3fbd93cdb0ce3e04e6b7ed01b7d1c06945712a1cfcce25a5a5",
+    "run_checks.py": "6bce8efb386e3114b9640b9c9caf7b9805e27e9bf00432d9c37e61a0598fec24",
+    "receipt.json": "bd9448cc274ddbaa2ea05a881919b7b12ff3c3e57c5acd8b3dabc9ab4e3cc0b4",
+    "install_report.json": "4a7c6f380ea7d6b744a09b124293db5466bc151cf6a8788cec4941da6e4f022a",
+    "requirements.txt": "f12c7c31ecfe1fa6356db374689eb739f1e3951995f35b8416b4506e3419cd41"
+  }
+}
