@@ -291,6 +291,9 @@ G3b stays at the 6B-only 0.7578** (WT-LR reference 0.737176); the in-sample
 0.7628 must not be cited as a generalization result.
 
 ### 4.3 Historical G4 comparisons and scoped repaired results
+
+**2026-11-19 update:** time/clonal queues and seals are complete; interval categories and denominators are checked, while point-estimate replay and the RQ5 erratum remain pending. See the [four-fold summary](ft03_fourfold_overview_2026-11-19.md); this does not certify all G4 tiers or independent external validation.
+
 | Tier | Flips | Note |
 |---|---|---|
 | frozen-600M+head | 0/5 | frozen backbone also non-positive |
@@ -334,17 +337,13 @@ therefore does not establish useful generalization. The positive genome_id compa
 for Ec/ceftazidime versus xgb becomes uncertain under ANI99. Training wall time totals
 1.5414 hours. RQ5 has only five both-labelled Ec genomes and no such Kp genome;
 detection ability is unestablished. A separate panel-label-count erratum leaves AUROC
-and event counts unchanged. Time continues on 4070 and clonal on M3.
+and event counts unchanged. Time/clonal queues and seals are complete; interval categories and denominators are checked, while point-estimate replay and the RQ5 erratum remain pending.
 See [family results](g4_ft03_family_results_2026-11-17.md) and
 [the RQ5 denominator erratum](g4_ft03_rq5_denominator_erratum_2026-11-17.md).
 
-![FT03 accepted-fold interval categories](../figures/ft03_evidence_overview_20261118.png)
+![FT03 four-fold interval categories](../figures/ft03_fourfold_overview_20261119.png)
 
-Figure: comparison counts within random and family. The two resampling units reuse the
-same comparisons and must not be added. An interval inside the ±0.01 research margin
-is a descriptive category, not a formal equivalence result. The family minority-class
-limitation and pending time/clonal acceptance remain explicit. See
-[the figure scope and reproducible aggregate source](ft03_evidence_overview_2026-11-18.md).
+Figure: the four folds have 51/24/33/51 comparisons. Clonal uses cluster_id as its primary unit; the others use genome_id. Time retains six unevaluable tasks and three unestimable ANI99 comparisons. Resampling views must not be added; interval-inside-margin is not formal equivalence. See [the four-fold summary and audit limits](ft03_fourfold_overview_2026-11-19.md).
 
 The same sealed, pairwise-comparable subset also supports 400 seed/ensemble descriptions
 of AP, Brier score and ECE10, without repeating the common FT03 arm per baseline.
@@ -379,7 +378,7 @@ same 21 jointly labelled carriers, predictions are 1/0/0 and observations 0/21; 
 all 46 jointly labelled genomes, predictions are 2/0/0 and observations 0/46.
 Unlabelled outcomes cannot be counted as false positives. Claims of systematic false
 coupling or a clinical risk multiplier are withdrawn. These remain historical-weight
-diagnostics. Repaired random/family results are reported above; time/clonal remain in progress.
+diagnostics. Repaired random/family results are reported above; time/clonal queues and seals are complete; interval categories and denominators are checked, while point-estimate replay and the RQ5 erratum remain pending.
 The earlier dual-seed figure 17.96%±3.4pp remains historical only.
 Source: `results/m4_continuation_20261109/rq5_matched/`.
 **Historical G4 record before input repair; not current certification:** all five tiers were run on the random fold (plus an ft03
@@ -737,7 +736,7 @@ split."**
 
 ## 5. Discussion
 
-**Conclusions must match their evidence scope.** Original G2, historical G4 and repaired tier-specific runs are different execution batches. They cannot be combined into a claim that all supervised approaches failed, nor can finite comparisons establish that presence features are sufficient statistics. Completed FT03 random and family results require separate citations; time and clonal had not completed acceptance at this review. Historical details remain in the results section, and unfinished scopes are not assigned success or failure.
+**Conclusions must match their evidence scope.** Original G2, historical G4 and repaired tier-specific runs are different execution batches. They cannot be combined into a claim that all supervised approaches failed, nor can finite comparisons establish that presence features are sufficient statistics. Completed FT03 random and family results require separate citations; time/clonal queues and seals are complete; interval categories and denominators are checked, while point-estimate replay and the RQ5 erratum remain pending. Historical details remain in the results section, and unfinished scopes are not assigned success or failure.
 
 **Near-zero aggregates do not establish model equivalence.** Cross-task scores are heterogeneous. Subset observations do not establish a universal scaling rule or an out-of-task model-selection recommendation. Individual differences, aggregate distributions and equivalence tests answer different questions; a small median difference is not a library-wide tie without the corresponding evidence.
 
@@ -767,7 +766,7 @@ fusion lines closed.
 
 ## 7. Conclusion
 
-AMR-pLM has produced traceable scoped benchmark results and shown that data corrections, evaluation denominators, class scarcity and resampling units affect interpretation. The original G2 comparison did not establish an increment. Historical G4 random 0/39 and two positive family cells do not represent the repaired project as a whole. FT03 random and family have completed scoped acceptance, with mixed directions and sample limitations documented in their fold reports. Time and clonal had not completed acceptance at this review; other tiers are recorded against their own receipts.
+AMR-pLM has produced traceable scoped benchmark results and shown that data corrections, evaluation denominators, class scarcity and resampling units affect interpretation. The original G2 comparison did not establish an increment. Historical G4 random 0/39 and two positive family cells do not represent the repaired project as a whole. FT03 random and family have completed scoped acceptance, with mixed directions and sample limitations documented in their fold reports. Time/clonal queues and seals are complete; interval categories and denominators are checked, while point-estimate replay and the RQ5 erratum remain pending; other tiers are recorded against their own receipts.
 
 Selected historical tasks show conditional gains, but finite scans do not establish universal irreducibility, and negative SAE findings do not establish absence of functional information in representations. A4.1's historical 7/10 describes performance after development rather than independent confirmation. Cases, structures and workflows remain research demonstrations. The evidence does not establish universal model superiority or inferiority, clinical effectiveness or completion of the entire study.
 
@@ -775,8 +774,8 @@ Selected historical tasks show conditional gains, but finite scans do not establ
 
 **Current reading.** Each gate belongs to a specific batch and scope; old PASS, GO and closure
 records do not automatically become current completion. G3b did not achieve a full
-pre-registered PASS. Repaired FT03 random/family have scoped acceptance; time/clonal still
-await acceptance, and the other G4 tiers retain separate records. The historical generative
+pre-registered PASS. Repaired FT03 random/family have scoped acceptance; time/clonal have sealed queue outputs and checked interval categories; point-estimate replay and RQ5 review
+remain pending, and the other G4 tiers retain separate records. The historical generative
 GO is not a current design recommendation or task authorization. The H line is an additional
 analysis, not independent confirmation merely because it forms another analysis chain.
 Historical time-fold single-group intervals and change counts are superseded by the
@@ -799,7 +798,7 @@ calibration PASS (8/8, protein-context limited) · G3b KPC-2 scan: 6B 0.758,
 **not a full pre-registered PASS** (WT-LR baseline and difference CI completed
 2026-10-31, negative: 6B vs WT-LR OOF 0.737, Δ=+0.021 [−0.140, 0.167],
 ΔCI_lo ≤ 0 vs all three baselines, `g3b_full_prereg_pass=False` — baselines
-complete, verdict failed) · **Current G4 scope:** repaired FT03 random/family accepted; time/clonal in progress. Random has 51 comparisons and family 24, with the denominator and sensitivity limits in §4.3. Full G4 remains incomplete. Historical fine-tuning economics **random 0/39 five
+complete, verdict failed) · **Current G4 scope:** repaired FT03 random/family accepted; time/clonal queues and seals are complete; interval categories and denominators are checked, while point-estimate replay and the RQ5 erratum remain pending. Random has 51 comparisons and family 24, with the denominator and sensitivity limits in §4.3. Full G4 remains incomplete. Historical fine-tuning economics **random 0/39 five
 tiers** (final 2026-10-24; plus ft03 genome_clonal rescue) **+ family fold
 2026-10-27: two superior cells** (E. coli ceftazidime, logreg, CI entirely
 positive; 39-slot historical interval classification 0/8/2/6/23); **time fold collected on 2026-10-31: 39-slot historical interval classification 6/1/0/21/11 (0 superior, 6 equivalent, 1 inferior)** (m3 duplex; companion

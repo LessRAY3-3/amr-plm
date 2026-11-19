@@ -1,0 +1,114 @@
+{
+  "snapshot_date": "2026-11-19",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "margin": 0.01,
+  "formal_tost": false,
+  "multiplicity_corrected": false,
+  "scope": "Aggregate sealed interval audit; no model execution, new predictions or CI recomputation.",
+  "rows": [
+    {
+      "fold": "random",
+      "primary_unit": "genome_id",
+      "graded_tasks": 17,
+      "comparable_tasks": 17,
+      "unevaluable_tasks": 0,
+      "comparisons": 51,
+      "primary": {
+        "superior_to_zero": 0,
+        "equivalent_to_zero": 1,
+        "inferior_to_zero": 8,
+        "uncertain": 42,
+        "not_evaluable": 0
+      },
+      "ani99": {
+        "superior_to_zero": 0,
+        "equivalent_to_zero": 7,
+        "inferior_to_zero": 0,
+        "uncertain": 44,
+        "not_evaluable": 0
+      },
+      "receipt_path": "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/receipt.json",
+      "receipt_sha256": "39df221ba89efacd3c893d618d82e5795b74cc679dba7d50f97ed8c30c77ebd7",
+      "provenance_sha256": "36101c807afa4a48cec4e456acd4d5c78757dfc324eefdc4db26ad72c9dfacf5"
+    },
+    {
+      "fold": "family",
+      "primary_unit": "genome_id",
+      "graded_tasks": 17,
+      "comparable_tasks": 8,
+      "unevaluable_tasks": 9,
+      "comparisons": 24,
+      "primary": {
+        "superior_to_zero": 4,
+        "equivalent_to_zero": 0,
+        "inferior_to_zero": 4,
+        "uncertain": 16,
+        "not_evaluable": 0
+      },
+      "ani99": {
+        "superior_to_zero": 2,
+        "equivalent_to_zero": 0,
+        "inferior_to_zero": 3,
+        "uncertain": 19,
+        "not_evaluable": 0
+      },
+      "receipt_path": "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/receipt.json",
+      "receipt_sha256": "ab9dde94e5ffb465faa3164a9695a5af3f1d43ba73545309ea33163a17df3461",
+      "provenance_sha256": "830bd8528e7c5bdb0c71099b4448e537588cb8cb04c671ada6728a8922faad73"
+    },
+    {
+      "fold": "time",
+      "primary_unit": "genome_id",
+      "graded_tasks": 17,
+      "comparable_tasks": 11,
+      "unevaluable_tasks": 6,
+      "comparisons": 33,
+      "primary": {
+        "superior_to_zero": 2,
+        "equivalent_to_zero": 1,
+        "inferior_to_zero": 4,
+        "uncertain": 26,
+        "not_evaluable": 0
+      },
+      "ani99": {
+        "superior_to_zero": 4,
+        "equivalent_to_zero": 3,
+        "inferior_to_zero": 2,
+        "uncertain": 21,
+        "not_evaluable": 3
+      },
+      "receipt_path": "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/receipt.json",
+      "receipt_sha256": "58762a63e5850622be73149a9e4721e5926cd7b8cda114a643b18da6d7484a57",
+      "provenance_sha256": "868e7edbee02943cdce9c6d280de36aaf2f5f4e27501fe79480e0a27757ee9af"
+    },
+    {
+      "fold": "genome_clonal",
+      "primary_unit": "cluster_id",
+      "graded_tasks": 17,
+      "comparable_tasks": 17,
+      "unevaluable_tasks": 0,
+      "comparisons": 51,
+      "primary": {
+        "superior_to_zero": 1,
+        "equivalent_to_zero": 0,
+        "inferior_to_zero": 3,
+        "uncertain": 47,
+        "not_evaluable": 0
+      },
+      "ani99": {
+        "superior_to_zero": 5,
+        "equivalent_to_zero": 2,
+        "inferior_to_zero": 2,
+        "uncertain": 42,
+        "not_evaluable": 0
+      },
+      "receipt_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/receipt.json",
+      "receipt_sha256": "8f7e79e248d20cf06df0b569090d5a9931b5ec3f875686166c5b28310beb8e41",
+      "provenance_sha256": "4a3e17f8db0f5490d765ff63f07c05c7128fbef0ac546cca934e14d223792093"
+    }
+  ]
+}
