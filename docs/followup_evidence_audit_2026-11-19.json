@@ -1,0 +1,331 @@
+{
+  "date": "2026-11-19",
+  "base_commit": "aa9de50cfe5bcf82d520b6314fad4081c19ddee8",
+  "scope": "retrospective evidence audit only",
+  "new_model_execution": false,
+  "new_predictions": false,
+  "new_intervals": false,
+  "folds": [
+    {
+      "fold": "random",
+      "comparisons": 51,
+      "same_category": 37,
+      "changed_category": 14,
+      "positive_in_both": 0,
+      "primary_unit": "genome_id",
+      "comparable_tasks": 17,
+      "unevaluable_tasks": 0,
+      "baseline_training_scope": "outer-train",
+      "ft03_training_scope": "inner-fit",
+      "equal_training_budget_verified": false,
+      "seed_uncertainty": "bootstrap conditions on the fitted ensembles; seeds are averaged, not resampled",
+      "estimand": "AUROC of the three-seed mean pLM probability minus AUROC of the three-seed mean presence probability, on the same test genomes",
+      "cost_unit": "seed process across heads; not per-head GPU time",
+      "model_selection_and_equal_cost_audit": "not independently reconstructed in this audit",
+      "transitions": [
+        {
+          "primary": "equivalent_to_zero",
+          "ani99": "equivalent_to_zero",
+          "count": 1
+        },
+        {
+          "primary": "inferior_to_zero",
+          "ani99": "uncertain",
+          "count": 8
+        },
+        {
+          "primary": "uncertain",
+          "ani99": "equivalent_to_zero",
+          "count": 6
+        },
+        {
+          "primary": "uncertain",
+          "ani99": "uncertain",
+          "count": 36
+        }
+      ]
+    },
+    {
+      "fold": "family",
+      "comparisons": 24,
+      "same_category": 19,
+      "changed_category": 5,
+      "positive_in_both": 2,
+      "primary_unit": "genome_id",
+      "comparable_tasks": 8,
+      "unevaluable_tasks": 9,
+      "baseline_training_scope": "outer-train",
+      "ft03_training_scope": "inner-fit",
+      "equal_training_budget_verified": false,
+      "seed_uncertainty": "bootstrap conditions on the fitted ensembles; seeds are averaged, not resampled",
+      "estimand": "AUROC of the three-seed mean pLM probability minus AUROC of the three-seed mean presence probability, on the same test genomes",
+      "cost_unit": "seed process across heads; not per-head GPU time",
+      "model_selection_and_equal_cost_audit": "not independently reconstructed in this audit",
+      "transitions": [
+        {
+          "primary": "inferior_to_zero",
+          "ani99": "inferior_to_zero",
+          "count": 2
+        },
+        {
+          "primary": "inferior_to_zero",
+          "ani99": "uncertain",
+          "count": 2
+        },
+        {
+          "primary": "superior_to_zero",
+          "ani99": "superior_to_zero",
+          "count": 2
+        },
+        {
+          "primary": "superior_to_zero",
+          "ani99": "uncertain",
+          "count": 2
+        },
+        {
+          "primary": "uncertain",
+          "ani99": "inferior_to_zero",
+          "count": 1
+        },
+        {
+          "primary": "uncertain",
+          "ani99": "uncertain",
+          "count": 15
+        }
+      ]
+    },
+    {
+      "fold": "time",
+      "comparisons": 33,
+      "same_category": 21,
+      "changed_category": 12,
+      "positive_in_both": 0,
+      "primary_unit": "genome_id",
+      "comparable_tasks": 11,
+      "unevaluable_tasks": 6,
+      "baseline_training_scope": "outer-train",
+      "ft03_training_scope": "inner-fit",
+      "equal_training_budget_verified": false,
+      "seed_uncertainty": "bootstrap conditions on the fitted ensembles; seeds are averaged, not resampled",
+      "estimand": "AUROC of the three-seed mean pLM probability minus AUROC of the three-seed mean presence probability, on the same test genomes",
+      "cost_unit": "seed process across heads; not per-head GPU time",
+      "model_selection_and_equal_cost_audit": "not independently reconstructed in this audit",
+      "transitions": [
+        {
+          "primary": "equivalent_to_zero",
+          "ani99": "equivalent_to_zero",
+          "count": 1
+        },
+        {
+          "primary": "inferior_to_zero",
+          "ani99": "inferior_to_zero",
+          "count": 2
+        },
+        {
+          "primary": "inferior_to_zero",
+          "ani99": "not_evaluable",
+          "count": 1
+        },
+        {
+          "primary": "inferior_to_zero",
+          "ani99": "uncertain",
+          "count": 1
+        },
+        {
+          "primary": "superior_to_zero",
+          "ani99": "uncertain",
+          "count": 2
+        },
+        {
+          "primary": "uncertain",
+          "ani99": "equivalent_to_zero",
+          "count": 2
+        },
+        {
+          "primary": "uncertain",
+          "ani99": "not_evaluable",
+          "count": 2
+        },
+        {
+          "primary": "uncertain",
+          "ani99": "superior_to_zero",
+          "count": 4
+        },
+        {
+          "primary": "uncertain",
+          "ani99": "uncertain",
+          "count": 18
+        }
+      ]
+    },
+    {
+      "fold": "genome_clonal",
+      "comparisons": 51,
+      "same_category": 40,
+      "changed_category": 11,
+      "positive_in_both": 1,
+      "primary_unit": "cluster_id",
+      "comparable_tasks": 17,
+      "unevaluable_tasks": 0,
+      "baseline_training_scope": "outer-train",
+      "ft03_training_scope": "inner-fit",
+      "equal_training_budget_verified": false,
+      "seed_uncertainty": "bootstrap conditions on the fitted ensembles; seeds are averaged, not resampled",
+      "estimand": "AUROC of the three-seed mean pLM probability minus AUROC of the three-seed mean presence probability, on the same test genomes",
+      "cost_unit": "seed process across heads; not per-head GPU time",
+      "model_selection_and_equal_cost_audit": "not independently reconstructed in this audit",
+      "transitions": [
+        {
+          "primary": "inferior_to_zero",
+          "ani99": "uncertain",
+          "count": 3
+        },
+        {
+          "primary": "superior_to_zero",
+          "ani99": "superior_to_zero",
+          "count": 1
+        },
+        {
+          "primary": "uncertain",
+          "ani99": "equivalent_to_zero",
+          "count": 2
+        },
+        {
+          "primary": "uncertain",
+          "ani99": "inferior_to_zero",
+          "count": 2
+        },
+        {
+          "primary": "uncertain",
+          "ani99": "superior_to_zero",
+          "count": 4
+        },
+        {
+          "primary": "uncertain",
+          "ani99": "uncertain",
+          "count": 39
+        }
+      ]
+    }
+  ],
+  "total_comparisons": 159,
+  "same_category": 117,
+  "changed_category": 42,
+  "external": [
+    {
+      "cohort": "Oxford",
+      "status": "not_eligible_for_new_independent_confirmation",
+      "evidence": "strict panel 8 S / 0 R; secondary evaluation already disclosed",
+      "level": "frozen aggregate plus existing scope record"
+    },
+    {
+      "cohort": "Japan",
+      "status": "not_eligible_for_new_independent_confirmation",
+      "evidence": "existing related secondary panel already evaluated; no newly qualified independent panel established",
+      "level": "existing scope record; no new sequence or patient audit"
+    },
+    {
+      "cohort": "Liverpool",
+      "status": "posthoc_sensitivity_only",
+      "evidence": "strict 9 retained as disclosed historical sensitivity; patient and earlier-version limitations remain",
+      "level": "existing report; no re-evaluation of predictions"
+    },
+    {
+      "cohort": "HAI-Seq",
+      "status": "not_eligible",
+      "evidence": "87 queried, 0 strict candidates",
+      "level": "local canonical aggregate JSON"
+    },
+    {
+      "cohort": "CUH/BSAC",
+      "status": "not_eligible",
+      "evidence": "65 queried, 0 eligible R/S, 0 strict candidates",
+      "level": "local residual65 aggregate JSON"
+    },
+    {
+      "cohort": "CCRE",
+      "status": "blocked_by_missing_labels_and_applicability",
+      "evidence": "primary per-isolate AST absent; 0 primary evaluable; one species issue resolved does not supply missing labels",
+      "level": "local linkage JSON and later species/source record"
+    }
+  ],
+  "external_scope": "existing six sources only; no new search or global feasibility claim",
+  "limitations": [
+    "categories are exploratory interval positions, not formal equivalence",
+    "comparison rows are not independent studies; no pooled inferential test",
+    "equal training population and budget not established",
+    "source hash capture is not full source revalidation"
+  ],
+  "inputs_sha256": {
+    "docs/ft03_interval_counts_2026-11-19.json": "56fefd05f4193a7a713bb85738da8aab7c981bf26357c105e866bcfabce6592b",
+    "results/ft03_aggregate_review_20261119_v2/receipt.json": "570e7eb59ee6d51dc0f54e97575515e4d6bc3186d3ccbcc436931741c2853160",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/acceptance_audit.json": "3e38a6760fea77208654f49fa3fc36e3bc8114c4d7ace7ccaddd29ff02df8b60",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/ani99_sensitivity.csv": "deff27cbbb4ef210880c480e4116fc576100bc63f3d9ca9b17fc18d944cce5ba",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/cost.csv": "dacd1a172d16b89119d0a62ab87652671e3716f3fdaf93e156c21d219806984d",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/cost_summary.json": "12d890cc6621875c71b2dd784182d3befecb8a13afa1ca9248033986e39c6466",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/ensemble.csv": "4119ed51ef6c42444708a9614b5063c3f330db618c6756cbe39dd5f6afdd81a7",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/fit_log.json": "6a5a1a04e9665e9c2db562c341d3babc0f270a7ea5b5cb2602755d2a1df83325",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/per_seed.csv": "df06a6ab65d334d84b8fb20d80bd5351993a16ac710b607ad72cdc2e42275c84",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/populations.json": "8f5f80d35e0d49dd8839f5d15969a06d9369a064574bf4a4f76ed90b114eaaf9",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/prediction_source.json": "3f37745e98cf7ed9591161c7b946a0d58f4da2b1dfcdb3b1424fa4c96564fe67",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/provenance.json": "36101c807afa4a48cec4e456acd4d5c78757dfc324eefdc4db26ad72c9dfacf5",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/resample_units.csv": "338c7394051ef88ad1f0dbb21561373109f23ef11beedba96b9311c8709df93d",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/rq5.json": "b9758f5c96cf5fdbe810102361fd2f0cc6498bc640b70ae4c2f06ca3fd8c6fbf",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/rq5_panel.csv": "a3d8b6400b520b39ad4b812b18380ef3bc7ee9d717fd01a17c8d8ed789b02d44",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/unevaluable.csv": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/acceptance_audit.json": "0ffe4e2b101862f7b8af67f117ceecbc95a1873a1d197f698ad3ad5c7851cbe7",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/ani99_sensitivity.csv": "6caf447f7e81eeff5118a4b50916dad5145499290859c38677a88ffeb07ac819",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/cost.csv": "8499179312301eb6133f22b1f450c8658f6bbab2929c4a85bee2e4c96e168324",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/cost_summary.json": "6d49145fe04b54b8ca7831ab468d5db716c34778e510247f58f35c38f88c92ee",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/ensemble.csv": "44ff4171d54e13b71ed8107e220024c2ec4b37502d536c5e9a8b013bd4310f84",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/fit_log.json": "bf1057845197cb1ce9fec6b2e3a529cabc0f02f8f632d63f21920de104ba5d7c",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/per_seed.csv": "518e3c5ce7a8d66e6660e37440e8d51b9d3e87a73f0297fca3c0c2f19d344324",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/populations.json": "3ba20219e0610d88bb311bdd2596eeff5f579fcf094dc407af07c30224023b87",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/prediction_source.json": "f64ac9a3d6dcb8b4af2ad5cc1fcbab8d734553ef93b8eae19dcbf41a4fffe870",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/provenance.json": "830bd8528e7c5bdb0c71099b4448e537588cb8cb04c671ada6728a8922faad73",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/resample_units.csv": "919b90518606cd439a6b1763d1d9c6bbdd7ec09fdcedefd7c1c0e21d93299a2b",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/rq5.json": "21f1b6c4810a85f6b8382db987052ab7c785facd5c8378f0046b2986e74ef76d",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/rq5_panel.csv": "d846fbab7b12e0dd283b5f0e5aa0430f3010ff58ea5f2baa19783f0a83b6bf1b",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/unevaluable.csv": "2c12a43f7b9280fa8cde3497965a1487a45f5b9af346778fc644f796e9e6c02b",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/acceptance_audit.json": "7b7b91c8c37a6e41565a6f04928e37be6d33f2f22c9c0f85fd959e30b4592460",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/ani99_sensitivity.csv": "ac9a90dd35d2e4c0d330fdd79fab0de20539e21b548e8dbfa25fd49702779474",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/cost.csv": "832493707f0a1101526eaf5f911994b6b0297217bd96e68d433b0cc1eb1e9482",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/cost_summary.json": "03feb6d07096d5ef283afeb1a1bfe96f915804f323f666052627092951a6d37e",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/ensemble.csv": "cbef6d21196325baa058ca9f109442a195dc321951d1bf1ae0909006f5dbb97e",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/fit_log.json": "a9358bff93d159a9ed2bbe08c9834c9b09a12e319f211f4e650621499c59b23d",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/per_seed.csv": "2a78d796bdd5d8c9e6f42744ffeac0074645ed411a5663b58163da3fbee13b08",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/populations.json": "4b560c2ad54babd23d5871ee4ddce808c6ff971ca1ae3a7b8cf2156d7dc7183a",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/prediction_source.json": "1a689105423bf93864c41c7af6b5aa30087be1e3885fe837531b6d20a28ca103",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/provenance.json": "868e7edbee02943cdce9c6d280de36aaf2f5f4e27501fe79480e0a27757ee9af",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/resample_units.csv": "8366217c91b19bf1c039042529cf43231419953fd69ce170c0d43fe0b00e2db5",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/rq5.json": "c7b046a5762e1c3d8a7ba9964966b4264535bf97179787f8de886c9a464591b7",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/rq5_panel.csv": "0bbbc679fbbe612dd383f3bddbbb0622a75cedb42b8db33762f0b9218624addf",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/unevaluable.csv": "2158c86d817405327fb19adb39d86264d5812fb72ff740c7e83a702390dc70e2",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/acceptance_audit.json": "a7a7e17600f5509dc89285dc9aed312cdaf0c1f8f3f9769b3929208a441db6a5",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/ani99_sensitivity.csv": "dbe6ed49d0351b4c1777302ab205e2653d8070a0f5bc731c0b60acb283cf0552",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/cost.csv": "4780247630f481728ad32e1bc043414ea9874ef18ceb8154fe4705bdf723a228",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/cost_summary.json": "74ba509aa50083cb9a460d36673395e92bf3dc7c491a05a5403a923de4b77529",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/ensemble.csv": "9ba49dbd766d77ef48f2130bd3764b900d2f758e5db26b364a689d15d648d169",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/fit_log.json": "79a1844dff488549b63df1efda3d1feeb62d36e812c8bd6e2d173ba4fa494b43",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/per_seed.csv": "80dd7476f9024d4a2f3027c6bf360be248889f553cc9cfd7b8f721867c1e2633",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/populations.json": "194ad82ad7e61d62758527d55043b4b2e09f30d6763dc77d6b51876da43d8c4c",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/prediction_source.json": "e893307723df0ce65b27b9d469454c7ea4c470b1ff5d31f0be3affa840bd310e",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/provenance.json": "4a3e17f8db0f5490d765ff63f07c05c7128fbef0ac546cca934e14d223792093",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/resample_units.csv": "e21f145648aedbd773a7fe219032f4fbec2589d98b811f3599d39e10b4bef303",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/rq5.json": "edaa3516a9c8fdc1ef66a6ed9f26030d537e87fca34303d5d2ddb000743b4fa5",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/rq5_panel.csv": "6abd7c14136cf40a66836224d3fed2e5abe6947729833fa5f58b2262fd669b04",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/unevaluable.csv": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/receipt.json": "39df221ba89efacd3c893d618d82e5795b74cc679dba7d50f97ed8c30c77ebd7",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/receipt.json": "ab9dde94e5ffb465faa3164a9695a5af3f1d43ba73545309ea33163a17df3461",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/receipt.json": "58762a63e5850622be73149a9e4721e5926cd7b8cda114a643b18da6d7484a57",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/receipt.json": "8f7e79e248d20cf06df0b569090d5a9931b5ec3f875686166c5b28310beb8e41",
+    "results/external_secondary_evaluation_20261115_v4/freeze.json": "6424b519e8b857f22512d4e03cb4051fd0908e8743d068c5a9f52f58d4c6cb35",
+    "results/haiseq_sequence_screen_20261115/bvbrc_assembly/screen/screen_summary.json": "112ace823f89edf61e175c3dce99ebf106fa288579125fe27719ee7e94115b86",
+    "results/cuh_bsac_sequence_screen_20261115/residual65/screen/screen_summary.json": "7a0b5bb835af3160927da1139999b36658d380942057ab3d2e0a933df07e2ca9",
+    "results/external_validation_20261108/ccre_linkage/report.json": "f5b65a85c1d78bc8612844bb38dec0572a4040954a93ab6a483d86853d9ba248",
+    "docs/next_execution_plan_2026-11-15.md": "7280ae1f4024d92028b6e7bc9ac3eab095f7e8323b676d8c88577ae9e4f105ad",
+    "docs/external_completion_results_2026-11-09.md": "1f82e7e6b2a54f8deb8b7c41ae9177fa03d684b1a3f512503674fd41812dd43f",
+    "docs/ccre_source_gaps_2026-11-15.md": "1c277015b66c17cb7d7d9c1e6c16f3c6aabbd696c84bb8425d394134565e25bf",
+    "docs/ccre_species_resolution_2026-11-15.md": "14b008e2f6362c95028a873d4b90a41562f7bd529037fc65854d1de2bcde8366"
+  }
+}
