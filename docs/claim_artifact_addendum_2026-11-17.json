@@ -498,6 +498,17 @@
         "results/ft03_aggregate_review_20261119_v2/remote_ci_observation.json": "eb74396423a7c184b0bf6df83d667a5134008dc661b33e0eb5ccc29e86bf575f"
       },
       "limitation": "159 paired comparisons, not 159 independent tasks; no new CIs or model execution; figure retains dated review scope."
+    },
+    {
+      "id": "MAINLINE_DEFERRED_NECESSITY_REVIEW_20261119",
+      "artifact": "results/final_scope_review_20261119/receipt.json",
+      "artifact_sha256": "fa4c9c10f8a1c5a93da1e1ade049f726f2ded7537baf27e5ed31d3be8d173a75",
+      "state": "BOUNDED_MAINLINE_REVIEW_NO_NEW_EXPERIMENT_PROMOTION",
+      "supporting_artifacts": {
+        "results/final_scope_review_20261119/link_inventory.json": "179a6d54751a333e55a13e9172111e31c78d47cab5e39b8057352fbe0319f2b7",
+        "results/final_scope_review_20261119/publication_script.py": "009d7dbd26573c80ccff9d60854d4ee414e84f1b8724ce410b32937c35624131"
+      },
+      "limitation": "D14 minimum publication checks remain required; no blanket historical validation or submission readiness. No new training, scoring or external intake."
     }
   ],
   "all_g4_complete": false,

@@ -1,5 +1,8 @@
 # Protein Language Models on Antimicrobial-Resistance Phenotype Benchmarks: Data Corrections, Generalization and Evidence Limits
 
+> **2026-11-19 mainline review:** All four FT03 folds have scoped checks. No additional deferred experiment is restarted. See the [claim, deferred-item and release review](mainline_review_and_deferred_decisions_2026-11-19.md).
+
+
 > **2026-11-18 conclusion alignment:** The abstract, discussion and conclusion distinguish historical batches from accepted scopes. For FT03 random/family, use the November 17 fold receipts and denominator erratum; historical status labels do not certify completion of all tiers.
 
 > **2026-11-09 lineage identity correction:** Numeric parsing of genome IDs dropped trailing zeros, losing 1,350 eligible gene-inventory joins. Corrected CTX-M-27/CTX-M-15/SHV-1/TEM-1 positive contribution shares are 0.458701/0.329694/0.488419/0.875568. Historical lineage intensity prose below is superseded; these are repeated genome–drug/half attribution rows, not independent per-genome causal effects. See the [correction](genome_id_read_repair_results_2026-11-09.md).
@@ -26,7 +29,7 @@ remain local; a path or hash does not mean a file has been published on GitHub.
 
 This study evaluates protein language models on existing antimicrobial-resistance phenotype benchmarks while disclosing execution deviations, sample dependence and residual sharing. The evidence has five components:
 
-1. **Historical comparisons and repaired results are distinct.** The original G2 comparison did not establish an increment on its 17 main tasks. The historical five-tier G4 random result of 0/39 does not establish universal failure of supervised fine-tuning. Repaired FT03 random and family have completed their scoped acceptance: 17 tasks × 3 baselines = 51 comparisons and 8 tasks × 3 baselines = 24 comparisons, respectively. Nine additional family main tasks remain unevaluable. Other tiers and splits require their own receipts; two completed folds do not close G4.
+1. **Historical comparisons and repaired results are distinct.** Original G2 did not establish an increment on 17 main tasks; historical G4 random 0/39 does not establish universal fine-tuning failure. Repaired FT03 now has scoped queue acceptance and statistical checks for random/family/time/clonal: 17/8/11/17 comparable tasks × 3 baselines = 51/24/33/51 comparisons. Nine family and six time main tasks remain unevaluable. This closes the existing FT03 scope, not every G4 tier or independent external validation.
 2. **Relative gains do not establish useful discrimination.** FT03 random has positive/equivalence-category/negative/uncertain interval counts of 0/1/8/42. Family has 4/0/4/16 under the primary grouping and 2/0/3/19 under ANI99 sensitivity. These are exploratory interval-position categories, not formal TOST, and are not multiplicity-adjusted. The two family positive comparisons retained under both groupings come from one task with only one minority-class test sample and ensemble AUROC 0.140873. They do not establish reliable extrapolation. See the [random](g4_ft03_random_results_2026-11-17.md) and [family](g4_ft03_family_results_2026-11-17.md) results.
 3. **Mechanistic and cross-task interpretations remain limited.** Existing scoring benchmarks show task heterogeneity without consistent library-wide dominance; near-zero aggregate differences do not establish statistical equivalence. The tested SAE configurations did not establish stable functional attribution, which does not show that representations lack functional information. Joint-phenotype comparisons require matched populations and label coverage; denominator corrections are recorded in the [RQ5 erratum](g4_ft03_rq5_denominator_erratum_2026-11-17.md).
 4. **Cases and workflows are research demonstrations.** Computational scoring, annotations, structures and historical candidates do not establish experimental confirmation or clinical effectiveness. Historical details and corrections remain in the body, without a deployment or candidate-adoption recommendation.
@@ -69,6 +72,8 @@ Structures: ESMFold2 monomers for 235 KPC variants
 alleles excluded from supervised training by allele-subset stripping.
 
 ## 3. Methods and supervision levels
+
+**FT03 comparison scope:** All four provenance records state that presence baselines use all outer-training rows whereas FT03 uses inner-fit rows. Pairing on the same test set does not equalize training populations or compute budgets. These are executed-pipeline comparisons, not isolated effects of model or representation choice. Bootstrap conditions on fitted three-seed ensembles without resampling training seeds; ANI99 resampling does not remove cross-split sharing.
 
 **Study A (genome × drug):** presence features (DictVectorizer) + logreg/rf/xgb;
 frozen ESMC-600M allele embeddings + identical-protocol heads; 3-seed mean ± std
@@ -415,8 +420,7 @@ not supersede the repaired-input results and their explicit certification scope.
   the legacy "+0.205 top of the panel" is retired; KPC-31 still outranks KPC-3,
   but the panel-level "case discrimination" claim no longer holds — the
   combination-background reading rests on clinical literature, KPC-31 being a
-  documented CAZ-AVI escape allele, and on the dllr evidence line). The unit of
-  early warning is the allele combination, not the single mutation — unchanged.
+  documented CAZ-AVI escape allele, and on the dllr evidence line). These computational cases do not establish the effective unit of clinical early warning or functional validation.
 - The historical case cell gives learned presence-logreg 0.968 versus the
   fine-tuned head 0.912. This is not an RGI/AMRFinderPlus rules-tool comparison
   and has not been re-certified by the current local review.
@@ -486,7 +490,7 @@ requires a separate agreement — no unrestricted-commercial claim is made.
 
 </details>
 
-### 4.6 Representation-level boundary (SAE, negative cross-check)
+### 4.6 Representation-level boundary (negative results for tested SAE configurations)
 Four SAE configurations on 342 natural alleles all fail the sparsity gate
 (L0 exceeds threshold 5–17×); significant latents encode family/clade signal;
 KPC beneficial discrimination yields one marginal hit (q=0.018, not
@@ -753,9 +757,9 @@ boundary simulation. ESMC homologs may occur in pretraining corpora (G3a read as
 upper bound). CAZ-AVI case cell n=49, excluded from the fine-tuning main table
 by design. ProSST G3b CI is reported at B=10,000 on the tied LM head (0.709
 [0.646, 0.770]; erratum `prosst_untied_head_2026-11-02` retires the legacy
-untied-head value 0.461 [0.369, 0.551] as irreproducible); presence logreg is well calibrated (mean ECE 0.039). Boltz-2 affinity
-heads are OOD for covalent/hydrolysable ligands. SAE result is a hard negative
-at 342 training sequences. Novel-allele triage is a workflow demonstration, not
+untied-head value 0.461 [0.369, 0.551] as irreproducible); historical mean ECE 0.039 for presence logreg is descriptive and does not establish validated calibration. Boltz-2 affinity
+heads are OOD for covalent/hydrolysable ligands. The SAE result is negative for the tested configurations
+at 342 training sequences, not evidence that functional information is absent. Novel-allele triage is a workflow demonstration, not
 prospective validation. S181T is a computational candidate without wet-lab data.
 On the rescue side: H3 win4070_stat was accepted on November 8 with a post-hoc statistical-granularity tolerance and liblinear_dual; older m4/lbfgs numbers are historical, not the new canonical values; the 14 H2 v2 arms were extended **under logreg only** (rf/xgb arm-level
 verdicts pending, and the sole non-bla rescue is logreg-specific); rescue cells
