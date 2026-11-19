@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-19",
+  "base_commit": "beb7c75d43ddb8cabff5572b2512253ad381f3ad",
+  "scope": "bounded availability/design review of six previously registered leads outside the earlier six-source audit",
+  "newly_discovered_cohorts": 0,
+  "current_sequence_downloads": 0,
+  "new_predictions": 0,
+  "independent_validation_started": false,
+  "current_metadata_page_checks": 6,
+  "historical_html_hash_matches": [
+    "wenzhou",
+    "wales",
+    "multicenter"
+  ],
+  "source_records": [
+    {
+      "id": "A01",
+      "source": "Saudi ICU study",
+      "url": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2026.1931489/full",
+      "status": "UNRESOLVED",
+      "observed": "Publisher data statement points to repositories/article/supplements; the inspected article text had no PRJ match. Supplement link returned the article anchor.",
+      "missing": "Verified structured release and record-level identity/label correspondence; independence not audited.",
+      "evidence_level": "current publisher webpage, metadata only"
+    },
+    {
+      "id": "A02",
+      "source": "Wenzhou study",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11956466/",
+      "status": "UNRESOLVED",
+      "observed": "Current PMC access returned browser challenge. Historical HTML matches its receipt and names a sequence repository.",
+      "missing": "Record-level phenotype linkage and independent cohort eligibility remain unverified.",
+      "evidence_level": "hash-verified historical HTML; current access failure"
+    },
+    {
+      "id": "A03",
+      "source": "Wales study",
+      "url": "https://www.nature.com/articles/s41467-024-45608-1",
+      "status": "UNRESOLVED",
+      "observed": "Current publisher fetch failed at redirect. Historical HTML matches receipt and declares sequence deposition.",
+      "missing": "Primary-endpoint record linkage, patient relationships and applicable population remain unverified.",
+      "evidence_level": "hash-verified historical HTML; no new supplement parsing"
+    },
+    {
+      "id": "A04",
+      "source": "US multicenter study",
+      "url": "https://www.frontiersin.org/journals/cellular-and-infection-microbiology/articles/10.3389/fcimb.2025.1694724/full",
+      "status": "UNRESOLVED",
+      "observed": "Current publisher statement points to article/supplement and author inquiries; inspected text had no PRJ match. Historical file named xlsx is 1817-byte HTML, not an XLSX ZIP.",
+      "missing": "Valid structured supplement and public sequence-to-record linkage remain unverified.",
+      "evidence_level": "current publisher declaration plus local file signature"
+    },
+    {
+      "id": "A05",
+      "source": "Within-patient paired case study",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12089661/",
+      "status": "EXCLUDED_FOR_POPULATION_CONFIRMATION",
+      "observed": "Article identifies a within-patient paired case design.",
+      "missing": "This design does not supply an independent population confirmation cohort.",
+      "evidence_level": "current primary paper, study-design metadata only"
+    },
+    {
+      "id": "A06",
+      "source": "Beijing historical study",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8627660/",
+      "status": "UNRESOLVED",
+      "observed": "Current PMC access returned browser challenge. Historical registry was not an accepted intake.",
+      "missing": "Public availability, record correspondence and independent cohort eligibility remain unverified.",
+      "evidence_level": "current access failure plus historical candidate register"
+    }
+  ],
+  "counts": {
+    "unresolved": 5,
+    "excluded_for_population_confirmation": 1,
+    "accepted_for_new_independent_confirmation": 0
+  },
+  "input_sha256": {
+    "results/remote_harvest_20261109_evening/additional_candidates/wenzhou_receipt.json": "bd64bb0ad16b78332b618632524d4abe83993def373623893f961ec54d7f2c8d",
+    "results/remote_harvest_20261109_evening/additional_candidates/wenzhou.html": "870cf170119bae8c7bb3f7e58aff7048280e7c1dd1a3568d4bbfd0caeabd82ad",
+    "results/remote_harvest_20261109_evening/additional_candidates/wenzhou.txt": "e83273636fb7d4c813cb838dca358908c407c3e28d52383e2b5142c5f0639d8e",
+    "results/remote_harvest_20261109_evening/additional_candidates/wales_receipt.json": "66877c7d6fbc4a6680494f4cf55ba153f66b6c7a7ec545a694526e51293d6225",
+    "results/remote_harvest_20261109_evening/additional_candidates/wales.html": "410d8624de94ba3f554334658dc153beccb5a161df747d7e4fb95097d30e1cc0",
+    "results/remote_harvest_20261109_evening/additional_candidates/wales.txt": "716f99b23e3522a7a7f8daff7d9206a506fe944d6a8090040178c87e176d2f75",
+    "results/remote_harvest_20261109_evening/additional_candidates/multicenter_receipt.json": "dc95860e5efee192dfa19b89c49dcb0d9e833d832cdac8d322f3c2b7b1337892",
+    "results/remote_harvest_20261109_evening/additional_candidates/multicenter.html": "20b173ebf6055c369ac098511a6abce680b94d6dac8f32493ed543bbb979194c",
+    "results/remote_harvest_20261109_evening/additional_candidates/multicenter.txt": "e3b741bf5abcdc486b81877a7094076a5494402862fe85d54bdda5ecf2718d48",
+    "results/remote_harvest_20261109_evening/additional_candidates/multicenter_Table1.xlsx": "baf91ad7dd657f47e147993fd6820afe2c154002b05ef23feac94da3453b54cb",
+    "docs/domestic_mirror_and_candidate_extension_2026-11-09.md": "8b48e98e9fe34649844368f948e0a2a2a7fdbb270b05c1c013083e7782fd995a",
+    "docs/external_validation_feasibility_2026-11-08.md": "d12ac771b87845f2363c536a9eb4c2df506092ed67029cb6eb6d1566fc0441e6"
+  },
+  "limits": [
+    "absence of a PRJ match in page text is not proof of absent public data",
+    "access failure is not scientific exclusion",
+    "data declarations are not record linkage or independence checks",
+    "no systematic literature review or claim of exhausted global sources"
+  ],
+  "author_contact_sent": false
+}
