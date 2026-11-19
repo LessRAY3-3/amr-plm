@@ -1,0 +1,502 @@
+{
+  "date": "2026-11-20",
+  "baseline_commit": "e25b85b34b674e112c0a27d67ed97941f4cecd5a",
+  "scope": "Post-hoc descriptive analysis of sealed per-seed summary metrics; fold-level reporting only",
+  "rows": [
+    {
+      "fold": "random",
+      "comparisons": 51,
+      "per_seed_rows": 153,
+      "comparable_tasks": 17,
+      "unevaluable_tasks": 0,
+      "directions": {
+        "all_positive": 6,
+        "all_negative": 42,
+        "mixed_positive_negative": 3,
+        "all_zero": 0,
+        "positive_and_zero": 0,
+        "negative_and_zero": 0
+      },
+      "margin_bands": {
+        "all_above_margin": 3,
+        "all_below_margin": 30,
+        "all_inside_margin": 8,
+        "mixed_bands": 10
+      },
+      "seed_range_above_002": 9,
+      "mean_ensemble_sign_disagreements": 1,
+      "primary_interval_subsets": {
+        "superior_to_zero": {
+          "n": 0,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 0,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 0,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        },
+        "inferior_to_zero": {
+          "n": 8,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 8,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 8,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        },
+        "equivalent_to_zero": {
+          "n": 1,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 0,
+            "mixed_positive_negative": 1,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 0,
+            "all_inside_margin": 1,
+            "mixed_bands": 0
+          }
+        },
+        "uncertain": {
+          "n": 42,
+          "directions": {
+            "all_positive": 6,
+            "all_negative": 34,
+            "mixed_positive_negative": 2,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 3,
+            "all_below_margin": 22,
+            "all_inside_margin": 7,
+            "mixed_bands": 10
+          }
+        },
+        "not_evaluable": {
+          "n": 0,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 0,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 0,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        }
+      }
+    },
+    {
+      "fold": "family",
+      "comparisons": 24,
+      "per_seed_rows": 72,
+      "comparable_tasks": 8,
+      "unevaluable_tasks": 9,
+      "directions": {
+        "all_positive": 9,
+        "all_negative": 14,
+        "mixed_positive_negative": 1,
+        "all_zero": 0,
+        "positive_and_zero": 0,
+        "negative_and_zero": 0
+      },
+      "margin_bands": {
+        "all_above_margin": 9,
+        "all_below_margin": 13,
+        "all_inside_margin": 0,
+        "mixed_bands": 2
+      },
+      "seed_range_above_002": 16,
+      "mean_ensemble_sign_disagreements": 0,
+      "primary_interval_subsets": {
+        "superior_to_zero": {
+          "n": 4,
+          "directions": {
+            "all_positive": 4,
+            "all_negative": 0,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 4,
+            "all_below_margin": 0,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        },
+        "inferior_to_zero": {
+          "n": 4,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 4,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 4,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        },
+        "equivalent_to_zero": {
+          "n": 0,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 0,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 0,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        },
+        "uncertain": {
+          "n": 16,
+          "directions": {
+            "all_positive": 5,
+            "all_negative": 10,
+            "mixed_positive_negative": 1,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 5,
+            "all_below_margin": 9,
+            "all_inside_margin": 0,
+            "mixed_bands": 2
+          }
+        },
+        "not_evaluable": {
+          "n": 0,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 0,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 0,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        }
+      }
+    },
+    {
+      "fold": "time",
+      "comparisons": 33,
+      "per_seed_rows": 99,
+      "comparable_tasks": 11,
+      "unevaluable_tasks": 6,
+      "directions": {
+        "all_positive": 15,
+        "all_negative": 12,
+        "mixed_positive_negative": 4,
+        "all_zero": 0,
+        "positive_and_zero": 0,
+        "negative_and_zero": 2
+      },
+      "margin_bands": {
+        "all_above_margin": 10,
+        "all_below_margin": 11,
+        "all_inside_margin": 5,
+        "mixed_bands": 7
+      },
+      "seed_range_above_002": 10,
+      "mean_ensemble_sign_disagreements": 3,
+      "primary_interval_subsets": {
+        "superior_to_zero": {
+          "n": 2,
+          "directions": {
+            "all_positive": 2,
+            "all_negative": 0,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 2,
+            "all_below_margin": 0,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        },
+        "inferior_to_zero": {
+          "n": 4,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 3,
+            "mixed_positive_negative": 1,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 3,
+            "all_inside_margin": 0,
+            "mixed_bands": 1
+          }
+        },
+        "equivalent_to_zero": {
+          "n": 1,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 0,
+            "mixed_positive_negative": 1,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 0,
+            "all_inside_margin": 1,
+            "mixed_bands": 0
+          }
+        },
+        "uncertain": {
+          "n": 26,
+          "directions": {
+            "all_positive": 13,
+            "all_negative": 9,
+            "mixed_positive_negative": 2,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 2
+          },
+          "margin_bands": {
+            "all_above_margin": 8,
+            "all_below_margin": 8,
+            "all_inside_margin": 4,
+            "mixed_bands": 6
+          }
+        },
+        "not_evaluable": {
+          "n": 0,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 0,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 0,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        }
+      }
+    },
+    {
+      "fold": "genome_clonal",
+      "comparisons": 51,
+      "per_seed_rows": 153,
+      "comparable_tasks": 17,
+      "unevaluable_tasks": 0,
+      "directions": {
+        "all_positive": 19,
+        "all_negative": 27,
+        "mixed_positive_negative": 5,
+        "all_zero": 0,
+        "positive_and_zero": 0,
+        "negative_and_zero": 0
+      },
+      "margin_bands": {
+        "all_above_margin": 12,
+        "all_below_margin": 20,
+        "all_inside_margin": 10,
+        "mixed_bands": 9
+      },
+      "seed_range_above_002": 12,
+      "mean_ensemble_sign_disagreements": 1,
+      "primary_interval_subsets": {
+        "superior_to_zero": {
+          "n": 1,
+          "directions": {
+            "all_positive": 1,
+            "all_negative": 0,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 1,
+            "all_below_margin": 0,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        },
+        "inferior_to_zero": {
+          "n": 3,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 3,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 3,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        },
+        "equivalent_to_zero": {
+          "n": 0,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 0,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 0,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        },
+        "uncertain": {
+          "n": 47,
+          "directions": {
+            "all_positive": 18,
+            "all_negative": 24,
+            "mixed_positive_negative": 5,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 11,
+            "all_below_margin": 17,
+            "all_inside_margin": 10,
+            "mixed_bands": 9
+          }
+        },
+        "not_evaluable": {
+          "n": 0,
+          "directions": {
+            "all_positive": 0,
+            "all_negative": 0,
+            "mixed_positive_negative": 0,
+            "all_zero": 0,
+            "positive_and_zero": 0,
+            "negative_and_zero": 0
+          },
+          "margin_bands": {
+            "all_above_margin": 0,
+            "all_below_margin": 0,
+            "all_inside_margin": 0,
+            "mixed_bands": 0
+          }
+        }
+      }
+    }
+  ],
+  "total_comparisons": 159,
+  "total_per_seed_rows": 477,
+  "receipt_bindings_verified": 16,
+  "input_files_verified": 20,
+  "source_sha256": {
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/receipt.json": "39df221ba89efacd3c893d618d82e5795b74cc679dba7d50f97ed8c30c77ebd7",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/provenance.json": "36101c807afa4a48cec4e456acd4d5c78757dfc324eefdc4db26ad72c9dfacf5",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/per_seed.csv": "df06a6ab65d334d84b8fb20d80bd5351993a16ac710b607ad72cdc2e42275c84",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/ensemble.csv": "4119ed51ef6c42444708a9614b5063c3f330db618c6756cbe39dd5f6afdd81a7",
+    "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/resample_units.csv": "338c7394051ef88ad1f0dbb21561373109f23ef11beedba96b9311c8709df93d",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/receipt.json": "ab9dde94e5ffb465faa3164a9695a5af3f1d43ba73545309ea33163a17df3461",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/provenance.json": "830bd8528e7c5bdb0c71099b4448e537588cb8cb04c671ada6728a8922faad73",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/per_seed.csv": "518e3c5ce7a8d66e6660e37440e8d51b9d3e87a73f0297fca3c0c2f19d344324",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/ensemble.csv": "44ff4171d54e13b71ed8107e220024c2ec4b37502d536c5e9a8b013bd4310f84",
+    "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/resample_units.csv": "919b90518606cd439a6b1763d1d9c6bbdd7ec09fdcedefd7c1c0e21d93299a2b",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/receipt.json": "58762a63e5850622be73149a9e4721e5926cd7b8cda114a643b18da6d7484a57",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/provenance.json": "868e7edbee02943cdce9c6d280de36aaf2f5f4e27501fe79480e0a27757ee9af",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/per_seed.csv": "2a78d796bdd5d8c9e6f42744ffeac0074645ed411a5663b58163da3fbee13b08",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/ensemble.csv": "cbef6d21196325baa058ca9f109442a195dc321951d1bf1ae0909006f5dbb97e",
+    "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/resample_units.csv": "8366217c91b19bf1c039042529cf43231419953fd69ce170c0d43fe0b00e2db5",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/receipt.json": "8f7e79e248d20cf06df0b569090d5a9931b5ec3f875686166c5b28310beb8e41",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/provenance.json": "4a3e17f8db0f5490d765ff63f07c05c7128fbef0ac546cca934e14d223792093",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/per_seed.csv": "80dd7476f9024d4a2f3027c6bf360be248889f553cc9cfd7b8f721867c1e2633",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/ensemble.csv": "9ba49dbd766d77ef48f2130bd3764b900d2f758e5db26b364a689d15d648d169",
+    "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/resample_units.csv": "e21f145648aedbd773a7fe219032f4fbec2589d98b811f3599d39e10b4bef303"
+  },
+  "protocol_sha256": "74952c83114a9f443e86c0c3b30f114da48fb19a9167ed147ebea02fd5d9b8ad",
+  "script_sha256": "732c85a12c3267d8ab316843439472f318e1c4e577cd829bffcff8532bce7c8c",
+  "new_model_execution": false,
+  "new_predictions": false,
+  "new_confidence_intervals": false,
+  "multiplicity_corrected": false,
+  "formal_tost": false,
+  "outputs_sha256": {
+    "comparison_audit.json": "5e1216229b96cfcbd1e57d9d0e39cab468c8fa88d9302d9e012e8f1af5771461",
+    "export_inventory.json": "73d38559a6d5e71654a87bb6e4dd3ca48b324d25b6d5e66caa51e4f0e90905ac"
+  },
+  "sign_epsilon": 1e-12,
+  "margin": 0.01,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "independent_verification_sha256": "e0e5a42196964e1008bcd62fec34675ddacbd5a4fe4e6c2fe79e1112629e5f9d",
+  "limitations": [
+    "Three observed seeds do not establish seed-population uncertainty or independent replication.",
+    "Same numeric seed IDs pair recorded runs only; training populations/budgets remain unmatched.",
+    "Mean per-seed AUROC difference and AUROC difference of probability ensembles are distinct estimands.",
+    "Fold/task/baseline rows are dependent; total counts are inventory counts, not pooled inferential sample sizes.",
+    "Descriptive margin categories do not establish formal equivalence or non-inferiority.",
+    "No multiplicity adjustment performed; reviewed exports lack identified raw draws or valid test p-values.",
+    "No new predictions, bootstrap, clinical workpoint or independent external validation."
+  ],
+  "multiplicity_reference": "https://www.statsmodels.org/stable/generated/statsmodels.stats.multitest.multipletests.html"
+}

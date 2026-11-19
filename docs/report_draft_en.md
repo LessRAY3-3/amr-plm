@@ -1,5 +1,7 @@
 # Protein Language Models on Antimicrobial-Resistance Phenotype Benchmarks: Data Corrections, Generalization and Evidence Limits
 
+> **2026-11-20 statistical supplement:** A descriptive analysis of sealed per-seed metrics now covers all four folds. No training, new intervals, multiplicity adjustment or independent validation was performed. See [seed stability](seed_stability_2026-11-20.md).
+
 > **2026-11-19 evidence alignment:** Comparison conditions, 159 interval classifications and eligibility of six existing external sources are incorporated below. No new training or independent validation was started. See the [evidence audit](followup_evidence_audit_2026-11-19.md).
 
 > **2026-11-19 mainline review:** All four FT03 folds have scoped checks. No additional deferred experiment is restarted. See the [claim, deferred-item and release review](mainline_review_and_deferred_decisions_2026-11-19.md).
@@ -367,6 +369,8 @@ Figure: the four folds have 51/24/33/51 comparisons. Clonal uses cluster_id as i
 | genome_clonal | 51 | 40 | 11 |
 
 Categories agree in 117/159 comparisons and change in 42/159. Category changes are not effect-sign reversals, and comparison rows are not independent studies to pool into a confirmatory test. Three rows are positive under both units; they are not three independent tasks. See the [evidence audit](followup_evidence_audit_2026-11-19.md) for the full category transitions and limits.
+
+**FT03 seed variability (2026-11-20; post-hoc description):** Across 477 sealed seed-level metrics for 159 comparisons, 49 comparisons have positive differences for all three seeds, 95 have negative differences for all three, 13 change sign across seeds, and two mix negative and zero differences. Each difference subtracts presence AUROC from FT AUROC for the same numeric seed ID. In 47 comparisons the seed range exceeds 0.02, the width of the existing research margin. The mean seed-level difference and probability-ensemble difference have different signs in five comparisons; they are distinct estimands, and the original ensemble result is retained. All three seed differences exceed 0.01 in each of the seven already positive primary-interval comparisons, but this selected-subset description provides no new confirmatory test. Seeds are not independent validation cohorts; comparison rows cannot be pooled as independent observations. Training-condition, missing-task and multiplicity limitations remain. See the [methods and fold-level summaries](seed_stability_2026-11-20.md).
 
 Only the sealed, pairwise-comparable random/family subsets support the 400 seed/ensemble descriptions
 of AP, Brier score and ECE10 reported here; time/clonal are not covered. The common FT03 arm is not repeated per baseline.
