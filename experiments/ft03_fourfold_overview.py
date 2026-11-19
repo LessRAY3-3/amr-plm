@@ -98,6 +98,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--summary', type=Path, default=Path(__file__).resolve().parents[1]
                         / 'docs/ft03_interval_counts_2026-11-19.json')
-    parser.add_argument('--out', type=Path, required=True)
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument('--out', type=Path)
+    action.add_argument('--check-only', action='store_true')
     args = parser.parse_args()
-    render(load_summary(args.summary), args.out)
+    summary = load_summary(args.summary)
+    if args.check_only:
+        print('Aggregate scope and denominators valid')
+    else:
+        render(summary, args.out)
