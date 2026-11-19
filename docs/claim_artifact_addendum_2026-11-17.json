@@ -454,6 +454,50 @@
         "results/m4_departure_handoff_20261118/tools/watch_m3_stage.py": "5368d94bddb4144b7dc13a3b878e59d2a6c23b9f947447553e1824dcec24f074"
       },
       "limitation": "Read-only process/power/filesystem/connectivity observations; not completion, external reachability or continuous agent monitoring. M3 collectors remain unexecuted; current source paths and stage guards must be checked on return."
+    },
+    {
+      "id": "FT03_time_point_and_label_denominator_review",
+      "artifact": "results/ft03_time_reconciliation_20261119/receipt.json",
+      "artifact_sha256": "3b70e37e20231dbf81949270da3a044418a36d4b9d7aba83854c7974ee9deeec",
+      "state": "SEALED_POINTS_REPRODUCED_LABEL_DENOMINATORS_CORRECTED",
+      "supporting_artifacts": {
+        "results/ft03_time_reconciliation_20261119/audit_script.py": "3b273bc0d1ab32624d1d8207e34f3a0c0b04ed43ba3186cbbeed9e7bcc0e3b3e",
+        "results/ft03_time_reconciliation_20261119/comparison_populations.csv": "69cea139ffb00e628e8a1fa53ffdcd77d56a3ce7e9757d6a979de67b5e962c94",
+        "results/ft03_time_reconciliation_20261119/denominator_corrections.csv": "7f132b9677803eb4721f5ecd803d37892f247c6d9242be3b095f69fa2c04ad93",
+        "results/ft03_time_reconciliation_20261119/independent_denominator_check.json": "004430b1d07dabf8f281154fca16042d88db26f0fe87f66e01edbae575083a2a",
+        "results/ft03_time_reconciliation_20261119/rq5_panel_corrected.csv": "2e96f5c90a9501495c87dcc8ad1824a70a4cee3693393a77d50c5473cfb3c64d",
+        "results/ft03_time_reconciliation_20261119/rq5_repeat_labelled_panels.csv": "e339ae598a2c078bb5c3e30fe4f648931d1823c3ac4ed83e0df0c604cc3fc29e"
+      },
+      "limitation": "No CI recomputation, new predictions or clinical validation; unlabelled joint outputs not fully reloaded."
+    },
+    {
+      "id": "FT03_genome_clonal_point_and_label_denominator_review",
+      "artifact": "results/ft03_genome_clonal_reconciliation_20261119/receipt.json",
+      "artifact_sha256": "86844de1266ddf2d34e0f896320b58636665311b229e8f1d563a25cd7e5fcaa3",
+      "state": "SEALED_POINTS_REPRODUCED_LABEL_DENOMINATORS_CORRECTED",
+      "supporting_artifacts": {
+        "results/ft03_genome_clonal_reconciliation_20261119/audit_script.py": "3b273bc0d1ab32624d1d8207e34f3a0c0b04ed43ba3186cbbeed9e7bcc0e3b3e",
+        "results/ft03_genome_clonal_reconciliation_20261119/comparison_populations.csv": "15f4265604c04ee5b415464f142a8470eb694198e6e4e57a0989c080c3600755",
+        "results/ft03_genome_clonal_reconciliation_20261119/denominator_corrections.csv": "227d8d76b09e24d1612554e10530027475654ea9769fb2fd3cbb21ee009fc608",
+        "results/ft03_genome_clonal_reconciliation_20261119/independent_denominator_check.json": "ecd500beb6ac345066105a27df938a3b096bbe5369a9245534a388b8b453c137",
+        "results/ft03_genome_clonal_reconciliation_20261119/rq5_panel_corrected.csv": "23ad614ccd775c5a2b10eb6262607f6a6ac276b73aff336e60e9e7bb4c5ec4f2",
+        "results/ft03_genome_clonal_reconciliation_20261119/rq5_repeat_labelled_panels.csv": "30f70a38915e595861cf6757d68083f1090ac97faee1ec6a0966953b7a29b8bf"
+      },
+      "limitation": "No CI recomputation, new predictions or clinical validation; unlabelled joint outputs not fully reloaded."
+    },
+    {
+      "id": "FT03_fourfold_aggregate_interval_review",
+      "artifact": "results/ft03_aggregate_review_20261119_v2/receipt.json",
+      "artifact_sha256": "570e7eb59ee6d51dc0f54e97575515e4d6bc3186d3ccbcc436931741c2853160",
+      "state": "SEALED_INTERVAL_CATEGORIES_AND_DENOMINATORS_VERIFIED",
+      "supporting_artifacts": {
+        "results/ft03_aggregate_review_20261119_v2/audit_script.py": "f8df1d48f1ff25ac5be18275b0ab8aacd21d34eebad5eaad6ecf5c09b6de647e",
+        "docs/ft03_interval_counts_2026-11-19.json": "56fefd05f4193a7a713bb85738da8aab7c981bf26357c105e866bcfabce6592b",
+        "figures/ft03_fourfold_overview_20261119.png": "6e858683f21ec3ad34b5655f2fe4e45407a32fa6e692f06180bae0c7020aa1dd",
+        "results/ft03_aggregate_review_20261119_v2/committed_cli_plot_check.json": "7aefc2b85e74176be755df74c47b059b654bbd3e2aceb00f5def3875bc4a6300",
+        "results/ft03_aggregate_review_20261119_v2/remote_ci_observation.json": "eb74396423a7c184b0bf6df83d667a5134008dc661b33e0eb5ccc29e86bf575f"
+      },
+      "limitation": "159 paired comparisons, not 159 independent tasks; no new CIs or model execution; figure retains dated review scope."
     }
   ],
   "all_g4_complete": false,
