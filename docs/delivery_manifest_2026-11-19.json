@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-19",
+  "base_commit": "832452705beb1dec1f7a06a88dd304d147c15094",
+  "scope": "curated aggregate/document reading set; not dependency closure or full reproduction bundle",
+  "submission_ready": false,
+  "full_model_reproduction_verified": false,
+  "files": [
+    {
+      "path": "docs/reference_register_2026-11-19.md",
+      "sha256": "293fd81279b95647be67a5b0155418539e24aac5a306e8fd90a92947c03f3f6e",
+      "bytes": 6913,
+      "source": "scoped_revision"
+    },
+    {
+      "path": "docs/delivery_inventory_2026-11-19.md",
+      "sha256": "a1ac1505b4fdec35d322108f5ce0e2c280e2d81891ee4c62840cfcdd6376abc3",
+      "bytes": 3128,
+      "source": "scoped_revision"
+    },
+    {
+      "path": "docs/report_draft.md",
+      "sha256": "bbb1b478e165ef3ab5eaf975ac20736c1bc1e0af542f1a88ddcee470f16748e9",
+      "bytes": 57674,
+      "source": "scoped_revision"
+    },
+    {
+      "path": "docs/report_draft_en.md",
+      "sha256": "3b4877894e109962983faaa7e50375813211ef70c8859bd382b21d827fe1107a",
+      "bytes": 78675,
+      "source": "scoped_revision"
+    },
+    {
+      "path": "docs/minimum_closeout_scope_2026-11-18.md",
+      "sha256": "fa061f2d43ecb00115886ed236189d349d205f1b2d4454bcff5f1f98eb0e8be7",
+      "bytes": 7830,
+      "source": "base_commit"
+    },
+    {
+      "path": "docs/deferred_followups_2026-11-18.md",
+      "sha256": "cb3ddeeddbbd290fe950f6fa69911f377e648510087ae5ad12e1abb73ce70840",
+      "bytes": 7958,
+      "source": "base_commit"
+    },
+    {
+      "path": "docs/mainline_review_and_deferred_decisions_2026-11-19.md",
+      "sha256": "3645964af61a09a2b0ccfd767665414b8a13810474d744bbec9bf6fa4d6611a1",
+      "bytes": 6851,
+      "source": "base_commit"
+    },
+    {
+      "path": "docs/ft03_queue_closeout_2026-11-19.md",
+      "sha256": "58a61aa9a29d614994c6fde28e4da96acc522ec69bc5fdc55dd00693c51a25e2",
+      "bytes": 3357,
+      "source": "base_commit"
+    },
+    {
+      "path": "docs/ft03_fourfold_overview_2026-11-19.md",
+      "sha256": "9b801ffd515281bdd8829d2fcf611a56c4c4c86d53b68ba33f2b46e48a21e8be",
+      "bytes": 2370,
+      "source": "base_commit"
+    },
+    {
+      "path": "docs/ft03_point_reconciliation_2026-11-19.md",
+      "sha256": "8a3f0c3ab9c08d3f492d1d48d8851864de98c171ff0f732ea474e64f1e8e4b14",
+      "bytes": 2755,
+      "source": "base_commit"
+    },
+    {
+      "path": "docs/ft03_interval_counts_2026-11-19.json",
+      "sha256": "56fefd05f4193a7a713bb85738da8aab7c981bf26357c105e866bcfabce6592b",
+      "bytes": 3813,
+      "source": "base_commit"
+    },
+    {
+      "path": "experiments/ft03_fourfold_overview.py",
+      "sha256": "b9b7b57f3ba70c667a909123dd0acad2bc53b2674757b97503de18217e43e898",
+      "bytes": 5344,
+      "source": "base_commit"
+    },
+    {
+      "path": "tests/test_ft03_fourfold_overview.py",
+      "sha256": "b6680ae46cb83669276b10541ff3d4ec5aba5d6d33c13cc41296f8e26119244d",
+      "bytes": 1460,
+      "source": "base_commit"
+    },
+    {
+      "path": "figures/ft03_fourfold_overview_20261119.png",
+      "sha256": "6e858683f21ec3ad34b5655f2fe4e45407a32fa6e692f06180bae0c7020aa1dd",
+      "bytes": 202975,
+      "source": "base_commit"
+    }
+  ],
+  "self_hash_excluded": true,
+  "exclusions": [
+    "unreviewed working-tree changes",
+    "raw data",
+    "model weights",
+    "private/local audit receipts",
+    "old bundle manifest changes"
+  ],
+  "remaining": [
+    "final retained-text citation alignment",
+    "author information and declarations",
+    "target-specific formatting"
+  ],
+  "author_information": "deferred by user; leave blank for now"
+}

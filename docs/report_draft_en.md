@@ -882,6 +882,11 @@ statistics while correcting annotation semantics. This review does not certify t
 
 ## References
 
-[To be completed: ESMC/Cambrian, ESM2, ESM3, ProSST, Boltz-2, ESMFold,
-ProteinGym, AMRFinderPlus, BV-BRC, CLSI/EUCAST, Hobson 2022, Han 2024,
-Alsenani 2022, and the audit sources cited in docs/literature_audit.md.]
+The shared [reference register](reference_register_2026-11-19.md) identifies
+11 sources and their permitted citation roles, distinguishing ESMFold from ESMFold2
+and metadata verification from full-text review. CLSI/EUCAST is not cited as an
+implemented breakpoint version: the executed labels use reported SIR with MIC
+conversion disabled. The unresolved “Han 2024” placeholder and other historical
+sources remain explicitly recorded; this is not a complete sentence-level citation audit.
+The [delivery inventory](delivery_inventory_2026-11-19.md) separates the reviewed
+aggregate/document set from a full model reproduction package and a submission-ready manuscript.
