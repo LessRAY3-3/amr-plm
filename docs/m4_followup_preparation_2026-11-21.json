@@ -1,0 +1,568 @@
+{
+  "date": "2026-11-21",
+  "baseline_commit": "502a1172020136ccdb5d83d05926b7f7e94e94e0",
+  "host_scope": "M4 only",
+  "remote_host_connections": 0,
+  "new_model_runs": 0,
+  "new_formal_tests": 0,
+  "new_independent_validations": 0,
+  "items": [
+    {
+      "id": "D01",
+      "local_preparation": "核对历史登记：两档各45槽，33双类材料、6单类、6无数据；仍是材料，不是成功运行",
+      "remaining_evidence": "完整模型组件、真实运行绑定与验收依据；不能用79份含复制meta充当79次训练",
+      "remote_dependency": "完整模型原件若只在远端，须等接入后查；本轮无补训包",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D02",
+      "local_preparation": "区分FT03四折已完成与4个单任务档位未登记的clonal范围；保留20格范围账的历史身份",
+      "remaining_evidence": "缺失范围的研究对象和已有工件身份；不从FT03推出其他档位已完成，也不虚构组合",
+      "remote_dependency": "先确定范围与材料；目前没有可自动启动的队列",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D03",
+      "local_preparation": "A06原件/附件已取回，纳入继续资格审查；未判合格或失败",
+      "remaining_evidence": "开发资料对应、资料接触、独立性和终点适用性；不能按结果挑来源",
+      "remote_dependency": "资格审查不需GPU",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D04",
+      "local_preparation": "完成A06六表元数据双重核验、勘误续查；A02可用性声明核查",
+      "remaining_evidence": "A01/A02/A03/A04各自缺失说明、A06身份对应；未知继续保留",
+      "remote_dependency": "不需GPU；未发资料申请",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D05",
+      "local_preparation": "沿用旧30行固定任务集合修正，明确旧标签与现行输入的区别",
+      "remaining_evidence": "若恢复效率结论，须先确定固定比较人群及适用成本；旧图不能变成新实验结果",
+      "remote_dependency": "本轮不生成训练配置或曲线",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D06",
+      "local_preparation": "A06的两种抽样用途及患者重复已单列；保留选择与评价分离要求",
+      "remaining_evidence": "合格独立评价对象、概率含义、选择过程及缺失机制；当前无独立校准资格",
+      "remote_dependency": "先解决资料，不因GPU上线自动开始",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D07",
+      "local_preparation": "接入已核53份配对表及稀疏组限制；把完整性、可估计性、检验有效性分开",
+      "remaining_evidence": "正式界限依据、推断对象、比较族和依赖结构；既有结果揭盲不改写",
+      "remote_dependency": "方法资格工作可在M4继续；未新算p值",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D08",
+      "local_preparation": "沿用477条拟合记录/12份选择元数据，登记训练范围、划分和成本不匹配",
+      "remaining_evidence": "同训练/验证身份、选择预算及预处理可见范围；当前只能比较已执行流程",
+      "remote_dependency": "本轮未准备耐药筛选/优化的匹配训练任务",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D09",
+      "local_preparation": "保留既有SAE阴性及解释范围，将模型探针与独立功能证据分开",
+      "remaining_evidence": "具体稳定性问题和独立判据；不以扫描次数追阳性",
+      "remote_dependency": "不派归因/机制优化计算",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D10",
+      "local_preparation": "结构来源关键词与现有摘要有界搜索完成；当前文件/历史运行继续分开",
+      "remaining_evidence": "真实历史运行与权重/输入/输出绑定；未找回不等于证明丢失",
+      "remote_dependency": "有明确原件目录再等远端接入核查",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D11",
+      "local_preparation": "找回旧189行数值对照，核官方快照及本地分数一致性，并发现非一对一分组变更",
+      "remaining_evidence": "内部样本纳排、评分条件及聚合规则；旧差异归因不采用",
+      "remote_dependency": "现有汇总资格核查不需GPU",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D12",
+      "local_preparation": "4320份附件任务日志检索、环境文件与Git历史登记完成",
+      "remaining_evidence": "完整历史环境、oracle差异、公共身份原件；仅有文字提及不关闭缺口",
+      "remote_dependency": "先有线索再定向取证，不全盘重搜",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D13",
+      "local_preparation": "保留DA/TTA/更多模型等原方向；标为研究问题未定，未伪造“就绪”",
+      "remaining_evidence": "独立问题、必要性、评价范围与停止条件；不默认恢复整个旧矩阵",
+      "remote_dependency": "无新增队列",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D14",
+      "local_preparation": "59文档/298链接递归审计完成，15个未发布目标已登记；沿用已完成跨平台聚合图复现",
+      "remaining_evidence": "完整模型组件、依赖闭包及专用环境仍未认证",
+      "remote_dependency": "本轮不需要远端；完整包另核",
+      "scientific_extension_completed_this_batch": false
+    },
+    {
+      "id": "D15",
+      "local_preparation": "补齐官方解释依据，保留37条原映射的假设边界",
+      "remaining_evidence": "目标范围的权威映射和真实验证证据；不能把基因检出当表型真值",
+      "remote_dependency": "本轮不需要远端",
+      "scientific_extension_completed_this_batch": false
+    }
+  ],
+  "A06": {
+    "access": {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8627660/supplementaryFiles",
+      "status": 200,
+      "bytes": 821368,
+      "sha256": "743658f5dd58d5916b1c93d057799736ddbdace90196673fe52059dcebcb4b69",
+      "content_type": "application/zip",
+      "members": [
+        {
+          "name": "mgen-7-0520-g001.jpg",
+          "bytes": 75469
+        },
+        {
+          "name": "mgen-7-0520-g006.gif",
+          "bytes": 17542
+        },
+        {
+          "name": "mgen-7-0520-g005.jpg",
+          "bytes": 155581
+        },
+        {
+          "name": "mgen-7-0520-g005.gif",
+          "bytes": 17208
+        },
+        {
+          "name": "mgen-7-0520-s001.xlsx",
+          "bytes": 118002
+        },
+        {
+          "name": "mgen-7-0520-g003.jpg",
+          "bytes": 57979
+        },
+        {
+          "name": "mgen-7-0520-g004.gif",
+          "bytes": 16392
+        },
+        {
+          "name": "mgen-7-0520-g006.jpg",
+          "bytes": 193248
+        },
+        {
+          "name": "mgen-7-0520-g001.gif",
+          "bytes": 17551
+        },
+        {
+          "name": "mgen-7-0520-g007.gif",
+          "bytes": 15493
+        },
+        {
+          "name": "mgen-7-0520-g002.gif",
+          "bytes": 16394
+        },
+        {
+          "name": "mgen-7-0520-g004.jpg",
+          "bytes": 53817
+        },
+        {
+          "name": "mgen-7-0520-g002.jpg",
+          "bytes": 60512
+        },
+        {
+          "name": "mgen-7-0520-g007.jpg",
+          "bytes": 139395
+        },
+        {
+          "name": "mgen-7-0520-g003.gif",
+          "bytes": 17276
+        }
+      ],
+      "xlsx_matches": 1,
+      "xlsx_sha256": "b2bb58cb3b54fbff2631a26010922bb8cac113d5569919b800e5f24a6bb2ec92"
+    },
+    "sheets": [
+      {
+        "sheet": "S1_200_strains_epidemiology",
+        "range": "A1:AL201",
+        "rows_after_header": 200,
+        "first_column_nonempty": 200,
+        "first_column_distinct": 200,
+        "selected_fields": [
+          {
+            "column": 1,
+            "header": "sample_id",
+            "nonempty": 200
+          },
+          {
+            "column": 4,
+            "header": "assembly_accession_no",
+            "nonempty": 200
+          },
+          {
+            "column": 30,
+            "header": "pipe/tazo",
+            "nonempty": 198
+          },
+          {
+            "column": 33,
+            "header": "patient_id",
+            "nonempty": 200
+          },
+          {
+            "column": 34,
+            "header": "isolation_date",
+            "nonempty": 200
+          }
+        ]
+      },
+      {
+        "sheet": "S2_99_strains_bonus",
+        "range": "A1:AM100",
+        "rows_after_header": 99,
+        "first_column_nonempty": 99,
+        "first_column_distinct": 99,
+        "selected_fields": [
+          {
+            "column": 1,
+            "header": "sample_id",
+            "nonempty": 99
+          },
+          {
+            "column": 4,
+            "header": "assembly_accession_no",
+            "nonempty": 99
+          },
+          {
+            "column": 30,
+            "header": "pipe/tazo",
+            "nonempty": 71
+          },
+          {
+            "column": 33,
+            "header": "patient_id",
+            "nonempty": 99
+          },
+          {
+            "column": 34,
+            "header": "isolation_date",
+            "nonempty": 99
+          }
+        ]
+      }
+    ],
+    "relationship_metadata": {
+      "patientAudit": [
+        {
+          "sheet": "S1_200_strains_epidemiology",
+          "records": 200,
+          "distinct_patient_tokens": 200,
+          "blank_patient_cells": 0,
+          "patient_token_count_not_certified_independent_patients": true
+        },
+        {
+          "sheet": "S2_99_strains_bonus",
+          "records": 99,
+          "distinct_patient_tokens": 62,
+          "blank_patient_cells": 0,
+          "patient_token_count_not_certified_independent_patients": true
+        }
+      ],
+      "shared_sample_id_tokens_S1_S2": 0,
+      "shared_patient_tokens_S1_S2": 1,
+      "notes": [
+        [
+          "assembly_accession_no",
+          "NCBI assembly accession"
+        ],
+        [
+          "sample_id",
+          "Isolate name"
+        ]
+      ]
+    },
+    "independent_check": [
+      {
+        "sheet": "S1_200_strains_epidemiology",
+        "rows": 200,
+        "columns_checked": 38,
+        "matched": true
+      },
+      {
+        "sheet": "S2_99_strains_bonus",
+        "rows": 99,
+        "columns_checked": 39,
+        "matched": true
+      },
+      {
+        "sheet": "S3_CG258_public",
+        "rows": 534,
+        "columns_checked": 16,
+        "matched": true
+      },
+      {
+        "sheet": "S4_CG23_public",
+        "rows": 47,
+        "columns_checked": 16,
+        "matched": true
+      },
+      {
+        "sheet": "S5_ST383_public",
+        "rows": 10,
+        "columns_checked": 10,
+        "matched": true
+      },
+      {
+        "sheet": "Notes",
+        "rows": 28,
+        "columns_checked": 2,
+        "matched": true
+      }
+    ],
+    "patient_overlap_independent_check": {
+      "independent_ooxml_shared_patient_token_count": 1,
+      "matched_artifact_tool": true
+    },
+    "status": "attachment retrieved; eligibility under review; not certified independent",
+    "record_values_published": false,
+    "workbook_edited": false,
+    "author_contact": false
+  },
+  "D11": {
+    "historical_cache": {
+      "_official_cache/DMS_substitutions_Spearman_DMS_level_PGv1.3.csv": {
+        "bytes": 138728,
+        "sha256": "6da06559ae0b160327d22cb69ba41d9d535a6e5c7a3afff596783814850d8dde",
+        "rows": 217
+      },
+      "_official_cache/Summary_performance_DMS_substitutions_Spearman_PGv1.3.csv": {
+        "bytes": 43544,
+        "sha256": "89c0cdd4f20ad165d4ffec31ada9cf5bbe8a31528bf784e21e33ea6f9dbc263f",
+        "rows": 95
+      },
+      "leaderboard_crosscheck_table.csv": {
+        "bytes": 40882,
+        "sha256": "1d595b01a816dac8d1177f9960b916a62351a5e6941f064e0a37459c2b38098a",
+        "rows": 189
+      },
+      "leaderboard_crosscheck.md": {
+        "bytes": 7227,
+        "sha256": "98d02ac8edfb91ace7a790d29586b51559d33cfe5aeb26534013c396b80c7071"
+      },
+      "historical_cache_equals_new_official_bytes": true
+    },
+    "stored_value_consistency": {
+      "rows": 189,
+      "current_assay_identity_matches": true,
+      "tolerance": 1e-12,
+      "current_summary": {
+        "rho_esm2_mismatched_rows": 0,
+        "rho_600m_mismatched_rows": 0
+      },
+      "historical_summary": {
+        "rho_esm2_mismatched_rows": 0,
+        "rho_600m_mismatched_rows": 0
+      },
+      "new_score_calculation": false,
+      "current_group_mismatched_rows": 189,
+      "group_label_crosswalk": [
+        {
+          "historical": "enzyme_microbe",
+          "current": "human_other",
+          "rows": 12
+        },
+        {
+          "historical": "enzyme_microbe",
+          "current": "enzyme_amr",
+          "rows": 81
+        },
+        {
+          "historical": "human_viral",
+          "current": "human_other",
+          "rows": 93
+        },
+        {
+          "historical": "human_viral",
+          "current": "enzyme_amr",
+          "rows": 3
+        }
+      ],
+      "historical_table_official_score_mismatched_rows": {
+        "rho_off_esm2": 0,
+        "rho_off_600m": 0
+      }
+    },
+    "same_scope_certified": false,
+    "historical_numerical_comparison_exists": true
+  },
+  "historical_search": {
+    "archive_entries": 4392,
+    "task_output_members_scanned": 4320,
+    "uncompressed_bytes_scanned": 15084412,
+    "scope": "Only agents task output logs; no archived commands executed; text hits are leads, not recovered environment certification",
+    "counts_by_topic": {
+      "environment": 48,
+      "structure": 2,
+      "oracle": 22,
+      "public_identity": 16
+    }
+  },
+  "historical_disposition": {
+    "current_weight_digest_hits_in_task_outputs": {
+      "dcc5cd3722b1c9eaa34267e4ae32f55cbbf1963f4c19319381ccfa30fdd2ca9e": 0,
+      "090e82ac8c92f5e943fa1b39e7410a44027bea7243c0bbb3caa67a77fc1428e1": 0
+    },
+    "current_environment_files": [
+      {
+        "path": "environment.yml",
+        "exists": true,
+        "sha256": "e7aca9d1442484235f97e091b7ffe586334d6bcb696c57bdbbc295c26281cdc4",
+        "history_entries": 2,
+        "historical_run_binding_certified": false
+      },
+      {
+        "path": "requirements.txt",
+        "exists": true,
+        "sha256": "665c4686008753502bdd92c41ccf6beedb5dd1cb738b0637b82db58f678d2847",
+        "history_entries": 2,
+        "historical_run_binding_certified": false
+      },
+      {
+        "path": "requirements-prosst-m4.lock.txt",
+        "exists": true,
+        "sha256": "b555f3d6b70065c6baa2642bb9c8f52245ec59644469201bd0c2a6aaf686c54f",
+        "history_entries": 0,
+        "historical_run_binding_certified": false
+      }
+    ],
+    "complete_historical_environment_recovered": false,
+    "structure_run_binding_established": false,
+    "archive_commands_executed": 0
+  },
+  "publication_dependencies": {
+    "revision": "502a1172020136ccdb5d83d05926b7f7e94e94e0",
+    "roots": [
+      "docs/report_draft.md",
+      "docs/report_draft_en.md",
+      "docs/delivery_inventory_2026-11-19.md"
+    ],
+    "scope": "recursive explicit inline local Markdown links/images; not anchor, code dependency or full package certification",
+    "markdown_files": 59,
+    "edges": 298,
+    "states": {
+      "tracked_file": 282,
+      "not_in_commit": 16
+    },
+    "root_direct_states": {
+      "tracked_file": 102
+    },
+    "missing_unique_targets": 15,
+    "unpublished_targets": [
+      {
+        "path": "release/date_statistics_repair_20261109/release_manifest.json",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/audit_followup_20261108/analysis_m4/cells.csv",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/audit_followup_20261108/analysis_m4/run_contract.json",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/audit_followup_20261108/analysis_m4_family/cells.csv",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/audit_followup_20261108/analysis_m4_family/controls.csv",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/audit_followup_20261108/analysis_m4_family/run_contract.json",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/audit_followup_20261108/replay_final/auroc_comparison.csv",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/audit_followup_20261108/replay_final/report.json",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/ft_paired_delta/paired_delta_ft02_family_vs_presence.json",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/g3b_kpc2/g3b_wtlr_delta_ci_B10000_tied.csv",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/g3b_kpc2/g3b_wtlr_delta_ci_tied_provenance.json",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/local_evidence_review_20261117_v2/g4_stage_coverage.csv",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/local_evidence_review_20261117_v2/lora_descriptive_metrics.csv",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/local_evidence_review_20261117_v2/summary.json",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      },
+      {
+        "path": "results/local_evidence_review_20261117_v2/task_register.csv",
+        "exists_locally": true,
+        "publication_disposition": "not automatically included; requires scoped review"
+      }
+    ]
+  },
+  "source_urls": {
+    "A02": "https://link.springer.com/article/10.1186/s12864-025-11509-w",
+    "A06": "https://www.microbiologyresearch.org/content/journal/mgen/10.1099/mgen.0.000520",
+    "A06_correction": "https://www.microbiologyresearch.org/content/journal/mgen/10.1099/mgen.0.000618",
+    "D15": "https://github.com/ncbi/amr/wiki/Interpreting-results"
+  },
+  "local_evidence_sha256": {
+    "results/m4_followup_preparation_20261121/protocol.json": "50329cad6f596c6cad30e2a76c60abc93fc4ced23d96145bc73ba36f889ac317",
+    "results/m4_followup_preparation_20261121/archive_search_local.json": "62815238823b5215891a38cb081c18d946653d98e7028aa8e16e386ead29d508",
+    "results/m4_followup_preparation_20261121/archive_environment_candidates_local.json": "2dfe2ad4597b8498be0140e0958f0febc8a071fc07b79446359820e1fb9cb0be",
+    "results/m4_followup_preparation_20261121/historical_source_disposition.json": "a3633f48e3325dc5be837fe23f4ce1485c39ed4ef23c9ff24e5312488cbc6348",
+    "results/m4_followup_preparation_20261121/historical_registered_scope_aggregate.json": "30b36c4e8fd188f5021d4647232df966b645ebc7c49ac22005c3272293d6a3f3",
+    "results/m4_followup_preparation_20261121/committed_link_audit.json": "2e299ebedcd3da5ee82421c0dce9dc0bd3127bce5c526857a497b17924140e5d",
+    "results/m4_followup_preparation_20261121/audit_committed_links.py": "f0d57d9197bdb33c0540c169b194c44a9f2e3d4eeed1d126a02df747014f8f16",
+    "results/m4_followup_preparation_20261121/inspect_attachment.mjs": "fd83766e19fcb035d733b996e5eb3b8ccf4782176e6cb0186cfba6fafa5d216a",
+    "results/m4_followup_preparation_20261121/A06_artifact_metadata.json": "c8c61d23bb4819ed07a905bea4d67851eb4c0f8bcff557845790b65d50bf9309",
+    "results/m4_followup_preparation_20261121/A06_relationship_metadata.json": "63ac22facb92d2419b015bc7eb66cd793ccb527f6eb72dd7b1c22ffa66da14ad",
+    "results/m4_followup_preparation_20261121/A06_independent_ooxml_check.json": "93fe123c0e8d179881f228e9c46e734d10fbbfe56b92d015c8cbabba6eaa4ff7",
+    "results/m4_followup_preparation_20261121/A06_patient_overlap_independent.json": "04c42a3ca84c7a749f3138c5307db7d49391ee75371ad659b297ed2400c32d90",
+    "results/m4_followup_preparation_20261121/external_access.json": "937ec8518676342f10ea6448d3c5490a637d23a8793658459c0be2506cc70616",
+    "results/m4_followup_preparation_20261121/external_access_network.json": "cd8a4325bf619c2ae661c08aaf70d02445ab5b1f3a9b0abf2695711a9b77bcfa",
+    "results/m4_followup_preparation_20261121/A06_supplement_access.json": "e9d8af522f3e24b3ccfa985269895a79aa1bf75547ada076f4ad78a15c6d9a0f",
+    "results/m4_followup_preparation_20261121/d11_historical_cache_audit.json": "fbe5e1b53ff8fb3a9e31b3057f70fc5acd7d3efe101a5a61b7f9a85995147d32",
+    "results/m4_followup_preparation_20261121/d11_legacy_table_consistency.json": "2875c03338f619fd1086737c3ce97c817a504a156418722347b7f6af127674a3"
+  },
+  "original_session_archive_sha256": "6b7382c46f8847e31529db4c07867e08ab5184939316696e872c957c079ce105"
+}
