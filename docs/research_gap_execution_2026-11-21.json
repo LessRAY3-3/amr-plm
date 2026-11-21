@@ -1,0 +1,167 @@
+{
+  "date": "2026-11-21",
+  "baseline_commit": "b0186396b9a084fa0e06ff11b6492876170767cd",
+  "scope": "retrospective integrity, identity mapping and outstanding evidence requirements",
+  "paired_integrity": {
+    "date": "2026-11-21",
+    "scope": "existing-file integrity and metadata only",
+    "folds": [
+      {
+        "fold": "random",
+        "tables": 17,
+        "row_occurrences_not_unique_samples": 8579,
+        "primary_units": [
+          "genome_id"
+        ],
+        "min_primary_groups": 140,
+        "min_class_supporting_primary_groups": 11,
+        "tables_with_class_in_one_primary_group": 0,
+        "tables_with_class_in_one_ani99_group_recorded": 0,
+        "tables_smaller_than_recorded_test_split": 16,
+        "max_ensemble_error": 0.0
+      },
+      {
+        "fold": "family",
+        "tables": 8,
+        "row_occurrences_not_unique_samples": 1638,
+        "primary_units": [
+          "genome_id"
+        ],
+        "min_primary_groups": 47,
+        "min_class_supporting_primary_groups": 1,
+        "tables_with_class_in_one_primary_group": 2,
+        "tables_with_class_in_one_ani99_group_recorded": 3,
+        "tables_smaller_than_recorded_test_split": 0,
+        "max_ensemble_error": 0.0
+      },
+      {
+        "fold": "time",
+        "tables": 11,
+        "row_occurrences_not_unique_samples": 1762,
+        "primary_units": [
+          "genome_id"
+        ],
+        "min_primary_groups": 5,
+        "min_class_supporting_primary_groups": 1,
+        "tables_with_class_in_one_primary_group": 1,
+        "tables_with_class_in_one_ani99_group_recorded": 4,
+        "tables_smaller_than_recorded_test_split": 3,
+        "max_ensemble_error": 0.0
+      },
+      {
+        "fold": "genome_clonal",
+        "tables": 17,
+        "row_occurrences_not_unique_samples": 10384,
+        "primary_units": [
+          "cluster_id"
+        ],
+        "min_primary_groups": 21,
+        "min_class_supporting_primary_groups": 3,
+        "tables_with_class_in_one_primary_group": 0,
+        "tables_with_class_in_one_ani99_group_recorded": 2,
+        "tables_smaller_than_recorded_test_split": 15,
+        "max_ensemble_error": 0.0
+      }
+    ],
+    "new_performance_tests": 0,
+    "checks": {
+      "sealed_tables": 53,
+      "schema_and_unique_ids_passed": 53,
+      "label_counts_and_group_counts_passed": 53,
+      "finite_unit_interval_scores_passed": 53,
+      "stored_ensembles_match_saved_seed_means": 53,
+      "tolerance_absolute": 1e-12,
+      "tolerance_reason": "decimal CSV roundtrip arithmetic tolerance, not an effect-size margin"
+    },
+    "bound_file_count": 61,
+    "binding_manifest_local": "results/research_gap_execution_20261121/paired_integrity.json",
+    "binding_manifest_sha256": "09cb30434e24db7d33a1796e9a3435021d6bbcacda21b3304d5501dc637d8c05"
+  },
+  "d11": {
+    "official_url": "https://github.com/OATML-Markslab/ProteinGym/blob/PG_v1.3/benchmarks/DMS_zero_shot/substitutions/Spearman/DMS_substitutions_Spearman_DMS_level.csv",
+    "official_sha256": "6da06559ae0b160327d22cb69ba41d9d535a6e5c7a3afff596783814850d8dde",
+    "official_git_blob_sha1": "1470d6f2165a973d6073ab4cf2bc3d935628f64d",
+    "expected_official_git_blob_sha1": "1470d6f2165a973d6073ab4cf2bc3d935628f64d",
+    "local_sha256": "6cafb6a1319742aaede0294d4274718c4fe3411883fd8a8e726e6ef314f1bf5a",
+    "official_assays": 217,
+    "local_assays": 189,
+    "common_assays": 189,
+    "official_only_assays": 28,
+    "local_only_assays": 0,
+    "official_uniprot_count": 186,
+    "common_uniprot_count": 166,
+    "official_selection_counts": {
+      "OrganismalFitness": 77,
+      "Activity": 43,
+      "Stability": 66,
+      "Binding": 13,
+      "Expression": 18
+    },
+    "common_selection_counts": {
+      "OrganismalFitness": 60,
+      "Activity": 37,
+      "Stability": 66,
+      "Binding": 11,
+      "Expression": 15
+    },
+    "local_group_counts": {
+      "human_other": 105,
+      "enzyme_amr": 84
+    },
+    "local_has_per_assay_mutant_counts": false,
+    "same_assay_ids_do_not_prove_same_within_assay_population": true,
+    "same_scope_numerical_comparison_completed": false,
+    "new_scores_or_rankings": 0
+  },
+  "independent_check": {
+    "independent_pandas_check_passed": true,
+    "tables": 53,
+    "row_occurrences_not_unique_samples": 22363,
+    "d11_common": 189,
+    "d11_official_only": 28,
+    "d11_local_only": 0
+  },
+  "audit_script_sha256": "a656e41208d75ce7d3a8f6ea46eed3932c8329465afedd5bdd0c4572afc99396",
+  "protocol_sha256": "81045a7afe184c05c9e32d9b799758c535f037b189ffce764daf096292e0de93",
+  "statuses": {
+    "matched_training_comparison": {
+      "evidence_review": "completed_previous_round; requirements consolidated",
+      "new_experiment_completed": false
+    },
+    "external_validation_and_calibration": {
+      "new_eligible_cohorts": 0,
+      "new_validation_completed": false,
+      "new_calibration_completed": false,
+      "requests_sent": 0,
+      "remaining": "outcome applicability, record relationships, development independence and evaluation boundary"
+    },
+    "formal_statistics": {
+      "paired_input_integrity_completed": true,
+      "formal_equivalence_completed": false,
+      "formal_noninferiority_completed": false,
+      "multiplicity_analysis_completed": false,
+      "remaining": "justified margins, inferential target, dependence and sparse-group validity, valid tests and declared comparison family",
+      "post_hoc": true
+    },
+    "D11": {
+      "assay_identity_mapping_completed": true,
+      "same_scope_numerical_comparison_completed": false,
+      "remaining": "within-assay population, model/scoring identity and matched aggregation"
+    },
+    "historical_and_full_model": {
+      "requirements_consolidated": true,
+      "new_remote_search_completed": false,
+      "new_weights_loaded": false,
+      "full_model_reproduction_completed": false
+    }
+  },
+  "new_training_or_scoring": false,
+  "new_sequence_downloads": false,
+  "new_performance_mean_std_ci": null,
+  "reviewed_evidence_sha256": {
+    "docs/comparison_conditions_2026-11-21.json": "f3e78409fb13125242f58a4677401da7ab0c58dc3289b4c07489af20f5a222c3",
+    "docs/external_attachment_qualification_2026-11-21.json": "47eff79215d9f6808fe5416d5f4588afa85f5caa87a7be8d09ce518dd0389ebc",
+    "docs/g4_fullft_material_review_2026-11-17.md": "3fbda4b958cea17cd8dda1347d6250ad359339ebf26377a8e62d9e07d188baff",
+    "docs/claim_artifact_addendum_2026-11-17.json": "de19d43001970a8f778a6107c70db62356297436c7ecfe2e64f9c668ea31e276"
+  }
+}
