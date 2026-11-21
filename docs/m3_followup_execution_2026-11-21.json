@@ -1,0 +1,224 @@
+{
+  "baseline_commit": "10e3ff7f40bff41e16d79c4c0886e14a52ec9e75",
+  "date": "2026-11-21",
+  "machines_used": [
+    "M4",
+    "M3"
+  ],
+  "connected_4070": false,
+  "scope": "bounded artifact provenance plus engineering-only tests; no model execution",
+  "container_inventory": {
+    "roots": 2,
+    "max_depth": 5,
+    "entry_cap_per_root": 1500,
+    "capped": false,
+    "file_counts": {
+      ".pt": 64,
+      ".json": 66,
+      ".safetensors": 2
+    },
+    "groups": {
+      "ft02": {
+        "storage_members": [
+          4
+        ],
+        "storage_bytes": [
+          5317636
+        ],
+        "sizes": [
+          5320723
+        ],
+        "model_labels": [
+          "esmc-600m"
+        ],
+        "pt_count": 15,
+        "metadata_json_count": 15
+      },
+      "ft03": {
+        "storage_members": [
+          378
+        ],
+        "storage_bytes": [
+          734209996
+        ],
+        "sizes": [
+          734334987
+        ],
+        "model_labels": [
+          "esmc-300m"
+        ],
+        "pt_count": 1,
+        "metadata_json_count": 1
+      },
+      "ft_lora6b": {
+        "storage_members": [
+          4
+        ],
+        "storage_bytes": [
+          26234884
+        ],
+        "sizes": [
+          26253509
+        ],
+        "model_labels": [
+          "esmc-6b"
+        ],
+        "pt_count": 1,
+        "metadata_json_count": 2
+      },
+      "ft_lora6b_smoke": {
+        "storage_members": [
+          4
+        ],
+        "storage_bytes": [
+          26234884
+        ],
+        "sizes": [
+          26253509
+        ],
+        "model_labels": [
+          "esmc-6b"
+        ],
+        "pt_count": 1,
+        "metadata_json_count": 2
+      },
+      "ft_tier1_family": {
+        "storage_members": [
+          4
+        ],
+        "storage_bytes": [
+          5317636
+        ],
+        "sizes": [
+          5320723
+        ],
+        "model_labels": [
+          "esmc-600m"
+        ],
+        "pt_count": 9,
+        "metadata_json_count": 9
+      },
+      "ft_tier1_time": {
+        "storage_members": [
+          4
+        ],
+        "storage_bytes": [
+          5317636
+        ],
+        "sizes": [
+          5320723,
+          5320787
+        ],
+        "model_labels": [
+          "esmc-600m"
+        ],
+        "pt_count": 15,
+        "metadata_json_count": 15
+      },
+      "ft_tier4_family": {
+        "storage_members": [
+          4
+        ],
+        "storage_bytes": [
+          5317636
+        ],
+        "sizes": [
+          5320723
+        ],
+        "model_labels": [
+          "esmc-600m"
+        ],
+        "pt_count": 9,
+        "metadata_json_count": 9
+      },
+      "ft_tier4_time": {
+        "storage_members": [
+          4
+        ],
+        "storage_bytes": [
+          5317636
+        ],
+        "sizes": [
+          5320723,
+          5320787
+        ],
+        "model_labels": [
+          "esmc-600m"
+        ],
+        "pt_count": 10,
+        "metadata_json_count": 10
+      },
+      "ft03_clonal_accepted": {
+        "storage_members": [
+          378
+        ],
+        "storage_bytes": [
+          734209996
+        ],
+        "sizes": [
+          734335051
+        ],
+        "model_labels": [
+          "esmc-300m"
+        ],
+        "pt_count": 3,
+        "metadata_json_count": 3
+      }
+    },
+    "small_historical_fullft_checkpoint_count": 34,
+    "whole_checkpoint_hashes_computed": false,
+    "tensor_or_pickle_loaded": false,
+    "safetensors_scope": "file attributes only"
+  },
+  "historical_environment": {
+    "checked_locations": 8,
+    "existing_files": 3,
+    "historical_run_binding_restored": false
+  },
+  "engineering": {
+    "exported_file_count": 274,
+    "source_manifest_sha256": "bf26810fe2aef3f55029cc7903ce2fac18f4e7159ffbf440e9363784e26032c2",
+    "full_checkout": false,
+    "test_modules": [
+      "tests/test_ci_hygiene.py",
+      "tests/test_committed_source_check.py"
+    ],
+    "existing_environment": {
+      "python": "3.12.15 (main, Oct  6 2026, 23:42:14) [Clang 21.1.8 ]",
+      "ruff": "0.16.10",
+      "pytest": "9.1.1"
+    },
+    "existing_environment_passed_tests": 17,
+    "fresh_environment": {
+      "python": "3.12.14 (main, Aug 12 2026, 13:57:54) [Clang 21.0.0 (clang-2100.1.1.101)]",
+      "packages": {
+        "ruff": "0.17.0",
+        "pytest": "9.1.1",
+        "iniconfig": "2.3.1",
+        "packaging": "26.3",
+        "pluggy": "1.6.0",
+        "Pygments": "2.21.0"
+      }
+    },
+    "fresh_environment_passed_tests": 17,
+    "fresh_install_status": "PASSED",
+    "source_unchanged": true,
+    "dependency_check_passed": true,
+    "full_ci_or_full_model_reproduction_certified": false
+  },
+  "new_training": 0,
+  "new_scoring": 0,
+  "new_formal_statistics": 0,
+  "new_independent_validation": 0,
+  "evidence": {
+    "remote_inventory.py": "5878abde302b76dd1e9ddb7afff57c3d38b3ec504547ac1c2a8859e4e45e107e",
+    "remote_stdout.json": "d7fe81e80b0346def7852ffd9c150ba9d97658bda81b99782e69663268e22e31",
+    "transport.json": "d90973fe09d927ffbaca8650cc4ff8643c59b308aab030beee3cebb5c6eb4010",
+    "source_manifest.json": "bf26810fe2aef3f55029cc7903ce2fac18f4e7159ffbf440e9363784e26032c2",
+    "run_source_checks.py": "011a355a1c9593a7b588266595a3e8733f192e1f2c7c9eb952b0d25416e391da",
+    "source_checks_stdout.json": "ea666a6055bc3d1665bcc4ffa977dc38862734012b770d7578b2aa608119fd3b",
+    "pinned_check_protocol.json": "121e5a9be4bfe4f581ccab9bc944c9ef7d7b1fcf2de2a17df41deebd7a13aceb",
+    "run_pinned_checks.py": "be50bcda4611084aaee45bbe56fc64292a4e897c921321462dda92a9aa2156bf",
+    "pinned_checks_stdout.json": "3b9b34a967f6f5368e1f7aed16157c120f626ad863c1ee1b50a69701bbec58d8"
+  }
+}
