@@ -1,0 +1,223 @@
+{
+  "date": "2026-11-21",
+  "baseline_commit": "04b8b6dc63ae32782ee14fd0b1a56b61e4cca342",
+  "scope": "Read-only public attachment availability and aggregate metadata qualification; no independent evaluation.",
+  "summary": {
+    "valid_workbooks": 5,
+    "sources_with_newly_verified_workbooks": 3,
+    "unresolved_leads": 5,
+    "excluded_case_design": 1,
+    "newly_qualified_independent_cohorts": 0
+  },
+  "leads": [
+    {
+      "id": "A01",
+      "status": "UNRESOLVED",
+      "attachment_files": [
+        "saudi_Table_1.xlsx",
+        "saudi_Table_2.xlsx"
+      ],
+      "remaining": [
+        "Measured target phenotype not identified in inspected table headers",
+        "Patient/sampling units",
+        "Development contact and overlap",
+        "Applicability and use conditions"
+      ]
+    },
+    {
+      "id": "A02",
+      "status": "UNRESOLVED",
+      "article_url": "https://link.springer.com/article/10.1186/s12864-025-11509-w",
+      "observed": "Publisher HTML accessible; no structured supplement located in bounded page-link inspection",
+      "remaining": [
+        "Record correspondence",
+        "Target phenotype",
+        "Independence and applicability"
+      ]
+    },
+    {
+      "id": "A03",
+      "status": "UNRESOLVED",
+      "attachment_files": [
+        "wales_cdn_41467_2024_45608_MOESM4_ESM.xlsx",
+        "wales_cdn_41467_2024_45608_MOESM5_ESM.xlsx"
+      ],
+      "remaining": [
+        "Measured target phenotype not identified in inspected table headers",
+        "Patient units",
+        "Development contact and overlap",
+        "Applicability and use conditions"
+      ],
+      "coverage_limit": "Data 1 and 2 only; Data 3-7 and PDFs not downloaded; 157 is table record count, not evaluable cohort count"
+    },
+    {
+      "id": "A04",
+      "status": "UNRESOLVED",
+      "attachment_files": [
+        "publisher_Table_1.xlsx"
+      ],
+      "remaining": [
+        "Patient/sampling units",
+        "Public sequence correspondence",
+        "Target measurement interpretation",
+        "Development contact and overlap",
+        "Applicability and use conditions"
+      ]
+    },
+    {
+      "id": "A05",
+      "status": "EXCLUDED_FROM_POPULATION_CONFIRMATION",
+      "observed": "Prior same-patient paired case design exclusion retained; not re-investigated"
+    },
+    {
+      "id": "A06",
+      "status": "UNRESOLVED",
+      "article_url": "https://mgen.microbiologyresearch.org/pubmed/content/journal/mgen/10.1099/mgen.0.000520",
+      "observed": "Publisher HTTP 403; no attachment obtained; not evidence of nonexistence"
+    }
+  ],
+  "attachments": [
+    {
+      "file": "saudi_Table_1.xlsx",
+      "url": "https://public-pages-files-2025.frontiersin.org/articles/1931489/file/Table_1.xlsx/1931489_table_1/1",
+      "status": 200,
+      "bytes": 11365,
+      "sha256": "f63f4e6135ae57cf70f4d138c9ce04638c30b66c13fe56232fe932dd2e8f609d",
+      "sheet": "Table S1",
+      "used_range": "A1:J37",
+      "metadata_summary": {
+        "id": {
+          "nonempty": 36,
+          "blank": 0,
+          "unique": 36
+        },
+        "biosample": {
+          "nonempty": 36,
+          "blank": 0
+        }
+      }
+    },
+    {
+      "file": "saudi_Table_2.xlsx",
+      "url": "https://public-pages-files-2025.frontiersin.org/articles/1931489/file/Table_2.xlsx/1931489_table_2/1",
+      "status": 200,
+      "bytes": 12276,
+      "sha256": "0a9ff56468f7557ce2ae6115e440242db6c95e31ff8eef80c0ab39f57f421b8e",
+      "sheet": "Genotypic_AMR_Summary",
+      "used_range": "A1:H37",
+      "metadata_summary": {
+        "id": {
+          "nonempty": 36,
+          "blank": 0,
+          "unique": 36
+        }
+      }
+    },
+    {
+      "file": "wales_cdn_41467_2024_45608_MOESM4_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-024-45608-1/MediaObjects/41467_2024_45608_MOESM4_ESM.xlsx",
+      "status": 200,
+      "bytes": 26117,
+      "sha256": "199c0b9e7b3519a16b7e2229a70f12e01a12fbdac4cdc95c20b9e15104d4b16f",
+      "sheet": "Supplementary Data 1",
+      "used_range": "A1:O159",
+      "metadata_summary": {
+        "id": {
+          "nonempty": 157,
+          "blank": 0,
+          "unique": 157
+        },
+        "collection_date": {
+          "nonempty": 157,
+          "blank": 0
+        },
+        "biosample": {
+          "nonempty": 157,
+          "blank": 0
+        },
+        "genbank": {
+          "nonempty": 157,
+          "blank": 0
+        },
+        "sra": {
+          "nonempty": 157,
+          "blank": 0
+        }
+      }
+    },
+    {
+      "file": "wales_cdn_41467_2024_45608_MOESM5_ESM.xlsx",
+      "url": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-024-45608-1/MediaObjects/41467_2024_45608_MOESM5_ESM.xlsx",
+      "status": 200,
+      "bytes": 41577,
+      "sha256": "24ff80202b0e18e92b9055c751d52107c2faf44e52d47dedf713829bb787de63",
+      "sheet": "Supplementary Data 2",
+      "used_range": "A1:O160",
+      "metadata_summary": {
+        "id": {
+          "nonempty": 157,
+          "blank": 0,
+          "unique": 157
+        }
+      }
+    },
+    {
+      "file": "publisher_Table_1.xlsx",
+      "url": "https://public-pages-files-2025.frontiersin.org/articles/1694724/file/Table_1.xlsx/1694724_table_1/1",
+      "status": 200,
+      "bytes": 38799,
+      "sha256": "b40561f364c00dbe4f1c2cc17fc63d4118a300cb37ee3a1a5a5b1146e4805ddb",
+      "sheet": "Sheet1",
+      "used_range": "A1:Q417",
+      "metadata_summary": {
+        "sheet": "Sheet1",
+        "used_range": "A1:Q417",
+        "data_rows": 416,
+        "columns": 17,
+        "id_nonempty": 416,
+        "id_unique": 416,
+        "field_coverage": {
+          "species": {
+            "nonempty": 416,
+            "blank": 0
+          },
+          "facility": {
+            "nonempty": 416,
+            "blank": 0
+          },
+          "sample_type": {
+            "nonempty": 416,
+            "blank": 0
+          },
+          "reported_measurement": {
+            "nonempty": 365,
+            "blank": 51
+          }
+        },
+        "explicit_patient_identifier_header": false,
+        "explicit_sampling_date_header": false,
+        "explicit_sequence_accession_header": false,
+        "independence_established": false,
+        "eligibility": "UNRESOLVED",
+        "limitations": [
+          "Header-level absence does not prove the information cannot be supplied elsewhere.",
+          "Unique study IDs do not establish unique patients, public sequence mapping, or absence of development-data overlap.",
+          "No phenotype threshold conversion, sequence matching, scoring, model execution or gene-outcome analysis."
+        ]
+      }
+    }
+  ],
+  "verification": {
+    "artifact_tool_read_only": true,
+    "independent_ooxml_counts_match": true,
+    "workbooks_modified": false,
+    "nonempty_is_not_validated_value": true
+  },
+  "limitations": [
+    "Header absence applies only to inspected tables",
+    "Unique table IDs do not establish patient independence",
+    "No joined sequence-phenotype dataset or sequence download",
+    "No model training, scoring, threshold conversion, or gene-outcome analysis",
+    "No contact with authors; raw attachments excluded from Git"
+  ]
+}
