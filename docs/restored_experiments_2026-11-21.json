@@ -1,0 +1,415 @@
+{
+  "date": "2026-11-21",
+  "baseline_commit": "f0a00387504aaab097ec4e4e0fbe3ab9ab363990",
+  "scope": "D14 cross-host and cross-OS reproduction of aggregate-only figure; no model, prediction or sequence execution",
+  "runs": [
+    {
+      "run": "m3tb_attempt1",
+      "host": {
+        "system": "Darwin",
+        "machine": "arm64",
+        "python": "3.12.14"
+      },
+      "completed": true,
+      "all_commands_passed": true,
+      "tests_passed": 5,
+      "png_byte_identical": true,
+      "pixels_identical": true,
+      "source_hashes_unchanged": true,
+      "elapsed_seconds": 318.20393991470337,
+      "protocol_sha256": "2a711b72e4891518c938ebeaefd67feabfee562bbd6b2c311d16461dfe7fbec8",
+      "runner_sha256": "7b1478434382df125c22620ee5f6d71f1186eba7ee980d003c0a93d1033361ab",
+      "receipt_sha256": "5f514560d8263e386e874e49924cc460476bb5f8f55fb1430d1b1f8726a3a603",
+      "collected_files_verified": 16,
+      "output_png_sha256": "6e858683f21ec3ad34b5655f2fe4e45407a32fa6e692f06180bae0c7020aa1dd",
+      "error": null,
+      "checks": {
+        "create_venv": 0,
+        "install": 0,
+        "isolation": 0,
+        "pip_check": 0,
+        "versions": 0,
+        "cli": 0,
+        "tests": 0,
+        "render": 0,
+        "pixels": 0
+      },
+      "wheels": [
+        {
+          "name": "contourpy",
+          "version": "1.4.0",
+          "sha256": "c76f3a5318164db7d9401132fc1b5364b784c613c93fa506e3b5e6d1bf353ec8",
+          "url": "https://files.pythonhosted.org/packages/dd/f5/c5bf67522d49a2222f3154fe46879451d26f0e35ece41770758a64ea78cb/contourpy-1.4.0-cp312-cp312-macosx_11_0_arm64.whl"
+        },
+        {
+          "name": "cycler",
+          "version": "0.12.1",
+          "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+          "url": "https://files.pythonhosted.org/packages/e7/05/c19819d5e3d95294a6f5947fb9b9629efb316b96de511b418c53d245aae6/cycler-0.12.1-py3-none-any.whl"
+        },
+        {
+          "name": "fonttools",
+          "version": "4.66.1",
+          "sha256": "8526b2b7ec4db6b81efb83438be52b1264eda9a4994d867163cfe8c65581ce8d",
+          "url": "https://files.pythonhosted.org/packages/06/1b/fcb22638f2f5918c855abfbab203701e4b03739953d26a59f3e6e59b8f30/fonttools-4.66.1-cp312-cp312-macosx_10_13_universal2.whl"
+        },
+        {
+          "name": "iniconfig",
+          "version": "2.3.1",
+          "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+          "url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl"
+        },
+        {
+          "name": "kiwisolver",
+          "version": "1.5.1",
+          "sha256": "1798e83840c3f627246104c4d8a9639c60fa068adf9ce92b61791781fa8a68c1",
+          "url": "https://files.pythonhosted.org/packages/84/e5/bdb34e21523e01dceda064d63713f3bdec91388af24fba1eca7ea5e85864/kiwisolver-1.5.1-cp312-cp312-macosx_11_0_arm64.whl"
+        },
+        {
+          "name": "matplotlib",
+          "version": "3.11.2",
+          "sha256": "ef31985c4dedb5f1424e1aec6849a47dd37689cb7fa3c20b1b82187f26806261",
+          "url": "https://files.pythonhosted.org/packages/a6/c4/7f5f3601ee69baf072c0c7d3ce60c03e0618621c5a56c34a62a460e29d11/matplotlib-3.11.2-cp312-cp312-macosx_11_0_arm64.whl"
+        },
+        {
+          "name": "numpy",
+          "version": "2.5.3",
+          "sha256": "a72f874bc9e10e4b8f80426fb49716d5141f64442a0c8418065093ec8017fbb0",
+          "url": "https://files.pythonhosted.org/packages/9c/59/a312e95696e5f601914dd8b6dd844692ba61670807417e24b68e337b5c70/numpy-2.5.3-cp312-cp312-macosx_14_0_arm64.whl"
+        },
+        {
+          "name": "packaging",
+          "version": "26.3",
+          "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+          "url": "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl"
+        },
+        {
+          "name": "pillow",
+          "version": "12.3.0",
+          "sha256": "ffd0c5368496f41b0944be820fcb7a838aa6e623d250b01acf2643939c3f99d7",
+          "url": "https://files.pythonhosted.org/packages/d8/66/9a386a92561f402389a4fc70c18838bf6d35eb5eb5c6850b4b2dc64f5048/pillow-12.3.0-cp312-cp312-macosx_11_0_arm64.whl"
+        },
+        {
+          "name": "pluggy",
+          "version": "1.6.0",
+          "sha256": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746",
+          "url": "https://files.pythonhosted.org/packages/54/20/4d324d65cc6d9205fabedc306948156824eb9f0ee1633355a8f7ec5c66bf/pluggy-1.6.0-py3-none-any.whl"
+        },
+        {
+          "name": "Pygments",
+          "version": "2.21.0",
+          "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+          "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl"
+        },
+        {
+          "name": "pyparsing",
+          "version": "3.3.3",
+          "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+          "url": "https://files.pythonhosted.org/packages/38/bb/d215ee7c73b61497b28a5503f9f53523f294fcc936762b7caf90e0c1c2b5/pyparsing-3.3.3-py3-none-any.whl"
+        },
+        {
+          "name": "pytest",
+          "version": "9.1.1",
+          "sha256": "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c",
+          "url": "https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl"
+        },
+        {
+          "name": "python-dateutil",
+          "version": "2.9.0.post0",
+          "sha256": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427",
+          "url": "https://files.pythonhosted.org/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl"
+        },
+        {
+          "name": "six",
+          "version": "1.17.0",
+          "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+          "url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl"
+        }
+      ],
+      "driver_process_exited": true
+    },
+    {
+      "run": "win4070_attempt1",
+      "host": {
+        "system": "Linux",
+        "machine": "x86_64",
+        "python": "3.12.3"
+      },
+      "completed": true,
+      "all_commands_passed": false,
+      "tests_passed": null,
+      "png_byte_identical": null,
+      "pixels_identical": null,
+      "source_hashes_unchanged": true,
+      "elapsed_seconds": 0.05327630043029785,
+      "protocol_sha256": "2a711b72e4891518c938ebeaefd67feabfee562bbd6b2c311d16461dfe7fbec8",
+      "runner_sha256": "7b1478434382df125c22620ee5f6d71f1186eba7ee980d003c0a93d1033361ab",
+      "receipt_sha256": "f010becb52fa3cdc8809f4ca1583ef23d61dba71f2438473a0ca0ea6279b135a",
+      "collected_files_verified": 10,
+      "output_png_sha256": null,
+      "error": "environment creation failed",
+      "checks": {
+        "create_venv": 1
+      },
+      "wheels": [],
+      "driver_process_exited": true
+    },
+    {
+      "run": "win4070_attempt2",
+      "host": {
+        "system": "Linux",
+        "machine": "x86_64",
+        "python": "3.12.3"
+      },
+      "completed": true,
+      "all_commands_passed": true,
+      "tests_passed": 5,
+      "png_byte_identical": false,
+      "pixels_identical": true,
+      "source_hashes_unchanged": true,
+      "elapsed_seconds": 441.87210178375244,
+      "protocol_sha256": "f6cd4e069ba01694b624fd21ca076aefb06380762f8a26a8fcc436b7e2cdc15e",
+      "runner_sha256": "e01d53869794d9d3c06c873c5329d4b9e21d192be1ce87575d11d809ae0a1750",
+      "receipt_sha256": "7cb550f1f9c655c4e590dda6bbcb39ef5d1b7c0e10d02317044433cbfdd46bc3",
+      "collected_files_verified": 17,
+      "output_png_sha256": "f1c2bf0381f25e473e07c620195ae042812f51bca4b7a65232a0a4eb16d1270e",
+      "error": null,
+      "checks": {
+        "create_venv": 0,
+        "bootstrap_pip": 0,
+        "install": 0,
+        "isolation": 0,
+        "pip_check": 0,
+        "versions": 0,
+        "cli": 0,
+        "tests": 0,
+        "render": 0,
+        "pixels": 0
+      },
+      "wheels": [
+        {
+          "name": "contourpy",
+          "version": "1.4.0",
+          "sha256": "875f42444c9cf48d56f724f2637e60d0f73b3b12c9041e1484580a233edf9591",
+          "url": "https://files.pythonhosted.org/packages/78/f9/b6831508960d559581c448532ba4df312217072975486dbf2b24fcc5b76f/contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+        },
+        {
+          "name": "cycler",
+          "version": "0.12.1",
+          "sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+          "url": "https://files.pythonhosted.org/packages/e7/05/c19819d5e3d95294a6f5947fb9b9629efb316b96de511b418c53d245aae6/cycler-0.12.1-py3-none-any.whl"
+        },
+        {
+          "name": "fonttools",
+          "version": "4.66.1",
+          "sha256": "7b8ff9e0edbcee2fbf7dff0c41b9041c1901c26acf64e23adb67495012df11de",
+          "url": "https://files.pythonhosted.org/packages/a6/6e/babde908b879a3b51ffc230919d06a804912559dd4cf8c94f3fa2af69fec/fonttools-4.66.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "name": "iniconfig",
+          "version": "2.3.1",
+          "sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+          "url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl"
+        },
+        {
+          "name": "kiwisolver",
+          "version": "1.5.1",
+          "sha256": "34633ecf50d16187ab8e5528b7a2530f2feb4e23f300db4672538b51cfc5cd38",
+          "url": "https://files.pythonhosted.org/packages/fc/f4/dadfec469313c7f428efa7e84b4aba9732f813c13ea7131a24b7b008ef57/kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "name": "matplotlib",
+          "version": "3.11.2",
+          "sha256": "df4f7784aca81a94f254c0a2767d592ee25f407e488f5fa7203e51093fb6ca27",
+          "url": "https://files.pythonhosted.org/packages/b8/90/2b3fd67ee273163faeda6d514be70b5596eaa0fd77b60ffc294ad0b34f5f/matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+        },
+        {
+          "name": "numpy",
+          "version": "2.5.3",
+          "sha256": "b7e18c623bb5c95acb3b3328861272816ba199fb531921c5d6d0b675f1fde9e3",
+          "url": "https://files.pythonhosted.org/packages/65/af/aa78d1a88805456e212b65461354cd943197fb9acecc4c90fd12295123a3/numpy-2.5.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+        },
+        {
+          "name": "packaging",
+          "version": "26.3",
+          "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+          "url": "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl"
+        },
+        {
+          "name": "pillow",
+          "version": "12.3.0",
+          "sha256": "78cb2c6865a35ab8ff8b75fd122f6033b92a62c82801110e48ddd6c936a45d91",
+          "url": "https://files.pythonhosted.org/packages/84/21/a35af28dcc61f37ed850a2d64c65c701321dfbf25085e469d5559360cbbf/pillow-12.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+        },
+        {
+          "name": "pluggy",
+          "version": "1.6.0",
+          "sha256": "e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746",
+          "url": "https://files.pythonhosted.org/packages/54/20/4d324d65cc6d9205fabedc306948156824eb9f0ee1633355a8f7ec5c66bf/pluggy-1.6.0-py3-none-any.whl"
+        },
+        {
+          "name": "Pygments",
+          "version": "2.21.0",
+          "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+          "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl"
+        },
+        {
+          "name": "pyparsing",
+          "version": "3.3.3",
+          "sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+          "url": "https://files.pythonhosted.org/packages/38/bb/d215ee7c73b61497b28a5503f9f53523f294fcc936762b7caf90e0c1c2b5/pyparsing-3.3.3-py3-none-any.whl"
+        },
+        {
+          "name": "pytest",
+          "version": "9.1.1",
+          "sha256": "37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c",
+          "url": "https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl"
+        },
+        {
+          "name": "python-dateutil",
+          "version": "2.9.0.post0",
+          "sha256": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427",
+          "url": "https://files.pythonhosted.org/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl"
+        },
+        {
+          "name": "six",
+          "version": "1.17.0",
+          "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+          "url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl"
+        }
+      ],
+      "driver_process_exited": true
+    }
+  ],
+  "source_sha256": {
+    "experiments/ft03_fourfold_overview.py": "b9b7b57f3ba70c667a909123dd0acad2bc53b2674757b97503de18217e43e898",
+    "tests/test_ft03_fourfold_overview.py": "b6680ae46cb83669276b10541ff3d4ec5aba5d6d33c13cc41296f8e26119244d",
+    "docs/ft03_interval_counts_2026-11-19.json": "56fefd05f4193a7a713bb85738da8aab7c981bf26357c105e866bcfabce6592b",
+    "figures/ft03_fourfold_overview_20261119.png": "6e858683f21ec3ad34b5655f2fe4e45407a32fa6e692f06180bae0c7020aa1dd"
+  },
+  "targets_attempted": 2,
+  "successful_targets": 2,
+  "attempts_total": 3,
+  "initial_environment_failures": 1,
+  "successful_targets_with_byte_identity": 1,
+  "d11": {
+    "date": "2026-11-21",
+    "scope": "D11 metadata and aggregation-scope qualification only; no new scores, correlations, model ranks or sequence download",
+    "official_source": "https://github.com/OATML-Markslab/ProteinGym/blob/PG_v1.3/README.md",
+    "official_source_sha256": "7f42b7106cfab3f06d375a7e813069aa1d02ba2cff969668136f13400947e499",
+    "official_aggregation": [
+      "aggregate by UniProt ID",
+      "aggregate by functional categories",
+      "mean across functional categories"
+    ],
+    "local_summary_rows": 189,
+    "local_group_count": 2,
+    "local_summary_sha256": "6cafb6a1319742aaede0294d4274718c4fe3411883fd8a8e726e6ef314f1bf5a",
+    "local_provenance_sha256": "fe1b71739b692637dfb537b632970248a1ef78ef66d9a37ac4ba9889d15954e9",
+    "tail_subset_assays": 39,
+    "tail_subset_is_full_benchmark": false,
+    "same_scope_comparison_completed": false,
+    "causal_explanation_of_gap_established": false,
+    "remaining": [
+      "Exact shared assay and within-assay population eligibility",
+      "Model/checkpoint/scoring-version identity",
+      "Matched aggregation weights and metric scope"
+    ],
+    "decision": "Do not compare local group/assay summaries directly with the official overall leaderboard; version declaration alone does not establish identical populations."
+  },
+  "independent_png_check": {
+    "same_dimensions": true,
+    "same_rgba": true,
+    "same_decompressed_idat": true,
+    "same_non_idat_chunks": true,
+    "linux_byte_identical": false,
+    "compression_library_cause_established": false
+  },
+  "independent_png_check_sha256": "1a68ed71c659b5376f21a5360d5ee1693490b92b258c85ed1e938a3f90df829a",
+  "deferred_disposition": [
+    {
+      "id": "D01",
+      "state": "NOT_RESTARTED",
+      "reason": "New adaptation/model execution is outside this batch; historical material review does not establish executable readiness."
+    },
+    {
+      "id": "D02",
+      "state": "NOT_RESTARTED",
+      "reason": "Additional clonal model execution is outside this batch; completed FT03 does not cover other tiers."
+    },
+    {
+      "id": "D03",
+      "state": "BLOCKED_BY_EVIDENCE",
+      "reason": "No newly qualified independent confirmation cohort; do not convert eligibility uncertainty into a score."
+    },
+    {
+      "id": "D04",
+      "state": "PRIOR_SCOPED_WORK_COMPLETE",
+      "reason": "Five attachments from three sources verified; phenotype/identity/independence gaps remain; no new primary evidence this batch."
+    },
+    {
+      "id": "D05",
+      "state": "NOT_RESTARTED",
+      "reason": "New learning-curve model execution not performed; old curves do not establish repaired-input efficiency."
+    },
+    {
+      "id": "D06",
+      "state": "BLOCKED_BY_EVIDENCE",
+      "reason": "Independent calibration/workpoint data and separation of selection from evaluation remain insufficient."
+    },
+    {
+      "id": "D07",
+      "state": "PRIOR_DESCRIPTIVE_WORK_COMPLETE",
+      "reason": "No new valid test inputs identified; no formal test, new intervals or synthetic p-values generated."
+    },
+    {
+      "id": "D08",
+      "state": "PRIOR_SCOPED_WORK_COMPLETE",
+      "reason": "Training/selection/cost audit completed; matched model experiment not performed."
+    },
+    {
+      "id": "D09",
+      "state": "NOT_RESTARTED",
+      "reason": "No new attribution/latent/variant screening or mechanistic optimization."
+    },
+    {
+      "id": "D10",
+      "state": "BLOCKED_BY_PROVENANCE",
+      "reason": "No new historical original or run binding; no new structure execution."
+    },
+    {
+      "id": "D11",
+      "state": "NEW_SCOPE_QUALIFICATION_COMPLETE",
+      "reason": "Official release aggregation reviewed against local provenance; matched numerical comparison and cause of discrepancy remain unresolved."
+    },
+    {
+      "id": "D12",
+      "state": "BLOCKED_BY_PROVENANCE",
+      "reason": "Current aggregate environments are not the historical model environment; no new historical evidence recovered."
+    },
+    {
+      "id": "D13",
+      "state": "NOT_RESTARTED",
+      "reason": "No additional model/method/seed execution; not silently expanding the research question."
+    },
+    {
+      "id": "D14",
+      "state": "NEW_CROSS_PLATFORM_RUNS_COMPLETE",
+      "reason": "Two targets exercised with fixed aggregate inputs and dependency pins; Linux initial environment failure retained."
+    },
+    {
+      "id": "D15",
+      "state": "BLOCKED_BY_EVIDENCE",
+      "reason": "No new authoritative mapping or same-scope rule-tool comparison; do not fabricate phenotype mappings."
+    }
+  ],
+  "new_model_execution": false,
+  "gpu_used": false,
+  "new_performance_estimates": false,
+  "limitations": [
+    "Aggregate-only reproduction; not full-model or scientific-result validation",
+    "Linux uses a different Python patch version and explicit pip bootstrap",
+    "Previous M4 same-host result is a historical reference, not a new run",
+    "No implication that all 15 scientific extensions have completed"
+  ]
+}
