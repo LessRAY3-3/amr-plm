@@ -1,0 +1,526 @@
+{
+  "baseline_commit": "58ee4d2151582fd2c142e51b14ae9ed12e3e9e41",
+  "folds": [
+    {
+      "fold": "random",
+      "comparable_tasks": 17,
+      "unevaluable_tasks": 0,
+      "baseline_fit_records": 153,
+      "baseline_recorded_configurations_excluding_seed": {
+        "logreg": 1,
+        "rf": 1,
+        "xgb": 1
+      },
+      "baseline_warning_records": 0,
+      "ft03_seed_metadata": [
+        {
+          "seed": 42,
+          "n_train_genomes": 6303,
+          "n_valid_genomes": 1112,
+          "n_test_genomes": 1922,
+          "valid_metric": "mean_cell_auroc",
+          "all_19_heads_share_selection_metadata": true
+        },
+        {
+          "seed": 43,
+          "n_train_genomes": 6303,
+          "n_valid_genomes": 1112,
+          "n_test_genomes": 1922,
+          "valid_metric": "mean_cell_auroc",
+          "all_19_heads_share_selection_metadata": true
+        },
+        {
+          "seed": 44,
+          "n_train_genomes": 6303,
+          "n_valid_genomes": 1112,
+          "n_test_genomes": 1922,
+          "valid_metric": "mean_cell_auroc",
+          "all_19_heads_share_selection_metadata": true
+        }
+      ],
+      "compared_task_seed_counts": 51,
+      "equal_training_counts": 0,
+      "baseline_more_training_rows": 51,
+      "per_task_baseline_train_range": [
+        750,
+        5630
+      ],
+      "per_task_ft03_train_range": [
+        442,
+        2920
+      ],
+      "per_task_ft03_valid_range": [
+        65,
+        514
+      ],
+      "recorded_seed_wall_seconds": [
+        14810.0,
+        15305.0,
+        9842.0
+      ],
+      "total_seed_process_wall_seconds": 39957.0,
+      "cost_unit": "Sum of child-process wall seconds, not end-to-end elapsed, GPU hours, energy, or per-task cost",
+      "row_identity_overlap_reconstructed": false,
+      "baseline_comparable_wall_cost_available_in_reviewed_files": false,
+      "training_budget_matched": false
+    },
+    {
+      "fold": "family",
+      "comparable_tasks": 8,
+      "unevaluable_tasks": 9,
+      "baseline_fit_records": 72,
+      "baseline_recorded_configurations_excluding_seed": {
+        "logreg": 1,
+        "rf": 1,
+        "xgb": 1
+      },
+      "baseline_warning_records": 0,
+      "ft03_seed_metadata": [
+        {
+          "seed": 42,
+          "n_train_genomes": 3233,
+          "n_valid_genomes": 571,
+          "n_test_genomes": 421,
+          "valid_metric": "mean_cell_auroc",
+          "all_19_heads_share_selection_metadata": true
+        },
+        {
+          "seed": 43,
+          "n_train_genomes": 3233,
+          "n_valid_genomes": 571,
+          "n_test_genomes": 421,
+          "valid_metric": "mean_cell_auroc",
+          "all_19_heads_share_selection_metadata": true
+        },
+        {
+          "seed": 44,
+          "n_train_genomes": 3233,
+          "n_valid_genomes": 571,
+          "n_test_genomes": 421,
+          "valid_metric": "mean_cell_auroc",
+          "all_19_heads_share_selection_metadata": true
+        }
+      ],
+      "compared_task_seed_counts": 24,
+      "equal_training_counts": 0,
+      "baseline_more_training_rows": 24,
+      "per_task_baseline_train_range": [
+        212,
+        2336
+      ],
+      "per_task_ft03_train_range": [
+        177,
+        1976
+      ],
+      "per_task_ft03_valid_range": [
+        22,
+        356
+      ],
+      "recorded_seed_wall_seconds": [
+        988.0,
+        3131.0,
+        1430.0
+      ],
+      "total_seed_process_wall_seconds": 5549.0,
+      "cost_unit": "Sum of child-process wall seconds, not end-to-end elapsed, GPU hours, energy, or per-task cost",
+      "row_identity_overlap_reconstructed": false,
+      "baseline_comparable_wall_cost_available_in_reviewed_files": false,
+      "training_budget_matched": false
+    },
+    {
+      "fold": "time",
+      "comparable_tasks": 11,
+      "unevaluable_tasks": 6,
+      "baseline_fit_records": 99,
+      "baseline_recorded_configurations_excluding_seed": {
+        "logreg": 1,
+        "rf": 1,
+        "xgb": 1
+      },
+      "baseline_warning_records": 0,
+      "ft03_seed_metadata": [
+        {
+          "seed": 42,
+          "n_train_genomes": 7036,
+          "n_valid_genomes": 1242,
+          "n_test_genomes": 404,
+          "valid_metric": "mean_cell_auroc",
+          "all_19_heads_share_selection_metadata": true
+        },
+        {
+          "seed": 43,
+          "n_train_genomes": 7036,
+          "n_valid_genomes": 1242,
+          "n_test_genomes": 404,
+          "valid_metric": "mean_cell_auroc",
+          "all_19_heads_share_selection_metadata": true
+        },
+        {
+          "seed": 44,
+          "n_train_genomes": 7036,
+          "n_valid_genomes": 1242,
+          "n_test_genomes": 404,
+          "valid_metric": "mean_cell_auroc",
+          "all_19_heads_share_selection_metadata": true
+        }
+      ],
+      "compared_task_seed_counts": 33,
+      "equal_training_counts": 0,
+      "baseline_more_training_rows": 33,
+      "per_task_baseline_train_range": [
+        754,
+        6155
+      ],
+      "per_task_ft03_train_range": [
+        486,
+        3048
+      ],
+      "per_task_ft03_valid_range": [
+        81,
+        558
+      ],
+      "recorded_seed_wall_seconds": [
+        8780.0,
+        14690.0,
+        10483.0
+      ],
+      "total_seed_process_wall_seconds": 33953.0,
+      "cost_unit": "Sum of child-process wall seconds, not end-to-end elapsed, GPU hours, energy, or per-task cost",
+      "row_identity_overlap_reconstructed": false,
+      "baseline_comparable_wall_cost_available_in_reviewed_files": false,
+      "training_budget_matched": false
+    },
+    {
+      "fold": "genome_clonal",
+      "comparable_tasks": 17,
+      "unevaluable_tasks": 0,
+      "baseline_fit_records": 153,
+      "baseline_recorded_configurations_excluding_seed": {
+        "logreg": 1,
+        "rf": 1,
+        "xgb": 1
+      },
+      "baseline_warning_records": 0,
+      "ft03_seed_metadata": [
+        {
+          "seed": 42,
+          "n_train_genomes": 6061,
+          "n_valid_genomes": 1110,
+          "n_test_genomes": 2145,
+          "valid_metric": "mean_cell_auroc",
+          "all_19_heads_share_selection_metadata": true
+        },
+        {
+          "seed": 43,
+          "n_train_genomes": 5171,
+          "n_valid_genomes": 2000,
+          "n_test_genomes": 2145,
+          "valid_metric": "mean_cell_auroc",
+          "all_19_heads_share_selection_metadata": true
+        },
+        {
+          "seed": 44,
+          "n_train_genomes": 6070,
+          "n_valid_genomes": 1101,
+          "n_test_genomes": 2145,
+          "valid_metric": "mean_cell_auroc",
+          "all_19_heads_share_selection_metadata": true
+        }
+      ],
+      "compared_task_seed_counts": 51,
+      "equal_training_counts": 0,
+      "baseline_more_training_rows": 51,
+      "per_task_baseline_train_range": [
+        828,
+        6221
+      ],
+      "per_task_ft03_train_range": [
+        271,
+        2882
+      ],
+      "per_task_ft03_valid_range": [
+        34,
+        1103
+      ],
+      "recorded_seed_wall_seconds": [
+        27369.0,
+        20092.0,
+        19954.0
+      ],
+      "total_seed_process_wall_seconds": 67415.0,
+      "cost_unit": "Sum of child-process wall seconds, not end-to-end elapsed, GPU hours, energy, or per-task cost",
+      "row_identity_overlap_reconstructed": false,
+      "baseline_comparable_wall_cost_available_in_reviewed_files": false,
+      "training_budget_matched": false
+    }
+  ],
+  "total_baseline_fit_records": 477,
+  "total_task_seed_count_checks": 159,
+  "total_ft03_seed_runs": 12,
+  "total_recorded_seed_process_wall_seconds": 146874.0,
+  "binding_checks": 36,
+  "input_files": 49,
+  "new_model_execution": false,
+  "new_performance_estimates": false,
+  "limitations": [
+    "Saved counts do not establish individual-row intersections",
+    "One observed parameter configuration is not proof no earlier tuning occurred",
+    "Selection fields checked for consistency; epoch-wise selection was not independently replayed",
+    "Metadata files cross-checked to bound metrics; current SHA does not independently certify historical metadata identity",
+    "Recorded cost covers successful seed processes only; excludes unrecorded failures, preprocessing, baseline fits and evaluation"
+  ],
+  "source_manifest": [
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/receipt.json",
+      "sha256": "39df221ba89efacd3c893d618d82e5795b74cc679dba7d50f97ed8c30c77ebd7"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/provenance.json",
+      "sha256": "36101c807afa4a48cec4e456acd4d5c78757dfc324eefdc4db26ad72c9dfacf5"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/populations.json",
+      "sha256": "8f5f80d35e0d49dd8839f5d15969a06d9369a064574bf4a4f76ed90b114eaaf9"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/fit_log.json",
+      "sha256": "6a5a1a04e9665e9c2db562c341d3babc0f270a7ea5b5cb2602755d2a1df83325"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/cost_summary.json",
+      "sha256": "12d890cc6621875c71b2dd784182d3befecb8a13afa1ca9248033986e39c6466"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/cost.csv",
+      "sha256": "dacd1a172d16b89119d0a62ab87652671e3716f3fdaf93e156c21d219806984d"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/win4070/results/repair2_ft03_full/random/s42/metrics_random.csv",
+      "sha256": "bb268e88e75d85b5a868070b05b871e6b19883d69d62b419aa275f8c6f449777"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/win4070/models/repair2_ft03_full/seed42/meta.json",
+      "sha256": "b73c9745b804d759b206c78ce461021e461071473b654fba3cdc599ac565c727"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/win4070/results/repair2_ft03_full/random/s43/metrics_random.csv",
+      "sha256": "03867ea73f96e4fc86f5ba088ad4c43df692d84683464629b9370c2adc2372bd"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/win4070/models/repair2_ft03_full/seed43/meta.json",
+      "sha256": "f4a289cc817db67b436f0ec74aee2bc24ac8721393f1f13024da5d25af8dc9f2"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/win4070/results/repair2_ft03_full/random/s44/metrics_random.csv",
+      "sha256": "5046cd688a874f020673b228a4ef3f85215be6629860fc0abd4999d76cf7da9a"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/win4070/models/repair2_ft03_full/seed44/meta.json",
+      "sha256": "0f9864907042ad1e3214941cc99b53c5cc0e0d819e51de4bfc4df2f2ac2a95f9"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/receipt.json",
+      "sha256": "ab9dde94e5ffb465faa3164a9695a5af3f1d43ba73545309ea33163a17df3461"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/provenance.json",
+      "sha256": "830bd8528e7c5bdb0c71099b4448e537588cb8cb04c671ada6728a8922faad73"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/populations.json",
+      "sha256": "3ba20219e0610d88bb311bdd2596eeff5f579fcf094dc407af07c30224023b87"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/fit_log.json",
+      "sha256": "bf1057845197cb1ce9fec6b2e3a529cabc0f02f8f632d63f21920de104ba5d7c"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/cost_summary.json",
+      "sha256": "6d49145fe04b54b8ca7831ab468d5db716c34778e510247f58f35c38f88c92ee"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/cost.csv",
+      "sha256": "8499179312301eb6133f22b1f450c8658f6bbab2929c4a85bee2e4c96e168324"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/family_accepted/results/repair2_ft03_full/family/s42/metrics_family.csv",
+      "sha256": "c7ba25f8efc34ff6fe8656e3a23e19fa8f35b986793fa4cb3f64d001136e5a80"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/family_accepted/models/repair2_ft03_full/family/seed42/meta.json",
+      "sha256": "a66635f350d9e19d7593df6a0b2a89253b40cedabbd14b145b5e516005851027"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/family_accepted/results/repair2_ft03_full/family/s43/metrics_family.csv",
+      "sha256": "8ec3421d112f6fde817c73dec8857529381e3f2f3aad6f0ea06791ffc1dfa249"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/family_accepted/models/repair2_ft03_full/family/seed43/meta.json",
+      "sha256": "1c87016f15203009b866054d1e9b00e70159c12dad50d7a914ee638ff8c09d79"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/family_accepted/results/repair2_ft03_full/family/s44/metrics_family.csv",
+      "sha256": "716878158b471d301efc282af7e11df86195a6604c1bf3b9a3b15725c0148f50"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/family_accepted/models/repair2_ft03_full/family/seed44/meta.json",
+      "sha256": "e99b845b87f5929edd3ed1005a302c845eac60a7f8587eb99f78e4464c9a3da3"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/receipt.json",
+      "sha256": "58762a63e5850622be73149a9e4721e5926cd7b8cda114a643b18da6d7484a57"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/provenance.json",
+      "sha256": "868e7edbee02943cdce9c6d280de36aaf2f5f4e27501fe79480e0a27757ee9af"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/populations.json",
+      "sha256": "4b560c2ad54babd23d5871ee4ddce808c6ff971ca1ae3a7b8cf2156d7dc7183a"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/fit_log.json",
+      "sha256": "a9358bff93d159a9ed2bbe08c9834c9b09a12e319f211f4e650621499c59b23d"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/cost_summary.json",
+      "sha256": "03feb6d07096d5ef283afeb1a1bfe96f915804f323f666052627092951a6d37e"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/cost.csv",
+      "sha256": "832493707f0a1101526eaf5f911994b6b0297217bd96e68d433b0cc1eb1e9482"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/time_accepted/results/repair2_ft03_full/time/s42/metrics_time.csv",
+      "sha256": "6513e1c948878766021beafc692f45456701a3f968559d901e793545c4c7b0c8"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/time_accepted/models/repair2_ft03_full/time/seed42/meta.json",
+      "sha256": "14d28442bac6c0d8bdb1fb58dbf93072c51dc4479f28f59a51cae85d491a22d9"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/time_accepted/results/repair2_ft03_full/time/s43/metrics_time.csv",
+      "sha256": "cc78055a5394bccc3ffbd768f775b0b3734ddea524c2cd1e45b0484373d6e805"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/time_accepted/models/repair2_ft03_full/time/seed43/meta.json",
+      "sha256": "92472a54d631220c5885aab620731032b2d674e17b43203647c689e65fe2e30f"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/time_accepted/results/repair2_ft03_full/time/s44/metrics_time.csv",
+      "sha256": "5ba2c225ccfa0f1afc5fc726e85785adfb7f13b969bd8a4855ba2348fed42d4f"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/time_accepted/models/repair2_ft03_full/time/seed44/meta.json",
+      "sha256": "55ace8188c2068cb3f043ac78de2103afb8c9fb2ec58f421dbd434f2c71220db"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/receipt.json",
+      "sha256": "8f7e79e248d20cf06df0b569090d5a9931b5ec3f875686166c5b28310beb8e41"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/provenance.json",
+      "sha256": "4a3e17f8db0f5490d765ff63f07c05c7128fbef0ac546cca934e14d223792093"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/populations.json",
+      "sha256": "194ad82ad7e61d62758527d55043b4b2e09f30d6763dc77d6b51876da43d8c4c"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/fit_log.json",
+      "sha256": "79a1844dff488549b63df1efda3d1feeb62d36e812c8bd6e2d173ba4fa494b43"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/cost_summary.json",
+      "sha256": "74ba509aa50083cb9a460d36673395e92bf3dc7c491a05a5403a923de4b77529"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/cost.csv",
+      "sha256": "4780247630f481728ad32e1bc043414ea9874ef18ceb8154fe4705bdf723a228"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/repair2_ft03_full/genome_clonal/s42/metrics_genome_clonal.csv",
+      "sha256": "d6408cdacc6a287399064529d1d4e9852e4a81745fcdef6c9d9314870f848ef8"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/models/repair2_ft03_full/genome_clonal/seed42/meta.json",
+      "sha256": "02da6573a83ff1609c19325f79d04f29e2baaf4c857297145192e2e7357b3ce2"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/repair2_ft03_full/genome_clonal/s43/metrics_genome_clonal.csv",
+      "sha256": "1299cf8af55d1887588fe72e110681332b80ae1332c073fc10d69fd4df5b0ea8"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/models/repair2_ft03_full/genome_clonal/seed43/meta.json",
+      "sha256": "7f46b761dd32f30468ce905acfe693a1de617956bdd9f987aa8375a705ca5614"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/repair2_ft03_full/genome_clonal/s44/metrics_genome_clonal.csv",
+      "sha256": "af48dd7160f1eb7dcc3d9ff535fe933cd967ca7d2c009d4a2b4f39517871ab64"
+    },
+    {
+      "repository_relative_path": "results/remote_harvest_20261117_evening/genome_clonal_accepted/models/repair2_ft03_full/genome_clonal/seed44/meta.json",
+      "sha256": "f6e86c86ad6d1188667ad360ce7f353b029193cf6953797c879c03e47136522d"
+    },
+    {
+      "repository_relative_path": "results/comparison_conditions_20261121/protocol.json",
+      "sha256": "45a1f19cc55001f89e9b3bb722ff34689543f9e8953c80439c1e36052102e403"
+    }
+  ],
+  "independent_check": {
+    "checks": [
+      {
+        "fold": "random",
+        "count_checks": 51,
+        "baseline_more": 51,
+        "raw_ledger_wall_seconds": "39957",
+        "raw_ledger_sha256": "78e51ccedcef11eec23c76422c938b2fe935e7c139ac0b86265a7175176723e2"
+      },
+      {
+        "fold": "family",
+        "count_checks": 24,
+        "baseline_more": 24,
+        "raw_ledger_wall_seconds": "5549",
+        "raw_ledger_sha256": "367877651e882cd8fc073e6750aa434d590af2ccd2cfcfb851c76928c6b17e67"
+      },
+      {
+        "fold": "time",
+        "count_checks": 33,
+        "baseline_more": 33,
+        "raw_ledger_wall_seconds": "33953",
+        "raw_ledger_sha256": "0961dfe95a65831a267fc053226560ce9f153a0d88d8f5512b8ff4b1936b1226"
+      },
+      {
+        "fold": "genome_clonal",
+        "count_checks": 51,
+        "baseline_more": 51,
+        "raw_ledger_wall_seconds": "67415",
+        "raw_ledger_sha256": "53d260a1067c644f1da91adad0ecfbf4fe1f32b61d3add50f2b4b1cc4dc70fef"
+      }
+    ],
+    "all_match": true
+  },
+  "denominator_note": "159 task-by-fold-by-seed count checks differ from 159 task-by-fold-by-baseline performance comparisons; both use 53 comparable task-fold combinations.",
+  "external_qualification": {
+    "source": "external_attachment_qualification_2026-11-21.json",
+    "new_independent_cohorts": 0,
+    "new_search_this_batch": false
+  },
+  "deferred_ids_reviewed": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08",
+    "D09",
+    "D10",
+    "D11",
+    "D12",
+    "D13",
+    "D14",
+    "D15"
+  ]
+}
