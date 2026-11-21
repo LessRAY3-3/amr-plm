@@ -41,6 +41,8 @@ This study evaluates protein language models on existing antimicrobial-resistanc
 
 The evidence audit additionally finds interval-category changes under the two resampling units in 42 of 159 comparisons, while none of the six existing external sources establishes eligibility for new independent confirmation. Category changes are not effect-sign reversals; see the [evidence audit](followup_evidence_audit_2026-11-19.md).
 
+**Statistical interpretation audit (2026-11-21):** The 17 tasks across four folds define 204 comparison slots: 159 evaluable and 45 retained as unavailable. Current categories use strict research bounds of ±0.01. Twenty-six primary intervals exclude zero but remain uncertain under that rule; uncertain must not be read as always crossing zero. Arithmetic and labels in the 54-row historical tier1 formal-test table reconcile, without certifying its assumptions or replacing formal FT03 inference or multiplicity control. See the [statistical and independence review](evidence_closeout_review_2026-11-21.md).
+
 **Current conclusion:** traceable scoped results and negative evidence exist, but they do not establish project-wide completion, universal model superiority, successful independent validation or clinical effectiveness.
 
 ## 1. Background

@@ -1,0 +1,350 @@
+{
+  "baseline": "db21a5382656f368eaf5c6bb56411641824ddbbf",
+  "scope": [
+    "sealed aggregate statistical claim audit",
+    "documentary external independence audit",
+    "generic engineering fault tests"
+  ],
+  "machines_used": [
+    "M4"
+  ],
+  "m3_prior_results_reused": true,
+  "statistical_audit": {
+    "baseline": "db21a5382656f368eaf5c6bb56411641824ddbbf",
+    "scope": "Read-only audit of stored aggregate intervals and comparison accounting; no re-estimation",
+    "folds": [
+      {
+        "fold": "random",
+        "source": "results/remote_harvest_20261117_evening/random_accepted/results/g4_ft03_queue_20261117_poolfix_v2/statistics_random_repeat_a/ensemble.csv",
+        "source_sha256": "4119ed51ef6c42444708a9614b5063c3f330db618c6756cbe39dd5f6afdd81a7",
+        "comparison_rows": 51,
+        "task_occurrences": 17,
+        "unavailable_task_rows": 0,
+        "unavailable_headers": [
+          null
+        ],
+        "baseline_counts": {
+          "logreg": 17,
+          "rf": 17,
+          "xgb": 17
+        },
+        "primary": {
+          "uncertain": 42,
+          "inferior_to_zero": 8,
+          "equivalent_to_zero": 1
+        },
+        "ani99": {
+          "uncertain": 44,
+          "equivalent_to_zero": 7
+        },
+        "interval_category_changes": 14,
+        "point_difference_mismatches": 0,
+        "interval_bound_errors": 0,
+        "zero_excluded_but_descriptive_category_uncertain": 16,
+        "effective_draws": {
+          "primary": {
+            "min": 10000,
+            "max": 10000,
+            "below_10000": 0,
+            "zero": 0
+          },
+          "ani99": {
+            "min": 9742,
+            "max": 10000,
+            "below_10000": 27,
+            "zero": 0
+          }
+        },
+        "errors": [],
+        "formal_tost": false
+      },
+      {
+        "fold": "family",
+        "source": "results/remote_harvest_20261117_evening/family_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_family_repeat_a/ensemble.csv",
+        "source_sha256": "44ff4171d54e13b71ed8107e220024c2ec4b37502d536c5e9a8b013bd4310f84",
+        "comparison_rows": 24,
+        "task_occurrences": 8,
+        "unavailable_task_rows": 9,
+        "unavailable_headers": [
+          "cell",
+          "species",
+          "drug",
+          "cell_kind",
+          "graded",
+          "status",
+          "n_test_split",
+          "note"
+        ],
+        "baseline_counts": {
+          "logreg": 8,
+          "rf": 8,
+          "xgb": 8
+        },
+        "primary": {
+          "superior_to_zero": 4,
+          "inferior_to_zero": 4,
+          "uncertain": 16
+        },
+        "ani99": {
+          "superior_to_zero": 2,
+          "inferior_to_zero": 3,
+          "uncertain": 19
+        },
+        "interval_category_changes": 5,
+        "point_difference_mismatches": 0,
+        "interval_bound_errors": 0,
+        "zero_excluded_but_descriptive_category_uncertain": 1,
+        "effective_draws": {
+          "primary": {
+            "min": 6218,
+            "max": 10000,
+            "below_10000": 18,
+            "zero": 0
+          },
+          "ani99": {
+            "min": 6361,
+            "max": 10000,
+            "below_10000": 21,
+            "zero": 0
+          }
+        },
+        "errors": [],
+        "formal_tost": false
+      },
+      {
+        "fold": "time",
+        "source": "results/remote_harvest_20261117_evening/time_accepted/results/g4_ft03_queue_20261117_singleclass_v2/statistics_time_repeat_a/ensemble.csv",
+        "source_sha256": "cbef6d21196325baa058ca9f109442a195dc321951d1bf1ae0909006f5dbb97e",
+        "comparison_rows": 33,
+        "task_occurrences": 11,
+        "unavailable_task_rows": 6,
+        "unavailable_headers": [
+          "cell",
+          "species",
+          "drug",
+          "cell_kind",
+          "graded",
+          "status",
+          "n_test_split",
+          "note"
+        ],
+        "baseline_counts": {
+          "logreg": 11,
+          "rf": 11,
+          "xgb": 11
+        },
+        "primary": {
+          "inferior_to_zero": 4,
+          "uncertain": 26,
+          "superior_to_zero": 2,
+          "equivalent_to_zero": 1
+        },
+        "ani99": {
+          "inferior_to_zero": 2,
+          "uncertain": 21,
+          "superior_to_zero": 4,
+          "equivalent_to_zero": 3,
+          "not_evaluable": 3
+        },
+        "interval_category_changes": 12,
+        "point_difference_mismatches": 0,
+        "interval_bound_errors": 0,
+        "zero_excluded_but_descriptive_category_uncertain": 5,
+        "effective_draws": {
+          "primary": {
+            "min": 6702,
+            "max": 10000,
+            "below_10000": 12,
+            "zero": 0
+          },
+          "ani99": {
+            "min": 0,
+            "max": 9985,
+            "below_10000": 33,
+            "zero": 3
+          }
+        },
+        "errors": [],
+        "formal_tost": false
+      },
+      {
+        "fold": "genome_clonal",
+        "source": "results/remote_harvest_20261117_evening/genome_clonal_accepted/results/g4_ft03_clonal_queue_20261117/statistics_genome_clonal_repeat_a/ensemble.csv",
+        "source_sha256": "9ba49dbd766d77ef48f2130bd3764b900d2f758e5db26b364a689d15d648d169",
+        "comparison_rows": 51,
+        "task_occurrences": 17,
+        "unavailable_task_rows": 0,
+        "unavailable_headers": [
+          null
+        ],
+        "baseline_counts": {
+          "logreg": 17,
+          "rf": 17,
+          "xgb": 17
+        },
+        "primary": {
+          "superior_to_zero": 1,
+          "uncertain": 47,
+          "inferior_to_zero": 3
+        },
+        "ani99": {
+          "superior_to_zero": 5,
+          "uncertain": 42,
+          "inferior_to_zero": 2,
+          "equivalent_to_zero": 2
+        },
+        "interval_category_changes": 11,
+        "point_difference_mismatches": 0,
+        "interval_bound_errors": 0,
+        "zero_excluded_but_descriptive_category_uncertain": 4,
+        "effective_draws": {
+          "primary": {
+            "min": 9555,
+            "max": 10000,
+            "below_10000": 9,
+            "zero": 0
+          },
+          "ani99": {
+            "min": 6386,
+            "max": 10000,
+            "below_10000": 30,
+            "zero": 0
+          }
+        },
+        "errors": [],
+        "formal_tost": false
+      }
+    ],
+    "errors": 0,
+    "tier1_formal": {
+      "source": "results/g4_tier1_formal_statistics_20261115/formal_tost.csv",
+      "source_sha256": "6dfce13ab472214a1bec3b70f618a126fa3f58dee8df6a289eef68aebfe766a8",
+      "rows": 54,
+      "distinct_comparisons": 27,
+      "distinct_cells": 9,
+      "errors": [],
+      "outcomes": {
+        "genome_id": {
+          "inferior_beyond_margin": 13,
+          "uncertain": 14
+        },
+        "ani99": {
+          "uncertain": 22,
+          "equivalent_within_margin": 2,
+          "superior_beyond_margin": 1,
+          "inferior_beyond_margin": 2
+        }
+      },
+      "collapsed_non_uncertain": 4,
+      "scope": "stored p-value arithmetic and labels only; no new p-values, assumptions or multiplicity certification"
+    }
+  },
+  "independent_verification": {
+    "status": "PASSED",
+    "ft03_rows": 159,
+    "registered_comparison_slots": 204,
+    "unavailable_comparison_slots": 45,
+    "formal_rows": 54,
+    "new_p_values": 0
+  },
+  "external_independence": {
+    "sources": [
+      {
+        "id": "A01",
+        "source": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2026.1931489/full",
+        "new_evidence": "Article reports first isolate per patient; 40 initial, 4 excluded for incomplete susceptibility data, 36 retained; 2024-2025.",
+        "patient_unit_status": "source-reported, not independently row-verified",
+        "development_overlap_status": "unknown",
+        "eligibility": "unresolved"
+      },
+      {
+        "id": "A02",
+        "source": "https://link.springer.com/article/10.1186/s12864-025-11509-w",
+        "new_evidence": "156 clinical residual samples from 2019-2021; anonymized samples do not establish one record per patient.",
+        "patient_unit_status": "unknown",
+        "development_overlap_status": "unknown",
+        "eligibility": "unresolved"
+      },
+      {
+        "id": "A03",
+        "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10866875/",
+        "new_evidence": "157 non-duplicate isolates reported; 142 pass study QC; pseudonymized metadata and separate public background collection.",
+        "patient_unit_status": "non-duplicate stated; execution unit not independently verified",
+        "development_overlap_status": "unknown",
+        "eligibility": "unresolved"
+      },
+      {
+        "id": "A04",
+        "source": "https://www.frontiersin.org/journals/cellular-and-infection-microbiology/articles/10.3389/fcimb.2025.1694724/full",
+        "new_evidence": "416 selected clinical isolates from three institutions, January 2022-December 2023.",
+        "patient_unit_status": "no verifiable deduplication rule recovered in reviewed methods",
+        "development_overlap_status": "unknown",
+        "eligibility": "unresolved"
+      },
+      {
+        "id": "A05",
+        "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12089661/",
+        "new_evidence": "No new evidence; current web access challenged; prior same-patient case design retained.",
+        "patient_unit_status": "same-patient case design, prior evidence",
+        "development_overlap_status": "not assessed",
+        "eligibility": "excluded_from_population_confirmation"
+      },
+      {
+        "id": "A06",
+        "source": "https://www.microbiologyresearch.org/content/journal/mgen/10.1099/mgen.0.000618",
+        "new_evidence": "Six same-hospital references in corrigendum; two followed this round have overlapping enrollment windows with main 2002-2016 study. This is a reuse lead, not established sample overlap.",
+        "followed_references": [
+          "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0160754",
+          "https://link.springer.com/article/10.1186/s12941-017-0218-9"
+        ],
+        "patient_unit_status": "S1 and S2 have different sampling roles; prior repeat-token limits retained",
+        "development_overlap_status": "unknown",
+        "eligibility": "unresolved"
+      }
+    ],
+    "new_eligible_cohorts": 0,
+    "unresolved": 5,
+    "excluded": 1,
+    "record_level_development_overlap_computed": false,
+    "development_overlap_count": null,
+    "authors_contacted": false
+  },
+  "engineering": {
+    "tests": [
+      "test_cross_pairing_mismatch_fails_closed",
+      "test_cross_wrong_denominator_fails_closed",
+      "test_cross_nonfinite_metric_fails_closed",
+      "test_cross_reference_mismatch_fails_closed",
+      "test_cross_atomic_output_and_results_guard",
+      "test_seed_missing_metrics_fails_closed",
+      "test_seed_missing_sidecar_reports_recovery_and_unverified_counts",
+      "test_seed_bad_seed_declaration_fails_closed",
+      "test_seed_unpaired_keys_fail_closed"
+    ],
+    "passed": 9,
+    "skipped": 0,
+    "source_files": 5,
+    "source_unchanged": true,
+    "scope": "synthetic aggregate files; input/output validation only; no real datasets or model execution",
+    "dependency_environment": "existing .venv-ci",
+    "elapsed_seconds": 4.992094542016275
+  },
+  "new_training": 0,
+  "new_model_scores": 0,
+  "new_p_values": 0,
+  "new_confidence_intervals": 0,
+  "new_independent_validation": 0,
+  "evidence_sha256": {
+    "protocol.json": "0237e16294486f284311e11ce312115c8dd64b8398b104d8daf44a87e76f552d",
+    "audit_statistics.mjs": "d1ae26c88325a15adb6e2110acdcb8200d62c6e22ae2fe8275770853807efe26",
+    "statistical_audit.json": "bf10cb4d315d5296c49b8c006fbe6211bb9299d693c870158d1d1c37b37cf24a",
+    "independent_verify.py": "47aca97e27b0ed6c068d49fc31ddb46fbaa4d6e7567d090215fbd1a0a94128eb",
+    "independent_verification.json": "ad464874006243ab9463ae2eabfd2847d5211ad0ad43172cfbc71991bf2d8e9e",
+    "independent_initial_failure.json": "8f29251502bd0128c6f3538bc34775d1abc9fcf07d448f7ade1efa5694d86061",
+    "external_independence_review.json": "044115a5d9b202d626a3524c1246ba554152b55d5ef79c08b268bfb500cb8611",
+    "engineering_protocol.json": "caaeafda894d6c693cf3f41c7b133abb251a203fe170f60b78370c99e5629536",
+    "engineering_receipt.json": "7c0da47397d43d7c4b45c792c8d960ed9348b53f5b5f89ad951a37b42e1e9b12",
+    "engineering_tests.log": "d6f674a00613796259bfc84d1b79b9d1766e593ce991386ab9c3fce59490abe7",
+    "development_identity_filename_search.json": "b15a0a020114087ce9106594c11daa5e9ec9ec3e9cbaaa5e210191622402ff5e"
+  }
+}
