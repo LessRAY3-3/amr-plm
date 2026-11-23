@@ -1,5 +1,11 @@
 # Protein Language Models on Antimicrobial-Resistance Phenotype Benchmarks: Data Corrections, Generalization and Evidence Limits
 
+## Current evidence summary
+
+As of 24 November 2026, the original 159 FT03 comparisons against three baselines remain separate from the 52 D08 matched-condition ensemble comparisons. D07 provides 318 post-hoc test rows and descriptive BH adjustment within separate families; those tests do not apply to D08. D08 has 156 per-seed rows; its 48 legacy missing baseline slots represent 16 task-by-fold units. Sparse-group and degeneracy diagnostics limit inference. Neither the Colombia nor Uganda screening established an eligible independent confirmation panel. See the [six-item review and evidence register](six_item_review_2026-11-24.md).
+
+Dated sections below retain historical batch status. Their earlier pending statements do not supersede this update; a submission-level rewrite of every historical section is not claimed.
+
 > **2026-11-20 statistical supplement:** A descriptive analysis of sealed per-seed metrics now covers all four folds. No training, new intervals, multiplicity adjustment or independent validation was performed. See [seed stability](seed_stability_2026-11-20.md).
 
 > **2026-11-19 evidence alignment:** Comparison conditions, 159 interval classifications and eligibility of six existing external sources are incorporated below. No new training or independent validation was started. See the [evidence audit](followup_evidence_audit_2026-11-19.md).

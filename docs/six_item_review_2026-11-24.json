@@ -1,0 +1,146 @@
+{
+  "as_of": "2026-11-24",
+  "base_commit": "7ee1020",
+  "scope": "six-item read-only aggregate and methods audit; no model execution or new inference",
+  "d07": {
+    "rows": 318,
+    "arithmetic_errors": [],
+    "bh_family_sizes": {
+      "genome_id": {
+        "p_noninf_lower": 108,
+        "p_nonsuperiority": 108,
+        "p_equivalence": 108,
+        "p_inferior": 108,
+        "p_superior": 108
+      },
+      "cluster_id": {
+        "p_noninf_lower": 51,
+        "p_nonsuperiority": 51,
+        "p_equivalence": 51,
+        "p_inferior": 51,
+        "p_superior": 51
+      },
+      "ani99": {
+        "p_noninf_lower": 156,
+        "p_nonsuperiority": 156,
+        "p_equivalence": 156,
+        "p_inferior": 156,
+        "p_superior": 156
+      }
+    },
+    "sparse_diagnostics": {
+      "genome_id": {
+        "rows": 108,
+        "units_below_10": 3,
+        "collapse_flag": 0,
+        "collapse_nonuncertain": 0,
+        "zero_valid": 0,
+        "methods_disagree": 12
+      },
+      "cluster_id": {
+        "rows": 51,
+        "units_below_10": 0,
+        "collapse_flag": 0,
+        "collapse_nonuncertain": 0,
+        "zero_valid": 0,
+        "methods_disagree": 15
+      },
+      "ani99": {
+        "rows": 159,
+        "units_below_10": 36,
+        "collapse_flag": 23,
+        "collapse_nonuncertain": 19,
+        "zero_valid": 3,
+        "methods_disagree": 65
+      }
+    },
+    "saved_population_only_rows": 204,
+    "single_group_delong_finite_rows": 3,
+    "cell_receipts": 53,
+    "stored_check_failures": []
+  },
+  "d08": {
+    "cells": 52,
+    "fold_cells": {
+      "random": 17,
+      "family": 7,
+      "time": 11,
+      "genome_clonal": 17
+    },
+    "unevaluable_legacy_baseline_slots": 48,
+    "unavailable_task_fold_units": 16,
+    "missing_model_values": [
+      "logreg",
+      "rf",
+      "xgb"
+    ],
+    "verdicts": {
+      "uncertain": 44,
+      "inferior_to_zero": 6,
+      "equivalent_to_zero": 1,
+      "superior_to_zero": 1
+    }
+  },
+  "d11": {
+    "local_rows": 189,
+    "official_rows": 217,
+    "local_summary_columns": [
+      "assay",
+      "rho_esm2",
+      "rho_600m",
+      "group",
+      "delta"
+    ],
+    "producer_input_bindings": {
+      "merged_rhos(summary_6b_merged)": true,
+      "group_rule(zs_05 _group_of)": true
+    },
+    "current_output_matches_provenance": true,
+    "same_internal_population_certified": false,
+    "same_scoring_identity_certified": false,
+    "same_aggregation_certified": false,
+    "common_assays": 189,
+    "official_only": 28
+  },
+  "inputs_sha256": {
+    "experiments/d07_posthoc_ft03.py": "371e0d783a0e51b7813a44a92e4ca7159e564429cd7da773f4b2129905057fe1",
+    "experiments/g4_tier1_formal_statistics.py": "8946828a8d9de07e6e1766b2fcdc6dcdd6416bf51a2b73ca6cadeb3c5398951f",
+    "results/d07_posthoc_ft03_20261123/contract.json": "1ee68cf7a46fc5722ff0029a408158b45b08aec092be6a474faaf07ab28cf728",
+    "results/d07_posthoc_ft03_20261123/formal_rows.csv": "80b00898c6effa5b728b75cb255b7aa3de34c0a157b1736bf9dc3f7da2bc9476",
+    "results/d08_all_folds_20261123/summary.json": "27fc0a68902f2a84cd7e460aae5be09163a26960eda4b6e26ffbc43b5d6f446f",
+    "results/uganda_preflight_20261123/eligibility/summary.json": "170a687837cb3232f67c9844a0825477e551ebd0697887d1ec7257170162c3b7",
+    "results/colombia_domestic_acquisition_20261121/checkm2_full/summary.json": "3e4b4669ff33f998c131ba5ff8abdb422bbb6122752cd88d90753a04c07db2a5",
+    "results/zero_shot_full_pgym/summary_full_v2.provenance.json": "fe1b71739b692637dfb537b632970248a1ef78ef66d9a37ac4ba9889d15954e9",
+    "results/colombia_domestic_acquisition_20261121/processing_full/summary.json": "f93dd52ca6510747b769d0ffc2a490074430cce1092246c6800abb4833896b82",
+    "results/uganda_preflight_20261123/postassembly/summary.json": "932e42937f4de2c48f299f6a4ef1033c9a0eb114c3682db8eab50d1d3e708a12",
+    "results/proteingym_tail_recovery_20261117_v2/receipt.json": "11b088139df2c51ce0bfdc4979679ca5bfaba45384e75b4824758df0276ae8a5"
+  },
+  "six_items": {
+    "1": "methods_audited_inference_limits_retained",
+    "2": "evidence_and_denominators_separated",
+    "3": "current_summary_and_register_synchronized",
+    "4": "screening_terminal_no_eligible_validation",
+    "5": "qualification_audited_remaining_evidence_unknown",
+    "6": "selective_document_publication_prepared"
+  },
+  "external": {
+    "colombia": {
+      "processed": 335,
+      "quality_pass": 334,
+      "near": 333,
+      "strict_candidates": 1,
+      "independent_validation": false
+    },
+    "uganda": {
+      "processed_terminal": 66,
+      "assembled": 64,
+      "technical_qc_pass": 62,
+      "qc_fail": 2,
+      "assembly_fail": 2,
+      "near_among_pass": 61,
+      "strict_main_species_candidates": 0,
+      "patient_independence": "unresolved",
+      "independent_validation": false
+    }
+  }
+}
